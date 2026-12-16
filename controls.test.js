@@ -41,7 +41,17 @@ async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
   assert.equal(presets.children.length,8);
   assert.ok(store.disabled);
+  const {liveMode,setupMode,desk,quickEffects,quickPalette,play,lag}=elements;
+  assert.ok(liveMode.disabled);
   elements.scan.click();
+  assert.ok(!liveMode.disabled);
+  lag.click();assert.ok(liveMode.disabled);lag.click();
+  play.click();
+  liveMode.click();
+  assert.equal(desk['data-mode'],'live');
+  assert.equal(play.text,'Play');
+  assert.ok(store.disabled);
+  setupMode.click();assert.equal(play.text,'Play');play.click();
   assert.ok(!store.disabled);
   effect.value='Centre out';palette.value='Warm';
   store.click();presets.children[7].click();
@@ -63,6 +73,20 @@ async function run(){
   effect.value='Vertical';presets.children[7].click();
   assert.equal(effect.value,'Centre out');
   assert.equal(count.text,'Blackout');
+  store.click();
+  liveMode.click();
+  assert.ok(store.disabled);
+  assert.equal(store['aria-pressed'],'false');
+  assert.equal(count.text,'Blackout');
+  quickEffects.children[3].click();quickPalette.children[0].click();
+  assert.equal(effect.value,'Outside in');assert.equal(palette.value,'Cool');
+  assert.equal(count.text,'Blackout');
+  key('8');assert.equal(effect.value,'Centre out');
+  assert.equal(quickEffects.children[2]['aria-pressed'],'true');
+  assert.equal(count.text,'Blackout');
+  setupMode.click();assert.equal(count.text,'Blackout');
+  assert.equal(desk['data-mode'],'setup');
+  console.log('Setup and live switching, quick cues and blackout preservation passed');
   console.log('Preset recall, input focus, blackout and show file round-trip passed');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

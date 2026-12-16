@@ -2,6 +2,14 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
+## Setup and Live / Busking
+
+**Setup** is the starting view. Build or load a rig, check its detected patch, test the timing and store your eight looks here. A scan needs at least one independently controlled fixture before Live becomes available. Exit any solo preview and remove any injected test delay first.
+
+**Live / Busking** shows the stage, one-click chase and palette buttons, timing controls and eight recall pads. Keys 1–8 recall stored looks. Selecting a different look while blacked out prepares it for Play. Calibration, patch changes, file access and preset editing stay in Setup.
+
+The top bar keeps Play/Pause and Blackout in the same place. Switching views preserves the running phase, current look, tempo, pause and blackout state. It cancels a pending preset write. Both views use simulated fixtures only.
+
 ## Try it
 
 Download and extract the project, then open **index.html** in a recent desktop browser. No dependencies, network, camera or DMX hardware required.

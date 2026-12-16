@@ -5,7 +5,37 @@ const colors={D:"#d3acff",R:'#ff808b',G:'#66e5ae',B:'#88aaff',W:'#fff',A:'#ffbf6
 const num=i=>String(i).padStart(2,'0');
 const css=c=>'rgb('+c.join(',')+')';
 const states=new Map(),taps=[];
-let solo=null;
+let solo=null,live=false,loading=false;
+const shortcuts=[];
+for(const [group,setting,values] of [
+  ['quickEffects','effect',['Horizontal','Vertical','Centre out','Outside in','All on']],
+  ['quickPalette','palette',['Cool','Warm']]
+]){
+  for(const value of values){
+    const button=document.createElement('button');
+    button.textContent=value;
+    button.onclick=()=>{
+      if(!live)return;
+      $(setting).value=value;
+      controls();
+    };
+    $(group).append(button);
+    shortcuts.push({button,setting,value});
+  }
+}
+function switchMode(next){
+  if(live===next || (next && $('liveMode').disabled))return;
+  live=next;
+  storing=false;
+  $('desk').setAttribute('data-mode',live?'live':'setup');
+  $('desk').scrollIntoView?.({block:'start'});
+  $('presetStatus').textContent=live?
+    (presets.some(Boolean)?'Recall a look with the pads or keys 1–8.':'No saved looks. Use the chase buttons or store looks in Setup.'):
+    'Choose Store look to edit a preset. Save JSON to keep changes.';
+  controls();
+}
+$('setupMode').onclick=()=>switchMode(false);
+$('liveMode').onclick=()=>switchMode(true);
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
 const custom=()=>$('scenario').value==='array';
@@ -79,7 +109,7 @@ function currentLook(){
     policy:$('policy').value,palette:$('palette').value});
 }
 function paintPresets(){
-  $('store').disabled=!frames;
+  $('store').disabled=!frames||live;
   $('store').textContent=storing?'Cancel store':'Store look';
   $('store').setAttribute('aria-pressed',String(storing));
   const current=currentLook();
@@ -127,7 +157,19 @@ document.addEventListener('keydown',event=>{
 });
 function controls(){
   paintPresets();
-  $('load').disabled=scanning;
+  const blocked=loading?'Loading show…':scanning?'Scanning rig…':!frames?'Scan or load a rig to enable Live.':
+    solo?'Exit solo preview to enter Live.':delayed?'Remove the simulated timing delay to enter Live.':
+    !found.some(f=>f.ready)?'Live needs at least one independently mapped fixture.':'';
+  $('liveMode').disabled=!!blocked;
+  $('liveMode').setAttribute('aria-pressed',String(live));
+  $('setupMode').setAttribute('aria-pressed',String(!live));
+  $('modeHint').textContent=blocked||(live?
+    (dark?'Blackout active. Press Play to restore the selected look.':'Live / Busking · '+$('effect').value+' · '+$('palette').value+' · '+(playing?'Playing':'Paused')):
+    'Ready for Live. Switching views keeps the current playback state.');
+  $('off').setAttribute('aria-pressed',String(dark));
+  $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour');
+  for(const {button,setting,value} of shortcuts)button.setAttribute('aria-pressed',String($(setting).value===value));
+  $('load').disabled=scanning||loading||live;
   $('mirror').disabled=scanning;
   $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
   $('lag').disabled=!frames || (!delayed && !found[chosen]?.ready);
@@ -276,8 +318,8 @@ function draw(dmx,plan,delta,monitor){
       circle(x,y,39,'#384459');circle(x,y,36,'#101621');circle(x,y,28,css(f.rgb));
       const id=found.findIndex(h=>Math.hypot(h.x-f.x,h.y-f.y)<2);
       if(id<0)continue;
-      const color=id===chosen?'#80f2cd':'#c1cee0';
-      if(id===chosen){
+      const color=!live&&id===chosen?'#80f2cd':'#c1cee0';
+      if(!live&&id===chosen){
         ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,44,0,Math.PI*2);ctx.stroke();
       }
       ctx.textAlign='center';ctx.font='bold 21px monospace';ctx.fillStyle=color;ctx.fillText(num(id+1),x+64,y+7);
@@ -307,8 +349,8 @@ function draw(dmx,plan,delta,monitor){
   }
   found.forEach((f,i)=>{
     const x=f.x*8,y=f.y*7;
-    const color=f.shared?'#ffc276':i===chosen?'#80f2cd':'#ecf0fa';
-    ctx.strokeStyle=color;ctx.lineWidth=i===chosen?5:1;ctx.beginPath();ctx.arc(x,y,36,0,7);ctx.stroke();
+    const color=f.shared?'#ffc276':!live&&i===chosen?'#80f2cd':'#ecf0fa';
+    ctx.strokeStyle=color;ctx.lineWidth=!live&&i===chosen?5:1;ctx.beginPath();ctx.arc(x,y,36,0,7);ctx.stroke();
     ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillStyle=color;ctx.fillText(num(i+1),x,y-69);
   });
 }
@@ -360,6 +402,7 @@ function loop(t){
   requestAnimationFrame(loop);
 }
 $('stage').onclick=e=>{
+  if(live)return;
   const r=e.target.getBoundingClientRect();
   const i=found.findIndex(f=>Math.hypot((e.clientX-r.left)*1280/r.width-f.x*8,(e.clientY-r.top)*660/r.height-f.y*7)<48);
   if(i>=0)select(i);
@@ -393,7 +436,8 @@ $('load').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
   const file=$('file').files[0];
   $('file').value='';
-  if(!file)return;
+  if(!file||live||scanning)return;
+  loading=true;controls();
   try{
     if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
     const show=Show.parse(await file.text());
@@ -407,6 +451,8 @@ $('file').onchange=async()=>{
     scan(true);
   }catch(err){
     $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
+  }finally{
+    loading=false;controls();
   }
 };
 reset();requestAnimationFrame(loop);
