@@ -95,8 +95,7 @@
     },true);
   }
   document.addEventListener('keydown',e=>{
-    if(/^[1-8]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
-      (e.target===$('master')||!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)))follow(false);
+    if(frames&&deskShortcut(e)&&/^[1-8]$/.test(e.key))follow(false);
   },true);
   $('timing').addEventListener('change',()=>follow(false));
   $('muteMix').onclick=()=>{

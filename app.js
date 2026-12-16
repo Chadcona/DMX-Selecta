@@ -240,9 +240,16 @@ $('store').onclick=()=>{
   $('presetStatus').textContent=storing?'Choose a slot to store or replace. Tempo stays global.':'Store cancelled.';
   paintPresets();
 };
+function deskShortcut(event){
+  const target=event.target;
+  if(event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||
+     event.shiftKey||target.isContentEditable)return false;
+  // Sliders use navigation keys and can keep focus while the DJ busks.
+  if(target.tagName==='INPUT')return target.type==='range';
+  return target.tagName!=='SELECT'&&target.tagName!=='TEXTAREA';
+}
 document.addEventListener('keydown',event=>{
-  if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
-     event.target.isContentEditable||(event.target!==$('master')&&['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName)))return;
+  if(!deskShortcut(event))return;
   if(event.key==='b'||event.key==='B'){$('off').click();return}
   if(!frames)return;
   if(event.key==='Escape' && queued){cancelLaunch();return}

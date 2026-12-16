@@ -28,6 +28,7 @@ for(const [,id,options] of html.matchAll(/<select[^>]* id="([^"]+)"[^>]*>(.*?)<\
   elements[id].value=args.match(/value="([^"]+)"/)?.[1]||label;
 }
 elements.bpm.value=174;elements.master.value=100;
+elements.master.type=elements.midiFader.type='range';
 const events={};
 let clock=0,increment=0;
 const queue=[];
@@ -257,6 +258,8 @@ async function testMixPlayer(show){
   // or browser permissions are required for the integration test.
   const player=fs.readFileSync(__dirname+'/mix-player.js','utf8');
   for(const [,id] of player.matchAll(/id="(\w+)"/g))elements[id]=new Element();
+  elements.seekMix.tagName='INPUT';
+  elements.seekMix.type='range';
   const audio={
     currentTime:0,paused:true,muted:true,
     play(){this.paused=false;this.onplaying();return Promise.resolve()},
@@ -316,7 +319,19 @@ async function testMixPlayer(show){
   assert.equal(mixError.hidden,true);
   assert(!audio.paused);
   elements.launch.value='Now';
-  key('5');
+  for(const flag of ['ctrlKey','altKey','metaKey','shiftKey','repeat','isComposing']){
+    events.keydown({key:'5',target:seekMix,[flag]:true});
+    events.keydown({key:'b',target:seekMix,[flag]:true});
+  }
+  key('5',elements.bpm);
+  key('5',elements.launch);
+  assert.equal(followMix['aria-pressed'],'true');
+  assert(!audio.paused);
+  key('b',seekMix);step();
+  assert(audio.paused);
+  assert.equal(count.text,'Blackout');
+  play.click();step();
+  key('5',seekMix);
   assert.equal(followMix['aria-pressed'],'false');
   seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[4].effect);
@@ -382,7 +397,9 @@ async function testMixPlayer(show){
   assert.equal(elements.masterValue.text,'43%');
   play.click();step();
   assert(mixLoad.disabled && mixRestore.disabled);
-  elements.off.click();step();mixRestore.click();step();
+  key('b',elements.midiFader);step();
+  assert(audio.paused);
+  mixRestore.click();step();
   assert.match(elements.result.text,/25 \/ 25 exact maps/);
   assert.equal(count.text,'Blackout');
   assert.equal(elements.masterValue.text,'75%');
