@@ -67,3 +67,18 @@ const clipped={...tail,levels:tail.levels.slice(0,55)};
 assert.equal(frame(clipped,0,250).next,null);
 assert.equal(frame(clipped,0).next.scene,'Roll');
 console.log('Light timing advances, delays, scene jumps and boundaries passed');
+
+assert.equal(frame(longBreak,8).replayTime,null);
+for(const delay of [-250,0,250]){
+  // The last two sections share one peak. Replay its original entry.
+  const {replayTime}=frame(longBreak,19,delay);
+  const before=frame(longBreak,replayTime,delay);
+  assert.equal(before.scene,'Break');
+  assert(Math.abs(before.next.beat-before.beat-4)<1e-8);
+  assert.equal(before.replayTime,null);
+}
+// The lead-in can fall before a tempo change even when the scene follows it.
+const crossing={...changing,cues:[{beat:0,bpm:180},{beat:30,bpm:165},{beat:52,bpm:165}],
+  levels:changing.levels.map((_,i)=>i<87?[10,10]:[85,85])};
+assert.equal(frame(crossing,10).replayTime,8*28/30);
+console.log('Transition lead-in across repeated scenes, offsets and tempo changes passed');

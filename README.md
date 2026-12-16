@@ -131,8 +131,11 @@ open Mix.local.html
 
 Wait for the mirrored 5×5 scan, then press Play. Seek with Mix position.
 The countdown follows the next distinct estimated scene. **Next scene**
-jumps there and preserves pause, blackout and manual control. With Auto
-looks off the countdown is a suggestion for busking.
+jumps there. **Replay transition** seeks four estimated beats before the
+current scene began, so you can check how the lights come in. It becomes
+available after the first scene change. Both buttons preserve pause,
+blackout and manual control. With Auto looks off the countdown is a
+suggestion for busking.
 
 Open **Light timing** to move all simulated light changes earlier or later
 in 10 ms steps, up to 250 ms each way. If the lights lag behind the audio,

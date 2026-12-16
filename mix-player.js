@@ -8,7 +8,9 @@
   panel.style.cssText='padding:12px 18px;border-bottom:1px solid #334052';
   panel.innerHTML=`<div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
     <p id="mixError" role="alert" hidden></p>
-    <div class="row"><small id="mixAhead"></small><button id="jumpMix" disabled>Next scene</button></div>
+    <div class="row"><small id="mixAhead"></small>
+      <div class="row"><button id="replayMix" disabled title="Seek four beats before the current scene">Replay transition</button>
+      <button id="jumpMix" disabled>Next scene</button></div></div>
     <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
     <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
     <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>
@@ -61,6 +63,10 @@
     states.clear();cancelLaunch();
   }
   $('seekMix').oninput=()=>seek(+$('seekMix').value);
+  $('replayMix').onclick=()=>{
+    const {replayTime}=mixFrame(mixData,audio.currentTime,delayMs);
+    if(replayTime!==null)seek(replayTime);
+  };
   $('jumpMix').onclick=()=>{
     const {next}=mixFrame(mixData,audio.currentTime,delayMs);
     // Land just inside the scene despite media timestamp rounding.
@@ -99,11 +105,13 @@
     const info=frame.scene+' · ~'+frame.bpm+' BPM';
     if($('mixInfo').textContent!==info)$('mixInfo').textContent=info;
     const next=frame.next;
-    const remaining=next?Math.ceil(next.beat-frame.beat):0;
+    // Avoid showing five beats for a four-beat seek after clock inversion.
+    const remaining=next?Math.max(1,Math.ceil(next.beat-frame.beat-1e-8)):0;
     const ahead=next?'Next · '+next.scene+' at '+clock(next.time)+' · '+remaining+
       (remaining===1?' beat':' beats'):'Final scene';
     if($('mixAhead').textContent!==ahead)$('mixAhead').textContent=ahead;
     $('jumpMix').disabled=!next;
+    $('replayMix').disabled=frame.replayTime===null;
     $('seekMix').value=audio.currentTime;
     $('mixTime').textContent=clock(audio.currentTime)+' / '+clock(mixData.levels.length/10);
     return frame;

@@ -284,6 +284,12 @@ function testMixPlayer(show){
   assert(audio.paused && jumpMix.disabled);
   assert(Math.abs(audio.currentTime-(16/3+.25+.01))<1e-8);
   assert.equal(seekMix.value,audio.currentTime);
+  elements.replayMix.click();step();
+  assert.equal(audio.currentTime,4.25);
+  assert(audio.paused && elements.replayMix.disabled);
+  assert.equal(count.text,'Blackout');
+  assert.match(mixAhead.text,/Peak.*4 beats/);
+  jumpMix.click();step();
   elements.resetOffset.click();step();
   assert.equal(elements.syncOffset.text,'Original');
   assert.equal(count.text,'Blackout');
