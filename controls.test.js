@@ -290,7 +290,11 @@ async function testMixPlayer(show){
   assert.equal(elements.syncOffset.text,'250 ms late');
   assert.match(seekMix.style.backgroundImage,/0% 55\.83/);
   assert.equal(audio.currentTime,0);
-  jumpMix.click();step();
+  const sceneButtons=elements.sceneKey.children;
+  assert.deepEqual(sceneButtons.map(b=>b.disabled),[true,true,true,false]);
+  const nextPeak=sceneButtons.find(b=>b['aria-label']==='Next Peak');
+  nextPeak.click();step();
+  assert(nextPeak.disabled);
   assert.equal(count.text,'Blackout');
   assert(audio.paused && jumpMix.disabled);
   assert(Math.abs(audio.currentTime-(16/3+.25+.01))<1e-8);
@@ -300,6 +304,7 @@ async function testMixPlayer(show){
   assert(audio.paused && elements.replayMix.disabled);
   assert.equal(count.text,'Blackout');
   assert.match(mixAhead.text,/Peak.*4 beats/);
+  assert(!nextPeak.disabled);
   jumpMix.click();step();
   elements.resetOffset.click();step();
   assert.equal(elements.syncOffset.text,'Original');
@@ -315,6 +320,10 @@ async function testMixPlayer(show){
   assert.equal(followMix['aria-pressed'],'false');
   seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[4].effect);
+  nextPeak.click();step();
+  assert.equal(effect.value,show.presets[4].effect);
+  assert(nextPeak.disabled && !audio.paused);
+  seekMix.value=0;seekMix.oninput();step();
   followMix.click();step();
   assert.equal(effect.value,show.presets[3].effect);
   // At 180 BPM the next bar starts at 4/3 s, off the 5-column cycle.

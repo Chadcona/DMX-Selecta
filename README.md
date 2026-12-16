@@ -136,6 +136,9 @@ The duration check cannot distinguish recordings of equal length.
 Seek with **Mix position**. Its colour bands show the estimated scenes
 across the recording. Blue marks Break, teal marks Roll, amber marks Rise
 and pink marks Peak. The bands track the analysis even during manual control.
+Select a colour label under **Skip to next** to jump directly to the next
+scene of that type. For example, **Peak** skips intervening rolls and rises.
+A disabled label means there are no more scenes of that type ahead.
 The countdown follows the next distinct estimated scene. **Next scene**
 jumps there. **Replay transition** seeks four estimated beats before the
 current scene began, so you can check how the lights come in. It becomes
