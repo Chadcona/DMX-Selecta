@@ -7,6 +7,46 @@
 
 The operator should be able to load a saved patch, confirm a dark start, tap tempo, let audio drive a look, take over individual controls and return to the current beat without restarting the show. Neither deck data nor a camera is required. The DJ widget and iOS app are separate projects with no deliverables or dependencies here.
 
+### Simulator checkpoint · 16 December 2026
+
+The browser prototype runs offline. [Setup](index.html) builds mirrored
+arrays up to 5 × 5, discovers simulated channel maps from camera pixels and
+checks chase timing. Live / Busking recalls eight looks, queues beat or bar
+changes and accepts virtual MIDI input. Saved shows reconstruct the rig and
+rescan it in blackout.
+
+The [local mix rehearsal](README.md#rehearse-with-a-local-drum-and-bass-mix)
+drives the same engine from a preanalysed recording. It estimates a tempo
+between 165 and 185 BPM and selects a look every four estimated bars.
+The analyser can see future audio. The live line-input design will need
+separate testing with only past and present samples available.
+
+### Next rehearsal milestone
+
+Measure whether the cues land where a DJ would place them before tuning
+the scene thresholds again.
+
+1. **Mark the music independently.** On a private copy of a mix, mark
+   downbeats, builds, drops and breaks by ear before viewing the estimated
+   timeline. Include quiet sections, blends and tempo changes. Reserve a
+   second recording for a check after tuning.
+2. **Score the timing.** Compare beat times with marked beats and report
+   median and 95th-percentile absolute errors in milliseconds. Record
+   downbeat errors separately. A steady pulse can still be a beat late
+   at the start of every bar.
+3. **Score the scenes.** Match each estimated Peak entry to at most one
+   marked drop within one beat. List early, late, missed and extra entries.
+   Review mismatches with Replay transition. A sustained loud section may
+   deserve a Peak look even when the DJ hears no drop.
+4. **Check the operator workflow.** Run the same passage on a small wash
+   array and a mixed rig. Try manual takeover, return to Auto looks and
+   blackout during a queued wheel change. Record any surprising behaviour.
+
+Run `npm test` for synthetic checks and `npm run check:mix` for a private
+full-length simulation. These verify internal consistency. Musical alignment
+still needs independent annotations. Keep recordings and annotations local.
+Physical camera, MIDI and DMX acceptance tests remain outstanding.
+
 ### Planning assumptions
 
 One full-time engineer with access to the DJ/operator for rehearsals, an Apple Silicon Mac, a stereo line input, one MIDI controller, one buffered USB interface and a representative RGB or RGBW wash by week 1. A moving head and its manual are needed by week 7. These are proposed test resources, not confirmed inventory. Choose the interface already owned if it passes the bench test. Use ENTTEC DMX USB Pro as the reference if a choice is needed.

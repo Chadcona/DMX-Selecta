@@ -2,6 +2,10 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
+For a recording-driven show, see [Rehearse with a local drum and bass mix](#rehearse-with-a-local-drum-and-bass-mix).
+The [next rehearsal milestone](LIGHTING_PLAN.md#next-rehearsal-milestone)
+explains how to check beat and scene accuracy independently.
+
 ## Try a complete show
 
 Open **index.html** and choose **Load JSON** in Setup. Select [examples/mirrored-dnb.json](examples/mirrored-dnb.json). The simulator scans a mirrored 5 × 5 mixed array and starts in blackout at 174 BPM with a 75% master. Switch to **Live / Busking** and press **Play**.
