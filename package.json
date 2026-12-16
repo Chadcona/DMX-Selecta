@@ -2,6 +2,6 @@
   "name": "dmx-selecta",
   "private": true,
   "scripts": {
-    "test": "node --check app.js && node midi.test.js && node show.test.js && node controls.test.js && node test.js"
+    "test": "node --check app.js && node --check mix-player.js && node mix.test.js && node midi.test.js && node show.test.js && node controls.test.js && node test.js"
   }
 }

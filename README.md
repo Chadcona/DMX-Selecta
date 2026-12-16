@@ -113,3 +113,32 @@ Run **node test.js** using Node 24. The default suite checks 75 array layouts, 1
 This lab infers visible channel behavior, not manufacturer or model. It assumes isolated stationary spots, a fixed background and camera, additive independent emitters, and stepped single-slot palettes with zero off. The advanced scenario adds one linear master to each RGBW and RGBWA unit and one three-second cycling range to each preset fixture. The two-frame test can miss slow or synchronized cycles and does not estimate their speed. Virtual time is accelerated. The 256 held comparisons alone would take over three minutes at the modeled cadence. Unsupported cases include shutters, wheels without a dark zero slot during discovery, overlaps, optical reflections, lens distortion or 3D depth. Unsupported modes may be misclassified. The camera preview shows playback or the standby scene, not a live webcam.
 
 There is no physical output. Never route these arbitrary channel sweeps to real equipment. Any hardware trial needs a separate, restricted test procedure using confirmed profiles. See the V1 camera experiment in the plan.
+
+## Rehearse with a local drum and bass mix
+
+On macOS, run these commands from the project folder with Node installed.
+Use the same recording for both conversions. Choose fresh output paths or
+move previous previews aside before rebuilding.
+
+```sh
+mkdir -p .local-mix
+src="/path/to/your-mix.flac"
+afconvert -f WAVE -d LEI16@11025 -c 1 "$src" .local-mix/test.wav
+afconvert -f m4af -d aac -b 192000 "$src" .local-mix/preview.m4a
+node mix-analysis.js "My rehearsal"
+open Mix.local.html
+```
+
+Wait for the mirrored 5×5 scan, then press Play. Seek with Mix position.
+Use pads 1–8 or choose a direction or palette to take over. Auto looks
+returns control to the mix. Master sets the dimmer ceiling. Stepped fixtures
+without dimmers still cut at full output. Blackout pauses the recording
+and latches the lights off until Play. Full desk opens the standard simulator.
+
+The offline analyser estimates 165–185 BPM from repeated attacks and blends
+beat positions across eight-second sections. Quiet passages may drift.
+Break, Rise, Roll and Peak are energy-based guesses. They can miss a drop
+or a phrase boundary. There is no live audio capture or physical output.
+The generated page includes private analysis and references the local M4A.
+Keep both local. Regenerate after changing the main page. For HTTP testing
+use a server supporting byte ranges so the browser can seek.

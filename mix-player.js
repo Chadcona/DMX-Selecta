@@ -1,0 +1,80 @@
+'use strict';
+// Loaded only by the generated local rehearsal page.
+(()=>{
+  const audio=new Audio();
+  audio.preload='metadata';
+  audio.volume=.4;
+  const panel=document.createElement('section');
+  panel.style.cssText='padding:12px 18px;border-bottom:1px solid #334052';
+  panel.innerHTML=`<div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
+    <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
+    <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
+    <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>`;
+  $('monitor').prepend(panel);
+  document.title=$('mixTitle').textContent=mixData.title;
+  $('seekMix').max=mixData.levels.length/10;
+  for(const id of ['rehearsalPanel','modes','tap','first'])$(id).style.setProperty('display','none','important');
+  let automatic=true,previous=-1;
+  function follow(enabled){
+    automatic=enabled;
+    previous=-1;
+    $('followMix').setAttribute('aria-pressed',String(enabled));
+    $('followMix').textContent=enabled?'Auto looks on':'Auto looks off';
+  }
+  follow(true);
+  $('followMix').onclick=()=>{cancelLaunch();follow(!automatic)};
+  for(const id of ['quickEffects','quickPalette','presets','midiPads']){
+    $(id).addEventListener('click',event=>{
+      const button=event.target.closest('button');
+      if(button && (id!=='midiPads'||[...$(id).children].indexOf(button)<8))follow(false);
+    },true);
+  }
+  document.addEventListener('keydown',e=>{
+    if(/^[1-8]$/.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&
+      (e.target===$('master')||!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)))follow(false);
+  },true);
+  $('timing').addEventListener('change',()=>follow(false));
+  $('muteMix').onclick=()=>{
+    audio.muted=!audio.muted;
+    $('muteMix').textContent=audio.muted?'Unmute audio':'Mute audio';
+  };
+  $('seekMix').oninput=()=>{
+    audio.currentTime=+$('seekMix').value;
+    states.clear();cancelLaunch();
+  };
+  const blackout=$('off').onclick;
+  $('off').onclick=()=>{audio.pause();blackout()};
+  const toggle=$('play').onclick;
+  function failed(){
+    $('off').click();
+    $('modeHint').textContent='Audio unavailable. Check the local M4A file and browser playback support.';
+  }
+  audio.onerror=failed;
+  audio.onended=()=>$('off').click();
+  $('play').onclick=()=>{
+    toggle();
+    if(playing)audio.play().catch(err=>{if(err.name!=='AbortError')failed()});
+    else audio.pause();
+  };
+  const clock=t=>[Math.floor(t/3600),num(Math.floor(t/60)%60),num(Math.floor(t)%60)].join(':');
+  mixDriver=()=>{
+    const frame=mixFrame(mixData,audio.currentTime);
+    if(!live)switchMode(true);
+    $('bpm').value=frame.bpm;
+    if(previous!==frame.index){
+      previous=frame.index;
+      if(automatic){
+        const slot=presets[frame.slot];
+        for(const [key,value] of Object.entries(slot))$(key).value=value;
+        currentSlot=frame.slot;
+        controls();
+      }
+      $('mixInfo').textContent=frame.scene+' · ~'+frame.bpm+' BPM';
+    }
+    $('seekMix').value=frame.time;
+    $('mixTime').textContent=clock(frame.time)+' / '+clock(mixData.levels.length/10);
+    return frame;
+  };
+  audio.src='.local-mix/preview.m4a';
+  loadShow(Show.parse(JSON.stringify(mixData.show)));
+})();

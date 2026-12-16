@@ -127,6 +127,7 @@ function cancelLaunch(){
 function launchEnabled(){
   return live && playing && !dark && !solo && $('timing').value==='Rhythmic' && $('effect').value!=='All on';
 }
+let mixDriver=null;
 let rehearsal=false,sectionStart=null;
 function stopRehearsal(){
   rehearsal=false;
@@ -338,7 +339,7 @@ function controls(){
   for(const id of ['play','save','effect','palette','policy']) $(id).disabled=!frames;
   const chase=$('effect').value!=='All on';
   $('timing').disabled=!frames||!chase;
-  $('bpm').disabled=$('timing').disabled||$('timing').value!=='Rhythmic';
+  $('bpm').disabled=!!mixDriver||$('timing').disabled||$('timing').value!=='Rhythmic';
   $('tap').disabled=$('bpm').disabled;
   $('first').disabled=$('bpm').disabled||!playing;
   if($('tap').disabled){taps.length=0;$('tap').textContent='Tap tempo';}
@@ -532,11 +533,13 @@ function showBeat(plan,enabled){
 }
 function loop(t){
   if(t-last>32){
-    const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
+    const mix=mixDriver && frames ? mixDriver() : null;
+    const bpm=mix?.bpm??Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
     // A delayed render skips missed frames, but the transport must keep
     // elapsed musical time. Camera calibration discards gaps separately.
     const delta=t-last;
-    const launched=tickBeat(delta,bpm);
+    if(mix)beat=mix.beat;
+    const launched=tickBeat(mix?0:delta,bpm);
     const effect=$('effect').value,timing=$('timing').value;
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
     const axisUnit=effect==='Horizontal'?'column':'row';
@@ -544,11 +547,12 @@ function loop(t){
     const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+unit:'4.5 s / pass';
     if($('pace').textContent!==pace)$('pace').textContent=pace;
     const level=+$('master').value;
-    const monitor=level>0 && playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
+    const monitor=!mix && level>0 && playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
     const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
     if(key!==signature || t-last>100){signature=key;clearTiming()}
-    if(!monitor)$('sync').textContent=frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
-    if(playing && !launched)phase=(phase+delta/plan.duration)%1;
+    if(!monitor)$('sync').textContent=mix?'Timing measurement paused during mix playback.':frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
+    if(mix)phase=((timing==='Rhythmic'?(beat+.5)/plan.count:mix.time*1000/plan.duration)%1+1)%1;
+    else if(playing && !launched)phase=(phase+delta/plan.duration)%1;
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const options={plan,advance,states,now:t,policy:$('policy').value,palette:$('palette').value};
@@ -565,7 +569,7 @@ function loop(t){
       const sample=newer && Math.abs(newer.time-t+100)<Math.abs(older.time-t+100)?newer:older;
       for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
     }
-    const output=frames&&!dark?Lab.applyMaster(found,dmx,level,muteSteps):dmx;
+    const output=frames&&!dark?Lab.applyMaster(found,dmx,level*(mix?.gain??1),muteSteps):dmx;
     draw(output,plan,delta,monitor);
   }
   requestAnimationFrame(loop);
@@ -616,6 +620,14 @@ $('file').onchange=async()=>{
     if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
     const show=Show.parse(await file.text());
     if(scanning)throw new Error('Wait for the current scan');
+    loadShow(show);
+  }catch(err){
+    $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
+  }finally{
+    loading=false;controls();
+  }
+};
+function loadShow(show){
     presets=show.presets||Array(8).fill(null);
     $('master').value=show.levels?.master??100;
     muteSteps=show.levels?.muteSteps??false;
@@ -625,10 +637,5 @@ $('file').onchange=async()=>{
     if(show.array)Object.assign(array,show.array);
     for(const [key,value] of Object.entries(show.playback))$(key).value=value;
     scan(true);
-  }catch(err){
-    $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
-  }finally{
-    loading=false;controls();
-  }
-};
+}
 reset();requestAnimationFrame(loop);
