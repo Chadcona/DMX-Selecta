@@ -133,3 +133,15 @@ for(const [palette,stops] of Object.entries(Lab.palettes)){
 }
 assert.throws(()=>read({...show,playback:{...show.playback,palette:'constructor'}}));
 console.log('Palette endpoints, split colours and saved presets passed');
+
+for(let beat=0;beat<192;beat++){
+  const cue=Show.rehearsalCue(beat+.25);
+  assert.equal(cue.at,beat-beat%16);
+  assert.equal(cue.bar,1+Math.floor(beat%64/4));
+  assert.equal(cue.remaining,16-beat%16);
+  assert.equal(cue.name,['Intro','Build','Drop','Breakdown'][Math.floor(beat/16)%4]);
+  assert.doesNotThrow(()=>Show.look({...show.playback,effect:cue.effect,palette:cue.palette}));
+}
+assert.equal(Show.rehearsalCue(15.99).name,'Intro');
+assert.equal(Show.rehearsalCue(16).name,'Build');
+console.log('Three complete simulated rehearsal cycles passed');

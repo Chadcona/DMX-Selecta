@@ -106,6 +106,8 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 #midiFader{width:100%;accent-color:#81efc6}
 #midiTest{border-top:1px solid #334052;padding-top:14px}
 #midiTest summary{font-weight:600;cursor:pointer}
+#rehearsalPanel{padding:10px 18px;border-bottom:1px solid #334052}
+#sectionInfo{margin:5px 0;font-size:13px}
 </style>
 <body id="desk" data-mode="setup">
 <header>
@@ -165,6 +167,10 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <div class="row"><label for="master">Master brightness</label><output id="masterValue" for="master">100%</output></div>
 <input id="master" type="range" min="0" max="100" step="1" value="100">
 <div class="row" id="stepRow"><span id="stepInfo"></span><button id="muteSteps" aria-pressed="false">Mute steps</button></div>
+</section>
+<section id="rehearsalPanel" class="liveOnly">
+<div class="row"><h2>16-bar rehearsal</h2><button id="demo" aria-pressed="false">Start loop</button></div>
+<p id="sectionInfo">Scripted cues at the current BPM. No audio input.</p>
 </section>
 <nav><h2>Show presets</h2><small class="liveOnly">Keys 1–8</small><button id="store" aria-pressed="false">Store look</button></nav>
 <div id="launchBar" class="row liveOnly">

@@ -10,6 +10,12 @@ A 2D virtual stage for testing camera-assisted fixture discovery and spatial lig
 
 The top bar keeps Play/Pause and Blackout in the same place. Switching views preserves the running phase, current look, tempo, pause and blackout state. It cancels a pending preset write. Both views use simulated fixtures only.
 
+### Rehearse a 16-bar DnB sequence
+
+With playback running in Live, press **Start loop**. The simulation starts on beat one at the current BPM and cycles through four scripted sections. Bars 1–4 use Horizontal / Cool, 5–8 use Outside in / Sunset, 9–12 use Centre out / Neon and 13–16 use Ripple / Forest. Each change aligns the first group with the downbeat. The loop uses rhythmic timing and leaves master brightness, step mute, wheel policy and stored presets alone.
+
+Choose an effect, palette, timing mode, saved look or Beat 1 to take over. Stop loop leaves the current look selected. Pause, blackout or returning to Setup also stops automation. Play does not restart the loop. This is a rehearsal clock, with no audio analysis or device access.
+
 ### Master brightness
 
 Both workspaces share a 0–100% fader. It scales a dedicated dimmer where available, otherwise the RGB emitter values. Colour selectors keep their assigned slot. The setting also affects solo preview after scanning. Discovery probes run separately at their test values.

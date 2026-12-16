@@ -56,6 +56,19 @@ const Show=(()=>{
       return {f,ms:values[1],stable,adjustable:stable && values[0]>50 && values[2]<=200};
     });
   }
-  return {parse,summarize,look,bank,effects};
+  // Deterministic rehearsal cues. Each section starts on a 4/4 downbeat.
+  const rehearsal=[
+    {bar:1,name:'Intro',effect:'Horizontal',palette:'Cool'},
+    {bar:5,name:'Build',effect:'Outside in',palette:'Sunset'},
+    {bar:9,name:'Drop',effect:'Centre out',palette:'Neon'},
+    {bar:13,name:'Breakdown',effect:'Ripple',palette:'Forest'}
+  ];
+  function rehearsalCue(beat){
+    const position=Math.floor(beat+1e-9);
+    const bar=Math.floor(position/4)%16+1;
+    const section=rehearsal[Math.floor((bar-1)/4)];
+    return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
+  }
+  return {parse,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;

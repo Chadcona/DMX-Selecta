@@ -25,7 +25,7 @@ for(const [group,setting,values] of [
     if(setting==='palette')button.prepend(paletteBar(value));
     button.onclick=()=>{
       if(!live)return;
-      cancelLaunch();
+      stopRehearsal();cancelLaunch();
       $(setting).value=value;
       controls();
     };
@@ -35,7 +35,7 @@ for(const [group,setting,values] of [
 }
 function switchMode(next){
   if(live===next || (next && $('liveMode').disabled))return;
-  cancelLaunch();
+  stopRehearsal();cancelLaunch();
   live=next;
   storing=false;
   $('desk').setAttribute('data-mode',live?'live':'setup');
@@ -127,10 +127,44 @@ function cancelLaunch(){
 function launchEnabled(){
   return live && playing && !dark && !solo && $('timing').value==='Rhythmic' && $('effect').value!=='All on';
 }
+let rehearsal=false,sectionStart=null;
+function stopRehearsal(){
+  rehearsal=false;
+  sectionStart=null;
+  $('demo').textContent='Start loop';
+  $('demo').setAttribute('aria-pressed','false');
+  $('sectionInfo').textContent='Scripted cues at the current BPM. No audio input.';
+}
+function updateRehearsal(bpm){
+  const cue=Show.rehearsalCue(beat);
+  const info=cue.name+' · Bar '+cue.bar+'/16 · '+cue.remaining+' beats to next cue';
+  if($('sectionInfo').textContent!==info)$('sectionInfo').textContent=info;
+  if(sectionStart===cue.at)return false;
+  sectionStart=cue.at;
+  $('effect').value=cue.effect;
+  $('palette').value=cue.palette;
+  $('timing').value='Rhythmic';
+  const plan=Lab.chasePlan(found,cue.effect,'Rhythmic',bpm,custom());
+  phase=(.5+beat-cue.at)/plan.count;
+  currentSlot=-1;
+  clearTiming();
+  controls();
+  return true;
+}
+$('demo').onclick=()=>{
+  if(rehearsal){stopRehearsal();controls();return}
+  if(!live||!playing||dark||solo||!frames)return;
+  cancelLaunch();
+  rehearsal=true;beat=0;last=performance.now();
+  $('demo').textContent='Stop loop';
+  $('demo').setAttribute('aria-pressed','true');
+  updateRehearsal(+$('bpm').value);
+};
 function tickBeat(delta,bpm){
   if(playing)beat+=delta*bpm/60000;
   const label=launchEnabled()?(beat<0?'Count-in':'Beat '+(Math.floor(beat)%4+1)+' / 4'):'Immediate';
   if($('barBeat').textContent!==label)$('barBeat').textContent=label;
+  if(rehearsal)return updateRehearsal(bpm);
   if(!queued||beat<queued.at)return false;
   const {i,at}=queued;
   queued=null;
@@ -172,6 +206,7 @@ function presetAction(i,scheduled=false){
   }else{
     const slot=presets[i];
     if(!slot||solo)return;
+    stopRehearsal();
     if(!scheduled && launchEnabled() && $('launch').value!=='Now'){
       if(queued?.i===i){cancelLaunch();return}
       const interval=$('launch').value==='Next bar'?4:1;
@@ -263,6 +298,7 @@ function updateLevels(){
 $('master').oninput=updateLevels;
 $('muteSteps').onclick=()=>{muteSteps=!muteSteps;updateLevels()};
 function controls(){
+  $('demo').disabled=!live||!playing||dark||!!solo||!frames;
   $('midiFader').disabled=!frames;
   for(const [i,pad] of [...$('midiPads').children].entries())pad.disabled=i!==9 && !frames;
   if(!launchEnabled())cancelLaunch();
@@ -310,6 +346,7 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  stopRehearsal();
   midi.reset();
   $('midiStatus').textContent='Simulation only. No connected devices.';
   beat=-.5;queued=null;
@@ -535,7 +572,7 @@ $('stage').onclick=e=>{
   const i=found.findIndex(f=>Math.hypot((e.clientX-r.left)*1280/r.width-f.x*8,(e.clientY-r.top)*660/r.height-f.y*7)<48);
   if(i>=0)select(i);
 };
-$('policy').onchange=$('palette').onchange=$('effect').onchange=$('timing').onchange=controls;
+$('policy').onchange=$('palette').onchange=$('effect').onchange=$('timing').onchange=()=>{stopRehearsal();controls()};
 $('tap').onclick=()=>{
   const tempo=Lab.tapTempo(taps,performance.now());
   if(tempo)$('bpm').value=tempo;
@@ -543,7 +580,7 @@ $('tap').onclick=()=>{
 };
 $('first').onclick=()=>{
   const plan=Lab.chasePlan(found,$('effect').value,'Rhythmic',+$('bpm').value,custom());
-  cancelLaunch();beat=0;
+  stopRehearsal();cancelLaunch();beat=0;
   phase=.5/plan.count;
   last=performance.now();
   clearTiming();
@@ -552,9 +589,9 @@ $('bpm').onchange=()=>{taps.length=0;$('tap').textContent='Tap tempo';$('bpm').v
 $('scan').onclick=()=>scan();
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
-$('play').onclick=()=>{clearSolo();dark=false;playing=!playing;controls()};
+$('play').onclick=()=>{stopRehearsal();clearSolo();dark=false;playing=!playing;controls()};
 $('off').onclick=()=>{
-  states.clear();clearSolo();dark=true;playing=false;
+  stopRehearsal();states.clear();clearSolo();dark=true;playing=false;
   if(storing){storing=false;$('presetStatus').textContent='Store cancelled by blackout.'}
   controls();
 };
