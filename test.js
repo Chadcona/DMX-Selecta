@@ -136,3 +136,42 @@ for(const [rows,cols,shape,type] of [
   }
 }
 console.log('75 array layouts and 11 high-noise array scans passed');
+
+for(const shape of ['Grid','Checker','Border'])for(let cols=1;cols<=5;cols++){
+  for(const seed of [42,43]){
+    const rig=lab.createRig(seed,'array',{rows:5,cols,shape,mirror:true});
+    const lights=rig.view(lab.slots().fill(255));
+    for(const f of lights)assert.ok(lights.some(g=>g.x===lab.W-f.x&&g.y===f.y));
+  }
+}
+{
+  const rig=lab.createRig(43,'array',{rows:5,cols:4,mirror:true});
+  const it=lab.detect((d,t)=>rig.camera(d,22,t));
+  let step;do step=it.next();while(!step.done);
+  const {found}=step.value;
+  assert.equal(rig.audit(found).exact,20);
+  for(const f of found){
+    const g=found.find(h=>h.x===lab.W-f.x&&h.y===f.y);
+    assert.equal(f.map,g.map);
+    assert.notEqual(f.start,g.start);
+  }
+  const plan=lab.chasePlan(found,'Horizontal','Rhythmic',150,true);
+  const advance=new Map();
+  for(const pass of [0,1]){
+    const samples=[];
+    for(let ms=0;ms<plan.duration;ms+=20){
+      const phase=ms/plan.duration;
+      const frame=p=>lab.render(found,p,'Horizontal',{policy:'Cut',plan,advance});
+      const d=frame(phase),late=frame((phase+1-100/plan.duration)%1);
+      found.forEach((f,i)=>{if(i%2)for(const ch of f.channels)d[ch]=late[ch]});
+      samples.push(lab.cameraSample(plan,rig.camera(d,22,ms),phase));
+    }
+    for(const {f,ms} of lab.measureCycle(plan,samples)){
+      assert.ok(ms!==null && Math.abs(ms-(!pass&&found.indexOf(f)%2?100:0))<22,ms);
+      if(!pass && ms>50)advance.set(f,ms);
+    }
+  }
+  const still=rig.camera(lab.slots(),22);
+  assert.ok(lab.measureCycle(plan,Array.from({length:30},(_,i)=>lab.cameraSample(plan,still,i/30))).every(r=>r.ms===null));
+}
+console.log('Mirroring, camera delay measurement and correction passed');

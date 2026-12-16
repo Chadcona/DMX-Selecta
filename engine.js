@@ -15,7 +15,7 @@ const Lab = (() => {
       return a;
     };
     const grid=scenario==='array';
-    const {rows=2,cols=4,type='Mixed',shape='Grid'}=array;
+    const {rows=2,cols=4,type='Mixed',shape='Grid',mirror=false}=array;
     const profiles=['RGB','RGBW','RGBWA','M','MD'];
     const cells=[];
     if(grid){
@@ -24,7 +24,7 @@ const Lab = (() => {
         throw new RangeError('Invalid fixture array');
       for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
         if(shape==='Border' && col>0 && row>0 && col<cols-1 && row<rows-1)continue;
-        if(shape==='Checker' && (col+row)%2)continue;
+        if(shape==='Checker' && ((mirror?Math.min(col,cols-1-col):col)+row)%2)continue;
         cells.push({x:Math.round(W*(col+.5)/cols),y:Math.round(H*(row+.5)/rows)});
       }
     }
@@ -36,6 +36,13 @@ const Lab = (() => {
       start:starts[i], type, map:shuffle([...type]).join(''),
       wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
     }));
+    if(grid && mirror){
+      for(const f of units.filter(f=>f.x>W/2)){
+        const pair=units.find(g=>g.x===W-f.x && g.y===f.y);
+        if(!pair)throw new Error('Missing mirror fixture');
+        Object.assign(f,{type:pair.type,map:pair.map,wheel:pair.wheel});
+      }
+    }
     if(scenario==='advanced'){
       for(const f of units){
         if(f.wheel){
@@ -264,7 +271,8 @@ const Lab = (() => {
     const dmx=slots();
     const plan=options.plan||chasePlan(found,effect,options.timing,options.bpm);
     for(const {f,u,center} of plan.cues){
-      const d=Math.abs(center-phase);
+      const advance=options.advance?.get(f)||0;
+      const d=Math.abs(center-(phase+advance/plan.duration)%1);
       const offset=Math.min(d,1-d);
       const level=effect==='All on'?1:Math.exp(-Math.pow(offset/.15,2));
       const target=palette==='Warm'?[255,Math.round(155*u),20]:[Math.round(32+215*u),Math.round(218-140*u),255];
@@ -288,6 +296,36 @@ const Lab = (() => {
     }
     return dmx;
   }
-  return {W,H,slots,createRig,detect,chasePlan,render};
+  // Compare the first harmonic of the observed brightness envelope with
+  // the scheduled centre. Circular averaging handles pulses across beat zero.
+  function measureCycle(plan,samples){
+    const tau=2*Math.PI;
+    return plan.cues.map(({f,center},i)=>{
+      const values=samples.map(s=>s.levels[i]);
+      const low=Math.min(...values),high=Math.max(...values);
+      if(samples.length<8 || high-low<35)return {f,ms:null};
+      let x=0,y=0,total=0;
+      samples.forEach(({phase},j)=>{
+        const gap=(samples[(j+1)%samples.length].phase-samples[(j+samples.length-1)%samples.length].phase+1)%1;
+        const w=Math.max(0,values[j]-low-8)*gap;
+        x+=w*Math.cos(tau*phase);y+=w*Math.sin(tau*phase);total+=w;
+      });
+      if(!total || Math.hypot(x,y)<.4*total)return {f,ms:null};
+      const delta=(Math.atan2(y,x)/tau-center+2.5)%1-.5;
+      return {f,ms:Math.round(delta*plan.duration)};
+    });
+  }
+  function cameraSample(plan,img,phase){
+    const levels=plan.cues.map(({f})=>{
+      const rgb=[0,0,0];
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const p=((f.y+dy)*W+f.x+dx)*3;
+        for(let k=0;k<3;k++)rgb[k]+=img[p+k];
+      }
+      return Math.max(...rgb)/9;
+    });
+    return {phase,levels};
+  }
+  return {W,H,slots,createRig,detect,chasePlan,render,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;

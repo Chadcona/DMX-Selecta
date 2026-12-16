@@ -18,6 +18,18 @@ Click any **Build array** button to switch from a demo to a custom layout. Choos
 
 Fixture IDs run down each column from left to right. In Rhythmic mode, Horizontal cues a whole column per beat and Vertical cues a whole row. A 5 × 5 grid plays in five beats either way. Spatial mode follows the measured camera coordinates. The exported JSON includes the custom layout settings.
 
+### Symmetry
+
+Press **↔ Symmetry** to enable left–right mirroring on a custom array. From a demo this opens the array builder. Shuffle and scan as usual. Pairs share fixture profiles, channel order and preset ranges while retaining separate addresses. Odd grids keep a centre column. Even-width checkerboards mirror the left half, so adjacent centre cells can match. Symmetry affects the rig, leaving horizontal and vertical chase direction intact.
+
+### Camera timing
+
+After scanning, play a horizontal or vertical chase for a full pass. The virtual camera samples each detected spot and estimates the centre of its brightness pulse around the repeating cycle. The patch lists signed differences from scheduled cue centres. Positive means late. Offsets beyond ±50 ms are highlighted. Held lights or weak signals can show as steady or unclear.
+
+Select a light, press **Delay selected +100 ms**, then wait for a complete pass. **Apply correction** advances periodic cues for measured delays over 50 ms and up to 200 ms. Review the next passes before trusting the adjustment. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
+
+This is a simulation of periodic brightness timing. It cannot verify real camera latency, colour accuracy, wheel travel or alignment to external audio. Physical tests need timestamped frames, calibrated camera delay, fixed exposure and validation over multiple cycles.
+
 ## Chase timing
 
 On the original demo rigs, **Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.

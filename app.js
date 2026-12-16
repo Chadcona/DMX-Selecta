@@ -7,7 +7,7 @@ const css=c=>'rgb('+c.join(',')+')';
 const states=new Map();
 let solo=null;
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
-const array={rows:2,cols:4,type:'Mixed',shape:'Grid'};
+const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
 const custom=()=>$('scenario').value==='array';
 const keys=[];
 function addKeys(group,key,choices){
@@ -28,7 +28,55 @@ addKeys('rowKeys','rows',[1,2,3,4,5]);
 addKeys('colKeys','cols',[1,2,3,4,5]);
 addKeys('shapeKeys','shape',['Grid','Border','Checker']);
 addKeys('typeKeys','type',['Mixed','RGB','RGBW','RGBWA','M','MD']);
+$('mirror').onclick=()=>{
+  array.mirror=!custom()||!array.mirror;
+  $('scenario').value='array';
+  reset();
+};
+let samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
+const advance=new Map();
+function clearTiming(){
+  samples=[];elapsed=0;measurements=[];history=[];
+  for(const cell of document.querySelectorAll('.timing'))cell.textContent='—';
+  $('adjust').disabled=!advance.size;
+  $('adjust').textContent=advance.size?'Clear correction':'Apply correction';
+}
+function watchTiming(plan,img,delta){
+  if(samples.length)elapsed+=delta;
+  if(elapsed>=plan.duration){
+    measurements=Lab.measureCycle(plan,samples);
+    let measured=0,flagged=0;
+    for(const {f,ms} of measurements){
+      const cell=$('rows').children[found.indexOf(f)].lastElementChild;
+      const drift=ms!==null && Math.abs(ms)>50;
+      cell.textContent=ms===null?'Steady / unclear':(ms>0?'+':'')+ms+' ms';
+      cell.classList.toggle('warn',drift);
+      if(ms!==null)measured++;
+      if(drift)flagged++;
+    }
+    $('sync').textContent=measured+' measured · '+flagged+' outside ±50 ms'+(advance.size?' · correction on':'');
+    $('adjust').disabled=!advance.size && !measurements.some(r=>r.ms>50 && r.ms<=200);
+    samples=[];elapsed=0;
+  }
+  samples.push(Lab.cameraSample(plan,img,phase));
+  if(!measurements.length)$('sync').textContent='Measuring one pass · '+Math.round(100*elapsed/plan.duration)+'%';
+}
+$('lag').onclick=()=>{
+  delayed=delayed?null:found[chosen];
+  advance.clear();clearTiming();controls();
+};
+$('adjust').onclick=()=>{
+  if(advance.size)advance.clear();
+  else for(const {f,ms} of measurements)if(ms>50 && ms<=200)advance.set(f,ms);
+  clearTiming();
+};
 function controls(){
+  $('mirror').disabled=scanning;
+  $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
+  $('lag').disabled=!frames || (!delayed && !found[chosen]?.ready);
+  $('lag').textContent=delayed?'Remove test delay':'Delay selected +100 ms';
+  $('lagNote').textContent=delayed?'Fixture '+num(found.indexOf(delayed)+1)+' · simulated +100 ms':'';
+
   for(const {button,key,value} of keys){
     button.disabled=scanning;
     button.setAttribute('aria-pressed',String(custom() && array[key]===value));
@@ -44,7 +92,7 @@ function controls(){
 }
 function reset(){
   solo=null;
-  states.clear();
+  states.clear();delayed=null;advance.clear();clearTiming();
   rig=Lab.createRig(seed,$('scenario').value,array);
   $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
   $('layout').style.color='#81efc6';
@@ -57,7 +105,7 @@ function reset(){
 }
 function select(i){
   if(solo)resume();
-  chosen=i;
+  chosen=i;controls();
   [...$('rows').children].forEach((r,j)=>r.classList.toggle('active',i===j));
   const f=found[i]; if(!f)return;
   const label=f.selector?'Stepped colour':f.type.replace(/D$/,' + master');
@@ -116,6 +164,7 @@ function finish(result){
     const r=document.createElement('tr');r.tabIndex=0;
     const parts=[num(i+1),f.start,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
     r.innerHTML=parts.map(v=>'<td>'+v+'</td>').join('');
+    const cell=document.createElement('td');cell.className='timing';cell.textContent='—';r.append(cell);
     r.onclick=()=>select(i);r.onkeydown=e=>{if(e.key==='Enter')select(i)};
     $('rows').append(r);
   });
@@ -139,9 +188,10 @@ function scan(){
 function circle(x,y,r,color){
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
 }
-function draw(dmx){
+function draw(dmx,plan,delta,monitor){
   const units=rig.view(dmx,last);
   const img=rig.camera(dmx,+$('noise').value,last);
+  if(monitor)watchTiming(plan,img,delta);
   const raw=sensor.createImageData(160,90);
   for(let p=0,q=0;p<img.length;p+=3,q+=4){
     raw.data[q]=img[p];raw.data[q+1]=img[p+1];raw.data[q+2]=img[p+2];raw.data[q+3]=255;
@@ -205,16 +255,28 @@ function loop(t){
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
     const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+(custom()?(effect==='Horizontal'?'column':'row'):'step'):'4.5 s / pass';
     if($('pace').textContent!==pace)$('pace').textContent=pace;
-    if(playing)phase=(phase+Math.min(100,t-last)/plan.duration)%1;
+    const monitor=playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
+    const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor].join('/');
+    if(key!==signature || t-last>100){signature=key;clearTiming()}
+    if(!monitor)$('sync').textContent=frames?'Play a horizontal or vertical chase to measure timing.':'Scan a rig to measure the chase.';
+    const delta=Math.min(100,t-last);
+    if(playing)phase=(phase+delta/plan.duration)%1;
     last=t;
-    const options={plan,states,now:t,policy:$('policy').value,palette:$('palette').value};
+    const options={plan,advance,states,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
     const pending=[...states.values()].filter(s=>s.pending).length;
     const message=pending?pending+' colour change(s) queued. Wait for a dark interval or use Blackout to reset held colours.':
       'Stepped colours stay fixed while lit. Separate dimmers follow the chase.';
     if($('cue').textContent!==message)$('cue').textContent=message;
-    draw(dmx);
+    if(delayed && monitor){
+      history.push({time:t,frame:dmx.slice()});
+      while(history.length>1 && history[1].time<=t-100)history.shift();
+      const older=history[0],newer=history[1];
+      const sample=newer && Math.abs(newer.time-t+100)<Math.abs(older.time-t+100)?newer:older;
+      for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
+    }
+    draw(dmx,plan,delta,monitor);
   }
   requestAnimationFrame(loop);
 }
