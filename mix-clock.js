@@ -1,13 +1,39 @@
 'use strict';
-function mixFrame(data,time){
-  time=Math.max(0,Math.min(time,data.levels.length/10));
+function mixPosition(data,time){
   const index=Math.min(Math.floor(time/8),data.cues.length-1);
   const cue=data.cues[index],next=data.cues[index+1];
   const span=next?next.beat-cue.beat:8*cue.bpm/60;
-  const beat=cue.beat+span*(time/8-index);
+  return {beat:cue.beat+span*(time/8-index),bpm:cue.bpm};
+}
+
+// The tempo estimator runs in seconds. Looks run on a separate four-bar
+// grid so a tempo measurement never forces a mid-beat scene change.
+const mixSections=new WeakMap();
+function sectionsFor(data){
+  if(mixSections.has(data))return mixSections.get(data);
+  const sections=[];
+  for(let i=0;i<data.levels.length;i++){
+    const {beat}=mixPosition(data,(i+.5)/10);
+    const index=Math.max(0,Math.floor(beat/16));
+    const section=sections[index]??={sum:0,count:0};
+    const [power,bass]=data.levels[i];
+    section.sum+=.55*power+.45*bass;
+    section.count++;
+  }
+  const energy=sections.map(s=>Math.round(s.sum/s.count));
+  const looks=energy.map((value,i)=>value<35?['Break',3]:
+    value>=68?['Peak',2]:energy[i+1]>value+15?['Rise',1]:['Roll',0]);
+  mixSections.set(data,looks);
+  return looks;
+}
+
+function mixFrame(data,time){
+  time=Math.max(0,Math.min(time,data.levels.length/10));
+  const {beat,bpm}=mixPosition(data,time);
+  const looks=sectionsFor(data);
+  const index=Math.min(looks.length-1,Math.max(0,Math.floor(beat/16)));
+  const [scene,slot]=looks[index];
   const [power,bass]=data.levels[Math.min(data.levels.length-1,Math.floor(time*10))];
-  const [scene,slot]=cue.energy<35?['Break',3]:
-    cue.energy>=68?['Peak',2]:next?.energy>cue.energy+15?['Rise',1]:['Roll',0];
-  return {time,index,beat,bpm:cue.bpm,scene,slot,gain:Math.sqrt((power+bass)/200)};
+  return {time,index,beat,bpm,scene,slot,gain:Math.sqrt((power+bass)/200)};
 }
 if(typeof module!=='undefined')module.exports=mixFrame;

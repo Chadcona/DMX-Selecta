@@ -69,8 +69,9 @@
         currentSlot=frame.slot;
         controls();
       }
-      $('mixInfo').textContent=frame.scene+' · ~'+frame.bpm+' BPM';
     }
+    const info=frame.scene+' · ~'+frame.bpm+' BPM';
+    if($('mixInfo').textContent!==info)$('mixInfo').textContent=info;
     $('seekMix').value=frame.time;
     $('mixTime').textContent=clock(frame.time)+' / '+clock(mixData.levels.length/10);
     return frame;
