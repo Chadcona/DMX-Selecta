@@ -1,17 +1,20 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const ctx=$('stage').getContext('2d'), sensor=$('feed').getContext('2d');
-const colors={R:'#ff808b',G:'#66e5ae',B:'#88aaff',W:'#fff',A:'#ffbf6d'};
+const colors={D:"#d3acff",R:'#ff808b',G:'#66e5ae',B:'#88aaff',W:'#fff',A:'#ffbf6d'};
 const num=i=>String(i).padStart(2,'0');
 const css=c=>'rgb('+c.join(',')+')';
+let solo=null;
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 function controls(){
   for(const id of ['play','off','save','effect']) $(id).disabled=!frames;
   for(const id of ['shuffle','scan','scenario','noise']) $(id).disabled=scanning;
+  $('resume').hidden=!solo;
   $('play').textContent=playing?'Pause':'Play';
-  $('count').textContent=scanning?'Scanning…':dark?'Blackout':frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
+  $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  solo=null;
   rig=Lab.createRig(seed,$('scenario').value);
   $('seed').textContent='Rig '+seed+'  /  Universe 01';
   frames=0; found=[]; chosen=0; phase=0; playing=false; dark=false;
@@ -21,14 +24,47 @@ function reset(){
   $('meter').value=0; controls();
 }
 function select(i){
+  if(solo)resume();
   chosen=i;
   [...$('rows').children].forEach((r,j)=>r.classList.toggle('active',i===j));
   const f=found[i]; if(!f)return;
-  $('detail').innerHTML='<p>Fixture '+num(i+1)+' · '+(f.type==='M'?'Color presets':f.type)+'</p>'+
-    (f.shared?'<p class="warn">Shared address. Excluded from playback.</p>':'')+
-    (f.map==='M'? f.ranges.map(r=>'<div class="range"><span class="swatch" style="background:'+css(r.rgb)+'"></span>'+r.lo+' – '+r.hi+' <span class="mono">'+r.rgb.join(' / ')+'</span></div>').join(''):
-    f.channels.map((ch,k)=>'<div class="range"><span class="swatch" style="background:'+colors[f.map[k]]+'"></span>DMX '+ch+' · '+({R:'Red',G:'Green',B:'Blue',A:'Amber',W:'White'}[f.map[k]]||'Unknown')+'</div>').join(''));
+  const label=f.type==='M'?'Color presets':f.type.replace(/D$/,' + master');
+  const note=f.shared?'Shared address. Solo disabled.':!f.ready?'Unverified mapping.':f.master?
+    'DMX '+f.master+' gates the whole fixture. Select a row to solo it.':
+    f.ranges.some(r=>r.dynamic)?'Color changed after 750 ms at a fixed value. Click Auto cycle to preview.':'Click a row to preview it in isolation.';
+  $('detail').innerHTML='<p>Fixture '+num(i+1)+' · '+label+'</p><p>'+note+'</p>';
+  const entries=f.map==='M'?f.ranges:f.channels;
+  entries.forEach((entry,k)=>{
+    const row=document.createElement('button');
+    row.className='range';row.disabled=!f.ready;
+    const macro=f.map==='M',key=f.map[k];
+    const color=macro?(entry.dynamic?'linear-gradient(120deg,#ff8099,#77f9cf,#9a8aff)':css(entry.rgb)):colors[key];
+    const name=macro?entry.lo+' – '+entry.hi:'DMX '+entry;
+    const value=macro?(entry.dynamic?'Auto cycle':entry.rgb.join(' / ')):({R:'Red',G:'Green',B:'Blue',A:'Amber',W:'White',D:'Master dimmer'}[key]||'Unknown');
+    row.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+name+'<span class="mono">'+value+'</span>';
+    row.onclick=()=>{
+      if(row.classList.contains('solo'))return resume();
+      solo=Lab.slots();dark=false;playing=false;
+      if(macro)solo[f.start]=(entry.lo+entry.hi)>>1;
+      else if(key==='D')f.channels.forEach(ch=>solo[ch]=ch===entry?128:255);
+      else{
+        if(f.master)solo[f.master]=255;
+        solo[entry]=255;
+      }
+      document.querySelector('.solo')?.classList.remove('solo');
+      row.classList.add('solo'); controls();
+    };
+    $('detail').append(row);
+  });
 }
+function clearSolo(){
+  solo=null;
+  document.querySelector('.solo')?.classList.remove('solo');
+}
+function resume(){
+  clearSolo();dark=false;playing=true;controls();
+}
+$('resume').onclick=resume;
 function finish(result){
   ({found,frames}=result); scanning=false; playing=true; dark=false;phase=0;
   const score=rig.audit(found);
@@ -38,7 +74,7 @@ function finish(result){
   $('rows').innerHTML='';
   found.forEach((f,i)=>{
     const r=document.createElement('tr');r.tabIndex=0;
-    const parts=[num(i+1),f.start,f.type==='M'?'Macro':f.type,f.map==='M'?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
+    const parts=[num(i+1),f.start,f.type==='M'?(f.ranges.some(r=>r.dynamic)?'Macro + FX':'Macro'):f.type.replace(/D$/,' + D'),f.map==='M'?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
     r.innerHTML=parts.map(v=>'<td>'+v+'</td>').join('');
     r.onclick=()=>select(i);r.onkeydown=e=>{if(e.key==='Enter')select(i)};
     $('rows').append(r);
@@ -47,7 +83,7 @@ function finish(result){
 }
 function scan(){
   reset();scanning=true;controls();
-  const it=Lab.detect(d=>rig.camera(d,+$('noise').value));
+  const it=Lab.detect((d,t)=>rig.camera(d,+$('noise').value,t));
   $('meter').removeAttribute('value'); $('result').textContent='Checking responses…';
   function batch(){
     const start=performance.now();
@@ -64,8 +100,8 @@ function circle(x,y,r,color){
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
 }
 function draw(dmx){
-  const units=rig.view(dmx);
-  const img=rig.camera(dmx,+$('noise').value);
+  const units=rig.view(dmx,last);
+  const img=rig.camera(dmx,+$('noise').value,last);
   const raw=sensor.createImageData(160,90);
   for(let p=0,q=0;p<img.length;p+=3,q+=4){
     raw.data[q]=img[p];raw.data[q+1]=img[p+1];raw.data[q+2]=img[p+2];raw.data[q+3]=255;
@@ -108,7 +144,7 @@ function loop(t){
   if(t-last>32){
     if(playing)phase=(phase+Math.min(100,t-last)/4500)%1;
     last=t;
-    const dmx=dark?Lab.slots():frames?Lab.render(found,phase,$('effect').value):Lab.slots().fill(138,1);
+    const dmx=dark?Lab.slots():solo?solo:frames?Lab.render(found,phase,$('effect').value):Lab.slots().fill(138,1);
     draw(dmx);
   }
   requestAnimationFrame(loop);
@@ -121,8 +157,8 @@ $('stage').onclick=e=>{
 $('scan').onclick=scan;
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
-$('play').onclick=()=>{dark=false;playing=!playing;controls()};
-$('off').onclick=()=>{dark=true;playing=false;controls()};
+$('play').onclick=()=>{clearSolo();dark=false;playing=!playing;controls()};
+$('off').onclick=()=>{clearSolo();dark=true;playing=false;controls()};
 $('save').onclick=()=>{
   const a=document.createElement('a');
   const data={simulationOnly:true,seed,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
