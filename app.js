@@ -33,10 +33,10 @@ $('mirror').onclick=()=>{
   $('scenario').value='array';
   reset();
 };
-let samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
+let passes=[],samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
 const advance=new Map();
 function clearTiming(){
-  samples=[];elapsed=0;measurements=[];history=[];
+  passes=[];samples=[];elapsed=0;measurements=[];history=[];
   for(const cell of document.querySelectorAll('.timing'))cell.textContent='—';
   $('adjust').disabled=!advance.size;
   $('adjust').textContent=advance.size?'Clear correction':'Apply correction';
@@ -44,18 +44,21 @@ function clearTiming(){
 function watchTiming(plan,img,delta){
   if(samples.length)elapsed+=delta;
   if(elapsed>=plan.duration){
-    measurements=Lab.measureCycle(plan,samples);
+    passes.push(Lab.measureCycle(plan,samples));
+    if(passes.length>3)passes.shift();
+    measurements=Show.summarize(passes);
     let measured=0,flagged=0;
-    for(const {f,ms} of measurements){
+    for(const {f,ms,stable} of measurements){
       const cell=$('rows').children[found.indexOf(f)].lastElementChild;
       const drift=ms!==null && Math.abs(ms)>50;
-      cell.textContent=ms===null?'Steady / unclear':(ms>0?'+':'')+ms+' ms';
+      cell.textContent=ms===null?'Steady / unclear':(ms>0?'+':'')+ms+' ms'+(stable?'':' ~');
       cell.classList.toggle('warn',drift);
       if(ms!==null)measured++;
       if(drift)flagged++;
     }
-    $('sync').textContent=measured+' measured · '+flagged+' outside ±50 ms'+(advance.size?' · correction on':'');
-    $('adjust').disabled=!advance.size && !measurements.some(r=>r.ms>50 && r.ms<=200);
+    $('sync').textContent=measured+' measured · '+flagged+' outside ±50 ms'+(advance.size?' · correction on':'')+
+      (passes.length<3?' · pass '+passes.length+'/3':' · ~ means unstable');
+    $('adjust').disabled=!advance.size && !measurements.some(r=>r.adjustable);
     samples=[];elapsed=0;
   }
   samples.push(Lab.cameraSample(plan,img,phase));
@@ -67,10 +70,11 @@ $('lag').onclick=()=>{
 };
 $('adjust').onclick=()=>{
   if(advance.size)advance.clear();
-  else for(const {f,ms} of measurements)if(ms>50 && ms<=200)advance.set(f,ms);
+  else for(const {f,ms,adjustable} of measurements)if(adjustable)advance.set(f,ms);
   clearTiming();
 };
 function controls(){
+  $('load').disabled=scanning;
   $('mirror').disabled=scanning;
   $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
   $('lag').disabled=!frames || (!delayed && !found[chosen]?.ready);
@@ -91,6 +95,7 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  $('fileStatus').textContent='';
   solo=null;
   states.clear();delayed=null;advance.clear();clearTiming();
   rig=Lab.createRig(seed,$('scenario').value,array);
@@ -153,8 +158,9 @@ function resume(){
   clearSolo();dark=false;playing=true;controls();
 }
 $('resume').onclick=resume;
-function finish(result){
-  ({found,frames}=result); scanning=false; playing=true; dark=false;phase=0;
+function finish(result,restore){
+  ({found,frames}=result); scanning=false; playing=!restore; dark=restore;phase=0;
+  if(restore)$('fileStatus').textContent='Show loaded in blackout. Press Play to start.';
   const score=rig.audit(found);
   $('meter').value=1;
   $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.exact<score.total?'Check camera visibility.':'Select a spot or row to inspect.');
@@ -170,15 +176,15 @@ function finish(result){
   });
   select(Math.max(0,found.findIndex(f=>f.selector)));controls();
 }
-function scan(){
-  reset();scanning=true;controls();
+function scan(restore=false){
+  reset();dark=restore;scanning=true;controls();
   const it=Lab.detect((d,t)=>rig.camera(d,+$('noise').value,t));
   $('meter').removeAttribute('value'); $('result').textContent='Checking responses…';
   function batch(){
     const start=performance.now();
     do{
       const step=it.next();
-      if(step.done){finish(step.value);return;}
+      if(step.done){finish(step.value,restore);return;}
       $('status').textContent=step.value.stage+' · '+step.value.frames+' probes';
     }while(performance.now()-start<12);
     requestAnimationFrame(batch);
@@ -287,15 +293,36 @@ $('stage').onclick=e=>{
 };
 $('effect').onchange=$('timing').onchange=controls;
 $('bpm').onchange=()=>{$('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-$('scan').onclick=scan;
+$('scan').onclick=()=>scan();
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
 $('play').onclick=()=>{clearSolo();dark=false;playing=!playing;controls()};
 $('off').onclick=()=>{states.clear();clearSolo();dark=true;playing=false;controls()};
 $('save').onclick=()=>{
   const a=document.createElement('a');
-  const data={simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const playback={effect:$('effect').value,timing:$('timing').value,policy:$('policy').value,
+    palette:$('palette').value,bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
+  const data={version:1,playback,simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='selecta-sim-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  $('file').value='';
+  if(!file)return;
+  try{
+    if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
+    const show=Show.parse(await file.text());
+    if(scanning)throw new Error('Wait for the current scan');
+    seed=show.seed;
+    $('scenario').value=show.scenario;
+    $('noise').value=show.noise;
+    if(show.array)Object.assign(array,show.array);
+    for(const [key,value] of Object.entries(show.playback))$(key).value=value;
+    scan(true);
+  }catch(err){
+    $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
+  }
 };
 reset();requestAnimationFrame(loop);

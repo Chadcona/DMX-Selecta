@@ -10,7 +10,13 @@ Download and extract the project, then open **index.html** in a recent desktop b
 2. Watch the horizontal chase follow physical order despite scrambled addresses. Switch to Vertical or All on. Click a fixture or table row to inspect the learned channel order or color ranges.
 3. For the **Dimmers + auto cycles** scenario, rescan and click **Auto cycle** to isolate a changing color range. Select a fixture marked **+ D** and click **Master dimmer** for a half-brightness test or any emitter for a full-brightness test. Click **Return to chase** to resume.
 4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stops the simulated effect until Play or a new scan.
-5. Export the detected patch as JSON for inspection. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
+5. Press **Save JSON** to export the detected patch, rig and playback settings. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
+
+## Recall a show
+
+Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
+
+Run `node show.test.js` alongside `node test.js` for file validation and calibration checks.
 
 ## Build an array
 
@@ -26,7 +32,7 @@ Press **↔ Symmetry** to enable left–right mirroring on a custom array. From 
 
 After scanning, play a horizontal or vertical chase for a full pass. The virtual camera samples each detected spot and estimates the centre of its brightness pulse around the repeating cycle. The patch lists signed differences from scheduled cue centres. Positive means late. Offsets beyond ±50 ms are highlighted. Held lights or weak signals can show as steady or unclear.
 
-Select a light, press **Delay selected +100 ms**, then wait for a complete pass. **Apply correction** advances periodic cues for measured delays over 50 ms and up to 200 ms. Review the next passes before trusting the adjustment. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
+Select a light, press **Delay selected +100 ms**, then wait for a complete pass. The first two passes show preliminary readings. After that the table displays the median of the last three passes, with ~ for unstable readings. **Apply correction** advances a cue only when all three delays exceed 50 ms, none exceeds 200 ms, and their spread is at most 40 ms. Review the next passes before trusting the adjustment. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
 
 This is a simulation of periodic brightness timing. It cannot verify real camera latency, colour accuracy, wheel travel or alignment to external audio. Physical tests need timestamped frames, calibrated camera delay, fixed exposure and validation over multiple cycles.
 

@@ -34,7 +34,7 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 #builder button:disabled{opacity:.55}
 #layout{margin-left:auto}
 </style>
-<header><strong><em>▰</em> DMX Selecta</strong><small>V1.5 LAB &nbsp; / &nbsp; <em>SIMULATION ONLY</em></small></header>
+<header><strong><em>▰</em> DMX Selecta</strong><small>V1.6 LAB &nbsp; / &nbsp; <em>SIMULATION ONLY</em></small></header>
 <main>
 <div class="row title"><h1>Rig discovery</h1><div class="row">
 <select aria-label="Rig scenario" id="scenario"><option value="array">Custom array</option><option value="wheel" selected>Colour wheels</option><option value="advanced">Dimmers + auto cycles</option><option value="mixed">Mixed rig</option><option value="shared">Shared address</option><option value="hidden">Blocked camera view</option></select>
@@ -82,11 +82,16 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 <p id="lagNote" class="mono"></p>
 <button id="adjust">Apply correction</button>
 </section>
-<button id="save">Export patch JSON</button></aside>
+<section style="border-top:1px solid #334052;padding-top:15px">
+<h2>Show file</h2>
+<p>Save the rig and playback settings. Load to rescan and start in blackout.</p>
+<button id="save">Save JSON</button> <button id="load">Load JSON</button>
+<input type="file" hidden accept=".json,application/json" id="file">
+<p role="status" id="fileStatus"></p></section></aside>
 </div>
 <div class="grid"><article style="overflow:auto"><nav><h2>Detected patch</h2><small>Left → right</small></nav>
 <table><thead><tr><th>ID</th><th>DMX</th><th>Type</th><th>Channel order</th><th>X / Y</th><th>Control</th><th>Timing</th></tr></thead><tbody id="rows"></tbody></table></article>
 <aside><h2>Channel inspector</h2><div id="detail">Select a fixture after scanning.</div><button hidden id="resume">Return to chase</button></aside></div>
 <p>All probes run in memory. The stage shows the simulated rig. Only camera pixels reach the detector. Coordinates are measured from the top left.</p>
 </main>
-<script src="engine.js"></script><script src="app.js"></script></html>
+<script src="engine.js"></script><script src="show.js"></script><script src="app.js"></script></html>

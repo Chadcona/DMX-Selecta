@@ -1,0 +1,48 @@
+'use strict';
+// Import only settings. Recreate the simulated hardware and re-scan its pixels.
+// The untrusted patch table never controls playback or supplies HTML.
+const Show=(()=>{
+  const defaults={effect:'Horizontal',timing:'Rhythmic',policy:'Cut',palette:'Cool',bpm:174};
+  function choice(value,allowed){
+    if(!allowed.includes(value))throw new Error('Unsupported show setting');
+    return value;
+  }
+  function integer(value,min,max){
+    if(!Number.isInteger(value)||value<min||value>max)throw new Error('Show setting outside range');
+    return value;
+  }
+  function parse(text){
+    if(typeof text!=='string'||text.length>1_000_000)throw new Error('Invalid show size');
+    const data=JSON.parse(text);
+    if(data?.simulationOnly!==true || ![undefined,1].includes(data.version))throw new Error('Choose a DMX Selecta simulation file');
+    const scenario=choice(data.scenario,['array','wheel','advanced','mixed','hidden','shared']);
+    const show={simulationOnly:true,version:1,seed:integer(data.seed,0,4294967295),scenario,noise:choice(data.noise,[6,22])};
+    if(scenario==='array'){
+      const a=data.array;
+      if(!a)throw new Error('Missing array settings');
+      show.array={rows:integer(a.rows,1,5),cols:integer(a.cols,1,5),
+        type:choice(a.type,['Mixed','RGB','RGBW','RGBWA','M','MD']),
+        shape:choice(a.shape,['Grid','Border','Checker']),
+        mirror:choice(a.mirror===undefined?false:a.mirror,[true,false])};
+    }
+    const c=data.version===undefined?defaults:data.playback;
+    if(!c)throw new Error('Missing playback settings');
+    show.playback={effect:choice(c.effect,['Horizontal','Vertical','All on']),
+      timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
+      palette:choice(c.palette,['Cool','Warm']),bpm:integer(c.bpm,60,200)};
+    return show;
+  }
+  // Require three consecutive measurements of the same direction and similar size.
+  function summarize(passes){
+    if(!passes.length)return [];
+    return passes.at(-1).map(({f,ms},i)=>{
+      const values=passes.slice(-3).map(p=>p[i]?.f===f?p[i].ms:null);
+      if(values.length<3 || !values.every(Number.isFinite))return {f,ms,stable:false};
+      values.sort((a,b)=>a-b);
+      const stable=values[2]-values[0]<=40;
+      return {f,ms:values[1],stable,adjustable:stable && values[0]>50 && values[2]<=200};
+    });
+  }
+  return {parse,summarize};
+})();
+if(typeof module!=='undefined')module.exports=Show;
