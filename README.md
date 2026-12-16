@@ -12,9 +12,15 @@ Download and extract the project, then open **index.html** in a recent desktop b
 4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stops the simulated effect until Play or a new scan.
 5. Export the detected patch as JSON for inspection. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
 
+## Build an array
+
+Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed, RGB, RGBW, RGBWA, Wheel or Wheel + dimmer for the array. The stage previews each change immediately. Press **Scan rig** to discover the new patch. Shuffle changes the simulated addresses and channel assignments while retaining the selected layout.
+
+Fixture IDs run down each column from left to right. In Rhythmic mode, Horizontal cues a whole column per beat and Vertical cues a whole row. A 5 × 5 grid plays in five beats either way. Spatial mode follows the measured camera coordinates. The exported JSON includes the custom layout settings.
+
 ## Chase timing
 
-**Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.
+On the original demo rigs, **Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.
 
 In Cut mode the on-window for a fixture without a dimmer is centred on its cue. It spans 80% of one average step, capped at 16% of a full pass. On the default eight-light rig, fixture 07 is on for 276 ms at 174 BPM or 450 ms in Spatial mode. These are engine targets. The browser samples them on screen refresh.
 
@@ -30,7 +36,7 @@ Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both 
 
 The detector in engine.js receives a capture function, without access to fixture definitions. It subtracts a dark frame, finds connected light spots and recursively splits address ranges, skipping dark groups. It also removes groups of channels from a lit scene to find master dimmers, checks that each candidate stays dark in isolation, then holds confirmed masters open for emitter discovery. For independently emitting fixtures it compares individual responses at two intensities with RGB, white and amber references. For a single slot it sweeps 0–255 and segments color plateaus, including combination colors. Two observations 750 simulated milliseconds apart flag color changes at a fixed setting. Dynamic ranges export as dynamic=true with rgb=null. Playback picks the nearest static preset and sends its midpoint value. The validator compares results against the hidden rig only after discovery.
 
-Run **node test.js** using Node 24. The default suite covers 50 seeded scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
+Run **node test.js** using Node 24. The default suite checks 75 array layouts, 11 high-noise array scans and 50 seeded demo scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
 
 ## Limits
 

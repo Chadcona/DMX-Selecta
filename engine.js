@@ -6,7 +6,7 @@ const Lab = (() => {
   function random(seed){
     return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   }
-  function createRig(seed=42,scenario='mixed'){
+  function createRig(seed=42,scenario='mixed',array={}){
     const rng=random(seed);
     const shuffle=a=>{
       for(let i=a.length-1;i>0;i--){
@@ -14,12 +14,27 @@ const Lab = (() => {
       }
       return a;
     };
-    const starts=shuffle([1,39,108,165,212,348,408,481]);
-    const types=shuffle(['RGBWA','RGB','RGBW','M','RGBWA','RGB','M','RGBW']);
+    const grid=scenario==='array';
+    const {rows=2,cols=4,type='Mixed',shape='Grid'}=array;
+    const profiles=['RGB','RGBW','RGBWA','M','MD'];
+    const cells=[];
+    if(grid){
+      if(![rows,cols].every(n=>Number.isInteger(n)&&n>=1&&n<=5) ||
+         !['Grid','Border','Checker'].includes(shape) || !['Mixed',...profiles].includes(type))
+        throw new RangeError('Invalid fixture array');
+      for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
+        if(shape==='Border' && col>0 && row>0 && col<cols-1 && row<rows-1)continue;
+        if(shape==='Checker' && (col+row)%2)continue;
+        cells.push({x:Math.round(W*(col+.5)/cols),y:Math.round(H*(row+.5)/rows)});
+      }
+    }
+    const starts=shuffle(grid?Array.from({length:cells.length},(_,i)=>1+i*20):[1,39,108,165,212,348,408,481]);
+    const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?profiles[i%profiles.length]:type):
+      ['RGBWA','RGB','RGBW','M','RGBWA','RGB','M','RGBW']);
     const units=types.map((type,i)=>({
-      x:Math.round(14+i*19+rng()*3), y:Math.round((i%2?39:20)+rng()*4),
+      ...(grid?cells[i]:{x:Math.round(14+i*19+rng()*3),y:Math.round((i%2?39:20)+rng()*4)}),
       start:starts[i], type, map:shuffle([...type]).join(''),
-      wheel:type==='M'?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
+      wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
     }));
     if(scenario==='advanced'){
       for(const f of units){
@@ -226,18 +241,20 @@ const Lab = (() => {
     return {found,frames};
   }
   const midpoint=r=>(r.lo+r.hi)>>1;
-  function chasePlan(found,effect,timing='Spatial',bpm=174){
+  function chasePlan(found,effect,timing='Spatial',bpm=174,groupLines=false){
     const active=found.filter(f=>f.ready);
     const vertical=effect==='Vertical';
     const position=f=>vertical?f.y/H:f.x/W;
     const rhythmic=timing==='Rhythmic';
-    const count=Math.max(1,active.length);
+
     active.sort((a,b)=>position(a)-position(b)||a.x-b.x||a.y-b.y);
+    const lines=[...new Set(active.map(position))];
+    const count=Math.max(1,groupLines?lines.length:active.length);
     return {
       duration:rhythmic?count*60000/bpm:4500,
       // Leave a short dark gap between two consecutive binary fixtures.
       cutRadius:Math.min(.08,.4/count),
-      cues:active.map((f,i)=>({f,u:position(f),center:rhythmic?(i+.5)/count:position(f)}))
+      cues:active.map((f,i)=>({f,u:position(f),center:rhythmic?((groupLines?lines.indexOf(position(f)):i)+.5)/count:position(f)}))
     };
   }
   // Pass a persistent Map for live cues. Keep the current slot until a

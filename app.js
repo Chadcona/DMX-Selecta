@@ -7,7 +7,32 @@ const css=c=>'rgb('+c.join(',')+')';
 const states=new Map();
 let solo=null;
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
+const array={rows:2,cols:4,type:'Mixed',shape:'Grid'};
+const custom=()=>$('scenario').value==='array';
+const keys=[];
+function addKeys(group,key,choices){
+  for(const value of choices){
+    const button=document.createElement('button');
+    button.textContent=({M:'Wheel',MD:'Wheel + dimmer'})[value]||value;
+    button.onclick=()=>{
+      if(custom() && array[key]===value)return;
+      array[key]=value;
+      $('scenario').value='array';
+      reset();
+    };
+    $(group).append(button);
+    keys.push({button,key,value});
+  }
+}
+addKeys('rowKeys','rows',[1,2,3,4,5]);
+addKeys('colKeys','cols',[1,2,3,4,5]);
+addKeys('shapeKeys','shape',['Grid','Border','Checker']);
+addKeys('typeKeys','type',['Mixed','RGB','RGBW','RGBWA','M','MD']);
 function controls(){
+  for(const {button,key,value} of keys){
+    button.disabled=scanning;
+    button.setAttribute('aria-pressed',String(custom() && array[key]===value));
+  }
   for(const id of ['play','off','save','effect','palette','policy']) $(id).disabled=!frames;
   const chase=$('effect').value!=='All on';
   $('timing').disabled=!frames||!chase;
@@ -20,7 +45,9 @@ function controls(){
 function reset(){
   solo=null;
   states.clear();
-  rig=Lab.createRig(seed,$('scenario').value);
+  rig=Lab.createRig(seed,$('scenario').value,array);
+  $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
+  $('layout').style.color='#81efc6';
   $('seed').textContent='Rig '+seed+'  /  Universe 01';
   frames=0; found=[]; chosen=0; phase=0; playing=false; dark=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
@@ -125,6 +152,24 @@ function draw(dmx){
   for(let x=0;x<=1280;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,660)}
   for(let y=0;y<=660;y+=40){ctx.moveTo(0,y);ctx.lineTo(1280,y)}
   ctx.stroke();
+  if(custom()){
+    // An orthographic panel keeps lower rows visible without overlapping beams.
+    for(const f of units){
+      const x=f.x*8,y=f.y*7;
+      const glow=ctx.createRadialGradient(x,y,20,x,y,62);
+      glow.addColorStop(0,css(f.rgb));glow.addColorStop(1,'transparent');
+      ctx.globalAlpha=.45;circle(x,y,62,glow);ctx.globalAlpha=1;
+      circle(x,y,39,'#384459');circle(x,y,36,'#101621');circle(x,y,28,css(f.rgb));
+      const id=found.findIndex(h=>Math.hypot(h.x-f.x,h.y-f.y)<2);
+      if(id<0)continue;
+      const color=id===chosen?'#80f2cd':'#c1cee0';
+      if(id===chosen){
+        ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,44,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.textAlign='center';ctx.font='bold 21px monospace';ctx.fillStyle=color;ctx.fillText(num(id+1),x+64,y+7);
+    }
+    return;
+  }
   for(const y of [104,244]){
     ctx.strokeStyle='#384459';ctx.lineWidth=3;ctx.beginPath();
     for(let x=40;x<1240;x+=40){ctx.moveTo(x,y);ctx.lineTo(x+20,y+20);ctx.lineTo(x+40,y)}
@@ -157,8 +202,8 @@ function loop(t){
   if(t-last>32){
     const effect=$('effect').value,timing=$('timing').value;
     const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
-    const plan=Lab.chasePlan(found,effect,timing,bpm);
-    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / step':'4.5 s / pass';
+    const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
+    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+(custom()?(effect==='Horizontal'?'column':'row'):'step'):'4.5 s / pass';
     if($('pace').textContent!==pace)$('pace').textContent=pace;
     if(playing)phase=(phase+Math.min(100,t-last)/plan.duration)%1;
     last=t;
@@ -187,7 +232,7 @@ $('play').onclick=()=>{clearSolo();dark=false;playing=!playing;controls()};
 $('off').onclick=()=>{states.clear();clearSolo();dark=true;playing=false;controls()};
 $('save').onclick=()=>{
   const a=document.createElement('a');
-  const data={simulationOnly:true,seed,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const data={simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='selecta-sim-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };

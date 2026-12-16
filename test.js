@@ -103,3 +103,36 @@ console.log('50 rig scans passed');
   assert.equal(lab.chasePlan([{ready:false},six],'Horizontal','Rhythmic',120).duration,500);
   assert.notEqual(lab.render(found,0,'All on',{policy:'Cut'})[seven.selector],seven.off);
 }
+
+function checkArray(rows,cols,shape,type){
+  const rig=lab.createRig(42,'array',{rows,cols,shape,type});
+  const count=shape==='Checker'?Math.ceil(rows*cols/2):shape==='Border'?
+    rows*cols-Math.max(0,rows-2)*Math.max(0,cols-2):rows*cols;
+  const units=rig.view(lab.slots());
+  assert.equal(units.length,count);
+  assert.equal(new Set(units.map(f=>f.x+','+f.y)).size,count);
+  return rig;
+}
+for(let rows=1;rows<=5;rows++)for(let cols=1;cols<=5;cols++){
+  for(const shape of ['Grid','Border','Checker'])checkArray(rows,cols,shape,'Mixed');
+}
+assert.throws(()=>lab.createRig(42,'array',{rows:6}),RangeError);
+for(const [rows,cols,shape,type] of [
+  ...['Mixed','RGB','RGBW','RGBWA','M','MD'].map(type=>[5,5,'Grid',type]),
+  [1,1,'Grid','MD'],[1,5,'Grid','RGB'],[5,1,'Grid','M'],[3,4,'Border','Mixed'],[5,5,'Checker','Mixed']
+]){
+  const rig=checkArray(rows,cols,shape,type);
+  const it=lab.detect((d,t)=>rig.camera(d,22,t));
+  let step; do step=it.next();while(!step.done);
+  const {found}=step.value;
+  const count=rig.view(lab.slots()).length;
+  assert.deepEqual(rig.audit(found),{exact:count,total:count,extra:0},[rows,cols,shape,type].join(' '));
+  assert.ok(found.every(f=>f.ready && (type==='Mixed'||f.type===type)));
+  for(const effect of ['Horizontal','Vertical']){
+    const plan=lab.chasePlan(found,effect,'Rhythmic',120,true);
+    const n=effect==='Horizontal'?cols:rows;
+    assert.equal(plan.duration,500*n);
+    assert.equal(new Set(plan.cues.map(c=>c.center)).size,n);
+  }
+}
+console.log('75 array layouts and 11 high-noise array scans passed');
