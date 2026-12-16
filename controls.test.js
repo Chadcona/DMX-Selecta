@@ -6,8 +6,9 @@ const fs=require('node:fs'),vm=require('node:vm');
 const Lab=require('./engine'),Show=require('./show');
 class Element {
   constructor(tagName='DIV'){
-    this.tagName=tagName;this.children=[];this.style={};this.classList={toggle(){}};
+    this.tagName=tagName;this.children=[];this.style={setProperty(){}};this.classList={toggle(){}};
   }
+  addEventListener(name,listener){this[name+'Listener']=listener}
   get valueAsNumber(){return Number(this.value)}
   set textContent(v){this.text=v;this.children=[]}
   set innerHTML(v){this.children=[]}
@@ -33,12 +34,16 @@ const queue=[];
 let saved;
 const document={
   getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
-  querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(name,fn)=>events[name]=fn
+  querySelectorAll:()=>[],querySelector:()=>null,addEventListener(name,fn,capture){
+    const prev=events[name];
+    events[name]=prev&&capture?event=>{fn(event);prev(event)}:fn;
+  }
 };
-const driver=vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,phase:()=>phase,beat:()=>beat})',{
+const context=vm.createContext({
   Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
+const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,phase:()=>phase,beat:()=>beat})',context);
 const key=(key,target=elements.stage)=>events.keydown({key,target});
 async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
@@ -237,6 +242,8 @@ async function run(){
       assert.equal(slot.effect,cue.effect);assert.equal(slot.palette,cue.palette);
     }
   });
+  setupMode.click();
+  testMixPlayer(JSON.parse(example));
   console.log('Bundled DnB show scanned all 25 lights and recalled eight looks in blackout');
   console.log('Rehearsal cues, operator takeover, master and blackout passed');
   console.log('Virtual MIDI pads, pickup and blackout passed');
@@ -244,5 +251,52 @@ async function run(){
   console.log('Blackout survives solo attempts, shuffle and asynchronous scanning');
   console.log('Setup and live switching, quick cues and blackout preservation passed');
   console.log('Preset recall, input focus, blackout and show file round-trip passed');
+}
+function testMixPlayer(show){
+  // Exercise the real player against a silent media clock. No local mix files
+  // or browser permissions are required for the integration test.
+  const player=fs.readFileSync(__dirname+'/mix-player.js','utf8');
+  for(const [,id] of player.matchAll(/id="(\w+)"/g))elements[id]=new Element();
+  const audio={
+    currentTime:0,paused:true,muted:true,
+    play(){this.paused=false;this.onplaying();return Promise.resolve()},
+    pause(){this.paused=true}
+  };
+  context.Audio=class {constructor(){return audio}};
+  context.mixFrame=require('./mix-clock');
+  context.mixData={title:'Test',show,cues:[{beat:0,bpm:180}],
+    levels:Array.from({length:100},(_,i)=>i<53?[10,10]:[85,85])};
+  const step=()=>driver.loop(clock+=50);
+  const {play,count,effect,followMix,seekMix,jumpMix,mixAhead,mixError}=elements;
+  vm.runInContext(player,context);
+  audio.onerror();
+  step();
+  assert.equal(mixError.hidden,false);
+  assert.match(mixError.text,/Audio unavailable/);
+  assert.equal(count.text,'Blackout');
+  assert.match(mixAhead.text,/Peak.*16 beats/);
+  jumpMix.click();step();
+  assert.equal(count.text,'Blackout');
+  assert(audio.paused && jumpMix.disabled);
+  assert.equal(effect.value,show.presets[2].effect);
+  play.click();step();
+  assert.equal(mixError.hidden,true);
+  assert(!audio.paused);
+  elements.launch.value='Now';
+  key('5');
+  assert.equal(followMix['aria-pressed'],'false');
+  seekMix.value=0;seekMix.oninput();step();
+  assert.equal(effect.value,show.presets[4].effect);
+  followMix.click();step();
+  assert.equal(effect.value,show.presets[3].effect);
+  play.click();step();
+  assert(audio.paused);
+  jumpMix.click();step();
+  assert.equal(play.text,'Play');
+  assert.equal(effect.value,show.presets[2].effect);
+  play.click();audio.onended();step();
+  assert(audio.paused);
+  assert.equal(count.text,'Blackout');
+  console.log('Silent mix transport, seek, manual takeover, errors and end blackout passed');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

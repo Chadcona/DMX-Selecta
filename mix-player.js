@@ -7,6 +7,7 @@
   const panel=document.createElement('section');
   panel.style.cssText='padding:12px 18px;border-bottom:1px solid #334052';
   panel.innerHTML=`<div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
+    <p id="mixError" role="alert" hidden></p>
     <div class="row"><small id="mixAhead"></small><button id="jumpMix" disabled>Next scene</button></div>
     <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
     <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
@@ -54,9 +55,11 @@
   const toggle=$('play').onclick;
   function failed(){
     $('off').click();
-    $('modeHint').textContent='Audio unavailable. Check the local M4A file and browser playback support.';
+    $('mixError').textContent='Audio unavailable. Check the local M4A file and browser playback support, then retry Play.';
+    $('mixError').hidden=false;
   }
   audio.onerror=failed;
+  audio.onplaying=()=>{$('mixError').hidden=true};
   audio.onended=()=>$('off').click();
   $('play').onclick=()=>{
     toggle();
