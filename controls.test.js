@@ -44,7 +44,7 @@ const context=vm.createContext({
   Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
-const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,phase:()=>phase,beat:()=>beat,patch:()=>found,meters:()=>channelMeters})',context);
+const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,currentPlan,phase:()=>phase,beat:()=>beat,patch:()=>found,meters:()=>channelMeters})',context);
 const key=(key,target=elements.stage)=>events.keydown({key,target});
 async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
@@ -245,6 +245,17 @@ async function run(){
   });
   setupMode.click();
   const patch=driver.patch();
+  const plan=driver.currentPlan('Ripple','Rhythmic',174);
+  const tick=()=>driver.loop(clock+=50);
+  play.click();effect.value='Ripple';elements.timing.value='Rhythmic';
+  for(let i=0;i<60;i++)tick();
+  assert.equal(driver.currentPlan('Ripple','Rhythmic',174),plan);
+  const slower=driver.currentPlan('Ripple','Rhythmic',120);
+  assert(slower.duration>plan.duration);
+  const spatial=driver.currentPlan('Ripple','Spatial',120);
+  assert.equal(spatial.duration,4500);
+  assert.notEqual(driver.currentPlan('Horizontal','Spatial',120),spatial);
+  elements.off.click();
   const inspect=map=>{
     const index=patch.findIndex(f=>f.type===map);
     assert(index>=0);
@@ -413,6 +424,7 @@ async function testMixPlayer(show){
   assert(audio.paused);
   assert.equal(count.text,'Blackout');
   const {mixFile,mixRestore,mixLoad,mixRigStatus}=elements;
+  const priorPlan=driver.currentPlan('Horizontal','Rhythmic',180);
   const savedTime=audio.currentTime;
   const custom={...show,array:{...show.array,rows:2,cols:3},
     levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
@@ -420,6 +432,10 @@ async function testMixPlayer(show){
   mixFile.files=[new Blob([JSON.stringify(custom)])];
   await mixFile.onchange();step();
   assert.match(elements.result.text,/6 \/ 6 exact maps/);
+  const newPlan=driver.currentPlan('Horizontal','Rhythmic',180);
+  assert.notEqual(priorPlan,newPlan);
+  assert.equal(newPlan.cues.length,6);
+  assert(newPlan.cues.every(c=>driver.patch().includes(c.f)));
   assert.equal(elements.masterValue.text,'43%');
   assert.equal(audio.volume,.23);
   assert(audio.muted);

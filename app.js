@@ -50,6 +50,18 @@ $('liveMode').onclick=()=>switchMode(true);
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
 const custom=()=>$('scenario').value==='array';
+// Detection replaces the patch as a unit. Reuse its spatial ordering until
+// the patch or a plan input changes. Never cache per-frame output or phase.
+let cachedPlan=null;
+function currentPlan(effect,timing,bpm){
+  const grouped=custom();
+  if(!cachedPlan||cachedPlan.patch!==found||cachedPlan.effect!==effect||
+     cachedPlan.timing!==timing||cachedPlan.bpm!==bpm||cachedPlan.grouped!==grouped){
+    cachedPlan={patch:found,effect,timing,bpm,grouped,
+      plan:Lab.chasePlan(found,effect,timing,bpm,grouped)};
+  }
+  return cachedPlan.plan;
+}
 const keys=[];
 function addKeys(group,key,choices){
   for(const value of choices){
@@ -145,7 +157,7 @@ function updateRehearsal(bpm){
   $('effect').value=cue.effect;
   $('palette').value=cue.palette;
   $('timing').value='Rhythmic';
-  const plan=Lab.chasePlan(found,cue.effect,'Rhythmic',bpm,custom());
+  const plan=currentPlan(cue.effect,'Rhythmic',bpm);
   phase=((.5+beat-cue.at)/plan.count)%1;
   currentSlot=-1;
   clearTiming();
@@ -176,7 +188,7 @@ function tickBeat(delta,bpm){
     clearTiming();
     return true;
   }
-  const plan=Lab.chasePlan(found,$('effect').value,$('timing').value,bpm,custom());
+  const plan=currentPlan($('effect').value,$('timing').value,bpm);
   const lateBeats=beat-at;
   phase=$('timing').value==='Rhythmic'?((.5+lateBeats)/plan.count)%1:
     (lateBeats*60000/bpm/plan.duration)%1;
@@ -579,7 +591,7 @@ function loop(t){
     if(mix)beat=mix.beat;
     const launched=tickBeat(mix?0:delta,bpm);
     const effect=$('effect').value,timing=$('timing').value;
-    const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
+    const plan=currentPlan(effect,timing,bpm);
     const axisUnit=effect==='Horizontal'?'column':'row';
     const unit=plan.unit||(plan.paired?'group':custom()?axisUnit:'step');
     const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+unit:'4.5 s / pass';
@@ -631,7 +643,7 @@ $('tap').onclick=()=>{
   $('tap').textContent=tempo?'Tap tempo':'Tap '+taps.length+'/3';
 };
 $('first').onclick=()=>{
-  const plan=Lab.chasePlan(found,$('effect').value,'Rhythmic',+$('bpm').value,custom());
+  const plan=currentPlan($('effect').value,'Rhythmic',+$('bpm').value);
   stopRehearsal();cancelLaunch();beat=0;
   phase=.5/plan.count;
   last=performance.now();
