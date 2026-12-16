@@ -48,7 +48,7 @@ The bank stays available across shuffles and rescans. Use **Save JSON** before c
 
 In **Live / Busking**, use **Recall** to choose **Now**, **Next beat** or **Next bar** for the eight stored looks. The default is immediate. During rhythmic chase playback the 4/4 counter follows the manual tempo independently of the chase length. Press **Beat 1** on a downbeat to align it. A queued rhythmic look peaks on its first group at launch. A queued spatial look starts at the beginning of its pass.
 
-The amber pad indicates the pending look. Press it again to cancel or choose another to replace it. Switching workspaces, changing launch mode, resetting Beat 1, pausing, blackout or a direct effect or palette choice cancels the queue. Recall is immediate in Setup, during blackout or pause, and while a spatial chase or All on is active. Blackout remains latched. Queued actions are temporary. This simulation uses the browser playback clock, with no external beat synchronization.
+The amber pad indicates the pending look. Press it again to cancel or choose another to replace it. Switching workspaces, changing launch mode, resetting Beat 1, pausing, blackout or a direct effect or palette choice cancels the queue. Recall is immediate in Setup, during blackout or pause, and while a spatial chase or All on is active. Blackout remains latched. Queued actions are temporary. This simulation uses the browser playback clock, with no external beat synchronization. During playback a delayed screen update skips to the current beat and discards interrupted camera measurements. Pause before leaving the desk if you want to freeze the transport.
 
 ## Recall a show
 

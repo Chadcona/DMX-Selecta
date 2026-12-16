@@ -1,5 +1,5 @@
 'use strict';
-// Lightweight controller test. The rendering loop stays stopped and the real
+// Lightweight controller test. The clock advances manually and the real
 // detector runs synchronously against the simulated camera, without a DOM library.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
@@ -35,7 +35,7 @@ const document={
   getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
   querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(name,fn)=>events[name]=fn
 };
-const driver=vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;({tickBeat,phase:()=>phase})',{
+const driver=vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,phase:()=>phase,beat:()=>beat})',{
   Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
@@ -196,6 +196,27 @@ async function run(){
   assert.equal(count.text,'Blackout');
   play.click();assert.equal(demo['aria-pressed'],'false');
   demo.click();setupMode.click();assert.equal(demo['aria-pressed'],'false');
+  // At 120 BPM a skipped 2.5 seconds advances five full beats.
+  liveMode.click();first.click();
+  const before=driver.phase();
+  clock+=2500;driver.loop(clock);
+  assert.equal(driver.beat(),5);
+  assert.equal(driver.phase(),(before+5/8)%1);
+  play.click();const paused=driver.phase();
+  clock+=30000;play.click();clock+=250;driver.loop(clock);
+  assert.equal(driver.beat(),5.5);
+  assert.equal(driver.phase(),(paused+.5/8)%1);
+  // If a queued scene boundary passes while rendering stalls, land at its
+  // current phase, skipping full revolutions instead of replaying old cues.
+  launch.value='Next beat';key('8');
+  clock+=5000;driver.loop(clock);
+  assert.equal(driver.beat(),15.5);
+  assert.equal(effect.value,'Centre out');
+  assert.equal(driver.phase(),.5);
+  demo.click();clock+=23000;driver.loop(clock);
+  assert.match(sectionInfo.text,/Drop/);
+  assert.equal(driver.phase(),.625);
+  console.log('Delayed frames, pause exclusion and late scene alignment passed');
   console.log('Rehearsal cues, operator takeover, master and blackout passed');
   console.log('Virtual MIDI pads, pickup and blackout passed');
   console.log('Beat and bar launch, replacement and cancellation passed');

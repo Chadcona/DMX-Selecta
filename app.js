@@ -145,7 +145,7 @@ function updateRehearsal(bpm){
   $('palette').value=cue.palette;
   $('timing').value='Rhythmic';
   const plan=Lab.chasePlan(found,cue.effect,'Rhythmic',bpm,custom());
-  phase=(.5+beat-cue.at)/plan.count;
+  phase=((.5+beat-cue.at)/plan.count)%1;
   currentSlot=-1;
   clearTiming();
   controls();
@@ -170,7 +170,9 @@ function tickBeat(delta,bpm){
   queued=null;
   presetAction(i,true);
   const plan=Lab.chasePlan(found,$('effect').value,$('timing').value,bpm,custom());
-  phase=$('timing').value==='Rhythmic'?(.5+beat-at)/plan.count:0;
+  const lateBeats=beat-at;
+  phase=$('timing').value==='Rhythmic'?((.5+lateBeats)/plan.count)%1:
+    (lateBeats*60000/bpm/plan.duration)%1;
   clearTiming();
   return true;
 }
@@ -414,11 +416,11 @@ function clearSolo(){
 }
 function resume(){
   if(dark)return;
-  clearSolo();playing=true;controls();
+  clearSolo();playing=true;last=performance.now();controls();
 }
 $('resume').onclick=resume;
 function finish(result,restore){
-  ({found,frames}=result); scanning=false; playing=!dark;phase=0;
+  ({found,frames}=result); scanning=false; playing=!dark;phase=0;last=performance.now();
   if(restore)$('fileStatus').textContent='Show loaded in blackout. Press Play to start.';
   const score=rig.audit(found);
   $('meter').value=1;
@@ -531,7 +533,9 @@ function showBeat(plan,enabled){
 function loop(t){
   if(t-last>32){
     const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
-    const delta=Math.min(100,t-last);
+    // A delayed render skips missed frames, but the transport must keep
+    // elapsed musical time. Camera calibration discards gaps separately.
+    const delta=t-last;
     const launched=tickBeat(delta,bpm);
     const effect=$('effect').value,timing=$('timing').value;
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
@@ -589,7 +593,7 @@ $('bpm').onchange=()=>{taps.length=0;$('tap').textContent='Tap tempo';$('bpm').v
 $('scan').onclick=()=>scan();
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
-$('play').onclick=()=>{stopRehearsal();clearSolo();dark=false;playing=!playing;controls()};
+$('play').onclick=()=>{stopRehearsal();clearSolo();dark=false;playing=!playing;last=performance.now();controls()};
 $('off').onclick=()=>{
   stopRehearsal();states.clear();clearSolo();dark=true;playing=false;
   if(storing){storing=false;$('presetStatus').textContent='Store cancelled by blackout.'}
