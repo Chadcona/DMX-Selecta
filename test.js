@@ -175,3 +175,35 @@ for(const shape of ['Grid','Checker','Border'])for(let cols=1;cols<=5;cols++){
   assert.ok(lab.measureCycle(plan,Array.from({length:30},(_,i)=>lab.cameraSample(plan,still,i/30))).every(r=>r.ms===null));
 }
 console.log('Mirroring, camera delay measurement and correction passed');
+
+// Compare the rendered light, not just channel values, across shuffled maps.
+for(const mode of ['mixed','advanced']){
+  const rig=lab.createRig(42,mode);
+  const it=lab.detect((d,t)=>rig.camera(d,6,t));
+  let result;
+  do result=it.next();while(!result.done);
+  const {found}=result.value;
+  const used=new Set();
+  for(const f of found.filter(f=>f.ready&&!f.selector)){
+    for(const palette of Object.keys(lab.palettes))for(let step=0;step<=20;step++){
+      const u=step/20;
+      const plan={duration:4500,cues:[{f,u,center:0}]};
+      for(const phase of [0,.125,.25,.5]){
+        const frame=lab.render(found,phase,'Horizontal',{plan,palette});
+        const light=rig.view(frame).find(x=>x.x===f.x);
+        const level=Math.exp(-((phase/.15)**2));
+        const want=lab.targetRGB(palette,u).map(v=>Math.round(v*(f.master?frame[f.master]/255:level)));
+        // A fractional amber contribution is scaled before final rounding
+        // on lamps with a separate master. Allow one green code in that case.
+        const tolerance=f.master&&f.map.includes('A')?1:0;
+        assert.ok(light.rgb.every((v,k)=>Math.abs(v-want[k])<=(k===1?tolerance:0)),
+          mode+' '+f.map+' '+palette+' '+u+' '+light.rgb+' expected '+want);
+        for(const key of ['W','A']){
+          if(f.map.includes(key)&&frame[f.channels[f.map.indexOf(key)]])used.add(key);
+        }
+      }
+    }
+  }
+  assert.deepEqual(used,new Set(['W','A']));
+}
+console.log('White and amber mixing reproduced palette targets on shuffled fixtures');

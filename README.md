@@ -92,7 +92,10 @@ In Cut mode the on-window for a fixture without a dimmer is centred on its cue. 
 
 ## Colour palettes
 
-Choose **Cool**, **Warm**, **Neon**, **Sunset**, **Forest** or **Red / Blue** in Setup or on the Live desk. Each pad shows a swatch of the saved palette. Colours follow the effect’s spatial order, so mirrored groups share a colour target. Red / Blue uses a hard split to avoid purple between the two colours. A centre position of exactly 50% takes blue. The other palettes interpolate between RGB targets across the rig. Swatches represent requested colours. Stepped selectors use the closest measured static colour and may wait for a dark interval.
+Choose **Cool**, **Warm**, **Neon**, **Sunset**, **Forest** or **Red / Blue** in Setup or on the Live desk. Each pad shows a swatch of the saved palette. Colours follow the effect’s spatial order, so mirrored groups share a colour target. Red / Blue uses a hard split to avoid purple between the two colours. A centre position of exactly 50% takes blue. The other palettes interpolate between RGB targets across the rig. Swatches represent requested colours. RGBW and RGBWA lights use their
+detected white channel for the common RGB component. RGBWA lights then use
+amber for part of the remaining red and green. This matches the simulator’s
+fixed emitter model. Real fixtures would need measured colour data. Stepped selectors use the closest measured static colour and may wait for a dark interval.
 
 ## Colour wheel playback
 

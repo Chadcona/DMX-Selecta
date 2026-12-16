@@ -341,6 +341,19 @@ const Lab = (() => {
     const i=Math.min(stops.length-2,Math.floor(x));
     return stops[i].map((v,k)=>Math.round(v+(stops[i+1][k]-v)*(x-i)));
   }
+  // Mix in the simulator's linear RGB model. White supplies the common
+  // component, then amber replaces as much red and green as it can cover.
+  // Round its green contribution exactly as the simulated lamp does.
+  function additiveFrame(f,target,level,dmx){
+    const gain=f.master?1:level;
+    const [r,g,b]=target.map(v=>Math.round(v*gain));
+    const white=f.map.includes('W')?Math.min(r,g,b):0;
+    const greenRatio=primaries.A[1]/255;
+    const amber=f.map.includes('A')?Math.min(r-white,Math.round((g-white)/greenRatio)):0;
+    const channels={R:r-white-amber,G:g-white-Math.round(amber*greenRatio),
+      B:b-white,W:white,A:amber,D:Math.round(255*level)};
+    f.channels.forEach((ch,i)=>{dmx[ch]=channels[f.map[i]]});
+  }
   // Pass a persistent Map for live cues. Keep the current slot until a
   // dark interval, then allow travel time before reopening the dimmer.
   function render(found,phase,effect,options={}){
@@ -369,7 +382,7 @@ const Lab = (() => {
         states.set(f.selector,state);
         dmx[f.selector]=cut?f.off:state.slot;
         if(f.master)dmx[f.master]=now<state.until?0:Math.round(level*255);
-      }else f.channels.forEach((ch,i)=>dmx[ch]=f.map[i]==='D'?Math.round(255*level):Math.round((f.master?1:level)*(target['RGB'.indexOf(f.map[i])]||0)));
+      }else additiveFrame(f,target,level,dmx);
     }
     return dmx;
   }
