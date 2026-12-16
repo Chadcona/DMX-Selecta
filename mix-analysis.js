@@ -20,8 +20,17 @@ function samples(wav){
 // harmonic rewards repeated attacks at the same point in successive beats.
 function grid(flux,start,end){
   let best={strength:0,bpm:174,offset:0},weight=0;
-  for(let i=start;i<end;i++)weight+=flux[i];
-  if(!weight)return best;
+  // A lone attack lines up perfectly with every trial tempo. Require
+  // evidence spread across at least three effective seconds. Squaring
+  // each second's share discounts tiny tails after a dominant attack.
+  let squares=0;
+  for(let i=start;i<end;i+=100){
+    let total=0;
+    for(let j=i;j<Math.min(i+100,end);j++)total+=flux[j];
+    weight+=total;
+    squares+=total*total;
+  }
+  if(!weight||weight*weight<3*squares)return best;
   for(let k=330;k<=370;k++){
     const bpm=k/2,w=Math.PI*2*bpm/6000,c=Math.cos(w),s=Math.sin(w);
     let x=1,y=0,a=0,b=0;
@@ -67,7 +76,7 @@ function analyse(pcm){
     const tempo=strength<.08?last?.bpm||174:bpm;
     const expected=last?last.beat+8*last.bpm/60:0;
     const beat=strength<.08?expected:Math.round(expected+offset)-offset;
-    cues.push({bpm:tempo,beat,energy,confidence:Math.round(strength*100)});
+    cues.push({bpm:tempo,beat,energy,held:strength<.08,confidence:Math.round(strength*100)});
   }
   return {levels,cues};
 }

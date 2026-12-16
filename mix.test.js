@@ -90,3 +90,23 @@ for(const [time,gain] of [[0,0],[.05,0],[.1,.5],[.15,1],[.2,.5],[.25,0],[.3,0],[
 }
 assert.equal(frame({cues:pulse.cues,levels:[[25,25]]},.1).gain,.5);
 console.log('Continuous mix gain, offsets, backward seeks and endpoint holds passed');
+
+// An isolated hit or a short fill has high phase concentration at many
+// unrelated tempos. It should not steer the clock through a quiet passage.
+const sparse=new Int16Array(11025*24);
+sparse[11025]=31000;
+assert.equal(analyse(sparse).cues[0].confidence,0);
+for(let i=0;i<5;i++)sparse[11025+i*3675]=31000;
+const intro=analyse(sparse);
+assert.equal(frame(intro,1).held,true);
+assert.equal(frame(intro,1).bpm,174);
+sparse.fill(0);
+for(let i=0;i<21;i++)sparse[i*3675]=31000;
+sparse[11025*12]=31000;
+const outro=analyse(sparse);
+assert.equal(frame(outro,1).held,false);
+assert.equal(frame(outro,1).bpm,180);
+assert.equal(frame(outro,9).held,true);
+assert.equal(frame(outro,9).bpm,180);
+assert.equal(frame(outro,17).bpm,180);
+console.log('Isolated hits and short fills preserve the last supported tempo');

@@ -150,7 +150,10 @@ without dimmers still cut at full output. Blackout pauses the recording
 and latches the lights off until Play. Full desk opens the standard simulator.
 
 The offline analyser estimates 165–185 BPM from repeated attacks and blends
-beat positions across eight-second sections. Automatic looks follow groups
+beat positions across eight-second sections. **Tempo held** means the rhythm
+was too weak or concentrated in too short a burst to update the estimate.
+The clock continues at the previous estimate, starting at 174 BPM if needed.
+Automatic looks follow groups
 of 16 estimated beats (four bars in 4/4), counting from the first estimated
 beat near the start. The actual downbeat can differ and quiet passages may drift.
 Break, Rise, Roll and Peak are energy-based guesses. They can miss a drop

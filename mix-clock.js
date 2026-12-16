@@ -3,7 +3,7 @@ function mixPosition(data,time){
   const index=Math.min(Math.floor(time/8),data.cues.length-1);
   const cue=data.cues[index],next=data.cues[index+1];
   const span=next?next.beat-cue.beat:8*cue.bpm/60;
-  return {beat:cue.beat+span*(time/8-index),bpm:cue.bpm};
+  return {beat:cue.beat+span*(time/8-index),bpm:cue.bpm,held:cue.held??(cue.confidence<8)};
 }
 
 // Invert the same interpolated clock used for playback. A tempo change
@@ -75,13 +75,13 @@ function mixFrame(data,mediaTime,delayMs=0){
   const duration=data.levels.length/10;
   const delay=delayMs/1000;
   const time=Math.max(0,Math.min(mediaTime-delay,duration));
-  const {beat,bpm}=mixPosition(data,time);
+  const {beat,bpm,held}=mixPosition(data,time);
   const looks=sectionsFor(data);
   const index=Math.min(looks.length-1,Math.max(0,Math.floor(beat/16)));
   const {scene,slot,next:target,leadIn}=looks[index];
   const replayTime=leadIn===null?null:Math.max(0,leadIn+delay);
   const next=target && target.time+delay<duration?
     {...target,time:target.time+delay}:null;
-  return {time,index,beat,bpm,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
+  return {time,index,beat,bpm,held,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
 if(typeof module!=='undefined')module.exports=mixFrame;

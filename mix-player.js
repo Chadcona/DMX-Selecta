@@ -102,7 +102,7 @@
         controls();
       }
     }
-    const info=frame.scene+' · ~'+frame.bpm+' BPM';
+    const info=frame.scene+' · ~'+frame.bpm+' BPM'+(frame.held?' · Tempo held':'');
     if($('mixInfo').textContent!==info)$('mixInfo').textContent=info;
     const next=frame.next;
     // Avoid showing five beats for a four-beat seek after clock inversion.
