@@ -148,3 +148,11 @@ const checkMix=require('./check-mix');
 const result=checkMix({...changing,show:require('./examples/mirrored-dnb.json')});
 assert.deepEqual(result,{frames:600,changes:2,fixtures:25});
 console.log('Silent full-rig rehearsal with synthetic audio features passed');
+
+const score=require('./score-beats');
+assert.deepEqual(score(changing,[.01,1.02,2.03,3.04]),{count:4,medianMs:25,p95Ms:40});
+assert.equal(score(changing,[1]).medianMs,0);
+assert.equal(score(changing,[1],4).medianMs,333);
+assert.equal(score(changing,[change],4).medianMs,0);
+for(const invalid of [[],[1,1],[1,0],[20],[-1],['1']])assert.throws(()=>score(changing,invalid));
+console.log('Independent beat and downbeat marker scoring passed');

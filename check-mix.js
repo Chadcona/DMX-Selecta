@@ -64,7 +64,7 @@ function checkMix(data){
   return {frames,changes,fixtures:found.length};
 }
 
-if(require.main===module){
+function readMix(){
   const page=fs.readFileSync('Mix.local.html','utf8');
   const match=page.match(/<script>const mixData=([^<]+)<\/script>/);
   assert(match,'Regenerate Mix.local.html before checking the rehearsal');
@@ -73,6 +73,7 @@ if(require.main===module){
   for(const key of ['levels','cues']){
     assert(JSON.stringify(fresh[key])===JSON.stringify(data[key]),'Rebuild stale mix analysis');
   }
-  console.log('Silent rehearsal passed',checkMix(data));
+  return data;
 }
-module.exports=checkMix;
+if(require.main===module)console.log('Silent rehearsal passed',checkMix(readMix()));
+module.exports=Object.assign(checkMix,{readMix});

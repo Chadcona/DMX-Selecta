@@ -230,3 +230,19 @@ scene jumps and replay lead-ins at −250, 0 and +250 ms. The check prints
 aggregate counts and does not play audio. It cannot verify musical accuracy
 by ear or test browser playback of the M4A. Regular `npm test` uses synthetic
 data and requires no private recording.
+
+### Compare the clock with independent markers
+
+Mark beats by ear before viewing the predicted timeline. Put the times in
+seconds in `.local-mix/markers.json`. Use increasing times measured from the
+start of the recording. Either list can be omitted. Example format
+
+```json
+{"beats":[1.0,1.345,1.69,2.035],"downbeats":[1.0,2.38]}
+```
+
+Run `npm run score:beats` after generating the rehearsal. It reports median
+and 95th-percentile absolute distance to the nearest estimated beat or
+four-beat bar start in milliseconds. This checks the original analysis
+before manual timing adjustments. It cannot detect missing beats or prove
+the tempo is correct. The marker file stays in the ignored local folder.

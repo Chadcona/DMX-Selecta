@@ -92,4 +92,4 @@ function mixFrame(data,mediaTime,delayMs=0){
     {...target,time:target.time+delay}:null;
   return {time,index,beat,bpm,held,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
-if(typeof module!=='undefined')module.exports=mixFrame;
+if(typeof module!=='undefined')module.exports=Object.assign(mixFrame,{timeAtBeat});
