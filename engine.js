@@ -226,22 +226,37 @@ const Lab = (() => {
     return {found,frames};
   }
   const midpoint=r=>(r.lo+r.hi)>>1;
+  function chasePlan(found,effect,timing='Spatial',bpm=174){
+    const active=found.filter(f=>f.ready);
+    const vertical=effect==='Vertical';
+    const position=f=>vertical?f.y/H:f.x/W;
+    const rhythmic=timing==='Rhythmic';
+    const count=Math.max(1,active.length);
+    active.sort((a,b)=>position(a)-position(b)||a.x-b.x||a.y-b.y);
+    return {
+      duration:rhythmic?count*60000/bpm:4500,
+      // Leave a short dark gap between two consecutive binary fixtures.
+      cutRadius:Math.min(.08,.4/count),
+      cues:active.map((f,i)=>({f,u:position(f),center:rhythmic?(i+.5)/count:position(f)}))
+    };
+  }
   // Pass a persistent Map for live cues. Keep the current slot until a
   // dark interval, then allow travel time before reopening the dimmer.
   function render(found,phase,effect,options={}){
     const {policy='Hold',palette='Cool',states=new Map(),now=0,settleMs=300}=options;
     const dmx=slots();
-    for(const f of found.filter(h=>h.ready)){
-      const u=effect==='Vertical'?f.y/H:f.x/W;
-      const d=Math.abs(u-phase);
-      const level=effect==='All on'?1:Math.exp(-Math.pow(Math.min(d,1-d)/.15,2));
+    const plan=options.plan||chasePlan(found,effect,options.timing,options.bpm);
+    for(const {f,u,center} of plan.cues){
+      const d=Math.abs(center-phase);
+      const offset=Math.min(d,1-d);
+      const level=effect==='All on'?1:Math.exp(-Math.pow(offset/.15,2));
       const target=palette==='Warm'?[255,Math.round(155*u),20]:[Math.round(32+215*u),Math.round(218-140*u),255];
       if(f.selector){
         const fixed=f.ranges.filter(r=>!r.dynamic && Math.max(...r.rgb)>28);
         if(!fixed.length)continue;
         const wanted=midpoint(fixed.reduce((a,b)=>distance(a.rgb,target)<distance(b.rgb,target)?a:b));
         const state=states.get(f.selector)||{slot:wanted,until:0};
-        const cut=!f.master && policy==='Cut' && f.off!==null && level<.35;
+        const cut=!f.master && policy==='Cut' && f.off!==null && effect!=='All on' && offset>=plan.cutRadius;
         const closed=f.master?Math.round(level*255)===0:cut;
         if(closed && state.closed && state.slot!==wanted && now>=state.until){
           state.slot=wanted;
@@ -256,6 +271,6 @@ const Lab = (() => {
     }
     return dmx;
   }
-  return {W,H,slots,createRig,detect,render};
+  return {W,H,slots,createRig,detect,chasePlan,render};
 })();
 if(typeof module!=='undefined') module.exports=Lab;

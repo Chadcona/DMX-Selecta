@@ -12,12 +12,18 @@ Download and extract the project, then open **index.html** in a recent desktop b
 4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stops the simulated effect until Play or a new scan.
 5. Export the detected patch as JSON for inspection. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
 
+## Chase timing
+
+**Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.
+
+In Cut mode the on-window for a fixture without a dimmer is centred on its cue. It spans 80% of one average step, capped at 16% of a full pass. On the default eight-light rig, fixture 07 is on for 276 ms at 174 BPM or 450 ms in Spatial mode. These are engine targets. The browser samples them on screen refresh.
+
 ## Colour wheel playback
 
 Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both stepped selectors stay fixed while lit. Choose **Horizontal** and **Cut on / off** to let both changes take effect in the next dark gaps. The simulator infers steps from responses. It cannot identify the mechanical design from pixels.
 
 - **Steps + D** uses a separate intensity channel for the chase. The selector jumps directly between static range midpoints after two dark samples. Intensity stays at zero for at least 300 ms after the change in normal chase playback. This is a simulation assumption. Manual solo and blackout reset bypass cue timing.
-- **Steps** without intensity defaults to **Hold colour**, a steady accent. A pending colour waits for blackout or a cut. Optional cuts use the detected dark range only. Without a known off value the chase holds instead.
+- **Steps** without intensity defaults to **Cut on / off**. Select **Hold colour** for a steady accent. A pending colour waits for blackout or a cut. Cuts use the detected dark range only. Without a known off value the chase holds instead.
 - Dynamic ranges are excluded from automatic palette choice. RGB emitters can still vary independently.
 
 ## How discovery works

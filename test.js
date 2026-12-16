@@ -68,3 +68,38 @@ for(const mode of ['wheel','advanced','mixed','shared','hidden']) for(let seed=1
   assert.ok(frames<1200);
 }
 console.log('50 rig scans passed');
+
+// Measure actual channel output for the default rig, including the 06 → 07 handoff.
+{
+  const rig=lab.createRig(42,'wheel');
+  const scan=lab.detect((d,t)=>rig.camera(d,6,t));
+  let step; do step=scan.next(); while(!step.done);
+  const {found}=step.value;
+  const [six,seven]=found.slice(5,7);
+  assert.ok(seven.selector && !seven.master);
+  for(const timing of ['Spatial','Rhythmic']){
+    const plan=lab.chasePlan(found,'Horizontal',timing,174);
+    const {duration,cues}=plan;
+    const t6=cues[5].center*duration,t7=cues[6].center*duration;
+    const on=[],states=new Map();
+    for(let ms=0;ms<duration;ms++){
+      const frame=lab.render(found,ms/duration,'Horizontal',{plan,policy:'Cut',states,now:ms});
+      if(frame[seven.selector]!==seven.off)on.push(ms);
+      if(ms===Math.round(t6))assert.equal(Math.max(...six.channels.map(ch=>frame[ch])),255);
+    }
+    assert.ok(on[0]>t6 && on.at(-1)<cues[7].center*duration);
+    assert.ok(Math.abs((on[0]+on.at(-1))/2-t7)<1);
+    assert.ok(Math.abs(on.length-duration*.1)<1);
+    if(timing==='Rhythmic')assert.ok(Math.abs(t7-t6-60000/174)<.001);
+    else assert.equal(t7,4500*seven.x/lab.W);
+    console.log(timing,'06 peak',Math.round(t6),'07 on',on[0],'to',on.at(-1),'ms');
+  }
+  const vertical=lab.chasePlan(found.slice().reverse(),'Vertical','Rhythmic',120);
+  assert.equal(vertical.duration,4000);
+  vertical.cues.forEach(({center,u},i)=>{
+    assert.equal(center,(i+.5)/8);
+    if(i)assert.ok(u>=vertical.cues[i-1].u);
+  });
+  assert.equal(lab.chasePlan([{ready:false},six],'Horizontal','Rhythmic',120).duration,500);
+  assert.notEqual(lab.render(found,0,'All on',{policy:'Cut'})[seven.selector],seven.off);
+}

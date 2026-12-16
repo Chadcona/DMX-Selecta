@@ -9,6 +9,9 @@ let solo=null;
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 function controls(){
   for(const id of ['play','off','save','effect','palette','policy']) $(id).disabled=!frames;
+  const chase=$('effect').value!=='All on';
+  $('timing').disabled=!frames||!chase;
+  $('bpm').disabled=$('timing').disabled||$('timing').value!=='Rhythmic';
   for(const id of ['shuffle','scan','scenario','noise']) $(id).disabled=scanning;
   $('resume').hidden=!solo;
   $('play').textContent=playing?'Pause':'Play';
@@ -152,10 +155,15 @@ function draw(dmx){
 }
 function loop(t){
   if(t-last>32){
-    if(playing)phase=(phase+Math.min(100,t-last)/4500)%1;
+    const effect=$('effect').value,timing=$('timing').value;
+    const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
+    const plan=Lab.chasePlan(found,effect,timing,bpm);
+    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / step':'4.5 s / pass';
+    if($('pace').textContent!==pace)$('pace').textContent=pace;
+    if(playing)phase=(phase+Math.min(100,t-last)/plan.duration)%1;
     last=t;
-    const options={states,now:t,policy:$('policy').value,palette:$('palette').value};
-    const dmx=solo|| (frames?Lab.render(found,phase,$('effect').value,options):Lab.slots().fill(138,1));
+    const options={plan,states,now:t,policy:$('policy').value,palette:$('palette').value};
+    const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
     const pending=[...states.values()].filter(s=>s.pending).length;
     const message=pending?pending+' colour change(s) queued. Wait for a dark interval or use Blackout to reset held colours.':
@@ -170,6 +178,8 @@ $('stage').onclick=e=>{
   const i=found.findIndex(f=>Math.hypot((e.clientX-r.left)*1280/r.width-f.x*8,(e.clientY-r.top)*660/r.height-f.y*7)<48);
   if(i>=0)select(i);
 };
+$('effect').onchange=$('timing').onchange=controls;
+$('bpm').onchange=()=>{$('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
 $('scan').onclick=scan;
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
