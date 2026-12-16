@@ -275,9 +275,18 @@ function testMixPlayer(show){
   assert.match(mixError.text,/Audio unavailable/);
   assert.equal(count.text,'Blackout');
   assert.match(mixAhead.text,/Peak.*16 beats/);
+  for(let i=0;i<30;i++)elements.lightsLater.click();
+  assert(elements.lightsLater.disabled);
+  assert.equal(elements.syncOffset.text,'250 ms late');
+  assert.equal(audio.currentTime,0);
   jumpMix.click();step();
   assert.equal(count.text,'Blackout');
   assert(audio.paused && jumpMix.disabled);
+  assert(Math.abs(audio.currentTime-(16/3+.25+.01))<1e-8);
+  assert.equal(seekMix.value,audio.currentTime);
+  elements.resetOffset.click();step();
+  assert.equal(elements.syncOffset.text,'Original');
+  assert.equal(count.text,'Blackout');
   assert.equal(effect.value,show.presets[2].effect);
   play.click();step();
   assert.equal(mixError.hidden,true);

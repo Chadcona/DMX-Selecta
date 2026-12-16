@@ -54,3 +54,16 @@ for(const t of [8,0,7,1]){
 const tail={cues:[{beat:0,bpm:180}],levels:changing.levels.slice(0,75)};
 assert.equal(frame(tail,0).next.time,16/3);
 console.log('Next distinct scene, variable tempo jumps and final section passed');
+
+for(const delay of [-250,0,250]){
+  const target=frame(changing,7,delay).next;
+  assert(Math.abs(target.time-change-delay/1000)<1e-9);
+  assert.equal(frame(changing,target.time-.01,delay).scene,'Rise');
+  assert.equal(frame(changing,target.time+.01,delay).scene,'Peak');
+  assert.equal(frame(changing,0,250).time,0);
+  assert.equal(frame(changing,20,-250).time,20);
+}
+const clipped={...tail,levels:tail.levels.slice(0,55)};
+assert.equal(frame(clipped,0,250).next,null);
+assert.equal(frame(clipped,0).next.scene,'Roll');
+console.log('Light timing advances, delays, scene jumps and boundaries passed');

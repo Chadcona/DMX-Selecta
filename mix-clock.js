@@ -49,12 +49,18 @@ function sectionsFor(data){
   return looks;
 }
 
-function mixFrame(data,time){
-  time=Math.max(0,Math.min(time,data.levels.length/10));
+// Positive delay holds lights behind the audio. Keep lighting time for
+// spatial movement and report jump targets back in media time.
+function mixFrame(data,mediaTime,delayMs=0){
+  const duration=data.levels.length/10;
+  const delay=delayMs/1000;
+  const time=Math.max(0,Math.min(mediaTime-delay,duration));
   const {beat,bpm}=mixPosition(data,time);
   const looks=sectionsFor(data);
   const index=Math.min(looks.length-1,Math.max(0,Math.floor(beat/16)));
-  const {scene,slot,next}=looks[index];
+  const {scene,slot,next:target}=looks[index];
+  const next=target && target.time+delay<duration?
+    {...target,time:target.time+delay}:null;
   const [power,bass]=data.levels[Math.min(data.levels.length-1,Math.floor(time*10))];
   return {time,index,beat,bpm,scene,slot,next,gain:Math.sqrt((power+bass)/200)};
 }

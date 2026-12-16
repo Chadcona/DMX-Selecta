@@ -11,7 +11,11 @@
     <div class="row"><small id="mixAhead"></small><button id="jumpMix" disabled>Next scene</button></div>
     <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
     <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
-    <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>`;
+    <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>
+    <details><summary>Light timing · <span id="syncOffset"></span></summary>
+      <div class="row"><button id="lightsEarlier">10 ms earlier</button>
+      <button id="lightsLater">10 ms later</button><button id="resetOffset">Reset timing</button></div>
+    </details>`;
   $('monitor').prepend(panel);
   document.title=$('mixTitle').textContent=mixData.title;
   $('seekMix').max=mixData.levels.length/10;
@@ -40,13 +44,25 @@
     audio.muted=!audio.muted;
     $('muteMix').textContent=audio.muted?'Unmute audio':'Mute audio';
   };
+  let delayMs=0;
+  function setDelay(ms){
+    delayMs=Math.min(250,Math.max(-250,ms));
+    $('syncOffset').textContent=delayMs===0?'Original':Math.abs(delayMs)+' ms '+(delayMs<0?'early':'late');
+    $('lightsEarlier').disabled=delayMs===-250;
+    $('lightsLater').disabled=delayMs===250;
+    $('resetOffset').disabled=delayMs===0;
+  }
+  setDelay(0);
+  $('lightsEarlier').onclick=()=>setDelay(delayMs-10);
+  $('lightsLater').onclick=()=>setDelay(delayMs+10);
+  $('resetOffset').onclick=()=>setDelay(0);
   function seek(time){
     audio.currentTime=time;
     states.clear();cancelLaunch();
   }
   $('seekMix').oninput=()=>seek(+$('seekMix').value);
   $('jumpMix').onclick=()=>{
-    const {next}=mixFrame(mixData,audio.currentTime);
+    const {next}=mixFrame(mixData,audio.currentTime,delayMs);
     // Land just inside the scene despite media timestamp rounding.
     if(next)seek(next.time+.01);
   };
@@ -68,7 +84,7 @@
   };
   const clock=t=>[Math.floor(t/3600),num(Math.floor(t/60)%60),num(Math.floor(t)%60)].join(':');
   mixDriver=()=>{
-    const frame=mixFrame(mixData,audio.currentTime);
+    const frame=mixFrame(mixData,audio.currentTime,delayMs);
     if(!live)switchMode(true);
     $('bpm').value=frame.bpm;
     if(previous!==frame.index){
@@ -88,8 +104,8 @@
       (remaining===1?' beat':' beats'):'Final scene';
     if($('mixAhead').textContent!==ahead)$('mixAhead').textContent=ahead;
     $('jumpMix').disabled=!next;
-    $('seekMix').value=frame.time;
-    $('mixTime').textContent=clock(frame.time)+' / '+clock(mixData.levels.length/10);
+    $('seekMix').value=audio.currentTime;
+    $('mixTime').textContent=clock(audio.currentTime)+' / '+clock(mixData.levels.length/10);
     return frame;
   };
   audio.src='.local-mix/preview.m4a';
