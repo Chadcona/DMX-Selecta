@@ -125,3 +125,21 @@ for(let i=expected.length-1;i>=0;i--){
 assert.equal(frame(steady,16/3+.1).next.beat,64);
 assert.equal(frame(steady,32.1).next.beat,144);
 console.log('Peak and break release margins survive backward seeks');
+
+// A louder incoming rhythm can dominate the overlapping analysis window
+// eight seconds before the transition. Test both directions and a silent lead.
+for(const [outgoing,incoming] of [[165,180],[180,165],[172.5,180],[175,170],[0,180]]){
+  const pcm=new Int16Array(11025*64);
+  for(const [start,tempo] of [[0,outgoing],[32,incoming]]){
+    if(!tempo)continue;
+    for(let i=start*11025;i<(start+32)*11025;i+=11025*60/tempo)pcm[Math.round(i)]=31000;
+  }
+  const transition=analyse(pcm);
+  const before=frame(transition,31.9),after=frame(transition,32);
+  assert(Math.abs(before.bpm-(outgoing||174))<=.5);
+  assert.equal(before.held,!outgoing);
+  assert.equal(after.bpm,incoming);
+  assert(!after.held);
+  assert(after.beat>before.beat&&after.beat-before.beat<.32);
+}
+console.log('Abrupt tempo changes and silent lead-ins avoid early switches');

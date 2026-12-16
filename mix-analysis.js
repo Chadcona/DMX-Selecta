@@ -69,10 +69,21 @@ function analyse(pcm){
   }
   const cues=[];
   for(let i=0;i<levels.length;i+=80){
-    const {bpm,strength,offset}=grid(flux,i*10,Math.min(i*10+1600,flux.length));
+    const last=cues.at(-1);
+    const start=i*10,end=Math.min(start+1600,flux.length);
+    const silent=flux[start]===0&&flux.slice(start,start+800).every(v=>v===0);
+    let estimate=grid(flux,start,silent?start:end);
+    // The next track can dominate a 16-second window before its first
+    // beat. Keep the current section's own grid if it still clearly
+    // supports the previous tempo. Never infer a change from silence.
+    if(!silent&&last&&end-start>800&&Math.abs(estimate.bpm-last.bpm)>=2){
+      const local=grid(flux,start,start+800);
+      if(Math.abs(local.bpm-last.bpm)<=1&&local.strength>=.12&&
+         local.strength>=estimate.strength*1.3)estimate=local;
+    }
+    const {bpm,strength,offset}=estimate;
     const part=levels.slice(i,i+80);
     const energy=Math.round(part.reduce((s,[e,b])=>s+.55*e+.45*b,0)/part.length);
-    const last=cues.at(-1);
     const tempo=strength<.08?last?.bpm||174:bpm;
     const expected=last?last.beat+8*last.bpm/60:0;
     const beat=strength<.08?expected:Math.round(expected+offset)-offset;

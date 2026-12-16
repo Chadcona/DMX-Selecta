@@ -196,6 +196,9 @@ The offline analyser estimates 165–185 BPM from repeated attacks and blends
 beat positions across eight-second sections. **Tempo held** means the rhythm
 was too weak or concentrated in too short a burst to update the estimate.
 The clock continues at the previous estimate, starting at 174 BPM if needed.
+When a 16-second analysis window suggests an abrupt change, the analyser
+checks whether the first eight seconds still strongly support the current
+tempo. This reduces early changes around track transitions.
 Automatic looks follow groups
 of 16 estimated beats (four bars in 4/4), counting from the first estimated
 beat near the start. The actual downbeat can differ and quiet passages may drift.
