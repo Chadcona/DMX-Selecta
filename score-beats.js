@@ -21,11 +21,23 @@ function score(data,marks,spacing=1){
   return {count:n,medianMs:Math.round(median),p95Ms:Math.round(errors[Math.ceil(n*.95)-1])};
 }
 
-if(require.main===module){
-  const marks=JSON.parse(fs.readFileSync('.local-mix/markers.json','utf8'));
+function run(){
+  const file='.local-mix/markers.json';
+  if(!fs.existsSync(file))throw Error('Create .local-mix/markers.json using the example in README.md');
+  let marks;
+  try{marks=JSON.parse(fs.readFileSync(file,'utf8'))}
+  catch{throw Error('Check that markers.json is readable and contains valid JSON')}
+  if(!marks||(!marks.beats&&!marks.downbeats))throw Error('Supply beats or downbeats');
   const data=require('./check-mix').readMix();
-  if(!marks.beats&&!marks.downbeats)throw Error('Supply beats or downbeats');
-  if(marks.beats)console.log('Beat alignment',score(data,marks.beats));
-  if(marks.downbeats)console.log('Downbeat alignment',score(data,marks.downbeats,4));
+  const beats=marks.beats&&score(data,marks.beats);
+  const bars=marks.downbeats&&score(data,marks.downbeats,4);
+  if(beats)console.log('Beat alignment',beats);
+  if(bars)console.log('Downbeat alignment',bars);
+}
+if(require.main===module){
+  try{run()}catch(error){
+    console.error(error.message);
+    process.exitCode=1;
+  }
 }
 module.exports=score;
