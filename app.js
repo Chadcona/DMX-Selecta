@@ -581,6 +581,32 @@ function showBeat(plan,enabled){
   const active=Math.floor(phase*count);
   for(let i=0;i<count;i++)strip.children[i].classList.toggle('current',i===active);
 }
+function wheelStatus(now){
+  if(!frames||!states.size)return '';
+  if(solo)return 'Solo preview · automatic colour changes paused.';
+  const queued=[],settling=[];
+  let canMute=true,canDim=true;
+  for(let i=0;i<found.length;i++){
+    const f=found[i];
+    if(!f.selector||!f.ready)continue;
+    const state=states.get(f.selector);
+    if(!state)continue;
+    if(f.master&&state.until>now)settling.push(num(i+1));
+    if(!state.pending)continue;
+    queued.push(num(i+1));
+    if(f.master)canMute=false;
+    else if(!Number.isInteger(f.off))canDim=canMute=false;
+  }
+  const messages=[];
+  if(queued.length){
+    messages.push('Colour queued · '+queued.join(', ')+'.');
+    if(!canDim)messages.push('Use Blackout to reset held colours.');
+    else if(canMute)messages.push('Wait for a dark gap or use Mute steps.');
+    else messages.push('Wait for a dark gap or lower master to 0%.');
+  }
+  if(settling.length)messages.push('Dimmer closed for colour change · '+settling.join(', ')+'.');
+  return messages.join(' ')||'Stepped colours stay fixed while lit. Separate dimmers follow the chase.';
+}
 function loop(t){
   if(t-last>32){
     const mix=mixDriver && frames ? mixDriver() : null;
@@ -614,9 +640,7 @@ function loop(t){
     const options={plan,advance,states,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
-    const pending=[...states.values()].filter(s=>s.pending).length;
-    const message=pending?pending+' colour change(s) queued. Wait for a dark interval or use Blackout to reset held colours.':
-      'Stepped colours stay fixed while lit. Separate dimmers follow the chase.';
+    const message=wheelStatus(t);
     if($('cue').textContent!==message)$('cue').textContent=message;
     if(delayed && monitor){
       history.push({time:t,frame:dmx.slice()});

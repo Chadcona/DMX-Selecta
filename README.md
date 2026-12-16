@@ -106,6 +106,11 @@ fixed emitter model. Real fixtures would need measured colour data. Stepped sele
 
 ## Colour wheel playback
 
+The stage lists fixture IDs waiting for a dark interval and separately
+identifies dimmers held closed during simulated wheel travel. The IDs match
+the stage and patch table. The suggested control depends on which fixtures
+are waiting.
+
 Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both stepped selectors stay fixed while lit. Choose **Horizontal** and **Cut on / off** to let both changes take effect in the next dark gaps. The simulator infers steps from responses. It cannot identify the mechanical design from pixels.
 
 - **Steps + D** uses a separate intensity channel for the chase. The selector jumps directly between static range midpoints after two dark samples. Intensity stays at zero for at least 300 ms after the change in normal chase playback. This is a simulation assumption. Manual solo and blackout reset bypass cue timing.
