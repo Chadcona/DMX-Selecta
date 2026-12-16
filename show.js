@@ -2,6 +2,7 @@
 // Import only settings. Recreate the simulated hardware and re-scan its pixels.
 // The untrusted patch table never controls playback or supplies HTML.
 const Show=(()=>{
+  const paletteNames=Object.keys((typeof module!=='undefined'?require('./engine.js'):Lab).palettes);
   const effects=['Horizontal','Vertical','Centre out','Outside in','Diagonal right','Diagonal left','Ripple','All on'];
   const defaults={effect:'Horizontal',timing:'Rhythmic',policy:'Cut',palette:'Cool',bpm:174};
   function choice(value,allowed){
@@ -16,7 +17,7 @@ const Show=(()=>{
     if(!c)throw new Error('Missing playback settings');
     return {effect:choice(c.effect,effects),
       timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
-      palette:choice(c.palette,['Cool','Warm'])};
+      palette:choice(c.palette,paletteNames)};
   }
   function bank(slots){
     if(!Array.isArray(slots)||slots.length!==8)throw new Error('Expected eight preset slots');

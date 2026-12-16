@@ -12,6 +12,7 @@ class Element {
   set textContent(v){this.text=v;this.children=[]}
   set innerHTML(v){this.children=[]}
   append(child){this.children.push(child)}
+  prepend(child){this.children.unshift(child)}
   getContext(){return {}}
   setAttribute(name,value){this[name]=value}
   removeAttribute(name){delete this[name]}
@@ -42,6 +43,10 @@ const key=(key,target=elements.stage)=>events.keydown({key,target});
 async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
   assert.equal(presets.children.length,8);
+  const paletteNames=Object.keys(Lab.palettes);
+  assert.deepEqual(elements.quickPalette.children.map(b=>b.text),paletteNames);
+  const paletteOptions=html.match(/id="palette"[^>]*>(.*?)<\/select>/s)[1];
+  assert.deepEqual([...paletteOptions.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]),paletteNames);
   assert.deepEqual(elements.quickEffects.children.map(button=>button.text),Show.effects);
   const choices=html.match(/id="effect"[^>]*>(.*?)<\/select>/s)[1];
   assert.deepEqual([...choices.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]),Show.effects);

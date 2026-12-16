@@ -6,14 +6,23 @@ const num=i=>String(i).padStart(2,'0');
 const css=c=>'rgb('+c.join(',')+')';
 const states=new Map(),taps=[];
 let solo=null,live=false,loading=false;
+function paletteBar(name){
+  const bar=document.createElement('span');
+  bar.className='paletteBar';
+  const stops=Lab.palettes[name].map(css);
+  const fill=name==='Red / Blue'?stops[0]+' 50%, '+stops[1]+' 50%':stops.join(', ');
+  bar.style.background='linear-gradient(90deg, '+fill+')';
+  return bar;
+}
 const shortcuts=[];
 for(const [group,setting,values] of [
   ['quickEffects','effect',Show.effects],
-  ['quickPalette','palette',['Cool','Warm']]
+  ['quickPalette','palette',Object.keys(Lab.palettes)]
 ]){
   for(const value of values){
     const button=document.createElement('button');
     button.textContent=value;
+    if(setting==='palette')button.prepend(paletteBar(value));
     button.onclick=()=>{
       if(!live)return;
       $(setting).value=value;
@@ -119,6 +128,7 @@ function paintPresets(){
     button.setAttribute('aria-pressed',String(i===currentSlot && !!slot &&
       Object.keys(slot).every(k=>slot[k]===current[k])));
     button.textContent=(i+1)+' · '+(slot?slot.effect:'Empty');
+    if(slot)button.prepend(paletteBar(slot.palette));
     const detail=document.createElement('span');
     detail.textContent=slot?[slot.palette,slot.timing,slot.policy].join(' / '):storing?'Store here':'—';
     button.append(detail);

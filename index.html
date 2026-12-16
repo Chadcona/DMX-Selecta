@@ -67,7 +67,10 @@ header{position:sticky;top:0;background:#0a0d12f7;z-index:5;flex-wrap:wrap;min-h
 #quickEffects button{padding:8px 4px}
 @media(max-width:520px){#quickEffects{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #quickEffects button,#quickPalette button{flex:1;white-space:nowrap}
-#quickPalette{min-width:48%}
+#quickPalette{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#quickPalette button{padding:5px 8px}
+.paletteBar{display:block;height:5px;border-radius:2px;margin-bottom:4px}
+#presets button .paletteBar{margin-top:0}
 #cue{font-size:13px}
 button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 @media(max-width:900px){
@@ -142,7 +145,7 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <label for="policy">No dimmer</label>
 <select id="policy"><option value="Hold">Hold colour</option><option value="Cut" selected>Cut on / off</option></select>
 <label for="palette">Palette</label>
-<select id="palette"><option>Cool</option><option>Warm</option></select>
+<select id="palette"><option>Cool</option><option>Warm</option><option>Neon</option><option>Sunset</option><option>Forest</option><option>Red / Blue</option></select>
 </nav>
 <nav class="liveOnly"><div id="quickPalette" class="row" role="group" aria-label="Palette"></div>
 <span class="mono" id="wheelPolicy"></span></nav>

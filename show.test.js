@@ -117,3 +117,19 @@ for(const effect of ['Diagonal right','Diagonal left','Ripple']){
   }
 }
 console.log('450 diagonal and ripple layout/timing combinations passed');
+
+for(const [palette,stops] of Object.entries(Lab.palettes)){
+  const playback={...show.playback,palette};
+  const restored=read({...show,playback,presets:Array(8).fill(playback)});
+  assert.equal(restored.playback.palette,palette);
+  assert.ok(restored.presets.every(p=>p.palette===palette));
+  assert.deepEqual(Lab.targetRGB(palette,0),stops[0]);
+  assert.deepEqual(Lab.targetRGB(palette,1),stops.at(-1));
+  for(let n=0;n<=100;n++){
+    const rgb=Lab.targetRGB(palette,n/100);
+    assert.ok(rgb.every(c=>Number.isInteger(c)&&c>=0&&c<=255));
+    if(palette==='Red / Blue')assert.deepEqual(rgb,n<50?[255,0,0]:[0,0,255]);
+  }
+}
+assert.throws(()=>read({...show,playback:{...show.playback,palette:'constructor'}}));
+console.log('Palette endpoints, split colours and saved presets passed');

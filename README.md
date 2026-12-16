@@ -66,6 +66,10 @@ On the original demo rigs, **Rhythmic** gives each independently controlled fixt
 
 In Cut mode the on-window for a fixture without a dimmer is centred on its cue. It spans 80% of one average step, capped at 16% of a full pass. On the default eight-light rig, fixture 07 is on for 276 ms at 174 BPM or 450 ms in Spatial mode. These are engine targets. The browser samples them on screen refresh.
 
+## Colour palettes
+
+Choose **Cool**, **Warm**, **Neon**, **Sunset**, **Forest** or **Red / Blue** in Setup or on the Live desk. Each pad shows a swatch of the saved palette. Colours follow the effect’s spatial order, so mirrored groups share a colour target. Red / Blue uses a hard split to avoid purple between the two colours. A centre position of exactly 50% takes blue. The other palettes interpolate between RGB targets across the rig. Swatches represent requested colours. Stepped selectors use the closest measured static colour and may wait for a dark interval.
+
 ## Colour wheel playback
 
 Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both stepped selectors stay fixed while lit. Choose **Horizontal** and **Cut on / off** to let both changes take effect in the next dark gaps. The simulator infers steps from responses. It cannot identify the mechanical design from pixels.

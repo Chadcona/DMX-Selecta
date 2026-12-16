@@ -323,6 +323,24 @@ const Lab = (() => {
     const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
     return Math.min(200,Math.max(60,Math.round(60000/interval)));
   }
+  // Stops are spatial RGB targets. The wheel solver still chooses only
+  // measured fixed slots and queues changes while a fixture is lit.
+  const palettes={
+    Cool:[[32,218,255],[247,78,255]],
+    Warm:[[255,0,20],[255,155,20]],
+    Neon:[[0,248,255],[85,0,255],[255,0,136]],
+    Sunset:[[255,144,0],[255,34,68],[162,0,255]],
+    Forest:[[162,255,0],[0,255,92],[0,208,255]],
+    'Red / Blue':[[255,0,0],[0,0,255]]
+  };
+  function targetRGB(name,u){
+    const stops=Object.hasOwn(palettes,name)?palettes[name]:palettes.Cool;
+    const x=Math.max(0,Math.min(1,u))*(stops.length-1);
+    // Keep a clean two-colour split, including for rigs with an odd centre.
+    if(name==='Red / Blue')return stops[x<.5?0:1].slice();
+    const i=Math.min(stops.length-2,Math.floor(x));
+    return stops[i].map((v,k)=>Math.round(v+(stops[i+1][k]-v)*(x-i)));
+  }
   // Pass a persistent Map for live cues. Keep the current slot until a
   // dark interval, then allow travel time before reopening the dimmer.
   function render(found,phase,effect,options={}){
@@ -334,7 +352,7 @@ const Lab = (() => {
       const d=Math.abs(center-(phase+advance/plan.duration)%1);
       const offset=Math.min(d,1-d);
       const level=effect==='All on'?1:Math.exp(-Math.pow(offset/.15,2));
-      const target=palette==='Warm'?[255,Math.round(155*u),20]:[Math.round(32+215*u),Math.round(218-140*u),255];
+      const target=targetRGB(palette,u);
       if(f.selector){
         const fixed=f.ranges.filter(r=>!r.dynamic && Math.max(...r.rgb)>28);
         if(!fixed.length)continue;
@@ -399,6 +417,6 @@ const Lab = (() => {
     });
     return {phase,levels};
   }
-  return {W,H,slots,createRig,detect,chasePlan,tapTempo,render,applyMaster,cameraSample,measureCycle};
+  return {W,H,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTempo,render,applyMaster,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;
