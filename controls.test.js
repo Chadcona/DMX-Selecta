@@ -243,7 +243,7 @@ async function run(){
     }
   });
   setupMode.click();
-  testMixPlayer(JSON.parse(example));
+  await testMixPlayer(JSON.parse(example));
   console.log('Bundled DnB show scanned all 25 lights and recalled eight looks in blackout');
   console.log('Rehearsal cues, operator takeover, master and blackout passed');
   console.log('Virtual MIDI pads, pickup and blackout passed');
@@ -252,7 +252,7 @@ async function run(){
   console.log('Setup and live switching, quick cues and blackout preservation passed');
   console.log('Preset recall, input focus, blackout and show file round-trip passed');
 }
-function testMixPlayer(show){
+async function testMixPlayer(show){
   // Exercise the real player against a silent media clock. No local mix files
   // or browser permissions are required for the integration test.
   const player=fs.readFileSync(__dirname+'/mix-player.js','utf8');
@@ -312,6 +312,32 @@ function testMixPlayer(show){
   play.click();audio.onended();step();
   assert(audio.paused);
   assert.equal(count.text,'Blackout');
+  const {mixFile,mixRestore,mixLoad,mixRigStatus}=elements;
+  const savedTime=audio.currentTime;
+  const custom={...show,array:{...show.array,rows:2,cols:3},
+    levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
+  custom.presets[2]=show.presets[5];
+  mixFile.files=[new Blob([JSON.stringify(custom)])];
+  await mixFile.onchange();step();
+  assert.match(elements.result.text,/6 \/ 6 exact maps/);
+  assert.equal(elements.masterValue.text,'43%');
+  assert.equal(effect.value,show.presets[5].effect);
+  assert.equal(audio.currentTime,savedTime);
+  assert.equal(count.text,'Blackout');
+  assert(audio.paused);
+  seekMix.value=0;seekMix.oninput();step();
+  assert.equal(effect.value,show.presets[3].effect);
+  mixFile.files=[new Blob(['{}'])];
+  await mixFile.onchange();step();
+  assert.match(mixRigStatus.text,/Load failed/);
+  assert.equal(elements.masterValue.text,'43%');
+  play.click();step();
+  assert(mixLoad.disabled && mixRestore.disabled);
+  elements.off.click();step();mixRestore.click();step();
+  assert.match(elements.result.text,/25 \/ 25 exact maps/);
+  assert.equal(count.text,'Blackout');
+  assert.equal(elements.masterValue.text,'75%');
+  console.log('Saved mix rig, sparse preset bank, failed import and demo restore passed');
   console.log('Silent mix transport, seek, manual takeover, errors and end blackout passed');
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

@@ -137,6 +137,14 @@ available after the first scene change. Both buttons preserve pause,
 blackout and manual control. With Auto looks off the countdown is a
 suggestion for busking.
 
+To try a custom rig, build and scan it in Setup, then use **Save JSON**.
+In the mix page, press **Blackout**, expand **Rehearsal rig** and choose
+**Load show JSON**. The simulator rescans the rig and stays in blackout at
+the same mix position. Press **Play** when ready. Auto looks use the saved
+pads 1–4 for Roll, Rise, Peak and Break respectively. Empty pads borrow
+the corresponding demo looks. The mix supplies the tempo. **Restore demo
+rig** brings back the original array and bank. Reloading also resets the rig.
+
 Open **Light timing** to move all simulated light changes earlier or later
 in 10 ms steps, up to 250 ms each way. If the lights lag behind the audio,
 choose **10 ms earlier**. Playback stays in place. Scene jumps account for

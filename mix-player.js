@@ -14,6 +14,12 @@
     <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
     <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
     <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>
+    <details><summary>Rehearsal rig</summary>
+      <div class="row"><button id="mixLoad" disabled>Load show JSON</button>
+      <input hidden id="mixFile" type="file" accept=".json,application/json">
+      <button id="mixRestore" disabled>Restore demo rig</button></div>
+      <small id="mixRigStatus" role="status">Wait for the rig scan.</small>
+    </details>
     <details><summary>Light timing · <span id="syncOffset"></span></summary>
       <div class="row"><button id="lightsEarlier">10 ms earlier</button>
       <button id="lightsLater">10 ms later</button><button id="resetOffset">Reset timing</button></div>
@@ -22,6 +28,43 @@
   document.title=$('mixTitle').textContent=mixData.title;
   $('seekMix').max=mixData.levels.length/10;
   for(const id of ['rehearsalPanel','modes','tap','first'])$(id).style.setProperty('display','none','important');
+  const demoShow=Show.parse(JSON.stringify(mixData.show));
+  let importing=false,rigMessage='Demo rig';
+  function rigControls(){
+    const blocked=importing||scanning||!dark;
+    $('mixLoad').disabled=$('mixRestore').disabled=blocked;
+    const message=importing?'Reading show…':scanning?'Scanning rig…':!dark?
+      'Press Blackout to change rigs.':rigMessage+' · Empty pads use demo looks. Press Play to start.';
+    if($('mixRigStatus').textContent!==message)$('mixRigStatus').textContent=message;
+  }
+  function replaceRig(show,label){
+    rigMessage=label;
+    follow(true);
+    // Keep the imported settings isolated from the bundled rehearsal.
+    const bank=demoShow.presets.map((fallback,i)=>show.presets?.[i]??fallback);
+    loadShow({...show,presets:bank});
+    rigControls();
+  }
+  $('mixRestore').onclick=()=>{if(dark&&!scanning&&!importing)replaceRig(demoShow,'Demo rig')};
+  $('mixLoad').onclick=()=>$('mixFile').click();
+  $('mixFile').onchange=async()=>{
+    const file=$('mixFile').files[0];
+    $('mixFile').value='';
+    if(!file||!dark||scanning||importing)return;
+    importing=true;
+    rigControls();
+    try{
+      if(file.size>1_000_000)throw Error('File too large');
+      const show=Show.parse(await file.text());
+      if(dark&&!scanning)replaceRig(show,'Saved rig loaded');
+      else rigMessage='Import cancelled. Rig unchanged';
+    }catch{
+      rigMessage='Load failed. Choose a Selecta simulation JSON up to 1 MB. Rig unchanged';
+    }finally{
+      importing=false;
+      rigControls();
+    }
+  };
   let automatic=true,previous=-1;
   function follow(enabled){
     automatic=enabled;
@@ -90,6 +133,7 @@
   };
   const clock=t=>[Math.floor(t/3600),num(Math.floor(t/60)%60),num(Math.floor(t)%60)].join(':');
   mixDriver=()=>{
+    rigControls();
     const frame=mixFrame(mixData,audio.currentTime,delayMs);
     if(!live)switchMode(true);
     $('bpm').value=frame.bpm;
@@ -117,5 +161,5 @@
     return frame;
   };
   audio.src='.local-mix/preview.m4a';
-  loadShow(Show.parse(JSON.stringify(mixData.show)));
+  loadShow(demoShow);
 })();
