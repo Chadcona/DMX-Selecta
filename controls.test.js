@@ -35,7 +35,7 @@ const document={
   getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
   querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(name,fn)=>events[name]=fn
 };
-vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8'),{
+const driver=vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;({tickBeat,phase:()=>phase})',{
   Lab,Show,document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
@@ -136,6 +136,37 @@ async function run(){
   assert.equal(count.text,'Blackout');
   assert.equal(play.text,'Play');
   play.click();assert.equal(play.text,'Pause');
+  // Use a manual clock to hit exact 4/4 boundaries without waiting on the browser.
+  const {launch,first}=elements;
+  effect.value='Vertical';elements.timing.value='Rhythmic';bpm.value=120;
+  store.click();presets.children[1].click();
+  effect.value='Horizontal';
+  liveMode.click();first.click();
+  launch.value='Next bar';key('8');
+  assert.equal(presets.children[7]['data-queued'],'true');
+  key('2');
+  assert.equal(presets.children[7]['data-queued'],'false');
+  assert.equal(presets.children[1]['data-queued'],'true');
+  assert.equal(driver.tickBeat(1999,120),false);
+  assert.equal(effect.value,'Horizontal');
+  assert.equal(driver.tickBeat(2,120),true);
+  assert.equal(effect.value,'Vertical');
+  assert.ok(Math.abs(driver.phase()-.502/8)<1e-8);
+  launch.value='Next beat';key('8');key('8');
+  assert.equal(driver.tickBeat(500,120),false);
+  key('8');key('Escape');
+  assert.equal(driver.tickBeat(500,120),false);
+  key('8');assert.equal(driver.tickBeat(499,120),true);
+  assert.equal(effect.value,'Centre out');
+  key('2');elements.off.click();
+  assert.equal(presets.children[1]['data-queued'],'false');
+  assert.equal(driver.tickBeat(500,120),false);
+  key('2');assert.equal(effect.value,'Vertical');
+  assert.equal(count.text,'Blackout');
+  play.click();key('8');setupMode.click();
+  assert.equal(driver.tickBeat(500,120),false);
+  assert.equal(effect.value,'Vertical');
+  console.log('Beat and bar launch, replacement and cancellation passed');
   console.log('Blackout survives solo attempts, shuffle and asynchronous scanning');
   console.log('Setup and live switching, quick cues and blackout preservation passed');
   console.log('Preset recall, input focus, blackout and show file round-trip passed');

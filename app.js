@@ -25,6 +25,7 @@ for(const [group,setting,values] of [
     if(setting==='palette')button.prepend(paletteBar(value));
     button.onclick=()=>{
       if(!live)return;
+      cancelLaunch();
       $(setting).value=value;
       controls();
     };
@@ -34,6 +35,7 @@ for(const [group,setting,values] of [
 }
 function switchMode(next){
   if(live===next || (next && $('liveMode').disabled))return;
+  cancelLaunch();
   live=next;
   storing=false;
   $('desk').setAttribute('data-mode',live?'live':'setup');
@@ -113,6 +115,32 @@ $('adjust').onclick=()=>{
   clearTiming();
 };
 let presets=Array(8).fill(null),storing=false,currentSlot=-1;
+// The manual 4/4 clock runs independently of asymmetric chase lengths.
+// Beat zero coincides with the first group peak on a fresh rhythmic scan.
+let beat=-.5,queued=null;
+function cancelLaunch(){
+  if(!queued)return;
+  queued=null;
+  $('presetStatus').textContent='Queued look cancelled.';
+  paintPresets();
+}
+function launchEnabled(){
+  return live && playing && !dark && !solo && $('timing').value==='Rhythmic' && $('effect').value!=='All on';
+}
+function tickBeat(delta,bpm){
+  if(playing)beat+=delta*bpm/60000;
+  const label=launchEnabled()?(beat<0?'Count-in':'Beat '+(Math.floor(beat)%4+1)+' / 4'):'Immediate';
+  if($('barBeat').textContent!==label)$('barBeat').textContent=label;
+  if(!queued||beat<queued.at)return false;
+  const {i,at}=queued;
+  queued=null;
+  presetAction(i,true);
+  const plan=Lab.chasePlan(found,$('effect').value,$('timing').value,bpm,custom());
+  phase=$('timing').value==='Rhythmic'?(.5+beat-at)/plan.count:0;
+  clearTiming();
+  return true;
+}
+$('launch').onchange=cancelLaunch;
 function currentLook(){
   return Show.look({effect:$('effect').value,timing:$('timing').value,
     policy:$('policy').value,palette:$('palette').value});
@@ -124,6 +152,7 @@ function paintPresets(){
   const current=currentLook();
   for(const [i,button] of [...$('presets').children].entries()){
     const slot=presets[i];
+    button.setAttribute('data-queued',String(queued?.i===i));
     button.disabled=!frames || (!storing && (!slot || !!solo));
     button.setAttribute('aria-pressed',String(i===currentSlot && !!slot &&
       Object.keys(slot).every(k=>slot[k]===current[k])));
@@ -134,7 +163,7 @@ function paintPresets(){
     button.append(detail);
   }
 }
-function presetAction(i){
+function presetAction(i,scheduled=false){
   if(!frames)return;
   if(storing){
     presets[i]=currentLook();
@@ -143,6 +172,14 @@ function presetAction(i){
   }else{
     const slot=presets[i];
     if(!slot||solo)return;
+    if(!scheduled && launchEnabled() && $('launch').value!=='Now'){
+      if(queued?.i===i){cancelLaunch();return}
+      const interval=$('launch').value==='Next bar'?4:1;
+      queued={i,at:(Math.floor(beat/interval)+1)*interval};
+      $('presetStatus').textContent='Look '+(i+1)+' queued for '+$('launch').value.toLowerCase()+'. Press again to cancel.';
+      paintPresets();
+      return;
+    }
     for(const [key,value] of Object.entries(slot))$(key).value=value;
     currentSlot=i;
     $('presetStatus').textContent='Recalled look '+(i+1)+(dark?' in blackout. Press Play to start.':'. Tempo unchanged.');
@@ -164,6 +201,7 @@ document.addEventListener('keydown',event=>{
      event.target.isContentEditable||(event.target!==$('master')&&['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName)))return;
   if(event.key==='b'||event.key==='B'){$('off').click();return}
   if(!frames)return;
+  if(event.key==='Escape' && queued){cancelLaunch();return}
   if(event.key==='Escape' && storing){$('store').click();return}
   if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
 });
@@ -185,6 +223,8 @@ function updateLevels(){
 $('master').oninput=updateLevels;
 $('muteSteps').onclick=()=>{muteSteps=!muteSteps;updateLevels()};
 function controls(){
+  if(!launchEnabled())cancelLaunch();
+  $('launch').disabled=!launchEnabled();
   updateLevels();
   paintPresets();
   const blocked=loading?'Loading show…':scanning?'Scanning rig…':!frames?'Scan or load a rig to enable Live.':
@@ -228,6 +268,7 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  beat=-.5;queued=null;
   storing=false;currentSlot=-1;
   $('presetStatus').textContent='Store a look, then recall with keys 1–8. Save JSON before loading another show.';
   $('fileStatus').textContent='';
@@ -408,8 +449,10 @@ function showBeat(plan,enabled){
 }
 function loop(t){
   if(t-last>32){
-    const effect=$('effect').value,timing=$('timing').value;
     const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
+    const delta=Math.min(100,t-last);
+    const launched=tickBeat(delta,bpm);
+    const effect=$('effect').value,timing=$('timing').value;
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
     const axisUnit=effect==='Horizontal'?'column':'row';
     const unit=plan.unit||(plan.paired?'group':custom()?axisUnit:'step');
@@ -420,8 +463,7 @@ function loop(t){
     const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
     if(key!==signature || t-last>100){signature=key;clearTiming()}
     if(!monitor)$('sync').textContent=frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
-    const delta=Math.min(100,t-last);
-    if(playing)phase=(phase+delta/plan.duration)%1;
+    if(playing && !launched)phase=(phase+delta/plan.duration)%1;
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const options={plan,advance,states,now:t,policy:$('policy').value,palette:$('palette').value};
@@ -457,6 +499,7 @@ $('tap').onclick=()=>{
 };
 $('first').onclick=()=>{
   const plan=Lab.chasePlan(found,$('effect').value,'Rhythmic',+$('bpm').value,custom());
+  cancelLaunch();beat=0;
   phase=.5/plan.count;
   last=performance.now();
   clearTiming();

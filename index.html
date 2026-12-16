@@ -97,6 +97,8 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 #stepInfo{font-size:12px;color:#b6c3da;flex:1}
 #muteSteps[aria-pressed=true]{border-color:#ffc276;color:#ffc276}
 [data-mode=live] #presets button{min-height:clamp(72px,10vh,100px)}
+#launchBar{padding:0 18px 14px;flex-wrap:wrap}
+#presets button[data-queued=true]{border-color:#ffc276;background:#352819;color:#ffd6a2}
 </style>
 <body id="desk" data-mode="setup">
 <header>
@@ -158,6 +160,11 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <div class="row" id="stepRow"><span id="stepInfo"></span><button id="muteSteps" aria-pressed="false">Mute steps</button></div>
 </section>
 <nav><h2>Show presets</h2><small class="liveOnly">Keys 1–8</small><button id="store" aria-pressed="false">Store look</button></nav>
+<div id="launchBar" class="row liveOnly">
+<label for="launch">Recall</label>
+<select id="launch"><option>Now</option><option>Next beat</option><option>Next bar</option></select>
+<span id="barBeat" class="mono"></span>
+</div>
 <div id="presets" role="group" aria-label="Show presets"></div>
 <p id="presetStatus" role="status" style="margin:12px 18px 18px">After scanning, store a look and recall it with keys 1–8.</p>
 </article>

@@ -28,9 +28,15 @@ Download and extract the project, then open **index.html** in a recent desktop b
 
 ## Store and recall looks
 
-After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, then choose one of eight slots. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** when focus is outside an input or menu. Solo preview blocks recall. Recalling a look keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
+After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, then choose one of eight slots. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** when focus is outside an input or menu. Solo preview blocks recall. Immediate recall keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
 
 The bank stays available across shuffles and rescans. Use **Save JSON** before closing or loading another show. Loading replaces the entire bank. Older files without presets open with empty slots.
+
+### Launch presets on a beat
+
+In **Live / Busking**, use **Recall** to choose **Now**, **Next beat** or **Next bar** for the eight stored looks. The default is immediate. During rhythmic chase playback the 4/4 counter follows the manual tempo independently of the chase length. Press **Beat 1** on a downbeat to align it. A queued rhythmic look peaks on its first group at launch. A queued spatial look starts at the beginning of its pass.
+
+The amber pad indicates the pending look. Press it again to cancel or choose another to replace it. Switching workspaces, changing launch mode, resetting Beat 1, pausing, blackout or a direct effect or palette choice cancels the queue. Recall is immediate in Setup, during blackout or pause, and while a spatial chase or All on is active. Blackout remains latched. Queued actions are temporary. This simulation uses the browser playback clock, with no external beat synchronization.
 
 ## Recall a show
 
