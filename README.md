@@ -152,7 +152,9 @@ the adjustment. Reset timing or reload to return to the original clock.
 This corrects a constant offset only.
 
 Use pads 1–8 or choose a direction or palette to take over. Auto looks
-returns control to the mix. Master sets the dimmer ceiling. Dimmable lights
+returns control to the mix. With Next beat or Next bar, a queued look starts
+its first chase group at the scheduled beat. Seeking or resuming Auto looks
+realigns the chase with the recording. Master sets the dimmer ceiling. Dimmable lights
 blend between the mix’s 100 ms energy measurements. Stepped fixtures
 without dimmers still cut at full output. Blackout pauses the recording
 and latches the lights off until Play. Full desk opens the standard simulator.

@@ -127,7 +127,7 @@ function cancelLaunch(){
 function launchEnabled(){
   return live && playing && !dark && !solo && $('timing').value==='Rhythmic' && $('effect').value!=='All on';
 }
-let mixDriver=null;
+let mixDriver=null,mixOrigin=null;
 let rehearsal=false,sectionStart=null;
 function stopRehearsal(){
   rehearsal=false;
@@ -170,6 +170,12 @@ function tickBeat(delta,bpm){
   const {i,at}=queued;
   queued=null;
   presetAction(i,true);
+  if(mixDriver){
+    // Anchor to the scheduled instant even when this render is late.
+    mixOrigin={beat:at,time:mixDriver.timeAtBeat(at)};
+    clearTiming();
+    return true;
+  }
   const plan=Lab.chasePlan(found,$('effect').value,$('timing').value,bpm,custom());
   const lateBeats=beat-at;
   phase=$('timing').value==='Rhythmic'?((.5+lateBeats)/plan.count)%1:
@@ -551,7 +557,12 @@ function loop(t){
     const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
     if(key!==signature || t-last>100){signature=key;clearTiming()}
     if(!monitor)$('sync').textContent=mix?'Timing measurement paused during mix playback.':frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
-    if(mix)phase=((timing==='Rhythmic'?(beat+.5)/plan.count:mix.time*1000/plan.duration)%1+1)%1;
+    if(mix){
+      const elapsed=timing==='Rhythmic'?
+        (beat-(mixOrigin?.beat??0)+.5)/plan.count:
+        (mix.time-(mixOrigin?.time??0))*1000/plan.duration;
+      phase=(elapsed%1+1)%1;
+    }
     else if(playing && !launched)phase=(phase+delta/plan.duration)%1;
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;

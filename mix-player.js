@@ -68,6 +68,7 @@
   let automatic=true,previous=-1;
   function follow(enabled){
     automatic=enabled;
+    if(enabled)mixOrigin=null;
     previous=-1;
     $('followMix').setAttribute('aria-pressed',String(enabled));
     $('followMix').textContent=enabled?'Auto looks on':'Auto looks off';
@@ -102,6 +103,7 @@
   $('lightsLater').onclick=()=>setDelay(delayMs+10);
   $('resetOffset').onclick=()=>setDelay(0);
   function seek(time){
+    mixOrigin=null;
     audio.currentTime=time;
     states.clear();cancelLaunch();
   }
@@ -125,7 +127,7 @@
   }
   audio.onerror=failed;
   audio.onplaying=()=>{$('mixError').hidden=true};
-  audio.onended=()=>$('off').click();
+  audio.onended=()=>{mixOrigin=null;$('off').click()};
   $('play').onclick=()=>{
     toggle();
     if(playing)audio.play().catch(err=>{if(err.name!=='AbortError')failed()});
@@ -160,6 +162,7 @@
     $('mixTime').textContent=clock(audio.currentTime)+' / '+clock(mixData.levels.length/10);
     return frame;
   };
+  mixDriver.timeAtBeat=beat=>timeAtBeat(mixData,beat);
   audio.src='.local-mix/preview.m4a';
   loadShow(demoShow);
 })();

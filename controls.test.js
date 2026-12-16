@@ -263,7 +263,7 @@ async function testMixPlayer(show){
     pause(){this.paused=true}
   };
   context.Audio=class {constructor(){return audio}};
-  context.mixFrame=require('./mix-clock');
+  vm.runInContext(fs.readFileSync(__dirname+'/mix-clock.js','utf8'),context);
   context.mixData={title:'Test',show,cues:[{beat:0,bpm:180}],
     levels:Array.from({length:100},(_,i)=>i<53?[10,10]:[85,85])};
   const step=()=>driver.loop(clock+=50);
@@ -304,6 +304,27 @@ async function testMixPlayer(show){
   assert.equal(effect.value,show.presets[4].effect);
   followMix.click();step();
   assert.equal(effect.value,show.presets[3].effect);
+  // At 180 BPM the next bar starts at 4/3 s, off the 5-column cycle.
+  elements.launch.value='Next bar';
+  key('1');
+  audio.currentTime=1.3;step();
+  assert.equal(effect.value,show.presets[3].effect);
+  audio.currentTime=1.4;step();
+  assert.equal(effect.value,'Horizontal');
+  assert(Math.abs(driver.phase()-.7/5)<1e-8);
+  audio.currentTime=1.5;step();
+  assert(Math.abs(driver.phase()-1/5)<1e-8);
+  elements.launch.value='Next beat';
+  key('7');
+  audio.currentTime=1.8;step();
+  assert.equal(effect.value,'Vertical');
+  assert(Math.abs(driver.phase()-(1.8-5/3)/4.5)<1e-8);
+  audio.currentTime=2;step();
+  assert(Math.abs(driver.phase()-(2-5/3)/4.5)<1e-8);
+  seekMix.value=1;seekMix.oninput();step();
+  assert(Math.abs(driver.phase()-1/4.5)<1e-8);
+  followMix.click();step();
+  elements.launch.value='Now';
   play.click();step();
   assert(audio.paused);
   jumpMix.click();step();
