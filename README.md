@@ -60,7 +60,7 @@ The amber pad indicates the pending look. Press it again to cancel or choose ano
 
 Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
 
-Run `node test.js`, `node show.test.js` `node controls.test.js` and `node midi.test.js` for simulation, validation, calibration and controller checks. The controller test uses a lightweight DOM substitute without drawing the canvas.
+Run **`npm test`** with Node 24 to check the app syntax and all four simulation, MIDI, show and controller suites. No dependency installation is needed. The controller test uses a lightweight DOM substitute without drawing the canvas.
 
 ## Build an array
 

@@ -1,0 +1,7 @@
+{
+  "name": "dmx-selecta",
+  "private": true,
+  "scripts": {
+    "test": "node --check app.js && node midi.test.js && node show.test.js && node controls.test.js && node test.js"
+  }
+}
