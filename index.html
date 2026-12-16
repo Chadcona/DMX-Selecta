@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMX Selecta · Rig discovery</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0d12;color:#ecf0fa;font:14px system-ui,sans-serif}
+main,header{max-width:1260px;margin:auto;padding:0 3vw}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:72px;border-bottom:1px solid #29303b}strong{font-size:19px;letter-spacing:-.7px}em{color:#80f2cd;font-style:normal}
+small,.mono,label{font:12px ui-monospace,monospace;color:#a2afc6}small,label{text-transform:uppercase;letter-spacing:1.2px}
+h1{font-size:30px;letter-spacing:-1px;margin:0}h2{font-size:16px;margin:0}p{color:#a6b2c4;line-height:1.55;margin:7px 0 14px}
+.title{margin:28px 0 20px}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(290px,1fr);gap:16px;margin-bottom:20px}
+article,aside{border:1px solid #2a3241;background:#121720;border-radius:14px;overflow:hidden}
+nav,.pad,aside{padding:18px}nav{flex-wrap:wrap}button,select{font:inherit;font-weight:550;color:inherit;background:#1c2431;border:1px solid #343e4e;border-radius:7px;padding:9px 12px;cursor:pointer}
+button:hover,select:hover,tr:hover{background:#28374a}button.primary{background:#81efc6;color:#0b241e;border:none}button:disabled{opacity:.45;cursor:default}
+canvas{display:block;width:100%;background:#090d16;cursor:crosshair}progress{display:block;width:100%;height:4px;accent-color:#7af1ce;border:0}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:11px 16px;border-top:1px solid #283040;font:13px ui-monospace,monospace}th{color:#94a3bb;text-transform:uppercase;font-size:11px;letter-spacing:1px}tbody tr{cursor:pointer}tr.active{background:#193138}
+.chip{display:inline-block;width:24px;text-align:center;border-radius:4px;padding:3px;color:#111827;font-weight:700;margin-right:4px}
+#detail{margin-top:15px}.swatch{width:17px;height:17px;display:inline-block;border-radius:5px;border:1px solid #ffffff25;margin-right:10px;vertical-align:middle}
+.range{border-top:1px solid #2a3241;padding:8px 0;font:13px monospace}
+#feed{width:100%;image-rendering:pixelated;border-radius:8px;margin:14px 0 8px}
+#status{min-height:41px}#result{color:#81efc6}.warn{color:#ffc276}
+@media(max-width:810px){.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}header small{font-size:10px}nav,.pad{padding:12px}td,th{padding:10px}h1{font-size:24px}}
+</style>
+<header><strong><em>▰</em> DMX Selecta</strong><small>V1 LAB &nbsp; / &nbsp; <em>SIMULATION ONLY</em></small></header>
+<main>
+<div class="row title"><h1>Rig discovery</h1><div class="row">
+<select aria-label="Rig scenario" id="scenario"><option value="mixed">Mixed rig</option><option value="shared">Shared address</option><option value="hidden">Blocked camera view</option></select>
+<button id="shuffle">Shuffle rig</button><button class="primary" id="scan">Scan rig</button></div></div>
+<div class="grid">
+<article>
+<nav><h2>Stage view</h2><small id="seed"></small></nav>
+<canvas id="stage" width="1280" height="660"></canvas><progress max="1" value="0" id="meter"></progress>
+<nav><select id="effect" aria-label="Spatial effect"><option>Horizontal</option><option>Vertical</option><option>All on</option></select>
+<button id="play">Pause</button><button id="off">Blackout</button>
+<span class="mono" id="count"></span></nav>
+</article>
+<aside><div class="row"><h2>Virtual camera</h2><small>160 × 90</small></div>
+<canvas id="feed" width="160" height="90"></canvas>
+<div class="row"><label for="noise">Sensor noise</label><select id="noise"><option value="6">Low</option><option value="22">High</option></select></div>
+<p id="status" aria-live="polite"></p>
+<small>Validation</small><p id="result"></p>
+<button id="save">Export patch JSON</button></aside>
+</div>
+<div class="grid"><article style="overflow:auto"><nav><h2>Detected patch</h2><small>Left → right</small></nav>
+<table><thead><tr><th>ID</th><th>DMX</th><th>Type</th><th>Channel order</th><th>X / Y</th><th>Control</th></tr></thead><tbody id="rows"></tbody></table></article>
+<aside><h2>Channel inspector</h2><div id="detail">Select a fixture after scanning.</div></aside></div>
+<p>All probes run in memory. The stage shows the simulated rig. Only camera pixels reach the detector. Coordinates are measured from the top left.</p>
+</main>
+<script src="engine.js"></script><script src="app.js"></script></html>
