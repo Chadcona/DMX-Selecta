@@ -129,7 +129,11 @@ node mix-analysis.js "My rehearsal"
 open Mix.local.html
 ```
 
-Wait for the mirrored 5×5 scan, then press Play. Seek with Mix position.
+Wait for the mirrored 5×5 scan, then press Play. If the browser reports an
+audio duration more than 250 ms away from the analysis length, playback
+stops in blackout. Rebuild both files from the same recording and reload.
+The duration check cannot distinguish recordings of equal length.
+Seek with Mix position.
 The countdown follows the next distinct estimated scene. **Next scene**
 jumps there. **Replay transition** seeks four estimated beats before the
 current scene began, so you can check how the lights come in. It becomes

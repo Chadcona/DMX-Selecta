@@ -125,10 +125,21 @@
     $('mixError').textContent='Audio unavailable. Check the local M4A file and browser playback support, then retry Play.';
     $('mixError').hidden=false;
   }
+  // Level windows round the recording up to 100 ms. Leave room for AAC
+  // padding, but stop a stale rehearsal paired with a different-length file.
+  function durationMatches(){
+    if(!Number.isFinite(audio.duration)||Math.abs(audio.duration-mixData.levels.length/10)<=.25)return true;
+    $('off').click();
+    $('mixError').textContent='Audio length differs from this rehearsal. Rebuild the audio preview and analysis from the same recording, then reload.';
+    $('mixError').hidden=false;
+    return false;
+  }
   audio.onerror=failed;
-  audio.onplaying=()=>{$('mixError').hidden=true};
+  audio.onloadedmetadata=audio.ondurationchange=durationMatches;
+  audio.onplaying=()=>{if(durationMatches())$('mixError').hidden=true};
   audio.onended=()=>{mixOrigin=null;$('off').click()};
   $('play').onclick=()=>{
+    if(!durationMatches())return;
     toggle();
     if(playing)audio.play().catch(err=>{if(err.name!=='AbortError')failed()});
     else audio.pause();
