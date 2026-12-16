@@ -150,8 +150,10 @@ $('store').onclick=()=>{
   paintPresets();
 };
 document.addEventListener('keydown',event=>{
-  if(!frames||event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
+  if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
      event.target.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;
+  if(event.key==='b'||event.key==='B'){$('off').click();return}
+  if(!frames)return;
   if(event.key==='Escape' && storing){$('store').click();return}
   if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
 });
@@ -163,9 +165,14 @@ function controls(){
   $('liveMode').disabled=!!blocked;
   $('liveMode').setAttribute('aria-pressed',String(live));
   $('setupMode').setAttribute('aria-pressed',String(!live));
-  $('modeHint').textContent=blocked||(live?
-    (dark?'Blackout active. Press Play to restore the selected look.':'Live / Busking · '+$('effect').value+' · '+$('palette').value+' · '+(playing?'Playing':'Paused')):
+  const blackoutHint=frames?'Blackout active. Press Play to restore the selected look.':
+    scanning?'Blackout active during scan.':'Blackout active. Scan or load a rig before pressing Play.';
+  $('modeHint').textContent=dark?blackoutHint:blocked||(live?
+    'Live / Busking · '+$('effect').value+' · '+$('palette').value+' · '+(playing?'Playing':'Paused'):
     'Ready for Live. Switching views keeps the current playback state.');
+  for(const row of $('detail').children){
+    if(row.className==='range')row.disabled=dark||!found[chosen]?.ready;
+  }
   $('off').setAttribute('aria-pressed',String(dark));
   $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour');
   for(const {button,setting,value} of shortcuts)button.setAttribute('aria-pressed',String($(setting).value===value));
@@ -180,7 +187,7 @@ function controls(){
     button.disabled=scanning;
     button.setAttribute('aria-pressed',String(custom() && array[key]===value));
   }
-  for(const id of ['play','off','save','effect','palette','policy']) $(id).disabled=!frames;
+  for(const id of ['play','save','effect','palette','policy']) $(id).disabled=!frames;
   const chase=$('effect').value!=='All on';
   $('timing').disabled=!frames||!chase;
   $('bpm').disabled=$('timing').disabled||$('timing').value!=='Rhythmic';
@@ -202,7 +209,7 @@ function reset(){
   $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
   $('layout').style.color='#81efc6';
   $('seed').textContent='Rig '+seed+'  /  Universe 01';
-  frames=0; found=[]; chosen=0; phase=0; playing=false; dark=false;
+  frames=0; found=[]; chosen=0; phase=0; playing=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
   $('result').textContent='Awaiting scan';
   $('rows').innerHTML='';$('detail').textContent='Select a fixture after scanning.';
@@ -226,15 +233,16 @@ function select(i){
   const entries=f.selector?f.ranges:f.channels;
   entries.forEach((entry,k)=>{
     const row=document.createElement('button');
-    row.className='range';row.disabled=!f.ready;
+    row.className='range';row.disabled=dark||!f.ready;
     const macro=f.selector,key=f.map[k];
     const color=macro?(entry.dynamic?'linear-gradient(120deg,#ff8099,#77f9cf,#9a8aff)':css(entry.rgb)):colors[key];
     const name=macro?entry.lo+' – '+entry.hi:'DMX '+entry;
     const value=macro?(entry.dynamic?'Auto cycle':entry.rgb.join(' / ')):({R:'Red',G:'Green',B:'Blue',A:'Amber',W:'White',D:'Master dimmer'}[key]||'Unknown');
     row.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+name+'<span class="mono">'+value+'</span>';
     row.onclick=()=>{
+      if(dark)return;
       if(row.classList.contains('solo'))return resume();
-      solo=Lab.slots();dark=false;playing=false;
+      solo=Lab.slots();playing=false;
       if(macro){
         solo[f.selector]=(entry.lo+entry.hi)>>1;
         if(f.master)solo[f.master]=255;
@@ -255,11 +263,12 @@ function clearSolo(){
   document.querySelector('.solo')?.classList.remove('solo');
 }
 function resume(){
-  clearSolo();dark=false;playing=true;controls();
+  if(dark)return;
+  clearSolo();playing=true;controls();
 }
 $('resume').onclick=resume;
 function finish(result,restore){
-  ({found,frames}=result); scanning=false; playing=!restore; dark=restore;phase=0;
+  ({found,frames}=result); scanning=false; playing=!dark;phase=0;
   if(restore)$('fileStatus').textContent='Show loaded in blackout. Press Play to start.';
   const score=rig.audit(found);
   $('meter').value=1;
@@ -277,7 +286,8 @@ function finish(result,restore){
   select(Math.max(0,found.findIndex(f=>f.selector)));controls();
 }
 function scan(restore=false){
-  reset();dark=restore;scanning=true;controls();
+  if(restore)dark=true;
+  reset();scanning=true;controls();
   const it=Lab.detect((d,t)=>rig.camera(d,+$('noise').value,t));
   $('meter').removeAttribute('value'); $('result').textContent='Checking responses…';
   function batch(){
@@ -424,7 +434,11 @@ $('scan').onclick=()=>scan();
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
 $('play').onclick=()=>{clearSolo();dark=false;playing=!playing;controls()};
-$('off').onclick=()=>{states.clear();clearSolo();dark=true;playing=false;controls()};
+$('off').onclick=()=>{
+  states.clear();clearSolo();dark=true;playing=false;
+  if(storing){storing=false;$('presetStatus').textContent='Store cancelled by blackout.'}
+  controls();
+};
 $('save').onclick=()=>{
   const a=document.createElement('a');
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};

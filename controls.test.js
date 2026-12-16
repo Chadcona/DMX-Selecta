@@ -27,13 +27,15 @@ for(const [,id,options] of html.matchAll(/<select[^>]* id="([^"]+)"[^>]*>(.*?)<\
 }
 elements.bpm.value=174;
 const events={};
+let clock=0,increment=0;
+const queue=[];
 let saved;
 const document={
   getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
   querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(name,fn)=>events[name]=fn
 };
 vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8'),{
-  Lab,Show,document,performance:{now:()=>0},requestAnimationFrame(){},Blob,setTimeout(){},
+  Lab,Show,document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
 const key=(key,target=elements.stage)=>events.keydown({key,target});
@@ -86,6 +88,33 @@ async function run(){
   assert.equal(count.text,'Blackout');
   setupMode.click();assert.equal(count.text,'Blackout');
   assert.equal(desk['data-mode'],'setup');
+  const soloPads=()=>elements.detail.children.filter(e=>e.className==='range');
+  assert.ok(soloPads().length && soloPads().every(e=>e.disabled));
+  soloPads()[0].click();
+  assert.equal(count.text,'Blackout');
+  elements.shuffle.click();
+  assert.equal(count.text,'Blackout');
+  elements.scan.click();
+  assert.equal(count.text,'Blackout');
+  assert.ok(soloPads().every(e=>e.disabled));
+  play.click();
+  assert.ok(soloPads().every(e=>!e.disabled));
+  key('b',bpm);assert.equal(play.text,'Pause');
+  store.click();key('b');key('b');
+  assert.equal(count.text,'Blackout');
+  assert.equal(store['aria-pressed'],'false');
+  play.click();
+  increment=13;
+  elements.scan.click();
+  assert.equal(queue.length,1);
+  assert.ok(play.disabled);
+  elements.off.click();
+  assert.equal(elements.off['aria-pressed'],'true');
+  increment=0;queue.shift()();
+  assert.equal(count.text,'Blackout');
+  assert.equal(play.text,'Play');
+  play.click();assert.equal(play.text,'Pause');
+  console.log('Blackout survives solo attempts, shuffle and asynchronous scanning');
   console.log('Setup and live switching, quick cues and blackout preservation passed');
   console.log('Preset recall, input focus, blackout and show file round-trip passed');
 }

@@ -17,7 +17,7 @@ Download and extract the project, then open **index.html** in a recent desktop b
 1. Keep **Colour wheels** selected and press **Scan rig**. The detector gets RGB frames from a synthetic sensor and writes to an in-memory 512-slot universe. Probe frames run offscreen. The viewer shows a steady preview during scanning to avoid displaying rapid changes.
 2. Watch the horizontal chase follow physical order despite scrambled addresses. Switch to Vertical or All on. Click a fixture or table row to inspect the learned channel order or color ranges.
 3. For the **Dimmers + auto cycles** scenario, rescan and click **Auto cycle** to isolate a changing color range. Select a fixture marked **+ D** and click **Master dimmer** for a half-brightness test or any emitter for a full-brightness test. Click **Return to chase** to resume.
-4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stops the simulated effect until Play or a new scan.
+4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stays active across rig changes, rescans and solo attempts. Press **B** outside input fields or use **Blackout** at any point, including during a scan. Only **Play** after a completed scan restores the simulated output. The offscreen detector can still probe the virtual rig during blackout.
 5. Press **Save JSON** to export the detected patch, rig and playback settings. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
 
 ## Store and recall looks
