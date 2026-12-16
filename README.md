@@ -6,20 +6,28 @@ A 2D virtual stage for testing camera-assisted fixture discovery and spatial lig
 
 Download and extract the project, then open **index.html** in a recent desktop browser. No dependencies, network, camera or DMX hardware required.
 
-1. Keep **Dimmers + auto cycles** selected and press **Scan rig**. The detector gets RGB frames from a synthetic sensor and writes to an in-memory 512-slot universe. Probe frames run offscreen. The viewer shows a steady preview during scanning to avoid displaying rapid changes.
+1. Keep **Colour wheels** selected and press **Scan rig**. The detector gets RGB frames from a synthetic sensor and writes to an in-memory 512-slot universe. Probe frames run offscreen. The viewer shows a steady preview during scanning to avoid displaying rapid changes.
 2. Watch the horizontal chase follow physical order despite scrambled addresses. Switch to Vertical or All on. Click a fixture or table row to inspect the learned channel order or color ranges.
-3. In the channel inspector, click **Auto cycle** to isolate a changing color range. Select a fixture marked **+ D** and click **Master dimmer** for a half-brightness test or any emitter for a full-brightness test. Click **Return to chase** to resume.
+3. For the **Dimmers + auto cycles** scenario, rescan and click **Auto cycle** to isolate a changing color range. Select a fixture marked **+ D** and click **Master dimmer** for a half-brightness test or any emitter for a full-brightness test. Click **Return to chase** to resume.
 4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stops the simulated effect until Play or a new scan.
 5. Export the detected patch as JSON for inspection. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
+
+## Colour wheel playback
+
+Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both stepped selectors stay fixed while lit. Choose **Horizontal** and **Cut on / off** to let both changes take effect in the next dark gaps. The simulator infers steps from responses. It cannot identify the mechanical design from pixels.
+
+- **Steps + D** uses a separate intensity channel for the chase. The selector jumps directly between static range midpoints after two dark samples. Intensity stays at zero for at least 300 ms after the change in normal chase playback. This is a simulation assumption. Manual solo and blackout reset bypass cue timing.
+- **Steps** without intensity defaults to **Hold colour**, a steady accent. A pending colour waits for blackout or a cut. Optional cuts use the detected dark range only. Without a known off value the chase holds instead.
+- Dynamic ranges are excluded from automatic palette choice. RGB emitters can still vary independently.
 
 ## How discovery works
 
 The detector in engine.js receives a capture function, without access to fixture definitions. It subtracts a dark frame, finds connected light spots and recursively splits address ranges, skipping dark groups. It also removes groups of channels from a lit scene to find master dimmers, checks that each candidate stays dark in isolation, then holds confirmed masters open for emitter discovery. For independently emitting fixtures it compares individual responses at two intensities with RGB, white and amber references. For a single slot it sweeps 0–255 and segments color plateaus, including combination colors. Two observations 750 simulated milliseconds apart flag color changes at a fixed setting. Dynamic ranges export as dynamic=true with rgb=null. Playback picks the nearest static preset and sends its midpoint value. The validator compares results against the hidden rig only after discovery.
 
-Run **node test.js** using Node 24. The default suite covers 40 seeded scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
+Run **node test.js** using Node 24. The default suite covers 50 seeded scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
 
 ## Limits
 
-This lab infers visible channel behavior, not manufacturer or model. It assumes isolated stationary spots, a fixed background and camera, additive independent emitters, and stepped single-slot palettes with zero off. The advanced scenario adds one linear master to each RGBW and RGBWA unit and one three-second cycling range to each preset fixture. The two-frame test can miss slow or synchronized cycles and does not estimate their speed. Virtual time is accelerated. The 256 held comparisons alone would take over three minutes at the modeled cadence. Unsupported cases include shutters, color wheels with separate intensity controls, overlaps, optical reflections, lens distortion or 3D depth. Unsupported modes may be misclassified. The camera preview shows playback or the standby scene, not a live webcam.
+This lab infers visible channel behavior, not manufacturer or model. It assumes isolated stationary spots, a fixed background and camera, additive independent emitters, and stepped single-slot palettes with zero off. The advanced scenario adds one linear master to each RGBW and RGBWA unit and one three-second cycling range to each preset fixture. The two-frame test can miss slow or synchronized cycles and does not estimate their speed. Virtual time is accelerated. The 256 held comparisons alone would take over three minutes at the modeled cadence. Unsupported cases include shutters, wheels without a dark zero slot during discovery, overlaps, optical reflections, lens distortion or 3D depth. Unsupported modes may be misclassified. The camera preview shows playback or the standby scene, not a live webcam.
 
 There is no physical output. Never route these arbitrary channel sweeps to real equipment. Any hardware trial needs a separate, restricted test procedure using confirmed profiles. See the V1 camera experiment in the plan.

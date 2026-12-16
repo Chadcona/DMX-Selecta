@@ -32,11 +32,16 @@ const Lab = (() => {
         }
       }
     }
+    if(scenario==='wheel'){
+      const pair=units.filter(f=>f.wheel);
+      pair[0].map=shuffle(['D','M']).join('');
+    }
     if(scenario==='shared') Object.assign(units[7],{...units[0],x:units[7].x,y:units[7].y});
     if(scenario==='hidden') units[4].hidden=true;
     function light(f,dmx,time){
       if(f.wheel){
-        const preset=f.wheel.filter(([v])=>dmx[f.start]>=v).at(-1)[1];
+        const preset=f.wheel.filter(([v])=>dmx[f.start+f.map.indexOf('M')]>=v).at(-1)[1];
+        if(f.map.includes('D'))return preset.map(v=>Math.round(v*dmx[f.start+f.map.indexOf('D')]/255));
         if(preset) return preset;
         return [0,1,2].map(k=>Math.round(127.5*(1+Math.cos(time*Math.PI/1500+k*2*Math.PI/3))));
       }
@@ -128,13 +133,28 @@ const Lab = (() => {
         if(dark.length){
           dmx.fill(0);dmx[a]=205;
           const solo=capture();
-          for(const f of dark)if(!lit(solo,f)) f.master=a;
+          for(const f of dark)if(!lit(solo,f)) (f.required??=[]).push(a);
         }
       }else if(dark.length){
         const mid=(a+b)>>1;
         cuts.push([mid+1,b,dark],[a,mid,dark]);
       }
       yield {stage:'Isolate master dimmers',frames,found};
+    }
+    // Two interdependent slots can be a stepped selector plus intensity.
+    // Require proportional response at two levels before assigning intensity.
+    for(const f of found){
+      const required=f.required||[];
+      if(required.length===1)f.master=required[0];
+      if(required.length===2){
+        dmx.fill(255,1);
+        const full=read(capture(),bg,f);
+        const linear=required.filter(ch=>[80,160].every(v=>{
+          dmx.fill(255,1);dmx[ch]=v;
+          return distance(read(capture(),bg,f),full.map(c=>c*v/255))<38;
+        }));
+        if(linear.length===1)f.master=linear[0];
+      }
     }
     const masters=found.filter(f=>f.master);
     function shot(a,b,v){
@@ -155,7 +175,10 @@ const Lab = (() => {
       if(f.master)f.channels.push(f.master);
       f.channels.sort((a,b)=>a-b);
       f.start=f.channels[0]; f.map=''; f.ranges=[];
-      if(f.channels.length===1)continue;
+      if(f.channels.length===1 || (f.channels.length===2 && f.master)){
+        f.selector=f.channels.find(ch=>ch!==f.master);
+        continue;
+      }
       for(const ch of f.channels){
         if(ch===f.master){
           dmx.fill(255,1);dmx[ch]=128;
@@ -172,10 +195,10 @@ const Lab = (() => {
     }
     // Probe independent spots in parallel. Hold each value for a second
     // observation to distinguish moving colors from fixed combinations.
-    const wheels=found.filter(f=>f.channels.length===1);
+    const wheels=found.filter(f=>f.selector);
     for(let v=0;wheels.length && v<=255;v++){
       dmx.fill(0);
-      for(const f of wheels)dmx[f.start]=v;
+      for(const f of wheels){if(f.master)dmx[f.master]=255;dmx[f.selector]=v;}
       const first=capture().slice(),second=capture(750);
       for(const f of wheels){
         const rgb=read(first,bg,f);
@@ -188,24 +211,47 @@ const Lab = (() => {
       yield {stage:'Compare held colors',frames,found};
     }
     for(const f of found){
-      if(f.channels.length===1)f.map=f.ranges.length>1 && f.ranges.length<=32?'M':'?';
-      f.type=['RGB','RGBW','RGBWA','RGBWD','RGBWAD','M'].find(t=>[...t].sort().join('')===[...f.map].sort().join(''))||'Unknown';
+      if(f.selector){
+        const fixed=f.ranges.filter(r=>!r.dynamic);
+        const off=fixed.find(r=>Math.max(...r.rgb)<28);
+        f.off=off?midpoint(off):null;
+        f.map=f.ranges.length<=32 && fixed.some(r=>Math.max(...r.rgb)>85)?
+          f.channels.map(ch=>ch===f.master?'D':'M').join(''):'?';
+        f.transition=f.master?'Dimmer only':off?'Hold or cut':'Hold only';
+      }
+      f.type=['RGB','RGBW','RGBWA','RGBWD','RGBWAD','M','MD'].find(t=>[...t].sort().join('')===[...f.map].sort().join(''))||'Unknown';
       f.shared=found.some(g=>g!==f && g.channels.some(ch=>f.channels.includes(ch)));
       f.ready=!f.shared && f.type!=='Unknown';
     }
     return {found,frames};
   }
-  function render(found,phase,effect){
+  const midpoint=r=>(r.lo+r.hi)>>1;
+  // Pass a persistent Map for live cues. Keep the current slot until a
+  // dark interval, then allow travel time before reopening the dimmer.
+  function render(found,phase,effect,options={}){
+    const {policy='Hold',palette='Cool',states=new Map(),now=0,settleMs=300}=options;
     const dmx=slots();
     for(const f of found.filter(h=>h.ready)){
       const u=effect==='Vertical'?f.y/H:f.x/W;
       const d=Math.abs(u-phase);
       const level=effect==='All on'?1:Math.exp(-Math.pow(Math.min(d,1-d)/.15,2));
-      const target=[Math.round(32+215*u),Math.round(218-140*u),255];
-      if(f.map==='M'){
-        const desired=level>.35?target:[0,0,0];
-        const r=f.ranges.filter(r=>!r.dynamic).reduce((a,b)=>distance(a.rgb,desired)<distance(b.rgb,desired)?a:b);
-        dmx[f.start]=(r.lo+r.hi)>>1;
+      const target=palette==='Warm'?[255,Math.round(155*u),20]:[Math.round(32+215*u),Math.round(218-140*u),255];
+      if(f.selector){
+        const fixed=f.ranges.filter(r=>!r.dynamic && Math.max(...r.rgb)>28);
+        if(!fixed.length)continue;
+        const wanted=midpoint(fixed.reduce((a,b)=>distance(a.rgb,target)<distance(b.rgb,target)?a:b));
+        const state=states.get(f.selector)||{slot:wanted,until:0};
+        const cut=!f.master && policy==='Cut' && f.off!==null && level<.35;
+        const closed=f.master?Math.round(level*255)===0:cut;
+        if(closed && state.closed && state.slot!==wanted && now>=state.until){
+          state.slot=wanted;
+          state.until=now+settleMs;
+        }
+        state.closed=closed;
+        state.pending=state.slot!==wanted;
+        states.set(f.selector,state);
+        dmx[f.selector]=cut?f.off:state.slot;
+        if(f.master)dmx[f.master]=now<state.until?0:Math.round(level*255);
       }else f.channels.forEach((ch,i)=>dmx[ch]=f.map[i]==='D'?Math.round(255*level):Math.round((f.master?1:level)*(target['RGB'.indexOf(f.map[i])]||0)));
     }
     return dmx;

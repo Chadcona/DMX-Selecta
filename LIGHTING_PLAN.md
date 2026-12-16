@@ -31,6 +31,12 @@ In weeks 7–8, if a camera and isolated test rig are available, validate one kn
 | AI classifies six sections in under 35 ms | Inference runtime excludes the listening history needed to recognize a section. No model, labeled corpus or target-machine benchmark was supplied. Begin with energy, onset density, persistence and manual cues. Compare a causal model on held-out sets before enabling it. |
 | 30 fps crowd tracking drives lights within 50 ms | Waiting for a camera frame and a 40 Hz output tick alone can approach 33.3 + 25 = 58.3 ms before inference, transport or fixture response. Use crowd energy only for slow, bounded changes. Exclude automatic strobes, blinders and audience targeting. |
 
+## Stepped colour policy
+
+Classify colour mixing and intensity control separately. Never interpolate a stepped selector. During a wash fade, let RGB fixtures carry the gradient while wheels hold a complementary accent. For a new scene, queue a discrete colour and change it during darkness. On a fixture with a verified dimmer or shutter, close it before moving, allow the measured travel and settling time, then restore intensity on the next suitable cue. Skip rapid changes that cannot fit this window. Without independent intensity, default to a fixed colour. Allow deliberate hard cuts only with a verified off function. Flag fixtures without blackout capability for operator review.
+
+Before physical use, confirm each wheel profile against the manual, exclude rotation and split-colour ranges unless explicitly requested, and measure the slowest transition in both directions. Check startup, blackout release and manual overrides separately. A single-channel mechanical wheel can visibly traverse other colours even after an instantaneous DMX jump. Disable automatic changes where that cannot be masked.
+
 ## Runtime design
 
 Use a SwiftUI operator panel, CoreAudio and CoreMIDI on macOS, with one portable C++20 core behind a small C interface. This is a proposed staffing and integration choice. Keep Python for offline analysis if needed. Revisit Windows, ASIO and additional languages after measuring the first implementation.
