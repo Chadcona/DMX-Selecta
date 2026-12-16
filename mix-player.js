@@ -16,6 +16,9 @@
       border:2px solid #101621;background:white;border-radius:5px}
     #seekMix::-moz-range-track{background:transparent}
     #seekMix:focus-visible{outline:2px solid white;outline-offset:2px}
+    #mixTransport{flex-wrap:wrap;gap:8px}
+    #mixVolume{width:96px;accent-color:#80f2cd}
+    #mixVolumeValue{display:inline-block;min-width:4ch}
     #sceneKey{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
     #sceneKey button{padding:4px 9px;min-height:34px;font-size:13px}
   </style><div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
@@ -25,8 +28,10 @@
       <button id="jumpMix" disabled>Next scene</button></div></div>
     <input type="range" id="seekMix" min="0" step=".1" value="0" aria-label="Mix position">
     <div id="sceneKey" role="group" aria-label="Skip to next scene by type"><small>Skip to next</small></div>
-    <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
-    <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>
+    <div class="row" id="mixTransport"><small id="mixTime"></small><button id="followMix">Auto looks</button>
+    <div class="row"><label for="mixVolume">Audio <span id="mixVolumeValue"></span></label>
+    <input type="range" id="mixVolume" min="0" max="100" step="1" value="40">
+    <button id="muteMix">Mute audio</button></div><a href="index.html" style="color:#80f2cd">Full desk</a></div>
     <details><summary>Rehearsal rig</summary>
       <div class="row"><button id="mixLoad" disabled>Load show JSON</button>
       <input hidden id="mixFile" type="file" accept=".json,application/json">
@@ -98,10 +103,23 @@
     if(frames&&deskShortcut(e)&&/^[1-8]$/.test(e.key))follow(false);
   },true);
   $('timing').addEventListener('change',()=>follow(false));
+  function showVolume(){
+    const level=Math.round(audio.volume*100);
+    $('mixVolume').value=level;
+    $('mixVolumeValue').textContent=level+'%';
+    $('mixVolume').setAttribute('aria-valuetext',level+' percent'+(audio.muted?', muted':''));
+    $('muteMix').textContent=audio.muted?'Unmute audio':'Mute audio';
+  }
+  $('mixVolume').oninput=()=>{
+    audio.volume=+$('mixVolume').value/100;
+    showVolume();
+  };
   $('muteMix').onclick=()=>{
     audio.muted=!audio.muted;
-    $('muteMix').textContent=audio.muted?'Unmute audio':'Mute audio';
+    showVolume();
   };
+  audio.onvolumechange=showVolume;
+  showVolume();
   let delayMs=0;
   const sceneButtons=Object.entries(sceneColors).map(([name,color])=>{
     const button=document.createElement('button');

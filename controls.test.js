@@ -272,6 +272,15 @@ async function testMixPlayer(show){
   const step=()=>driver.loop(clock+=50);
   const {play,count,effect,followMix,seekMix,jumpMix,mixAhead,mixError}=elements;
   vm.runInContext(player,context);
+  const {mixVolume,mixVolumeValue,muteMix}=elements;
+  assert.equal(mixVolumeValue.text,'40%');
+  assert.equal(muteMix.text,'Unmute audio');
+  mixVolume.value=23;
+  mixVolume.oninput();
+  assert.equal(audio.volume,.23);
+  assert(audio.muted);
+  assert.equal(mixVolume['aria-valuetext'],'23 percent, muted');
+  assert.equal(elements.masterValue.text,'75%');
   audio.onerror();
   step();
   assert.equal(mixError.hidden,false);
@@ -385,6 +394,8 @@ async function testMixPlayer(show){
   await mixFile.onchange();step();
   assert.match(elements.result.text,/6 \/ 6 exact maps/);
   assert.equal(elements.masterValue.text,'43%');
+  assert.equal(audio.volume,.23);
+  assert(audio.muted);
   assert.equal(effect.value,show.presets[5].effect);
   assert.equal(audio.currentTime,savedTime);
   assert.equal(count.text,'Blackout');
