@@ -178,7 +178,8 @@ suggestion for busking.
 To try a custom rig, build and scan it in Setup, then use **Save JSON**.
 In the mix page, press **Blackout**, expand **Rehearsal rig** and choose
 **Load show JSON**. The simulator rescans the rig and stays in blackout at
-the same mix position. Press **Play** when ready. Auto looks use the saved
+the same mix position. Press **Play** when ready. Pressing Play while a
+file is still being read cancels that import and keeps the current rig. Auto looks use the saved
 pads 1–4 for Roll, Rise, Peak and Break respectively. Empty pads borrow
 the corresponding demo looks. The mix supplies the tempo. **Restore demo
 rig** brings back the original array and bank. Reloading also resets the rig.

@@ -470,6 +470,25 @@ async function testMixPlayer(show){
   const custom={...show,array:{...show.array,rows:2,cols:3},
     levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
   custom.presets[2]=show.presets[5];
+  // Let an old read finish during a new blackout and a different import.
+  let finishOld,finishNew;
+  mixFile.files=[{size:50,text:()=>new Promise(resolve=>{finishOld=resolve})}];
+  const oldRead=mixFile.onchange();
+  assert(mixLoad.disabled);
+  play.click();step();elements.off.click();step();
+  assert(!mixLoad.disabled);
+  assert.match(mixRigStatus.text,/Import cancelled/);
+  mixFile.files=[{size:50,text:()=>new Promise(resolve=>{finishNew=resolve})}];
+  const newRead=mixFile.onchange();
+  finishOld(JSON.stringify(custom));
+  await oldRead;step();
+  assert(mixLoad.disabled);
+  assert.match(mixRigStatus.text,/Reading show/);
+  assert.equal(driver.patch().length,25);
+  finishNew('{}');
+  await newRead;step();
+  assert(!mixLoad.disabled);
+  assert.equal(driver.patch().length,25);
   mixFile.files=[new Blob([JSON.stringify(custom)])];
   await mixFile.onchange();step();
   assert.match(elements.result.text,/6 \/ 6 exact maps/);

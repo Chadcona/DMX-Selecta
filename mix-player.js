@@ -47,9 +47,9 @@
   $('seekMix').max=mixData.levels.length/10;
   for(const id of ['rehearsalPanel','modes','tap','first'])$(id).style.setProperty('display','none','important');
   const demoShow=Show.parse(JSON.stringify(mixData.show));
-  let importing=false,rigMessage='Demo rig';
+  let importing=null,rigMessage='Demo rig';
   function rigControls(){
-    const blocked=importing||scanning||!dark;
+    const blocked=!!importing||scanning||!dark;
     $('mixLoad').disabled=$('mixRestore').disabled=blocked;
     const message=importing?'Reading show…':scanning?'Scanning rig…':!dark?
       'Press Blackout to change rigs.':rigMessage+' · Empty pads use demo looks. Press Play to start.';
@@ -69,18 +69,24 @@
     const file=$('mixFile').files[0];
     $('mixFile').value='';
     if(!file||!dark||scanning||importing)return;
-    importing=true;
+    const request=Symbol();
+    importing=request;
     rigControls();
     try{
       if(file.size>1_000_000)throw Error('File too large');
-      const show=Show.parse(await file.text());
+      const text=await file.text();
+      if(importing!==request)return;
+      const show=Show.parse(text);
       if(dark&&!scanning)replaceRig(show,'Saved rig loaded');
       else rigMessage='Import cancelled. Rig unchanged';
     }catch{
+      if(importing!==request)return;
       rigMessage='Load failed. Choose a Selecta simulation JSON up to 1 MB. Rig unchanged';
     }finally{
-      importing=false;
-      rigControls();
+      if(importing===request){
+        importing=null;
+        rigControls();
+      }
     }
   };
   let automatic=true,previous=-1;
@@ -211,6 +217,11 @@
   audio.onended=()=>{mixOrigin=null;$('off').click()};
   $('play').onclick=()=>{
     if(!durationMatches())return;
+    // A delayed read belongs only to the blackout in which it started.
+    if(importing){
+      importing=null;
+      rigMessage='Import cancelled. Rig unchanged';
+    }
     toggle();
     if(playing)audio.play().catch(err=>{if(err.name!=='AbortError')failed()});
     else audio.pause();
