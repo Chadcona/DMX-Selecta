@@ -326,6 +326,20 @@ const Lab = (() => {
     }
     return dmx;
   }
+  // Apply after chase, solo and simulated transport delay. Never change a
+  // colour selector numerically or scale both an emitter and its dimmer.
+  function applyMaster(found,frame,percent,muteSteps=false){
+    const result=frame.slice();
+    const gain=Number.isFinite(percent)?Math.max(0,Math.min(100,percent))/100:0;
+    for(const f of found){
+      if(!f.ready)continue;
+      if(f.master)result[f.master]=Math.round(frame[f.master]*gain);
+      else if(f.selector){
+        if((gain===0||muteSteps)&&Number.isInteger(f.off))result[f.selector]=f.off;
+      }else for(const ch of f.channels)result[ch]=Math.round(frame[ch]*gain);
+    }
+    return result;
+  }
   // Compare the first harmonic of the observed brightness envelope with
   // the scheduled centre. Circular averaging handles pulses across beat zero.
   function measureCycle(plan,samples){
@@ -356,6 +370,6 @@ const Lab = (() => {
     });
     return {phase,levels};
   }
-  return {W,H,slots,createRig,detect,chasePlan,tapTempo,render,cameraSample,measureCycle};
+  return {W,H,slots,createRig,detect,chasePlan,tapTempo,render,applyMaster,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;

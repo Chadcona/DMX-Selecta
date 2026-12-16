@@ -10,6 +10,12 @@ A 2D virtual stage for testing camera-assisted fixture discovery and spatial lig
 
 The top bar keeps Play/Pause and Blackout in the same place. Switching views preserves the running phase, current look, tempo, pause and blackout state. It cancels a pending preset write. Both views use simulated fixtures only.
 
+### Master brightness
+
+Both workspaces share a 0–100% fader. It scales a dedicated dimmer where available, otherwise the RGB emitter values. Colour selectors keep their assigned slot. The setting also affects solo preview after scanning. Discovery probes run separately at their test values.
+
+Lights with only a stepped selector stay at full output when lit at any positive fader level. Use **Mute steps** to hold those fixtures at their learned off setting while dimmable fixtures continue. At 0% all supported simulated fixtures go dark but the chase keeps running. **Blackout** remains latched even if you raise the fader. The fader and mute travel with the show file and stay unchanged on preset recall. Older shows default to 100% with steps unmuted.
+
 ## Try it
 
 Download and extract the project, then open **index.html** in a recent desktop browser. No dependencies, network, camera or DMX hardware required.

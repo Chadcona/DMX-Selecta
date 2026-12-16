@@ -60,3 +60,30 @@ for(const presets of [null,[],[...bank,null],bank.slice(1),bank.map((s,i)=>i===2
   assert.throws(()=>read({...show,presets}));
 assert.deepEqual(Show.look({...bank[7],bpm:150,play:true,blackout:false}),bank[7]);
 console.log('Eight-slot show preset validation passed');
+
+for(const levels of [null,{}, {master:101,muteSteps:true},{master:20,muteSteps:'no'}])
+  assert.throws(()=>read({...show,levels}));
+assert.deepEqual(read({...show,levels:{master:0,muteSteps:false}}).levels,{master:0,muteSteps:false});
+for(const scenario of ['wheel','advanced']){
+  const rig=Lab.createRig(42,scenario);
+  const scan=Lab.detect((dmx,t)=>rig.camera(dmx,6,t));
+  let step;do step=scan.next();while(!step.done);
+  const {found}=step.value;
+  const full=Lab.render(found,0,'All on');
+  const original=full.slice();
+  const half=Lab.applyMaster(found,full,50);
+  const mute=Lab.applyMaster(found,full,100,true);
+  const zero=Lab.applyMaster(found,full,0);
+  assert.deepEqual(full,original);
+  assert.deepEqual(Lab.applyMaster(found,full,100),full);
+  const atHalf=rig.view(half),atZero=rig.view(zero),atMute=rig.view(mute);
+  for(const [i,f] of found.entries()){
+    if(f.selector)assert.equal(half[f.selector],full[f.selector]);
+    const binary=!!f.selector&&!f.master;
+    const peak=view=>Math.max(...view[i].rgb);
+    assert.equal(peak(atZero),0);
+    assert.ok(Math.abs(peak(atHalf)-peak(rig.view(full))*(binary?1:.5))<=1);
+    assert.equal(peak(atMute),binary?0:peak(rig.view(full)));
+  }
+}
+console.log('Master brightness, on/off mute, wheel slots and level validation passed');

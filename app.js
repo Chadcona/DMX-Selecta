@@ -151,13 +151,31 @@ $('store').onclick=()=>{
 };
 document.addEventListener('keydown',event=>{
   if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
-     event.target.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;
+     event.target.isContentEditable||(event.target!==$('master')&&['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName)))return;
   if(event.key==='b'||event.key==='B'){$('off').click();return}
   if(!frames)return;
   if(event.key==='Escape' && storing){$('store').click();return}
   if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
 });
+let muteSteps=false;
+function updateLevels(){
+  const level=+$('master').value;
+  const stepped=found.filter(f=>f.ready&&f.selector&&!f.master);
+  const controllable=stepped.filter(f=>Number.isInteger(f.off)).length;
+  $('master').disabled=!frames;
+  $('masterValue').textContent=level+'%';
+  $('master').setAttribute('aria-valuetext',level+' percent');
+  $('stepRow').hidden=!stepped.length;
+  $('muteSteps').disabled=!controllable;
+  $('muteSteps').setAttribute('aria-pressed',String(muteSteps));
+  $('muteSteps').textContent=muteSteps?'Unmute steps':'Mute steps';
+  $('stepInfo').textContent=stepped.length+' on/off only · '+
+    (controllable!==stepped.length?'some lack an off value':muteSteps||level===0?'muted':'full when lit');
+}
+$('master').oninput=updateLevels;
+$('muteSteps').onclick=()=>{muteSteps=!muteSteps;updateLevels()};
 function controls(){
+  updateLevels();
   paintPresets();
   const blocked=loading?'Loading show…':scanning?'Scanning rig…':!frames?'Scan or load a rig to enable Live.':
     solo?'Exit solo preview to enter Live.':delayed?'Remove the simulated timing delay to enter Live.':
@@ -385,10 +403,11 @@ function loop(t){
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
     const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+(plan.paired?'group':custom()?(effect==='Horizontal'?'column':'row'):'step'):'4.5 s / pass';
     if($('pace').textContent!==pace)$('pace').textContent=pace;
-    const monitor=playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
-    const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor].join('/');
+    const level=+$('master').value;
+    const monitor=level>0 && playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
+    const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
     if(key!==signature || t-last>100){signature=key;clearTiming()}
-    if(!monitor)$('sync').textContent=frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
+    if(!monitor)$('sync').textContent=frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
     const delta=Math.min(100,t-last);
     if(playing)phase=(phase+delta/plan.duration)%1;
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
@@ -407,7 +426,8 @@ function loop(t){
       const sample=newer && Math.abs(newer.time-t+100)<Math.abs(older.time-t+100)?newer:older;
       for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
     }
-    draw(dmx,plan,delta,monitor);
+    const output=frames&&!dark?Lab.applyMaster(found,dmx,level,muteSteps):dmx;
+    draw(output,plan,delta,monitor);
   }
   requestAnimationFrame(loop);
 }
@@ -442,7 +462,7 @@ $('off').onclick=()=>{
 $('save').onclick=()=>{
   const a=document.createElement('a');
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  const data={version:1,playback,presets,simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const data={version:1,playback,presets,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='selecta-sim-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -457,6 +477,8 @@ $('file').onchange=async()=>{
     const show=Show.parse(await file.text());
     if(scanning)throw new Error('Wait for the current scan');
     presets=show.presets||Array(8).fill(null);
+    $('master').value=show.levels?.master??100;
+    muteSteps=show.levels?.muteSteps??false;
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;

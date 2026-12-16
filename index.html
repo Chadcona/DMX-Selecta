@@ -84,6 +84,14 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
   [data-mode=live] #monitor nav{padding:10px}
   [data-mode=live] #presets button{font-size:14px;padding:9px}
 }
+#levels{padding:16px 18px 12px;border-bottom:1px solid #334052}
+#masterValue{font:600 18px ui-monospace,monospace;color:#81efc6}
+#master{margin:0;width:100%;min-height:42px;cursor:pointer;accent-color:#81efc6}
+#master:disabled{cursor:default}
+#stepRow[hidden]{display:none}
+#stepInfo{font-size:12px;color:#b6c3da;flex:1}
+#muteSteps[aria-pressed=true]{border-color:#ffc276;color:#ffc276}
+[data-mode=live] #presets button{min-height:clamp(72px,10vh,100px)}
 </style>
 <body id="desk" data-mode="setup">
 <header>
@@ -139,6 +147,11 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <p id="cue" style="margin:0 18px 16px">Stepped colours stay fixed while lit. Separate dimmers follow the chase.</p>
 </article>
 <article id="bank">
+<section id="levels">
+<div class="row"><label for="master">Master brightness</label><output id="masterValue" for="master">100%</output></div>
+<input id="master" type="range" min="0" max="100" step="1" value="100">
+<div class="row" id="stepRow"><span id="stepInfo"></span><button id="muteSteps" aria-pressed="false">Mute steps</button></div>
+</section>
 <nav><h2>Show presets</h2><small class="liveOnly">Keys 1–8</small><button id="store" aria-pressed="false">Store look</button></nav>
 <div id="presets" role="group" aria-label="Show presets"></div>
 <p id="presetStatus" role="status" style="margin:12px 18px 18px">After scanning, store a look and recall it with keys 1–8.</p>

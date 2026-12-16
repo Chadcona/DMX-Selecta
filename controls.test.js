@@ -25,7 +25,7 @@ for(const [,id,options] of html.matchAll(/<select[^>]* id="([^"]+)"[^>]*>(.*?)<\
   const [,args,label]=list.find(o=>o[1].includes('selected'))||list[0];
   elements[id].value=args.match(/value="([^"]+)"/)?.[1]||label;
 }
-elements.bpm.value=174;
+elements.bpm.value=174;elements.master.value=100;
 const events={};
 let clock=0,increment=0;
 const queue=[];
@@ -61,7 +61,11 @@ async function run(){
   key('8',bpm);assert.equal(effect.value,'Vertical');
   store.click();key('8');key('Escape');
   assert.equal(effect.value,'Vertical');
-  elements.off.click();key('8');
+  elements.master.value=37;elements.master.oninput();
+  elements.muteSteps.click();
+  key('b',elements.master);key('8',elements.master);
+  assert.equal(elements.masterValue.text,'37%');
+  assert.equal(elements.muteSteps['aria-pressed'],'true');
   assert.equal(effect.value,'Centre out');
   assert.equal(palette.value,'Warm');
   assert.equal(bpm.value,128);
@@ -69,8 +73,12 @@ async function run(){
   elements.save.click();
   const data=Show.parse(await saved.text());
   assert.equal(data.presets[7].effect,'Centre out');
+  assert.deepEqual(data.levels,{master:37,muteSteps:true});
+  elements.master.value=99;elements.master.oninput();elements.muteSteps.click();
   effect.value='All on';store.click();presets.children[7].click();
   file.files=[saved];await file.onchange();
+  assert.equal(elements.masterValue.text,'37%');
+  assert.equal(elements.muteSteps['aria-pressed'],'true');
   assert.equal(count.text,'Blackout');
   effect.value='Vertical';presets.children[7].click();
   assert.equal(effect.value,'Centre out');
@@ -79,6 +87,10 @@ async function run(){
   liveMode.click();
   assert.ok(store.disabled);
   assert.equal(store['aria-pressed'],'false');
+  assert.equal(count.text,'Blackout');
+  elements.master.value=0;elements.master.oninput();
+  assert.equal(elements.masterValue.text,'0%');
+  elements.master.value=82;elements.master.oninput();
   assert.equal(count.text,'Blackout');
   quickEffects.children[3].click();quickPalette.children[0].click();
   assert.equal(effect.value,'Outside in');assert.equal(palette.value,'Cool');

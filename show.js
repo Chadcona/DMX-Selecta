@@ -37,6 +37,9 @@ const Show=(()=>{
     }
     const c=data.version===undefined?defaults:data.playback;
     show.playback={...look(c),bpm:integer(c.bpm,60,200)};
+    if(data.levels!==undefined){
+      show.levels={master:integer(data.levels?.master,0,100),muteSteps:choice(data.levels?.muteSteps,[true,false])};
+    }
     if(data.presets!==undefined)show.presets=bank(data.presets);
     return show;
   }
