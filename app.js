@@ -5,7 +5,7 @@ const colors={D:"#d3acff",R:'#ff808b',G:'#66e5ae',B:'#88aaff',W:'#fff',A:'#ffbf6
 const num=i=>String(i).padStart(2,'0');
 const css=c=>'rgb('+c.join(',')+')';
 const states=new Map(),taps=[];
-let solo=null,live=false,loading=false;
+let solo=null,playingBeforeSolo=false,live=false,loading=false;
 function paletteBar(name){
   const bar=document.createElement('span');
   bar.className='paletteBar';
@@ -445,6 +445,7 @@ function select(i){
     row.onclick=()=>{
       if(dark)return;
       if(row.classList.contains('solo'))return resume();
+      if(!solo)playingBeforeSolo=playing;
       solo=Lab.slots();playing=false;
       if(macro){
         solo[f.selector]=(entry.lo+entry.hi)>>1;
@@ -466,8 +467,8 @@ function clearSolo(){
   document.querySelector('.solo')?.classList.remove('solo');
 }
 function resume(){
-  if(dark)return;
-  clearSolo();playing=true;last=performance.now();controls();
+  if(dark||!solo)return;
+  clearSolo();playing=playingBeforeSolo;last=performance.now();controls();
 }
 $('resume').onclick=resume;
 function finish(result,restore){

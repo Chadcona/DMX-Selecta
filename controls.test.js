@@ -6,7 +6,8 @@ const fs=require('node:fs'),vm=require('node:vm');
 const Lab=require('./engine'),Show=require('./show');
 class Element {
   constructor(tagName='DIV'){
-    this.tagName=tagName;this.children=[];this.style={setProperty(){}};this.classList={toggle(){}};
+    this.tagName=tagName;this.children=[];this.style={setProperty(){}};const classes=new Set();
+    this.classList={toggle(){},contains:key=>classes.has(key),add:key=>classes.add(key),remove:key=>classes.delete(key)};
   }
   addEventListener(name,listener){this[name+'Listener']=listener}
   get valueAsNumber(){return Number(this.value)}
@@ -35,7 +36,7 @@ const queue=[];
 let saved;
 const document={
   getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
-  querySelectorAll:()=>[],querySelector:()=>null,addEventListener(name,fn,capture){
+  querySelectorAll:()=>[],querySelector:selector=>selector==='.solo'?elements.detail.children.find(el=>el.classList.contains('solo')):null,addEventListener(name,fn,capture){
     const prev=events[name];
     events[name]=prev&&capture?event=>{fn(event);prev(event)}:fn;
   }
@@ -127,6 +128,23 @@ async function run(){
   assert.ok(soloPads().every(e=>e.disabled));
   play.click();
   assert.ok(soloPads().every(e=>!e.disabled));
+  soloPads()[0].click();soloPads()[1].click();
+  assert(liveMode.disabled);
+  elements.resume.click();
+  assert.equal(play.text,'Pause');
+  play.click();
+  const pausedPhase=driver.phase();
+  soloPads()[0].click();soloPads()[1].click();soloPads()[1].click();
+  assert.equal(play.text,'Play');
+  assert(elements.resume.hidden);
+  soloPads()[0].click();elements.rows.children[0].click();
+  assert.equal(play.text,'Play');
+  assert.equal(driver.phase(),pausedPhase);
+  soloPads()[0].click();elements.off.click();
+  assert.equal(count.text,'Blackout');
+  assert(elements.resume.hidden);
+  play.click();
+  console.log('Solo restores the prior transport across channel and fixture changes');
   key('b',bpm);assert.equal(play.text,'Pause');
   store.click();key('b');key('b');
   assert.equal(count.text,'Blackout');

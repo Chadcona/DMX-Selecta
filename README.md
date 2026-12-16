@@ -80,7 +80,10 @@ Select a detected fixture on stage or in the patch table. The **Channel
 inspector** shows each simulated output byte after brightness, step mute and
 blackout. Each tile shows the DMX address and channel role above its value.
 D is the master dimmer. Step selects a colour range. A selector can stay
-nonzero when its separate dimmer is closed. The readings show commanded
+nonzero when its separate dimmer is closed. Select a channel to preview it in isolation. Select it again, choose
+**Return to chase** or pick another fixture to restore the previous playing
+or paused state. Blackout cancels the preview and stays latched.
+The readings show commanded
 values, so use the virtual camera to check the resulting light.
 
 Select a light, press **Delay selected +100 ms**, then wait for a complete pass. The first two passes show preliminary readings. After that the table displays the median of the last three passes, with ~ for unstable readings. **Apply correction** advances a cue only when all three delays exceed 50 ms, none exceeds 200 ms, and their spread is at most 40 ms. Review the next passes before trusting the adjustment. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
