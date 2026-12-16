@@ -26,6 +26,12 @@ Download and extract the project, then open **index.html** in a recent desktop b
 4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stays active across rig changes, rescans and solo attempts. Press **B** outside input fields or use **Blackout** at any point, including during a scan. Only **Play** after a completed scan restores the simulated output. The offscreen detector can still probe the virtual rig during blackout.
 5. Press **Save JSON** to export the detected patch, rig and playback settings. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
 
+## Virtual MIDI controller
+
+Open **Virtual MIDI controller** in Setup after scanning. The panel simulates channel 1 messages in memory. It does not request MIDI access. Notes 36–43 recall looks 1–8, note 44 taps tempo and note 45 latches blackout. Each pad click sends a note-on then a note-off. Held notes cannot retrigger until released. Pad recalls cannot overwrite slots during Store or exit solo. Only Play releases blackout.
+
+CC 7 is a seven-bit master brightness control with soft pickup. Move through the current percentage to take control. Moving the regular master independently requires pickup again. Physical controller input, device feedback and custom mappings remain future work.
+
 ## Store and recall looks
 
 After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, then choose one of eight slots. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** when focus is outside an input or menu. Solo preview blocks recall. Immediate recall keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
@@ -42,7 +48,7 @@ The amber pad indicates the pending look. Press it again to cancel or choose ano
 
 Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
 
-Run `node test.js`, `node show.test.js` and `node controls.test.js` for simulation, validation, calibration and controller checks. The controller test uses a lightweight DOM substitute without drawing the canvas.
+Run `node test.js`, `node show.test.js` `node controls.test.js` and `node midi.test.js` for simulation, validation, calibration and controller checks. The controller test uses a lightweight DOM substitute without drawing the canvas.
 
 ## Build an array
 

@@ -99,6 +99,13 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 [data-mode=live] #presets button{min-height:clamp(72px,10vh,100px)}
 #launchBar{padding:0 18px 14px;flex-wrap:wrap}
 #presets button[data-queued=true]{border-color:#ffc276;background:#352819;color:#ffd6a2}
+#midiPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
+#midiPads button{padding:9px 2px;font-size:12px}
+#midiPads button:nth-last-child(-n+2){grid-column:span 2}
+#midiPads button:last-child{color:#ff9cab;border-color:#bd5163}
+#midiFader{width:100%;accent-color:#81efc6}
+#midiTest{border-top:1px solid #334052;padding-top:14px}
+#midiTest summary{font-weight:600;cursor:pointer}
 </style>
 <body id="desk" data-mode="setup">
 <header>
@@ -185,11 +192,19 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <p>Save the rig, presets and playback settings. Load to rescan and start in blackout.</p>
 <button id="save">Save JSON</button> <button id="load">Load JSON</button>
 <input type="file" hidden accept=".json,application/json" id="file">
-<p role="status" id="fileStatus"></p></section></aside>
+<p role="status" id="fileStatus"></p></section>
+<details id="midiTest">
+<summary>Virtual MIDI controller</summary>
+<p>Channel 1 · Notes 36–45. Pads send a press and release. Move CC 7 through the current brightness to take control.</p>
+<div id="midiPads" role="group" aria-label="Simulated MIDI notes"></div>
+<label for="midiFader">CC 7 · Master</label>
+<input id="midiFader" type="range" min="0" max="127" value="0">
+<p id="midiStatus" role="status">Simulation only. No connected devices.</p>
+</details></aside>
 </div>
 <div class="grid setupOnly"><article style="overflow:auto"><nav><h2>Detected patch</h2><small>Left → right</small></nav>
 <table><thead><tr><th>ID</th><th>DMX</th><th>Type</th><th>Channel order</th><th>X / Y</th><th>Control</th><th>Timing</th></tr></thead><tbody id="rows"></tbody></table></article>
 <aside><h2>Channel inspector</h2><div id="detail">Select a fixture after scanning.</div><button hidden id="resume">Return to chase</button></aside></div>
 <p class="setupOnly">All probes run in memory. The stage shows the simulated rig. Only camera pixels reach the detector. Coordinates are measured from the top left.</p>
 </main>
-<script src="engine.js"></script><script src="show.js"></script><script src="app.js"></script></html>
+<script src="engine.js"></script><script src="show.js"></script><script src="midi.js"></script><script src="app.js"></script></html>

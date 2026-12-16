@@ -205,6 +205,46 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && storing){$('store').click();return}
   if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
 });
+const midi=MidiDesk.create();
+function receiveMidi(bytes){
+  const event=midi.input(bytes,+$('master').value);
+  if(!event)return;
+  const status=$('midiStatus');
+  if(event.action==='blackout'){
+    $('off').click();
+    status.textContent='Note 45 · Blackout latched';
+    return;
+  }
+  if(!frames)return;
+  if(event.action==='recall'){
+    if(storing||solo||!presets[event.index]){
+      status.textContent='Recall unavailable. Check solo, store mode and saved looks.';
+      return;
+    }
+    presetAction(event.index);
+    status.textContent='Note '+bytes[1]+' · Look '+(event.index+1);
+  }else if(event.action==='tap'){
+    $('tap').click();
+    status.textContent=$('tap').disabled?'Tap needs a rhythmic chase.':'Note 44 · Tap tempo';
+  }else if(event.action==='pickup'){
+    status.textContent='CC 7 · Move '+event.direction+' to '+$('master').value+'% for pickup.';
+  }else if(event.action==='level'){
+    $('master').value=event.value;
+    updateLevels();
+    status.textContent='CC 7 · Master '+event.value+'%';
+  }
+}
+for(const [index,name] of MidiDesk.notes.entries()){
+  const pad=document.createElement('button');
+  pad.textContent=name;
+  pad.title='Channel 1 · Note '+(36+index);
+  pad.onclick=()=>{
+    receiveMidi([0x90,36+index,127]);
+    receiveMidi([0x80,36+index,0]);
+  };
+  $('midiPads').append(pad);
+}
+$('midiFader').oninput=()=>receiveMidi([0xb0,7,+$('midiFader').value]);
 let muteSteps=false;
 function updateLevels(){
   const level=+$('master').value;
@@ -223,6 +263,8 @@ function updateLevels(){
 $('master').oninput=updateLevels;
 $('muteSteps').onclick=()=>{muteSteps=!muteSteps;updateLevels()};
 function controls(){
+  $('midiFader').disabled=!frames;
+  for(const [i,pad] of [...$('midiPads').children].entries())pad.disabled=i!==9 && !frames;
   if(!launchEnabled())cancelLaunch();
   $('launch').disabled=!launchEnabled();
   updateLevels();
@@ -268,6 +310,8 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  midi.reset();
+  $('midiStatus').textContent='Simulation only. No connected devices.';
   beat=-.5;queued=null;
   storing=false;currentSlot=-1;
   $('presetStatus').textContent='Store a look, then recall with keys 1–8. Save JSON before loading another show.';

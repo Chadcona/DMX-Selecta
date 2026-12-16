@@ -36,7 +36,7 @@ const document={
   querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(name,fn)=>events[name]=fn
 };
 const driver=vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;({tickBeat,phase:()=>phase})',{
-  Lab,Show,document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
+  Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
 const key=(key,target=elements.stage)=>events.keydown({key,target});
@@ -166,6 +166,17 @@ async function run(){
   play.click();key('8');setupMode.click();
   assert.equal(driver.tickBeat(500,120),false);
   assert.equal(effect.value,'Vertical');
+  const pads=elements.midiPads.children;
+  assert.equal(pads.length,10);
+  store.click();pads[7].click();assert.equal(effect.value,'Vertical');
+  store.click();pads[7].click();assert.equal(effect.value,'Centre out');
+  pads[9].click();pads[1].click();
+  assert.equal(effect.value,'Vertical');assert.equal(count.text,'Blackout');
+  const simulateCC=n=>{elements.midiFader.value=n;elements.midiFader.oninput()};
+  simulateCC(1);assert.equal(elements.master.value,82);
+  simulateCC(110);assert.equal(elements.master.value,87);
+  assert.equal(count.text,'Blackout');
+  console.log('Virtual MIDI pads, pickup and blackout passed');
   console.log('Beat and bar launch, replacement and cancellation passed');
   console.log('Blackout survives solo attempts, shuffle and asynchronous scanning');
   console.log('Setup and live switching, quick cues and blackout preservation passed');
