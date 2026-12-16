@@ -35,8 +35,16 @@ function sectionsFor(data){
     section.count++;
   }
   const energy=sections.map(s=>Math.round(s.sum/s.count));
-  const looks=energy.map((value,i)=>value<35?['Break',3]:
-    value>=68?['Peak',2]:energy[i+1]>value+15?['Rise',1]:['Roll',0]);
+  // Decide once in track order so seeking backwards yields the same
+  // scene. A five-point release margin absorbs small energy fluctuations.
+  const looks=[];
+  for(const [i,value] of energy.entries()){
+    const previous=looks.at(-1)?.[0];
+    if(value<35||(previous==='Break'&&value<40))looks.push(['Break',3]);
+    else if(value>=68||(previous==='Peak'&&value>=63))looks.push(['Peak',2]);
+    else if(energy[i+1]>value+15)looks.push(['Rise',1]);
+    else looks.push(['Roll',0]);
+  }
   // Skip adjacent sections with the same look. Cache the next distinct
   // scene so long runs and backwards seeks have constant lookup cost.
   let next=null;

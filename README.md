@@ -170,7 +170,9 @@ The clock continues at the previous estimate, starting at 174 BPM if needed.
 Automatic looks follow groups
 of 16 estimated beats (four bars in 4/4), counting from the first estimated
 beat near the start. The actual downbeat can differ and quiet passages may drift.
-Break, Rise, Roll and Peak are energy-based guesses. They can miss a drop
+Break, Rise, Roll and Peak are energy-based guesses. Break and Peak use
+a five-point release margin on the 0–100 energy scale so small changes
+near a threshold don't repeatedly switch looks. These guesses can miss a drop
 or a phrase boundary. There is no live audio capture or physical output.
 The generated page includes private analysis and references the local M4A.
 Keep both local. Regenerate after changing the main page. For HTTP testing

@@ -110,3 +110,18 @@ assert.equal(frame(outro,9).held,true);
 assert.equal(frame(outro,9).bpm,180);
 assert.equal(frame(outro,17).bpm,180);
 console.log('Isolated hits and short fills preserve the last supported tempo');
+
+// Repeated near-threshold changes should not alternate the lighting bank.
+const energies=[50,34,35,39,40,55,68,67,63,62,67,68];
+const steady={cues:[{beat:0,bpm:180}],levels:Array.from({length:640},(_,i)=>{
+  const value=energies[Math.floor((i+.5)*3/160)];
+  return [value,value];
+})};
+const expected=['Roll','Break','Break','Break','Roll','Roll','Peak','Peak','Peak','Roll','Roll','Peak'];
+for(let i=expected.length-1;i>=0;i--){
+  const result=frame(steady,(i*16+8)/3);
+  assert.equal(result.scene,expected[i]);
+}
+assert.equal(frame(steady,16/3+.1).next.beat,64);
+assert.equal(frame(steady,32.1).next.beat,144);
+console.log('Peak and break release margins survive backward seeks');
