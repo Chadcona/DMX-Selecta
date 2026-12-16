@@ -198,7 +198,16 @@
   }
   audio.onerror=failed;
   audio.onloadedmetadata=audio.ondurationchange=durationMatches;
-  audio.onplaying=()=>{if(durationMatches())$('mixError').hidden=true};
+  // Browser media keys and interruptions can pause the element outside
+  // our buttons. Ignore stale pause events after an immediate restart.
+  audio.onpause=()=>{
+    if(audio.paused&&!audio.ended&&playing&&!dark)toggle();
+  };
+  audio.onplaying=()=>{
+    // A media-key resume must never start audio behind a latched blackout.
+    if(dark||!playing){audio.pause();return}
+    if(durationMatches())$('mixError').hidden=true;
+  };
   audio.onended=()=>{mixOrigin=null;$('off').click()};
   $('play').onclick=()=>{
     if(!durationMatches())return;

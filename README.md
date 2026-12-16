@@ -158,7 +158,9 @@ The duration check cannot distinguish recordings of equal length.
 The **Audio** slider starts at 40% and adjusts the rehearsal recording
 independently of master brightness. Mute audio keeps the mix clock running.
 Moving the slider while muted sets the level for when you unmute. Changing
-rigs leaves both audio settings alone.
+rigs leaves both audio settings alone. If the browser interrupts playback,
+the desk follows the pause. Resume with **Play** on the desk. An external
+resume cannot release blackout.
 
 Seek with **Mix position**. Its colour bands show the estimated scenes
 across the recording. Blue marks Break, teal marks Roll, amber marks Rise
