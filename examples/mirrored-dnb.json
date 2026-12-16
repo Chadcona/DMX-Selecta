@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "simulationOnly": true,
+  "seed": 42,
+  "scenario": "array",
+  "array": {"rows": 5, "cols": 5, "shape": "Grid", "type": "Mixed", "mirror": true},
+  "noise": 6,
+  "levels": {"master": 75, "muteSteps": false},
+  "playback": {"effect": "Horizontal", "timing": "Rhythmic", "policy": "Cut", "palette": "Cool", "bpm": 174},
+  "presets": [
+    {"effect": "Horizontal", "timing": "Rhythmic", "policy": "Cut", "palette": "Cool"},
+    {"effect": "Outside in", "timing": "Rhythmic", "policy": "Cut", "palette": "Sunset"},
+    {"effect": "Centre out", "timing": "Rhythmic", "policy": "Cut", "palette": "Neon"},
+    {"effect": "Ripple", "timing": "Rhythmic", "policy": "Cut", "palette": "Forest"},
+    {"effect": "Diagonal right", "timing": "Rhythmic", "policy": "Cut", "palette": "Red / Blue"},
+    {"effect": "Diagonal left", "timing": "Rhythmic", "policy": "Cut", "palette": "Red / Blue"},
+    {"effect": "Vertical", "timing": "Spatial", "policy": "Cut", "palette": "Warm"},
+    {"effect": "All on", "timing": "Spatial", "policy": "Hold", "palette": "Warm"}
+  ]
+}

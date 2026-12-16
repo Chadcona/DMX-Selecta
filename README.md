@@ -2,6 +2,12 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
+## Try a complete show
+
+Open **index.html** and choose **Load JSON** in Setup. Select [examples/mirrored-dnb.json](examples/mirrored-dnb.json). The simulator scans a mirrored 5 × 5 mixed array and starts in blackout at 174 BPM with a 75% master. Switch to **Live / Busking** and press **Play**.
+
+Use keys **1–4** to perform the intro, build, drop and breakdown from the scripted rehearsal. Try **Next bar** recall for transitions. Keys **5–6** reverse the direction of a red and blue diagonal. **7** plays a warm vertical sweep and **8** holds a warm wash. Stepped wheels can retain their previous colour under a continuous wash. Use a chase to give them a dark interval. Save your current show before loading the example.
+
 ## Setup and Live / Busking
 
 **Setup** is the starting view. Build or load a rig, check its detected patch, test the timing and store your eight looks here. A scan needs at least one independently controlled fixture before Live becomes available. Exit any solo preview and remove any injected test delay first.

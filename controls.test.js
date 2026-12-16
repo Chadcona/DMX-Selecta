@@ -217,6 +217,27 @@ async function run(){
   assert.match(sectionInfo.text,/Drop/);
   assert.equal(driver.phase(),.625);
   console.log('Delayed frames, pause exclusion and late scene alignment passed');
+  setupMode.click();
+  const example=fs.readFileSync(__dirname+'/examples/mirrored-dnb.json','utf8');
+  file.files=[new Blob([example])];await file.onchange();
+  assert.equal(count.text,'Blackout');
+  assert.match(elements.result.text,/25 \/ 25 exact maps/);
+  assert.equal(elements.masterValue.text,'75%');
+  assert.equal(Number(bpm.value),174);
+  liveMode.click();
+  const exampleBank=Show.parse(example).presets;
+  assert.equal(new Set(exampleBank.map(s=>s.effect)).size,8);
+  exampleBank.forEach((slot,i)=>{
+    key(String(i+1));
+    assert.equal(effect.value,slot.effect);
+    assert.equal(palette.value,slot.palette);
+    assert.equal(count.text,'Blackout');
+    if(i<4){
+      const cue=Show.rehearsalCue(i*16);
+      assert.equal(slot.effect,cue.effect);assert.equal(slot.palette,cue.palette);
+    }
+  });
+  console.log('Bundled DnB show scanned all 25 lights and recalled eight looks in blackout');
   console.log('Rehearsal cues, operator takeover, master and blackout passed');
   console.log('Virtual MIDI pads, pickup and blackout passed');
   console.log('Beat and bar launch, replacement and cancellation passed');
