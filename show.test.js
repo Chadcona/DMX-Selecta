@@ -20,3 +20,30 @@ for(const vals of [[99],[99,98],[100,40,98],[120,null,105],[201,205,204],[-100,-
   assert.ok(!check(...vals).adjustable);
 assert.ok(!check(98,175,100).stable);
 console.log('Show validation and multi-pass timing tests passed');
+
+const Lab=require('./engine.js');
+for(const cols of [1,2,3,4,5]){
+  const rig=Lab.createRig(42,'array',{cols,rows:3,shape:'Grid',mirror:true});
+  const fixtures=rig.view(Lab.slots()).map(f=>({...f,ready:true}));
+  for(const effect of ['Centre out','Outside in']){
+    assert.equal(read({...show,playback:{...show.playback,effect}}).playback.effect,effect);
+    for(const timing of ['Rhythmic','Spatial']){
+      const plan=Lab.chasePlan(fixtures,effect,timing,120,true);
+      assert.equal(plan.count,Math.ceil(cols/2));
+      for(const c of plan.cues){
+        const pair=plan.cues.find(p=>p.f.x===160-c.f.x && p.f.y===c.f.y);
+        assert.equal(pair.center,c.center);
+        assert.equal(pair.u,c.u);
+      }
+      const first=plan.cues[0],middle=plan.cues[Math.floor(fixtures.length/2)];
+      if(cols>=3)assert.equal(first.center<middle.center,effect==='Outside in');
+    }
+  }
+}
+const taps=[];
+for(const t of [0,345,690,1040,1380])Lab.tapTempo(taps,t);
+assert.equal(Lab.tapTempo(taps,1725),174);
+assert.equal(Lab.tapTempo(taps,1775),null);
+assert.equal(Lab.tapTempo(taps,4000),null);
+assert.equal(taps.length,1);
+console.log('Paired cue and tap-tempo checks passed');

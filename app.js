@@ -4,7 +4,7 @@ const ctx=$('stage').getContext('2d'), sensor=$('feed').getContext('2d');
 const colors={D:"#d3acff",R:'#ff808b',G:'#66e5ae',B:'#88aaff',W:'#fff',A:'#ffbf6d'};
 const num=i=>String(i).padStart(2,'0');
 const css=c=>'rgb('+c.join(',')+')';
-const states=new Map();
+const states=new Map(),taps=[];
 let solo=null;
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
@@ -89,6 +89,9 @@ function controls(){
   const chase=$('effect').value!=='All on';
   $('timing').disabled=!frames||!chase;
   $('bpm').disabled=$('timing').disabled||$('timing').value!=='Rhythmic';
+  $('tap').disabled=$('bpm').disabled;
+  $('first').disabled=$('bpm').disabled||!playing;
+  if($('tap').disabled){taps.length=0;$('tap').textContent='Tap tempo';}
   for(const id of ['shuffle','scan','scenario','noise']) $(id).disabled=scanning;
   $('resume').hidden=!solo;
   $('play').textContent=playing?'Pause':'Play';
@@ -254,19 +257,34 @@ function draw(dmx,plan,delta,monitor){
     ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillStyle=color;ctx.fillText(num(i+1),x,y-69);
   });
 }
+function showBeat(plan,enabled){
+  const strip=$('beatStrip');
+  const count=enabled?plan.count:0;
+  if(strip.children.length!==count){
+    strip.replaceChildren();
+    for(let i=1;i<=count;i++){
+      const cell=document.createElement('span');
+      cell.textContent=i;
+      strip.append(cell);
+    }
+  }
+  const active=Math.floor(phase*count);
+  for(let i=0;i<count;i++)strip.children[i].classList.toggle('current',i===active);
+}
 function loop(t){
   if(t-last>32){
     const effect=$('effect').value,timing=$('timing').value;
     const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
-    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+(custom()?(effect==='Horizontal'?'column':'row'):'step'):'4.5 s / pass';
+    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+(plan.paired?'group':custom()?(effect==='Horizontal'?'column':'row'):'step'):'4.5 s / pass';
     if($('pace').textContent!==pace)$('pace').textContent=pace;
     const monitor=playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
     const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor].join('/');
     if(key!==signature || t-last>100){signature=key;clearTiming()}
-    if(!monitor)$('sync').textContent=frames?'Play a horizontal or vertical chase to measure timing.':'Scan a rig to measure the chase.';
+    if(!monitor)$('sync').textContent=frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
     const delta=Math.min(100,t-last);
     if(playing)phase=(phase+delta/plan.duration)%1;
+    showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const options={plan,advance,states,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
@@ -292,7 +310,18 @@ $('stage').onclick=e=>{
   if(i>=0)select(i);
 };
 $('effect').onchange=$('timing').onchange=controls;
-$('bpm').onchange=()=>{$('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
+$('tap').onclick=()=>{
+  const tempo=Lab.tapTempo(taps,performance.now());
+  if(tempo)$('bpm').value=tempo;
+  $('tap').textContent=tempo?'Tap tempo':'Tap '+taps.length+'/3';
+};
+$('first').onclick=()=>{
+  const plan=Lab.chasePlan(found,$('effect').value,'Rhythmic',+$('bpm').value,custom());
+  phase=.5/plan.count;
+  last=performance.now();
+  clearTiming();
+};
+$('bpm').onchange=()=>{taps.length=0;$('tap').textContent='Tap tempo';$('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
 $('scan').onclick=()=>scan();
 $('shuffle').onclick=()=>{seed++;reset()};
 $('scenario').onchange=$('noise').onchange=reset;

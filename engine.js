@@ -251,18 +251,48 @@ const Lab = (() => {
   function chasePlan(found,effect,timing='Spatial',bpm=174,groupLines=false){
     const active=found.filter(f=>f.ready);
     const vertical=effect==='Vertical';
-    const position=f=>vertical?f.y/H:f.x/W;
+    const paired=effect==='Centre out'||effect==='Outside in';
+    const inward=effect==='Outside in';
     const rhythmic=timing==='Rhythmic';
-
-    active.sort((a,b)=>position(a)-position(b)||a.x-b.x||a.y-b.y);
-    const lines=[...new Set(active.map(position))];
-    const count=Math.max(1,groupLines?lines.length:active.length);
+    const axis=f=>vertical?f.y:f.x;
+    active.sort((a,b)=>axis(a)-axis(b)||a.x-b.x||a.y-b.y);
+    const lines=[...new Set(active.map(axis))];
+    const count=Math.max(1,paired?Math.ceil(lines.length/2):groupLines?lines.length:active.length);
+    const midpoint=(lines[0]+lines.at(-1))/2;
+    const cues=active.map((f,i)=>{
+      const index=lines.indexOf(axis(f));
+      let rank=groupLines?index:i;
+      let u=axis(f)/(vertical?H:W);
+      if(paired){
+        // Match outside columns by rank, allowing for uneven camera spacing.
+        const edge=Math.min(index,lines.length-1-index);
+        rank=inward?edge:count-1-edge;
+        u=count===1 ? .5 : 1-edge/(count-1);
+      }
+      // Reserve a margin at both ends to avoid wrapping the outer cue
+      // onto the inner cue when the clock loops.
+      const radius=paired?Math.abs(axis(f)-midpoint)/Math.max(1,midpoint-lines[0]):0;
+      const spatial=paired ? .1+.8*(inward?1-radius:radius):u;
+      return {f,u,rank,center:rhythmic?(rank+.5)/count:spatial};
+    });
     return {
       duration:rhythmic?count*60000/bpm:4500,
-      // Leave a short dark gap between two consecutive binary fixtures.
+      count,paired,
       cutRadius:Math.min(.08,.4/count),
-      cues:active.map((f,i)=>({f,u:position(f),center:rhythmic?((groupLines?lines.indexOf(position(f)):i)+.5)/count:position(f)}))
+      cues
     };
+  }
+  function tapTempo(taps,now){
+    const gap=now-taps.at(-1);
+    if(gap<240)return null;
+    if(gap>1050)taps.length=0;
+    taps.push(now);
+    if(taps.length>7)taps.shift();
+    if(taps.length<3)return null;
+    const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b);
+    const mid=Math.floor(gaps.length/2);
+    const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
+    return Math.min(200,Math.max(60,Math.round(60000/interval)));
   }
   // Pass a persistent Map for live cues. Keep the current slot until a
   // dark interval, then allow travel time before reopening the dimmer.
@@ -326,6 +356,6 @@ const Lab = (() => {
     });
     return {phase,levels};
   }
-  return {W,H,slots,createRig,detect,chasePlan,render,cameraSample,measureCycle};
+  return {W,H,slots,createRig,detect,chasePlan,tapTempo,render,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;

@@ -27,7 +27,7 @@ const Show=(()=>{
     }
     const c=data.version===undefined?defaults:data.playback;
     if(!c)throw new Error('Missing playback settings');
-    show.playback={effect:choice(c.effect,['Horizontal','Vertical','All on']),
+    show.playback={effect:choice(c.effect,['Horizontal','Vertical','Centre out','Outside in','All on']),
       timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
       palette:choice(c.palette,['Cool','Warm']),bpm:integer(c.bpm,60,200)};
     return show;

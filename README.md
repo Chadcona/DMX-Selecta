@@ -26,7 +26,7 @@ Fixture IDs run down each column from left to right. In Rhythmic mode, Horizonta
 
 ### Symmetry
 
-Press **↔ Symmetry** to enable left–right mirroring on a custom array. From a demo this opens the array builder. Shuffle and scan as usual. Pairs share fixture profiles, channel order and preset ranges while retaining separate addresses. Odd grids keep a centre column. Even-width checkerboards mirror the left half, so adjacent centre cells can match. Symmetry affects the rig, leaving horizontal and vertical chase direction intact.
+Press **↔ Symmetry** to enable left–right mirroring on a custom array. From a demo this opens the array builder. Shuffle and scan as usual. Pairs share fixture profiles, channel order and preset ranges while retaining separate addresses. Odd grids keep a centre column. Even-width checkerboards mirror the left half, so adjacent centre cells can match. Symmetry affects the rig, leaving horizontal and vertical chase direction intact. Select **Centre out** or **Outside in** to cue opposing columns together. Five symmetrical columns use three groups, with the middle column on its own beat. Rhythmic pairs by column order. Spatial uses actual distance from the midpoint of the two outermost columns.
 
 ### Camera timing
 
@@ -38,7 +38,7 @@ This is a simulation of periodic brightness timing. It cannot verify real camera
 
 ## Chase timing
 
-On the original demo rigs, **Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.
+On the original demo rigs, **Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. Use **Tap tempo** at least three times or enter BPM directly. Press **Beat 1** during rhythmic playback to align the first group peak with your downbeat. The numbered strip shows the scheduled group, independent of the camera measurement. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.
 
 In Cut mode the on-window for a fixture without a dimmer is centred on its cue. It spans 80% of one average step, capped at 16% of a full pass. On the default eight-light rig, fixture 07 is on for 276 ms at 174 BPM or 450 ms in Spatial mode. These are engine targets. The browser samples them on screen refresh.
 
