@@ -76,6 +76,13 @@ Press **↔ Symmetry** to enable left–right mirroring on a custom array. From 
 
 After scanning, play a horizontal or vertical chase for a full pass. The virtual camera samples each detected spot and estimates the centre of its brightness pulse around the repeating cycle. The patch lists signed differences from scheduled cue centres. Positive means late. Offsets beyond ±50 ms are highlighted. Held lights or weak signals can show as steady or unclear.
 
+Select a detected fixture on stage or in the patch table. The **Channel
+inspector** shows each simulated output byte after brightness, step mute and
+blackout. Each tile shows the DMX address and channel role above its value.
+D is the master dimmer. Step selects a colour range. A selector can stay
+nonzero when its separate dimmer is closed. The readings show commanded
+values, so use the virtual camera to check the resulting light.
+
 Select a light, press **Delay selected +100 ms**, then wait for a complete pass. The first two passes show preliminary readings. After that the table displays the median of the last three passes, with ~ for unstable readings. **Apply correction** advances a cue only when all three delays exceed 50 ms, none exceeds 200 ms, and their spread is at most 40 ms. Review the next passes before trusting the adjustment. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
 
 This is a simulation of periodic brightness timing. It cannot verify real camera latency, colour accuracy, wheel travel or alignment to external audio. Physical tests need timestamped frames, calibrated camera delay, fixed exposure and validation over multiple cycles.

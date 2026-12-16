@@ -44,7 +44,7 @@ const context=vm.createContext({
   Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
-const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,phase:()=>phase,beat:()=>beat})',context);
+const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,phase:()=>phase,beat:()=>beat,patch:()=>found,meters:()=>channelMeters})',context);
 const key=(key,target=elements.stage)=>events.keydown({key,target});
 async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
@@ -244,6 +244,33 @@ async function run(){
     }
   });
   setupMode.click();
+  const patch=driver.patch();
+  const inspect=map=>{
+    const index=patch.findIndex(f=>f.type===map);
+    assert(index>=0);
+    elements.rows.children[index].click();
+    return patch[index];
+  };
+  const values=()=>driver.meters().map(m=>Number(m.readout.text));
+  const additive=inspect('RGBWA');
+  clock+=50;driver.loop(clock);
+  assert.deepEqual([...values()],[0,0,0,0,0]);
+  play.click();effect.value='All on';palette.value='Warm';
+  clock+=50;driver.loop(clock);
+  assert.deepEqual([...driver.meters()].map(m=>m.channel),additive.channels);
+  const warm=Lab.applyMaster(patch,Lab.render(patch,0,'All on',{
+    palette:'Warm',plan:Lab.chasePlan(patch,'All on','Rhythmic',174,true)
+  }),75);
+  assert.deepEqual([...values()],additive.channels.map(ch=>warm[ch]));
+  assert(values().some(v=>v>0));
+  elements.master.value=0;elements.master.oninput();clock+=50;driver.loop(clock);
+  assert.deepEqual([...values()],[0,0,0,0,0]);
+  const stepped=inspect('MD');
+  clock+=50;driver.loop(clock);
+  assert.equal(values()[stepped.map.indexOf('D')],0);
+  elements.off.click();clock+=50;driver.loop(clock);
+  assert.deepEqual([...values()],[0,0]);
+  console.log('Setup channel output follows mapped slots, master and blackout');
   await testMixPlayer(JSON.parse(example));
   console.log('Bundled DnB show scanned all 25 lights and recalled eight looks in blackout');
   console.log('Rehearsal cues, operator takeover, master and blackout passed');

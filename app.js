@@ -375,11 +375,19 @@ function reset(){
   $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
   $('layout').style.color='#81efc6';
   $('seed').textContent='Rig '+seed+'  /  Universe 01';
-  frames=0; found=[]; chosen=0; phase=0; playing=false;
+  channelMeters=[]; frames=0; found=[]; chosen=0; phase=0; playing=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
   $('result').textContent='Awaiting scan';
   $('rows').innerHTML='';$('detail').textContent='Select a fixture after scanning.';
   $('meter').value=0; controls();
+}
+// Read the final universe after master scaling, step mute and blackout.
+let channelMeters=[];
+function inspectOutput(output){
+  for(const {channel,readout} of channelMeters){
+    const value=String(output[channel]);
+    if(readout.textContent!==value)readout.textContent=value;
+  }
 }
 function select(i){
   if(solo)resume();
@@ -396,6 +404,23 @@ function select(i){
     info.textContent='Selector '+f.selector+' · '+f.transition+(f.off!==null?' · Off at '+f.off:' · No off range');
     $('detail').append(info);
   }
+  const meters=document.createElement('div');
+  meters.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin-bottom:12px';
+  const heading=document.createElement('p');
+  heading.textContent='Simulated output · 0–255';
+  $('detail').append(heading);
+  channelMeters=f.channels.map((channel,k)=>{
+    const tile=document.createElement('div');
+    tile.style.cssText='background:#090d16;padding:6px;border-radius:5px';
+    const label=document.createElement('small');
+    label.textContent=channel+' · '+(f.map[k]==='M'?'Step':f.map[k]||'?');
+    const readout=document.createElement('div');
+    readout.style.cssText='font:18px monospace;color:#80f2cd';
+    readout.textContent='—';
+    tile.append(label);tile.append(readout);meters.append(tile);
+    return {channel,readout};
+  });
+  $('detail').append(meters);
   const entries=f.selector?f.ranges:f.channels;
   entries.forEach((entry,k)=>{
     const row=document.createElement('button');
@@ -588,6 +613,7 @@ function loop(t){
       for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
     }
     const output=frames&&!dark?Lab.applyMaster(found,dmx,level*(mix?.gain??1),muteSteps):dmx;
+    if(frames&&!live)inspectOutput(output);
     draw(output,plan,delta,monitor);
   }
   requestAnimationFrame(loop);
