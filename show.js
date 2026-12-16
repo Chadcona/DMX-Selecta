@@ -11,6 +11,16 @@ const Show=(()=>{
     if(!Number.isInteger(value)||value<min||value>max)throw new Error('Show setting outside range');
     return value;
   }
+  function look(c){
+    if(!c)throw new Error('Missing playback settings');
+    return {effect:choice(c.effect,['Horizontal','Vertical','Centre out','Outside in','All on']),
+      timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
+      palette:choice(c.palette,['Cool','Warm'])};
+  }
+  function bank(slots){
+    if(!Array.isArray(slots)||slots.length!==8)throw new Error('Expected eight preset slots');
+    return slots.map(slot=>slot===null?null:look(slot));
+  }
   function parse(text){
     if(typeof text!=='string'||text.length>1_000_000)throw new Error('Invalid show size');
     const data=JSON.parse(text);
@@ -26,10 +36,8 @@ const Show=(()=>{
         mirror:choice(a.mirror===undefined?false:a.mirror,[true,false])};
     }
     const c=data.version===undefined?defaults:data.playback;
-    if(!c)throw new Error('Missing playback settings');
-    show.playback={effect:choice(c.effect,['Horizontal','Vertical','Centre out','Outside in','All on']),
-      timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
-      palette:choice(c.palette,['Cool','Warm']),bpm:integer(c.bpm,60,200)};
+    show.playback={...look(c),bpm:integer(c.bpm,60,200)};
+    if(data.presets!==undefined)show.presets=bank(data.presets);
     return show;
   }
   // Require three consecutive measurements of the same direction and similar size.
@@ -43,6 +51,6 @@ const Show=(()=>{
       return {f,ms:values[1],stable,adjustable:stable && values[0]>50 && values[2]<=200};
     });
   }
-  return {parse,summarize};
+  return {parse,summarize,look,bank};
 })();
 if(typeof module!=='undefined')module.exports=Show;

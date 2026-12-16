@@ -73,7 +73,60 @@ $('adjust').onclick=()=>{
   else for(const {f,ms,adjustable} of measurements)if(adjustable)advance.set(f,ms);
   clearTiming();
 };
+let presets=Array(8).fill(null),storing=false,currentSlot=-1;
+function currentLook(){
+  return Show.look({effect:$('effect').value,timing:$('timing').value,
+    policy:$('policy').value,palette:$('palette').value});
+}
+function paintPresets(){
+  $('store').disabled=!frames;
+  $('store').textContent=storing?'Cancel store':'Store look';
+  $('store').setAttribute('aria-pressed',String(storing));
+  const current=currentLook();
+  for(const [i,button] of [...$('presets').children].entries()){
+    const slot=presets[i];
+    button.disabled=!frames || (!storing && (!slot || !!solo));
+    button.setAttribute('aria-pressed',String(i===currentSlot && !!slot &&
+      Object.keys(slot).every(k=>slot[k]===current[k])));
+    button.textContent=(i+1)+' · '+(slot?slot.effect:'Empty');
+    const detail=document.createElement('span');
+    detail.textContent=slot?[slot.palette,slot.timing,slot.policy].join(' / '):storing?'Store here':'—';
+    button.append(detail);
+  }
+}
+function presetAction(i){
+  if(!frames)return;
+  if(storing){
+    presets[i]=currentLook();
+    currentSlot=i;storing=false;
+    $('presetStatus').textContent='Stored look '+(i+1)+'. Save JSON to keep the bank after closing.';
+  }else{
+    const slot=presets[i];
+    if(!slot||solo)return;
+    for(const [key,value] of Object.entries(slot))$(key).value=value;
+    currentSlot=i;
+    $('presetStatus').textContent='Recalled look '+(i+1)+(dark?' in blackout. Press Play to start.':'. Tempo unchanged.');
+  }
+  controls();
+}
+for(let i=0;i<8;i++){
+  const button=document.createElement('button');
+  button.onclick=()=>presetAction(i);
+  $('presets').append(button);
+}
+$('store').onclick=()=>{
+  storing=!storing;
+  $('presetStatus').textContent=storing?'Choose a slot to store or replace. Tempo stays global.':'Store cancelled.';
+  paintPresets();
+};
+document.addEventListener('keydown',event=>{
+  if(!frames||event.repeat||event.ctrlKey||event.altKey||event.metaKey||event.shiftKey||
+     event.target.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName))return;
+  if(event.key==='Escape' && storing){$('store').click();return}
+  if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
+});
 function controls(){
+  paintPresets();
   $('load').disabled=scanning;
   $('mirror').disabled=scanning;
   $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
@@ -98,6 +151,8 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  storing=false;currentSlot=-1;
+  $('presetStatus').textContent='Store a look, then recall with keys 1–8. Save JSON before loading another show.';
   $('fileStatus').textContent='';
   solo=null;
   states.clear();delayed=null;advance.clear();clearTiming();
@@ -309,7 +364,7 @@ $('stage').onclick=e=>{
   const i=found.findIndex(f=>Math.hypot((e.clientX-r.left)*1280/r.width-f.x*8,(e.clientY-r.top)*660/r.height-f.y*7)<48);
   if(i>=0)select(i);
 };
-$('effect').onchange=$('timing').onchange=controls;
+$('policy').onchange=$('palette').onchange=$('effect').onchange=$('timing').onchange=controls;
 $('tap').onclick=()=>{
   const tempo=Lab.tapTempo(taps,performance.now());
   if(tempo)$('bpm').value=tempo;
@@ -329,9 +384,8 @@ $('play').onclick=()=>{clearSolo();dark=false;playing=!playing;controls()};
 $('off').onclick=()=>{states.clear();clearSolo();dark=true;playing=false;controls()};
 $('save').onclick=()=>{
   const a=document.createElement('a');
-  const playback={effect:$('effect').value,timing:$('timing').value,policy:$('policy').value,
-    palette:$('palette').value,bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  const data={version:1,playback,simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
+  const data={version:1,playback,presets,simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='selecta-sim-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -344,6 +398,7 @@ $('file').onchange=async()=>{
     if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
     const show=Show.parse(await file.text());
     if(scanning)throw new Error('Wait for the current scan');
+    presets=show.presets||Array(8).fill(null);
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;

@@ -47,3 +47,16 @@ assert.equal(Lab.tapTempo(taps,1775),null);
 assert.equal(Lab.tapTempo(taps,4000),null);
 assert.equal(taps.length,1);
 console.log('Paired cue and tap-tempo checks passed');
+
+const bank=Array(8).fill(null);
+bank[0]=Show.look({...show.playback,effect:'Centre out'});
+bank[7]=Show.look({...show.playback,effect:'Outside in',palette:'Cool'});
+assert.ok(!('bpm' in bank[0]));
+const recalled=read({...show,presets:bank});
+assert.deepEqual(recalled.presets,bank);
+assert.equal(recalled.playback.bpm,162);
+assert.equal(read(show).presets,undefined);
+for(const presets of [null,[],[...bank,null],bank.slice(1),bank.map((s,i)=>i===2?{...bank[0],effect:'invalid'}:s)])
+  assert.throws(()=>read({...show,presets}));
+assert.deepEqual(Show.look({...bank[7],bpm:150,play:true,blackout:false}),bank[7]);
+console.log('Eight-slot show preset validation passed');

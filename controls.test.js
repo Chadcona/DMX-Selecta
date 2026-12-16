@@ -1,0 +1,68 @@
+'use strict';
+// Lightweight controller test. The rendering loop stays stopped and the real
+// detector runs synchronously against the simulated camera, without a DOM library.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const Lab=require('./engine'),Show=require('./show');
+class Element {
+  constructor(tagName='DIV'){
+    this.tagName=tagName;this.children=[];this.style={};this.classList={toggle(){}};
+  }
+  get valueAsNumber(){return Number(this.value)}
+  set textContent(v){this.text=v;this.children=[]}
+  set innerHTML(v){this.children=[]}
+  append(child){this.children.push(child)}
+  getContext(){return {}}
+  setAttribute(name,value){this[name]=value}
+  removeAttribute(name){delete this[name]}
+  click(){if(!this.disabled)this.onclick?.()}
+}
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const elements={};
+for(const [,tag,id] of html.matchAll(/<(\w+)[^>]*\sid="([^"]+)"/g))elements[id]=new Element(tag.toUpperCase());
+for(const [,id,options] of html.matchAll(/<select[^>]* id="([^"]+)"[^>]*>(.*?)<\/select>/gs)){
+  const list=[...options.matchAll(/<option([^>]*)>([^<]+)<\/option>/g)];
+  const [,args,label]=list.find(o=>o[1].includes('selected'))||list[0];
+  elements[id].value=args.match(/value="([^"]+)"/)?.[1]||label;
+}
+elements.bpm.value=174;
+const events={};
+let saved;
+const document={
+  getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
+  querySelectorAll:()=>[],querySelector:()=>null,addEventListener:(name,fn)=>events[name]=fn
+};
+vm.runInNewContext(fs.readFileSync(__dirname+'/app.js','utf8'),{
+  Lab,Show,document,performance:{now:()=>0},requestAnimationFrame(){},Blob,setTimeout(){},
+  URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
+});
+const key=(key,target=elements.stage)=>events.keydown({key,target});
+async function run(){
+  const {store,presets,effect,bpm,palette,count,file}=elements;
+  assert.equal(presets.children.length,8);
+  assert.ok(store.disabled);
+  elements.scan.click();
+  assert.ok(!store.disabled);
+  effect.value='Centre out';palette.value='Warm';
+  store.click();presets.children[7].click();
+  effect.value='Vertical';bpm.value=128;palette.value='Cool';
+  key('8',bpm);assert.equal(effect.value,'Vertical');
+  store.click();key('8');key('Escape');
+  assert.equal(effect.value,'Vertical');
+  elements.off.click();key('8');
+  assert.equal(effect.value,'Centre out');
+  assert.equal(palette.value,'Warm');
+  assert.equal(bpm.value,128);
+  assert.equal(count.text,'Blackout');
+  elements.save.click();
+  const data=Show.parse(await saved.text());
+  assert.equal(data.presets[7].effect,'Centre out');
+  effect.value='All on';store.click();presets.children[7].click();
+  file.files=[saved];await file.onchange();
+  assert.equal(count.text,'Blackout');
+  effect.value='Vertical';presets.children[7].click();
+  assert.equal(effect.value,'Centre out');
+  assert.equal(count.text,'Blackout');
+  console.log('Preset recall, input focus, blackout and show file round-trip passed');
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

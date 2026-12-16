@@ -12,11 +12,17 @@ Download and extract the project, then open **index.html** in a recent desktop b
 4. Shuffle and rescan. Try high noise, a blocked camera view or a shared address. Shared fixtures are omitted from independent effects. Blackout stops the simulated effect until Play or a new scan.
 5. Press **Save JSON** to export the detected patch, rig and playback settings. Coordinates are pixels in a 160 × 90 image with the origin at top left. DMX addresses start at 1.
 
+## Store and recall looks
+
+After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, then choose one of eight slots. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** when focus is outside an input or menu. Solo preview blocks recall. Recalling a look keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
+
+The bank stays available across shuffles and rescans. Use **Save JSON** before closing or loading another show. Loading replaces the entire bank. Older files without presets open with empty slots.
+
 ## Recall a show
 
 Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
 
-Run `node show.test.js` alongside `node test.js` for file validation and calibration checks.
+Run `node test.js`, `node show.test.js` and `node controls.test.js` for simulation, validation, calibration and controller checks. The controller test uses a lightweight DOM substitute without drawing the canvas.
 
 ## Build an array
 
