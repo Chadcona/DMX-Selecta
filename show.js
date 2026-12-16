@@ -2,6 +2,7 @@
 // Import only settings. Recreate the simulated hardware and re-scan its pixels.
 // The untrusted patch table never controls playback or supplies HTML.
 const Show=(()=>{
+  const effects=['Horizontal','Vertical','Centre out','Outside in','Diagonal right','Diagonal left','Ripple','All on'];
   const defaults={effect:'Horizontal',timing:'Rhythmic',policy:'Cut',palette:'Cool',bpm:174};
   function choice(value,allowed){
     if(!allowed.includes(value))throw new Error('Unsupported show setting');
@@ -13,7 +14,7 @@ const Show=(()=>{
   }
   function look(c){
     if(!c)throw new Error('Missing playback settings');
-    return {effect:choice(c.effect,['Horizontal','Vertical','Centre out','Outside in','All on']),
+    return {effect:choice(c.effect,effects),
       timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
       palette:choice(c.palette,['Cool','Warm'])};
   }
@@ -54,6 +55,6 @@ const Show=(()=>{
       return {f,ms:values[1],stable,adjustable:stable && values[0]>50 && values[2]<=200};
     });
   }
-  return {parse,summarize,look,bank};
+  return {parse,summarize,look,bank,effects};
 })();
 if(typeof module!=='undefined')module.exports=Show;

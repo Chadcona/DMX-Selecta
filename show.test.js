@@ -87,3 +87,33 @@ for(const scenario of ['wheel','advanced']){
   }
 }
 console.log('Master brightness, on/off mute, wheel slots and level validation passed');
+
+for(const effect of ['Diagonal right','Diagonal left','Ripple']){
+  const playback={...show.playback,effect};
+  const presets=Array(8).fill(null);presets[1]=Show.look(playback);
+  assert.equal(read({...show,playback,presets}).presets[1].effect,effect);
+  for(const shape of ['Grid','Border','Checker'])for(let cols=1;cols<=5;cols++)for(let rows=1;rows<=5;rows++){
+    const rig=Lab.createRig(32,'array',{cols,rows,shape,mirror:true});
+    const fixtures=rig.view(Lab.slots()).map(f=>({...f,ready:true}));
+    for(const timing of ['Spatial','Rhythmic']){
+      const plan=Lab.chasePlan([...fixtures,{ready:false,x:0,y:0}],effect,timing,120,true);
+      assert.equal(plan.cues.length,fixtures.length);
+      assert.equal(new Set(plan.cues.map(c=>c.rank)).size,plan.count);
+      assert.equal(plan.duration,timing==='Rhythmic'?plan.count*500:4500);
+      if(shape==='Grid' && effect!=='Ripple')assert.equal(plan.count,rows+cols-1);
+      if(shape==='Grid' && rows===5 && cols===5 && effect==='Ripple')assert.equal(plan.count,6);
+      for(const {f,rank,center,u} of plan.cues){
+        assert.ok(center>0 && center<1 && u>=0 && u<=1);
+        if(effect==='Ripple'){
+          const pair=plan.cues.find(p=>p.f.x===160-f.x && p.f.y===f.y);
+          assert.equal(pair.center,center);assert.equal(pair.u,u);
+        }else if(shape==='Grid'){
+          const coords=fixtures.indexOf(f);
+          const x=Math.floor(coords/rows),y=coords%rows;
+          assert.equal(rank,y+(effect==='Diagonal right'?x:cols-1-x));
+        }
+      }
+    }
+  }
+}
+console.log('450 diagonal and ripple layout/timing combinations passed');

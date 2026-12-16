@@ -248,12 +248,41 @@ const Lab = (() => {
     return {found,frames};
   }
   const midpoint=r=>(r.lo+r.hi)>>1;
+  // In rhythmic mode, use row/column indices to prevent camera pixel
+  // rounding from splitting a diagonal or a mirrored ring across beats.
+  function wavePlan(active,effect,rhythmic,bpm){
+    const axis=key=>[...new Set(active.map(f=>f[key]))].sort((a,b)=>a-b);
+    const xs=axis('x'),ys=axis('y');
+    const ripple=effect==='Ripple',reverse=effect==='Diagonal left';
+    const points=active.map(f=>{
+      const col=xs.indexOf(f.x),row=ys.indexOf(f.y);
+      const x=(2*f.x-xs[0]-xs.at(-1))/W;
+      const y=(2*f.y-ys[0]-ys.at(-1))/H;
+      const group=ripple?(2*col-xs.length+1)**2+(2*row-ys.length+1)**2:
+        row+(reverse?xs.length-1-col:col);
+      const distance=ripple?Math.hypot(x,y):y+(reverse?-x:x);
+      return {f,group,distance};
+    });
+    const groups=[...new Set(points.map(p=>p.group))].sort((a,b)=>a-b);
+    const count=Math.max(1,groups.length);
+    const distances=points.map(p=>p.distance);
+    const min=Math.min(...distances),max=Math.max(...distances);
+    const cues=points.map(({f,group,distance})=>{
+      const rank=groups.indexOf(group);
+      const position=max===min ? .5 : (distance-min)/(max-min);
+      const u=rhythmic && count>1 ? rank/(count-1) : position;
+      return {f,u,rank,center:rhythmic?(rank+.5)/count:.1+.8*position};
+    });
+    return {count,cues,unit:ripple?'ring':'diagonal',
+      duration:rhythmic?count*60000/bpm:4500,cutRadius:Math.min(.08,.4/count)};
+  }
   function chasePlan(found,effect,timing='Spatial',bpm=174,groupLines=false){
     const active=found.filter(f=>f.ready);
     const vertical=effect==='Vertical';
     const paired=effect==='Centre out'||effect==='Outside in';
     const inward=effect==='Outside in';
     const rhythmic=timing==='Rhythmic';
+    if(['Ripple','Diagonal right','Diagonal left'].includes(effect))return wavePlan(active,effect,rhythmic,bpm);
     const axis=f=>vertical?f.y:f.x;
     active.sort((a,b)=>axis(a)-axis(b)||a.x-b.x||a.y-b.y);
     const lines=[...new Set(active.map(axis))];

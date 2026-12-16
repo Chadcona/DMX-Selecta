@@ -8,7 +8,7 @@ const states=new Map(),taps=[];
 let solo=null,live=false,loading=false;
 const shortcuts=[];
 for(const [group,setting,values] of [
-  ['quickEffects','effect',['Horizontal','Vertical','Centre out','Outside in','All on']],
+  ['quickEffects','effect',Show.effects],
   ['quickPalette','palette',['Cool','Warm']]
 ]){
   for(const value of values){
@@ -401,7 +401,9 @@ function loop(t){
     const effect=$('effect').value,timing=$('timing').value;
     const bpm=Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
     const plan=Lab.chasePlan(found,effect,timing,bpm,custom());
-    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+(plan.paired?'group':custom()?(effect==='Horizontal'?'column':'row'):'step'):'4.5 s / pass';
+    const axisUnit=effect==='Horizontal'?'column':'row';
+    const unit=plan.unit||(plan.paired?'group':custom()?axisUnit:'step');
+    const pace=!frames||effect==='All on'?'':timing==='Rhythmic'?Math.round(60000/bpm)+' ms / '+unit:'4.5 s / pass';
     if($('pace').textContent!==pace)$('pace').textContent=pace;
     const level=+$('master').value;
     const monitor=level>0 && playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;

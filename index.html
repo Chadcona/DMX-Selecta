@@ -63,7 +63,9 @@ header{position:sticky;top:0;background:#0a0d12f7;z-index:5;flex-wrap:wrap;min-h
 [data-mode=live] #stage{cursor:default;max-height:39vh;object-fit:contain}
 [data-mode=live] #monitor nav{padding:14px;gap:8px}
 [data-mode=live] button{min-height:44px}
-#quickEffects{display:flex;gap:6px;padding:14px;flex-wrap:wrap}
+#quickEffects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:14px}
+#quickEffects button{padding:8px 4px}
+@media(max-width:520px){#quickEffects{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #quickEffects button,#quickPalette button{flex:1;white-space:nowrap}
 #quickPalette{min-width:48%}
 #cue{font-size:13px}
@@ -123,7 +125,7 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <article id="monitor">
 <nav><h2>Stage view</h2><small id="seed"></small><span class="mono" id="count"></span></nav>
 <canvas id="stage" width="1280" height="660"></canvas><progress max="1" value="0" id="meter"></progress>
-<nav class="setupOnly"><select id="effect" aria-label="Spatial effect"><option>Horizontal</option><option>Vertical</option><option>Centre out</option><option>Outside in</option><option>All on</option></select>
+<nav class="setupOnly"><select id="effect" aria-label="Spatial effect"><option>Horizontal</option><option>Vertical</option><option>Centre out</option><option>Outside in</option><option>Diagonal right</option><option>Diagonal left</option><option>Ripple</option><option>All on</option></select>
 <span class="mono">Preview a look before storing it</span></nav>
 <div class="liveOnly" id="quickEffects" role="group" aria-label="Chase direction"></div>
 <nav style="border-top:1px solid #283040">

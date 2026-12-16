@@ -56,6 +56,10 @@ Select a light, press **Delay selected +100 ms**, then wait for a complete pass.
 
 This is a simulation of periodic brightness timing. It cannot verify real camera latency, colour accuracy, wheel travel or alignment to external audio. Physical tests need timestamped frames, calibrated camera delay, fixed exposure and validation over multiple cycles.
 
+## Diagonals and ripples
+
+Try **Diagonal right** from the top left, **Diagonal left** from the top right, or **Ripple** radiating from the rig centre. These effects are available in Setup, on the Live desk and in saved looks. A full 5 × 5 grid has nine diagonals and six radial groups. Rhythmic timing advances one occupied group per beat, counting grid positions so pixel rounding does not split matching fixtures. Spatial timing uses the measured coordinates relative to the camera frame. An array with only one ring will pulse together.
+
 ## Chase timing
 
 On the original demo rigs, **Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. Use **Tap tempo** at least three times or enter BPM directly. Press **Beat 1** during rhythmic playback to align the first group peak with your downbeat. The numbered strip shows the scheduled group, independent of the camera measurement. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.

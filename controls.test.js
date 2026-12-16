@@ -42,6 +42,9 @@ const key=(key,target=elements.stage)=>events.keydown({key,target});
 async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
   assert.equal(presets.children.length,8);
+  assert.deepEqual(elements.quickEffects.children.map(button=>button.text),Show.effects);
+  const choices=html.match(/id="effect"[^>]*>(.*?)<\/select>/s)[1];
+  assert.deepEqual([...choices.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]),Show.effects);
   assert.ok(store.disabled);
   const {liveMode,setupMode,desk,quickEffects,quickPalette,play,lag}=elements;
   assert.ok(liveMode.disabled);
@@ -91,6 +94,8 @@ async function run(){
   elements.master.value=0;elements.master.oninput();
   assert.equal(elements.masterValue.text,'0%');
   elements.master.value=82;elements.master.oninput();
+  assert.equal(count.text,'Blackout');
+  quickEffects.children[6].click();assert.equal(effect.value,'Ripple');
   assert.equal(count.text,'Blackout');
   quickEffects.children[3].click();quickPalette.children[0].click();
   assert.equal(effect.value,'Outside in');assert.equal(palette.value,'Cool');
