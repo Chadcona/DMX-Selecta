@@ -82,3 +82,11 @@ const crossing={...changing,cues:[{beat:0,bpm:180},{beat:30,bpm:165},{beat:52,bp
   levels:changing.levels.map((_,i)=>i<87?[10,10]:[85,85])};
 assert.equal(frame(crossing,10).replayTime,8*28/30);
 console.log('Transition lead-in across repeated scenes, offsets and tempo changes passed');
+
+const pulse={cues:[{beat:0,bpm:174}],levels:[[0,0],[100,100],[0,0]]};
+for(const [time,gain] of [[0,0],[.05,0],[.1,.5],[.15,1],[.2,.5],[.25,0],[.3,0],[.075,.25]]){
+  assert(Math.abs(frame(pulse,time).gain-gain)<1e-9);
+  assert(Math.abs(frame(pulse,time+.1,100).gain-gain)<1e-9);
+}
+assert.equal(frame({cues:pulse.cues,levels:[[25,25]]},.1).gain,.5);
+console.log('Continuous mix gain, offsets, backward seeks and endpoint holds passed');

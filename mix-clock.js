@@ -56,6 +56,19 @@ function sectionsFor(data){
   return looks;
 }
 
+// Each energy measurement covers 100 ms. Interpolate dimmer gain between
+// the centres of adjacent windows. No previous frame is needed after a seek.
+function levelGain([power,bass]){
+  return Math.sqrt((power+bass)/200);
+}
+function mixGain(levels,time){
+  const position=Math.max(0,Math.min(levels.length-1,time*10-.5));
+  const index=Math.floor(position);
+  const from=levelGain(levels[index]);
+  if(index===position)return from;
+  return from+(levelGain(levels[index+1])-from)*(position-index);
+}
+
 // Positive delay holds lights behind the audio. Keep lighting time for
 // spatial movement and report jump targets back in media time.
 function mixFrame(data,mediaTime,delayMs=0){
@@ -69,7 +82,6 @@ function mixFrame(data,mediaTime,delayMs=0){
   const replayTime=leadIn===null?null:Math.max(0,leadIn+delay);
   const next=target && target.time+delay<duration?
     {...target,time:target.time+delay}:null;
-  const [power,bass]=data.levels[Math.min(data.levels.length-1,Math.floor(time*10))];
-  return {time,index,beat,bpm,scene,slot,next,replayTime,gain:Math.sqrt((power+bass)/200)};
+  return {time,index,beat,bpm,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
 if(typeof module!=='undefined')module.exports=mixFrame;
