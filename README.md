@@ -214,3 +214,14 @@ or a phrase boundary. There is no live audio capture or physical output.
 The generated page includes private analysis and references the local M4A.
 Keep both local. Regenerate after changing the main page. For HTTP testing
 use a server supporting byte ranges so the browser can seek.
+
+### Check a local rehearsal without playback
+
+After generating the demo, run `npm run check:mix` in the project folder.
+It compares the embedded analysis with the local WAV, rescans the bundled
+rig, renders the recording in memory at 30 frames per second and checks
+beat progression, scene changes and static wheel ranges. It also checks
+scene jumps and replay lead-ins at −250, 0 and +250 ms. The check prints
+aggregate counts and does not play audio. It cannot verify musical accuracy
+by ear or test browser playback of the M4A. Regular `npm test` uses synthetic
+data and requires no private recording.

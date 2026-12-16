@@ -143,3 +143,8 @@ for(const [outgoing,incoming] of [[165,180],[180,165],[172.5,180],[175,170],[0,1
   assert(after.beat>before.beat&&after.beat-before.beat<.32);
 }
 console.log('Abrupt tempo changes and silent lead-ins avoid early switches');
+
+const checkMix=require('./check-mix');
+const result=checkMix({...changing,show:require('./examples/mirrored-dnb.json')});
+assert.deepEqual(result,{frames:600,changes:2,fixtures:25});
+console.log('Silent full-rig rehearsal with synthetic audio features passed');
