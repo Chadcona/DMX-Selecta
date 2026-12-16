@@ -6,6 +6,20 @@ function mixPosition(data,time){
   return {beat:cue.beat+span*(time/8-index),bpm:cue.bpm};
 }
 
+// Invert the same interpolated clock used for playback. A tempo change
+// between here and the next look makes a current-BPM estimate inaccurate.
+function timeAtBeat(data,beat){
+  let lo=0,hi=data.cues.length;
+  while(lo+1<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(data.cues[mid].beat<=beat)lo=mid;
+    else hi=mid;
+  }
+  const cue=data.cues[lo],next=data.cues[lo+1];
+  const span=next?next.beat-cue.beat:8*cue.bpm/60;
+  return 8*(lo+(beat-cue.beat)/span);
+}
+
 // The tempo estimator runs in seconds. Looks run on a separate four-bar
 // grid so a tempo measurement never forces a mid-beat scene change.
 const mixSections=new WeakMap();
@@ -23,6 +37,14 @@ function sectionsFor(data){
   const energy=sections.map(s=>Math.round(s.sum/s.count));
   const looks=energy.map((value,i)=>value<35?['Break',3]:
     value>=68?['Peak',2]:energy[i+1]>value+15?['Rise',1]:['Roll',0]);
+  // Skip adjacent sections with the same look. Cache the next distinct
+  // scene so long runs and backwards seeks have constant lookup cost.
+  let next=null;
+  for(let i=looks.length-1;i>=0;i--){
+    const [scene,slot]=looks[i];
+    looks[i]={scene,slot,next};
+    if(i>0&&looks[i-1][0]!==scene)next={scene,beat:i*16,time:timeAtBeat(data,i*16)};
+  }
   mixSections.set(data,looks);
   return looks;
 }
@@ -32,8 +54,8 @@ function mixFrame(data,time){
   const {beat,bpm}=mixPosition(data,time);
   const looks=sectionsFor(data);
   const index=Math.min(looks.length-1,Math.max(0,Math.floor(beat/16)));
-  const [scene,slot]=looks[index];
+  const {scene,slot,next}=looks[index];
   const [power,bass]=data.levels[Math.min(data.levels.length-1,Math.floor(time*10))];
-  return {time,index,beat,bpm,scene,slot,gain:Math.sqrt((power+bass)/200)};
+  return {time,index,beat,bpm,scene,slot,next,gain:Math.sqrt((power+bass)/200)};
 }
 if(typeof module!=='undefined')module.exports=mixFrame;

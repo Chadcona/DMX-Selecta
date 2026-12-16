@@ -130,6 +130,9 @@ open Mix.local.html
 ```
 
 Wait for the mirrored 5×5 scan, then press Play. Seek with Mix position.
+The countdown follows the next distinct estimated scene. **Next scene**
+jumps there and preserves pause, blackout and manual control. With Auto
+looks off the countdown is a suggestion for busking.
 Use pads 1–8 or choose a direction or palette to take over. Auto looks
 returns control to the mix. Master sets the dimmer ceiling. Stepped fixtures
 without dimmers still cut at full output. Blackout pauses the recording

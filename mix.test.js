@@ -39,3 +39,18 @@ assert.equal(frame(changing,8).bpm,165);
 assert.equal(frame(changing,change-.001).scene,'Rise');
 assert.equal(frame(changing,change+.001).index,2);
 console.log('Four-bar looks across tempo changes and backward seeks passed');
+
+assert.equal(frame(changing,8).next.scene,'Peak');
+assert.equal(frame(changing,8).next.beat,32);
+assert(Math.abs(frame(changing,6).next.time-change)<1e-9);
+assert.equal(frame(changing,change+.01).next,null);
+assert.equal(frame(silence,0).next,null);
+const longBreak={...changing,levels:changing.levels.map((v,i)=>i<109?[10,10]:v)};
+for(const t of [8,0,7,1]){
+  const {next}=frame(longBreak,t);
+  assert.equal(next.beat,32);
+  assert.equal(frame(longBreak,next.time+.01).scene,next.scene);
+}
+const tail={cues:[{beat:0,bpm:180}],levels:changing.levels.slice(0,75)};
+assert.equal(frame(tail,0).next.time,16/3);
+console.log('Next distinct scene, variable tempo jumps and final section passed');

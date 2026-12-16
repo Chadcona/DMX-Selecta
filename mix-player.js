@@ -7,6 +7,7 @@
   const panel=document.createElement('section');
   panel.style.cssText='padding:12px 18px;border-bottom:1px solid #334052';
   panel.innerHTML=`<div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
+    <div class="row"><small id="mixAhead"></small><button id="jumpMix" disabled>Next scene</button></div>
     <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
     <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
     <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>`;
@@ -38,9 +39,15 @@
     audio.muted=!audio.muted;
     $('muteMix').textContent=audio.muted?'Unmute audio':'Mute audio';
   };
-  $('seekMix').oninput=()=>{
-    audio.currentTime=+$('seekMix').value;
+  function seek(time){
+    audio.currentTime=time;
     states.clear();cancelLaunch();
+  }
+  $('seekMix').oninput=()=>seek(+$('seekMix').value);
+  $('jumpMix').onclick=()=>{
+    const {next}=mixFrame(mixData,audio.currentTime);
+    // Land just inside the scene despite media timestamp rounding.
+    if(next)seek(next.time+.01);
   };
   const blackout=$('off').onclick;
   $('off').onclick=()=>{audio.pause();blackout()};
@@ -72,6 +79,12 @@
     }
     const info=frame.scene+' · ~'+frame.bpm+' BPM';
     if($('mixInfo').textContent!==info)$('mixInfo').textContent=info;
+    const next=frame.next;
+    const remaining=next?Math.ceil(next.beat-frame.beat):0;
+    const ahead=next?'Next · '+next.scene+' at '+clock(next.time)+' · '+remaining+
+      (remaining===1?' beat':' beats'):'Final scene';
+    if($('mixAhead').textContent!==ahead)$('mixAhead').textContent=ahead;
+    $('jumpMix').disabled=!next;
     $('seekMix').value=frame.time;
     $('mixTime').textContent=clock(frame.time)+' / '+clock(mixData.levels.length/10);
     return frame;
