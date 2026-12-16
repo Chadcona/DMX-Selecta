@@ -133,7 +133,9 @@ Wait for the mirrored 5×5 scan, then press Play. If the browser reports an
 audio duration more than 250 ms away from the analysis length, playback
 stops in blackout. Rebuild both files from the same recording and reload.
 The duration check cannot distinguish recordings of equal length.
-Seek with Mix position.
+Seek with **Mix position**. Its colour bands show the estimated scenes
+across the recording. Blue marks Break, teal marks Roll, amber marks Rise
+and pink marks Peak. The bands track the analysis even during manual control.
 The countdown follows the next distinct estimated scene. **Next scene**
 jumps there. **Replay transition** seeks four estimated beats before the
 current scene began, so you can check how the lights come in. It becomes

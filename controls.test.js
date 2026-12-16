@@ -282,9 +282,13 @@ async function testMixPlayer(show){
   audio.ondurationchange();
   assert.equal(count.text,'Blackout');
   assert.match(mixAhead.text,/Peak.*16 beats/);
+  const originalBar=seekMix.style.backgroundImage;
+  assert.match(originalBar,/linear-gradient.*0% 53\.33.*53\.33.*100%/);
+  assert.match(seekMix['aria-valuetext'],/0:00:00 · Break/);
   for(let i=0;i<30;i++)elements.lightsLater.click();
   assert(elements.lightsLater.disabled);
   assert.equal(elements.syncOffset.text,'250 ms late');
+  assert.match(seekMix.style.backgroundImage,/0% 55\.83/);
   assert.equal(audio.currentTime,0);
   jumpMix.click();step();
   assert.equal(count.text,'Blackout');
@@ -299,6 +303,8 @@ async function testMixPlayer(show){
   jumpMix.click();step();
   elements.resetOffset.click();step();
   assert.equal(elements.syncOffset.text,'Original');
+  assert.equal(seekMix.style.backgroundImage,originalBar);
+  assert.match(seekMix['aria-valuetext'],/Peak/);
   assert.equal(count.text,'Blackout');
   assert.equal(effect.value,show.presets[2].effect);
   play.click();step();

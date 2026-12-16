@@ -6,12 +6,25 @@
   audio.volume=.4;
   const panel=document.createElement('section');
   panel.style.cssText='padding:12px 18px;border-bottom:1px solid #334052';
-  panel.innerHTML=`<div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
+  const sceneColors={Break:'#87a8ff',Roll:'#60d9c2',Rise:'#ffca62',Peak:'#fa829f'};
+  panel.innerHTML=`<style>
+    #seekMix{appearance:none;display:block;width:100%;height:24px;margin:5px 0;cursor:pointer;
+      background:transparent center / calc(100% - 14px) 12px no-repeat}
+    #seekMix::-webkit-slider-thumb{appearance:none;width:14px;height:24px;
+      border:2px solid #101621;background:white;border-radius:5px}
+    #seekMix::-moz-range-thumb{box-sizing:border-box;width:14px;height:24px;
+      border:2px solid #101621;background:white;border-radius:5px}
+    #seekMix::-moz-range-track{background:transparent}
+    #seekMix:focus-visible{outline:2px solid white;outline-offset:2px}
+    #sceneKey{display:flex;justify-content:center;gap:16px;font-size:12px}
+  </style><div class="row"><h2 id="mixTitle"></h2><em id="mixInfo"></em></div>
     <p id="mixError" role="alert" hidden></p>
     <div class="row"><small id="mixAhead"></small>
       <div class="row"><button id="replayMix" disabled title="Seek four beats before the current scene">Replay transition</button>
       <button id="jumpMix" disabled>Next scene</button></div></div>
-    <input type="range" id="seekMix" min="0" step=".1" value="0" style="width:100%" aria-label="Mix position">
+    <input type="range" id="seekMix" min="0" step=".1" value="0" aria-label="Mix position">
+    <div id="sceneKey">${Object.entries(sceneColors).map(([name,color])=>
+      '<span style="color:'+color+'">■ '+name+'</span>').join('')}</div>
     <div class="row"><small id="mixTime"></small><button id="followMix">Auto looks</button>
     <button id="muteMix">Mute audio</button><a href="index.html" style="color:#80f2cd">Full desk</a></div>
     <details><summary>Rehearsal rig</summary>
@@ -91,8 +104,24 @@
     $('muteMix').textContent=audio.muted?'Unmute audio':'Mute audio';
   };
   let delayMs=0;
+  function paintTimeline(){
+    // Each run shares one next cue. Paint it once, in media time, so
+    // the bar and the jump buttons stay aligned after a timing adjustment.
+    const duration=mixData.levels.length/10;
+    const stops=[];
+    let start=0;
+    for(const {scene,next} of sectionsFor(mixData)){
+      const end=next?Math.min(duration,next.time+delayMs/1000):duration;
+      if(end<=start)continue;
+      stops.push(sceneColors[scene]+' '+100*start/duration+'% '+100*end/duration+'%');
+      start=end;
+      if(start===duration)break;
+    }
+    $('seekMix').style.backgroundImage='linear-gradient(to right, '+stops.join(', ')+')';
+  }
   function setDelay(ms){
     delayMs=Math.min(250,Math.max(-250,ms));
+    paintTimeline();
     $('syncOffset').textContent=delayMs===0?'Original':Math.abs(delayMs)+' ms '+(delayMs<0?'early':'late');
     $('lightsEarlier').disabled=delayMs===-250;
     $('lightsLater').disabled=delayMs===250;
@@ -170,6 +199,7 @@
     $('jumpMix').disabled=!next;
     $('replayMix').disabled=frame.replayTime===null;
     $('seekMix').value=audio.currentTime;
+    $('seekMix').setAttribute('aria-valuetext',clock(audio.currentTime)+' · '+frame.scene);
     $('mixTime').textContent=clock(audio.currentTime)+' / '+clock(mixData.levels.length/10);
     return frame;
   };
