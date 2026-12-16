@@ -372,7 +372,11 @@ const Lab = (() => {
         const wanted=midpoint(fixed.reduce((a,b)=>distance(a.rgb,target)<distance(b.rgb,target)?a:b));
         const state=states.get(f.selector)||{slot:wanted,until:0};
         const cut=!f.master && policy==='Cut' && f.off!==null && effect!=='All on' && offset>=plan.cutRadius;
-        const closed=f.master?Math.round(level*255)===0:cut;
+        // A continuous wash can still have a dark interval at the desk.
+        // Only count step mute when the fixture has a verified off slot.
+        const zero=options.outputPercent===0;
+        const closed=f.master?zero||Math.round(level*255)===0:
+          cut||((zero||options.muteSteps===true)&&Number.isInteger(f.off));
         if(closed && state.closed && state.slot!==wanted && now>=state.until){
           state.slot=wanted;
           state.until=now+settleMs;

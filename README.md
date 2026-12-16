@@ -109,7 +109,11 @@ fixed emitter model. Real fixtures would need measured colour data. Stepped sele
 Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both stepped selectors stay fixed while lit. Choose **Horizontal** and **Cut on / off** to let both changes take effect in the next dark gaps. The simulator infers steps from responses. It cannot identify the mechanical design from pixels.
 
 - **Steps + D** uses a separate intensity channel for the chase. The selector jumps directly between static range midpoints after two dark samples. Intensity stays at zero for at least 300 ms after the change in normal chase playback. This is a simulation assumption. Manual solo and blackout reset bypass cue timing.
-- **Steps** without intensity defaults to **Cut on / off**. Select **Hold colour** for a steady accent. A pending colour waits for blackout or a cut. Cuts use the detected dark range only. Without a known off value the chase holds instead.
+- **Steps** without intensity defaults to **Cut on / off**. Select **Hold colour** for a steady accent. A pending colour waits for blackout, a cut or a supported mute. Cuts use the detected dark range only. Without a known off value the chase holds instead.
+- During **All on**, bring master brightness to zero for two rendered frames
+  to let queued colours change without stopping the music. **Mute steps**
+  also gives selector-only fixtures a dark interval if they have a known
+  off range. Fixtures with separate dimmers ignore step mute.
 - Dynamic ranges are excluded from automatic palette choice. RGB emitters can still vary independently.
 
 ## How discovery works

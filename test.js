@@ -12,6 +12,34 @@ for(const mode of ['wheel','advanced','mixed','shared','hidden']) for(let seed=1
     assert.equal(stepped.length,2);
     assert.equal(stepped.filter(f=>f.master).length,1);
     for(const f of stepped){
+      // Continuous washes can change colour during two master-zero frames.
+      const washStates=new Map();
+      const wash=(now,palette,outputPercent,muteSteps=false,unit=f)=>{
+        const raw=lab.render([unit],0,'All on',{states:washStates,now,palette,outputPercent,muteSteps});
+        return lab.applyMaster([unit],raw,outputPercent,muteSteps);
+      };
+      const cool=wash(0,'Cool',100)[f.selector];
+      assert.equal(wash(30,'Warm',100)[f.selector],cool);
+      assert.equal(wash(60,'Warm',0)[f.master||f.selector],f.master?0:f.off);
+      assert(washStates.get(f.selector).pending);
+      wash(100,'Warm',0);
+      assert(!washStates.get(f.selector).pending);
+      const warm=wash(140,'Warm',100);
+      assert.notEqual(warm[f.selector],cool);
+      if(f.master){
+        assert.equal(warm[f.master],0);
+        assert.equal(wash(400,'Warm',100)[f.master],255);
+      }
+      wash(500,'Cool',100,true);
+      wash(540,'Cool',100,true);
+      assert.equal(washStates.get(f.selector).pending,!!f.master);
+      if(!f.master){
+        assert.equal(wash(900,'Cool',100)[f.selector],cool);
+        const noOff={...f,off:null};
+        wash(1000,'Warm',0,true,noOff);
+        assert.equal(wash(1050,'Warm',0,true,noOff)[f.selector],cool);
+        assert(washStates.get(f.selector).pending);
+      }
       const states=new Map();
       const cue=(offset,now,palette='Warm',policy='Hold')=>lab.render([f],(f.x/lab.W+offset)%1,'Horizontal',{states,now,palette,policy});
       const initial=cue(0,0,'Cool')[f.selector];

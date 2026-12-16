@@ -610,7 +610,8 @@ function loop(t){
     else if(playing && !launched)phase=(phase+delta/plan.duration)%1;
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
-    const options={plan,advance,states,now:t,policy:$('policy').value,palette:$('palette').value};
+    const outputPercent=level*(mix?.gain??1);
+    const options={plan,advance,states,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
     const pending=[...states.values()].filter(s=>s.pending).length;
@@ -624,7 +625,7 @@ function loop(t){
       const sample=newer && Math.abs(newer.time-t+100)<Math.abs(older.time-t+100)?newer:older;
       for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
     }
-    const output=frames&&!dark?Lab.applyMaster(found,dmx,level*(mix?.gain??1),muteSteps):dmx;
+    const output=frames&&!dark?Lab.applyMaster(found,dmx,outputPercent,muteSteps):dmx;
     if(frames&&!live)inspectOutput(output);
     draw(output,plan,delta,monitor);
   }
