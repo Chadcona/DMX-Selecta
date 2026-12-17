@@ -1,0 +1,90 @@
+'use strict';
+// Push mono or interleaved stereo PCM16 in arrival order. No transport clock, recording duration
+// or precomputed cues enter the analyser. All timing comes from sample count.
+const createStreamClock=(()=>{
+  const estimate=typeof module!=='undefined'?require('./tempo-grid'):grid;
+  return function createStreamClock(rate=11025,channels=1){
+    if(channels!==1&&channels!==2)throw RangeError('Expected one or two channels');
+    if(!Number.isInteger(rate)||rate<8000||rate>192000)throw RangeError('Invalid sample rate');
+    const lowAlpha=1-.905**(11025/rate),midAlpha=1-.27**(11025/rate);
+    let count=0,hop=0,end=Math.round(rate/100);
+    const low=[0,0],mid=[0,0];
+    let l=0,m=0,h=0,previous=[0,0,0],quiet=0;
+    const flux=[],levels=[];
+    let bpm=174,beat=0,slew=0,held=true,confidence=0;
+    let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
+    const scenes=['Roll','Rise','Peak','Break'];
+    function tick(){
+      hop++;
+      beat+=bpm/6000+slew;
+      const bands=[l,m,h].map(v=>Math.log1p(100*v*11025/rate/channels));
+      const attack=bands.reduce((sum,v,i)=>sum+Math.max(0,v-previous[i]),0);
+      previous=bands;
+      const power=Math.sqrt((l+m+h)*100/rate/channels);
+      l=m=h=0;
+      quiet=power<.001?quiet+1:0;
+      if(quiet>=50){
+        if(quiet===50){
+          flux.length=levels.length=0;
+          held=true;confidence=slew=gain=energy=0;
+          slot=3;lastSection=-1;peak=.01;
+        }
+        return;
+      }
+      flux.push(attack);
+      if(flux.length>800)flux.shift();
+      if(hop%100===0){
+        const fit=estimate(flux,0,flux.length);
+        confidence=fit.strength;
+        held=confidence<.08;
+        slew=0;
+        if(!held){
+          bpm=fit.bpm;
+          // Onset phase is relative to the start of this trailing window.
+          // Correct at most 0.1 beat over the next second without jumping.
+          const target=flux.length*bpm/6000-fit.offset;
+          const error=target-beat-Math.round(target-beat);
+          slew=Math.max(-.1,Math.min(.1,error))/100;
+        }
+      }
+      // Peak reference decays over about 20 seconds. Keep a short envelope
+      // for brightness and compare consecutive seconds for rising energy.
+      peak=Math.max(.01,power,peak*.9995);
+      const level=Math.min(1,power/peak);
+      gain+=(Math.sqrt(level)-gain)*(level>gain*gain ? .35 : .035);
+      levels.push(level);
+      energy+=level;
+      if(levels.length>200)energy-=levels.shift();
+      // Reconsider scenes once per four estimated bars. An initial
+      // decision after warm-up and the silence gate can interrupt a section.
+      const section=Math.floor(beat/16);
+      if(section!==lastSection&&levels.length>=100){
+        lastSection=section;
+        const recent=levels.slice(-100).reduce((a,b)=>a+b,0)/100;
+        const rising=levels.length===200&&recent>(energy/100-recent)+.12;
+        slot=recent<.14?3:rising?1:recent>=(slot===2 ? .44 : .50)?2:0;
+      }
+    }
+    function push(pcm){
+      if(!(pcm instanceof Int16Array)||pcm.length%channels)throw TypeError('Expected complete PCM16 frames');
+      for(let i=0;i<pcm.length;){
+        // Combine powers after filtering so opposite stereo phases cannot
+        // cancel a pulse before it reaches the detector.
+        for(let c=0;c<channels;c++){
+          const x=pcm[i++]/32768;
+          low[c]+=lowAlpha*(x-low[c]);mid[c]+=midAlpha*(x-mid[c]);
+          l+=low[c]*low[c];m+=(mid[c]-low[c])**2;h+=(x-mid[c])**2;
+        }
+        if(++count===end){
+          tick();
+          end=Math.round((hop+1)*rate/100);
+        }
+      }
+    }
+    function read(){
+      return {time:hop/100,beat,bpm,held,confidence,gain,slot,scene:scenes[slot]};
+    }
+    return {push,read};
+  };
+})();
+if(typeof module!=='undefined')module.exports=createStreamClock;

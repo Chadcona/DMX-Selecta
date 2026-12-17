@@ -42,7 +42,14 @@ function wheelMonitor(found,settleMs=300){
 }
 
 function checkMix(data,customText){
-  const demo=Show.parse(JSON.stringify(data.show));
+  const result=checkFrames(data.show,customText,data.levels.length*3,t=>frame(data,t),true);
+  checkSeeks(data);
+  return result;
+}
+
+// Both clocks drive the same virtual patch and independent output checks.
+function checkFrames(settings,customText,frames,readFrame,hasPreview=false){
+  const demo=Show.parse(JSON.stringify(settings));
   const show=customText===undefined?demo:Show.rehearsalRig(Show.parse(customText),demo);
   const pads=Show.mixPads(show.mixPads);
   const rig=Lab.createRig(show.seed,show.scenario,show.array);
@@ -67,10 +74,9 @@ function checkMix(data,customText){
   let activeDarkFrames=0,runStart=null,longest=null;
   const states=new Map();
   let beat=-Infinity,previous=null,plan,changes=0;
-  const frames=data.levels.length*3;
   for(let i=0;i<frames;i++){
     const t=i/30;
-    const current=frame(data,t);
+    const current=readFrame(t);
     assert(current.beat>beat&&current.gain>=0&&current.gain<=1);
     beat=current.beat;
     // Count playback time, including a partial final analysis window.
@@ -88,8 +94,10 @@ function checkMix(data,customText){
     }
     if(previous&&previous.scene!==current.scene){
       changes++;
-      assert.equal(previous.next.scene,current.scene);
-      assert(Math.abs(current.beat-previous.next.beat)<.12);
+      if(hasPreview){
+        assert.equal(previous.next.scene,current.scene);
+        assert(Math.abs(current.beat-previous.next.beat)<.12);
+      }
     }
     const phase=look.timing==='Rhythmic'?(beat+.5)/plan.count:t*1000/plan.duration;
     const outputPercent=show.levels.master*current.gain;
@@ -122,6 +130,21 @@ function checkMix(data,customText){
     }
     previous=current;
   }
+  const longestActiveDark=longest&&{
+    start:timestamp(longest.index/30),end:timestamp((longest.index+longest.length)/30),
+    durationMs:Math.round(longest.length*1000/30),startScene:longest.scene,startPad:longest.pad
+  };
+  const tempoHolds={
+    count:heldRuns,durationMs:Math.round(heldFrames*1000/30),
+    percent:Math.round(heldFrames*10000/frames)/100,
+    longest:longestHold?{start:timestamp((holdEnd-longestHold)/30),end:timestamp(holdEnd/30),
+      durationMs:Math.round(longestHold*1000/30)}:null
+  };
+  return {frames,changes,wheelChanges,tempoHolds,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
+    longestDarkMs:Math.round(longestDarkRun*1000/30),unlitIds:[...unlit].sort((a,b)=>a-b)};
+}
+
+function checkSeeks(data){
   for(const delay of [-250,0,250]){
     let t=0;
     for(;;){
@@ -136,18 +159,6 @@ function checkMix(data,customText){
       assert(Math.abs(next.beat-before.beat-4)<1e-8);
     }
   }
-  const longestActiveDark=longest&&{
-    start:timestamp(longest.index/30),end:timestamp((longest.index+longest.length)/30),
-    durationMs:Math.round(longest.length*1000/30),startScene:longest.scene,startPad:longest.pad
-  };
-  const tempoHolds={
-    count:heldRuns,durationMs:Math.round(heldFrames*1000/30),
-    percent:Math.round(heldFrames*10000/frames)/100,
-    longest:longestHold?{start:timestamp((holdEnd-longestHold)/30),end:timestamp(holdEnd/30),
-      durationMs:Math.round(longestHold*1000/30)}:null
-  };
-  return {frames,changes,wheelChanges,tempoHolds,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
-    longestDarkMs:Math.round(longestDarkRun*1000/30),unlitIds:[...unlit].sort((a,b)=>a-b)};
 }
 
 function readMix(){
@@ -182,4 +193,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(checkMix,{readMix,wheelMonitor});
+module.exports=Object.assign(checkMix,{readMix,wheelMonitor,checkFrames});

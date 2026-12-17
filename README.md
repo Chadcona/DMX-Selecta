@@ -2,6 +2,7 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
+To analyse a local song as it plays, try the [streaming rehearsal](#streaming-rehearsal).
 For a recording-driven show, see [Rehearse with a local drum and bass mix](#rehearse-with-a-local-drum-and-bass-mix).
 The [next rehearsal milestone](LIGHTING_PLAN.md#next-rehearsal-milestone)
 explains how to check beat and scene accuracy independently.
@@ -341,6 +342,44 @@ Run **node test.js** using Node 24. The default suite checks 75 array layouts, 1
 This lab infers visible channel behavior, not manufacturer or model. It assumes isolated stationary spots, a fixed background and camera, additive independent emitters, and stepped single-slot palettes with zero off. The advanced scenario adds one linear master to each RGBW and RGBWA unit and one three-second cycling range to each preset fixture. The three-frame test can still miss slow or synchronized cycles and does not estimate their speed. Virtual time is accelerated. The 256 held comparisons alone would take over three minutes at the modeled cadence. Unsupported cases include shutters, wheels without a dark zero slot during discovery, overlaps, optical reflections, lens distortion or 3D depth. Unsupported modes may be misclassified. The camera preview shows playback or the standby scene, not a live webcam.
 
 There is no physical output. Never route these arbitrary channel sweeps to real equipment. Any hardware trial needs a separate, restricted test procedure using confirmed profiles. See the V1 camera experiment in the plan.
+
+## Streaming rehearsal
+
+1. Run `npm run build:stream` with Node 24. Open `Stream.local.html` in
+   Chrome from this folder. The generated page contains the demo rig.
+2. Choose **Local track** and select an audio file your browser can play.
+   Wait for the ready message, then press **Play**. Audio starts at 0%.
+   Raise **Audio** to listen. The master fader controls lighting separately.
+3. Try an effect or pad to take manual control. Press **Auto looks** to
+   return to automatic scenes. **Pause** freezes playback. **Blackout**
+   stops playback, turns the rig dark and allows a new file selection.
+   Play resumes the same track unless you replace it. The end of the
+   track latches blackout. Replaying starts a fresh analysis.
+
+The page uses the mirrored 25-fixture demo. A Web Audio worklet sends 512
+stereo sample frames per packet to the analyser. The listening gain comes
+after capture. The track stays in your browser. This prototype has no
+microphone, line input, physical MIDI or DMX connection.
+
+The analyser combines left and right band powers every 10 ms and checks
+the last eight seconds of attacks once per second for 165–185 BPM. It
+starts at 174 BPM and holds the last tempo during weak evidence. Phase
+corrections are limited to 0.1 beat per second. Brightness follows the
+signal continuously. After a one-second warm-up, recent energy and its
+change select Break, Roll, Rise or Peak every 16 estimated beats. Half
+a second of silence clears the evidence, drops gain to zero and selects
+Break. These are provisional rules. Beat one and actual drops still need
+independent listening checks. There is no upcoming cue list or seeking.
+
+For a silent full-length test run `npm run check:stream` after preparing
+`.local-mix/test.wav`. It passes only elapsed samples to the same clock
+and checks the virtual rig at 30 frames per second. The WAV used for this
+test is mono at 11,025 Hz. Browser playback uses the audio context's rate
+and stereo channels, so estimates can differ. The test runs faster than
+playback. `maxAnalysisMs` and `overBudget` cover only the analyser per
+render interval, excluding browser scheduling, decoding and lighting.
+`firstTempoSeconds` records the first estimate above the confidence
+threshold. It does not verify alignment by ear.
 
 ## Rehearse with a local drum and bass mix
 

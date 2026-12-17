@@ -1,0 +1,94 @@
+'use strict';
+const assert=require('node:assert/strict');
+const make=require('./stream-analysis');
+const replay=require('./check-stream');
+function clicks(rate,bpm,seconds){
+  const pcm=new Int16Array(seconds*rate);
+  for(let n=0;n<seconds*bpm/60;n++){
+    const start=Math.round(n*rate*60/bpm);
+    for(let j=0;j<rate*.04&&start+j<pcm.length;j++){
+      const t=j/rate;
+      pcm[start+j]=20000*Math.sin(t*882)*Math.exp(-t*92);
+    }
+  }
+  return pcm;
+}
+assert.throws(()=>make(0),/sample rate/);
+assert.throws(()=>make().push(new Float32Array(1)),/PCM16/);
+for(const rate of [11025,44100,48000]){
+  const a=make(rate),b=make(rate);
+  const input=clicks(rate,168,12);
+  const altered=input.slice();
+  altered.fill(30000,rate*10);
+  let beat=-1;
+  for(let t=0;t<10;t++){
+    const end=(t+1)*rate;
+    a.push(input.subarray(t*rate,end));
+    for(let i=t*rate;i<end;i+=128)b.push(altered.subarray(i,Math.min(end,i+128)));
+    assert.deepEqual(a.read(),b.read());
+    assert.equal(a.read().time,t+1);
+    assert(a.read().beat>beat);
+    beat=a.read().beat;
+    if(t<2)assert(a.read().held);
+  }
+  assert.equal(a.read().bpm,168);
+  assert(!a.read().held);
+  assert(Math.abs(beat-28)<.05);
+  const original=a.read();
+  a.push(input.subarray(rate*10));b.push(altered.subarray(rate*10));
+  assert.notDeepEqual(a.read(),b.read());
+  assert.equal(original.time,10);
+  a.push(new Int16Array(rate));
+  assert.equal(a.read().gain,0);
+  assert(a.read().held);
+  assert.equal(a.read().scene,'Break');
+  a.push(clicks(rate,180,12));
+  assert.equal(a.read().bpm,180);
+  assert(!a.read().held);
+  assert(Math.abs(a.read().beat-Math.round(a.read().beat))<.05);
+}
+const stereo=make(11025,2);
+assert.throws(()=>stereo.push(new Int16Array(3)),/complete PCM16/);
+const mono=clicks(11025,174,8);
+const inverted=new Int16Array(mono.length*2);
+mono.forEach((sample,i)=>{inverted[2*i]=sample;inverted[2*i+1]=-sample});
+stereo.push(inverted);
+assert(!stereo.read().held&&stereo.read().gain>0);
+assert.equal(stereo.read().bpm,174);
+const sustained=new Int16Array(11025*6);
+for(let i=0;i<sustained.length;i++)sustained[i]=15000*Math.sin(i*.12);
+const clock=make();
+clock.push(sustained);
+assert.equal(clock.read().scene,'Peak');
+clock.push(new Int16Array(11025));
+assert.equal(clock.read().scene,'Break');
+const report=replay(clicks(11025,174,8));
+assert.equal(report.frames,240);
+assert.equal(report.fixtures,25);
+assert(report.firstTempoSeconds>=3&&report.firstTempoSeconds<=6);
+console.log('Causal stream prefix, chunk independence, silence and tempo recovery passed');
+
+// Execute the exact capture code from the desk with a silent worklet stub.
+// The listening path stays stereo and only completed packets go to analysis.
+const fs=require('node:fs'),vm=require('node:vm');
+const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
+const source=script.match(/const source=`([^`]+)`;/)[1];
+let Capture;
+vm.runInNewContext(source,{
+  AudioWorkletProcessor:class {},
+  registerProcessor(name,processor){assert.equal(name,'stream-capture');Capture=processor}
+});
+const capture=new Capture(),packets=[];
+capture.port={postMessage:(data,transfer)=>packets.push(structuredClone(data,{transfer}))};
+for(let block=0;block<8;block++){
+  const left=new Float32Array(128).fill(block<4 ? .5 : -1);
+  const right=new Float32Array(128).fill(1);
+  const output=[new Float32Array(128),new Float32Array(128)];
+  const input=block<4?[left,right]:[left];
+  assert(capture.process([input],[output]));
+  assert.deepEqual(output,[left,input.at(-1)]);
+  assert.equal(packets.length,Math.floor((block+1)/4));
+}
+assert.deepEqual(packets[0],Int16Array.from({length:1024},(_,i)=>i%2?32767:16384));
+assert.deepEqual(packets[1],new Int16Array(1024).fill(-32768));
+console.log('Worklet stereo passthrough, mono duplication and PCM packet transfer passed');
