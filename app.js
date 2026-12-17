@@ -213,7 +213,7 @@ function watchTiming(plan,img,delta){
     measurements=Show.summarize(passes);
     let measured=0,flagged=0;
     for(const {f,ms,stable} of measurements){
-      const cell=$('rows').children[found.indexOf(f)].lastElementChild;
+      const cell=patchRows[found.indexOf(f)].lastElementChild;
       const drift=ms!==null && Math.abs(ms)>50;
       cell.textContent=ms===null?'Steady / unclear':(ms>0?'+':'')+ms+' ms'+(stable?'':' ~');
       cell.classList.toggle('warn',drift);
@@ -613,7 +613,7 @@ function reset(){
   channelMeters=[]; frames=0; found=[]; chosen=0; phase=0; playing=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
   $('result').textContent='Awaiting scan';
-  $('rows').innerHTML='';$('detail').textContent='Select a fixture after scanning.';
+  patchRows=[];renderPatchRows();$('detail').textContent='Select a fixture after scanning.';
   $('meter').value=0; controls();
 }
 // Read the final universe after master scaling, step mute and blackout.
@@ -627,7 +627,7 @@ function inspectOutput(output){
 function select(i){
   if(solo)resume();
   chosen=i;controls();
-  [...$('rows').children].forEach((r,j)=>r.classList.toggle('active',i===j));
+  patchRows.forEach((r,j)=>r.classList.toggle('active',i===j));
   const f=found[i]; if(!f)return;
   const label=f.selector?'Stepped colour':fixtureLabel(f.type).replace(/D$/,' + master');
   const note=f.shared?'Shared address. Solo disabled.':!f.ready?'Unverified mapping.':f.master?
@@ -707,6 +707,19 @@ function patchSummary(score){
   if(!issues.length)return '';
   return found.filter(f=>f.ready).length+' / '+score.total+' independently mapped. '+issues.join('. ')+'.';
 }
+// Keep the inspector and camera readings keyed by stage ID even when
+// the operator checks the patch in DMX order.
+let patchRows=[];
+const patchSort=$('patchSort');
+function renderPatchRows(){
+  if(patchSort)patchSort.disabled=!patchRows.length;
+  const indices=patchRows.map((_,i)=>i);
+  if(patchSort?.value==='DMX address')
+    indices.sort((a,b)=>(found[a].start??Infinity)-(found[b].start??Infinity)||a-b);
+  $('rows').innerHTML='';
+  for(const i of indices)$('rows').append(patchRows[i]);
+}
+if(patchSort)patchSort.onchange=renderPatchRows;
 function finish(result,restore){
   ({found,frames}=result); scanning=false; playing=!dark;phase=0;last=performance.now();
   if(restore)$('fileStatus').textContent='Show loaded in blackout. Live recall · '+$('launch').value+'. Press Play to start.';
@@ -715,15 +728,15 @@ function finish(result,restore){
   $('meter').value=1;
   $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.exact<score.total?'Check camera visibility.':'Select a spot or row to inspect.');
   $('result').textContent=score.exact+' / '+score.total+' exact maps · '+score.extra+' unmatched detections';
-  $('rows').innerHTML='';
-  found.forEach((f,i)=>{
+  patchRows=found.map((f,i)=>{
     const r=document.createElement('tr');r.tabIndex=0;
     const parts=[num(i+1),f.start,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type==='W'?'White':f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
     r.innerHTML=parts.map(v=>'<td>'+v+'</td>').join('');
     const cell=document.createElement('td');cell.className='timing';cell.textContent='—';r.append(cell);
     r.onclick=()=>select(i);r.onkeydown=e=>{if(e.key==='Enter')select(i)};
-    $('rows').append(r);
+    return r;
   });
+  renderPatchRows();
   select(Math.max(0,found.findIndex(f=>f.selector)));controls();
 }
 function scan(restore=false){

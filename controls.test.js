@@ -60,6 +60,7 @@ async function run(){
   const choices=html.match(/id="effect"[^>]*>(.*?)<\/select>/s)[1];
   assert.deepEqual([...choices.matchAll(/<option>([^<]+)<\/option>/g)].map(m=>m[1]),Show.effects);
   assert.ok(store.disabled);
+  assert.ok(elements.patchSort.disabled);
   const {liveMode,setupMode,desk,quickEffects,quickPalette,play,lag}=elements;
   assert.ok(liveMode.disabled);
   const {scenario,modeHint}=elements;
@@ -132,7 +133,16 @@ async function run(){
   assert.ok(!lag.disabled);assert.equal(lagNote.text,'');
   // Render actual simulated camera frames through the controller clock.
   vm.runInContext('draw=(output,plan,delta,monitor)=>{if(monitor)watchTiming(plan,rig.camera(output,6,last),delta)}',context);
-  rows.children[dimmer].onclick();lag.click();
+  const {patchSort}=elements;
+  const stageRows=rows.children.slice();
+  const byAddress=driver.patch().map((f,i)=>({start:f.start,i})).sort((a,b)=>a.start-b.start);
+  assert(!patchSort.disabled);
+  patchSort.value='DMX address';patchSort.onchange();
+  assert(byAddress.some(({i},j)=>i!==j));
+  byAddress.forEach(({i},j)=>assert.equal(rows.children[j],stageRows[i]));
+  rows.children[byAddress.findIndex(entry=>entry.i===dimmer)].onclick();
+  assert.deepEqual(Array.from(driver.meters(),m=>m.channel),driver.patch()[dimmer].channels);
+  lag.click();
   const {sync,adjust}=elements;
   const renderFrames=n=>{for(let i=0;i<n;i++)driver.loop(clock+=50)};
   renderFrames(118);
@@ -143,6 +153,9 @@ async function run(){
   assert.ok(adjust.disabled);
   renderFrames(56);
   assert.ok(!adjust.disabled);
+  assert.match(stageRows[dimmer].lastElementChild.text,/^\+\d+ ms$/);
+  patchSort.value='Stage ID';patchSort.onchange();
+  stageRows.forEach((row,i)=>assert.equal(rows.children[i],row));
   assert.match(rows.children[dimmer].lastElementChild.text,/^\+\d+ ms$/);
   driver.loop(clock+=200);renderFrames(4);
   assert.ok(adjust.disabled);
