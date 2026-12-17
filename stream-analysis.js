@@ -14,6 +14,7 @@ const createStreamClock=(()=>{
     const flux=[],levels=[];
     let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
+    let lastTracked=0;
     const scenes=['Roll','Rise','Peak','Break'];
     function tick(){
       hop++;
@@ -67,6 +68,7 @@ const createStreamClock=(()=>{
           slew=Math.max(-.1,Math.min(.1,error))/100;
         }
       }
+      if(!held)lastTracked=hop;
       // Peak reference decays over about 20 seconds. Keep a short envelope
       // for brightness and compare consecutive seconds for rising energy.
       peak=Math.max(.01,power,peak*.9995);
@@ -105,7 +107,11 @@ const createStreamClock=(()=>{
       if(first<pcm.length)drums.add(pcm,first,pcm.length);
     }
     function read(){
-      return {time:hop/100,beat,bpm,held,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
+      // Keep the fallback clock running without presenting it as a measured tempo.
+      const tempoState=!hop?'Waiting for audio':quiet>=50?'Quiet input':
+        !held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
+      const heldSeconds=held&&lastTracked?(hop-lastTracked)/100:0;
+      return {time:hop/100,beat,bpm,held,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
     return {push,read};
   };

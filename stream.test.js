@@ -17,6 +17,7 @@ assert.throws(()=>make(0),/sample rate/);
 assert.throws(()=>make().push(new Float32Array(1)),/PCM16/);
 for(const rate of [11025,44100,48000]){
   const a=make(rate),b=make(rate);
+  assert.equal(a.read().tempoState,'Waiting for audio');
   const input=clicks(rate,168,12);
   const altered=input.slice();
   altered.fill(30000,rate*10);
@@ -29,7 +30,11 @@ for(const rate of [11025,44100,48000]){
     assert.equal(a.read().time,t+1);
     assert(a.read().beat>beat);
     beat=a.read().beat;
-    if(t<2)assert(a.read().held);
+    if(t<2){
+      assert(a.read().held);
+      assert.equal(a.read().tempoState,'Finding tempo');
+      assert.equal(a.read().heldSeconds,0);
+    }
   }
   assert.equal(a.read().bpm,168);
   assert(!a.read().held);
@@ -42,8 +47,12 @@ for(const rate of [11025,44100,48000]){
   assert.equal(a.read().gain,0);
   assert(a.read().held);
   assert.equal(a.read().scene,'Break');
+  assert.equal(a.read().tempoState,'Quiet input');
+  assert(a.read().heldSeconds>0);
   a.push(clicks(rate,180,12));
   assert.equal(a.read().bpm,180);
+  assert.equal(a.read().tempoState,'Tracking');
+  assert.equal(a.read().heldSeconds,0);
   assert(!a.read().held);
   assert(Math.abs(a.read().beat-Math.round(a.read().beat))<.05);
 }
@@ -81,6 +90,9 @@ for(const rate of [11025,44100,48000]){
   follow.push(tone);follow.push(tone);
   const coast=follow.read();
   assert(coast.held);
+  assert.equal(coast.tempoState,'Tempo held');
+  follow.push(tone);
+  assert.equal(follow.read().heldSeconds,coast.heldSeconds+1);
   assert.equal(coast.confidence,0);
   assert.equal(coast.bpm,locked.bpm);
   assert(coast.gain>0&&coast.beat>locked.beat);

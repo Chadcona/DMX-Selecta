@@ -397,8 +397,9 @@
       controls();
     }
     const seconds=Math.floor(frame.time);
-    const info=Math.floor(seconds/60)+':'+num(seconds%60)+' · '+frame.bpm+' BPM · '+
-      (frame.held?'Tempo held':'Tracking')+' · '+frame.scene+(automatic?'':' · Manual');
+    const tempo=frame.heldSeconds>=1?frame.tempoState+' · '+Math.floor(frame.heldSeconds)+' s since tracking':frame.tempoState;
+    const speed=frame.bpm+' BPM'+(frame.held?' fallback':'');
+    const info=Math.floor(seconds/60)+':'+num(seconds%60)+' · '+tempo+' · '+speed+' · '+frame.scene+(automatic?'':' · Manual');
     if($('streamInfo').textContent!==info)$('streamInfo').textContent=info;
     return frame;
   };

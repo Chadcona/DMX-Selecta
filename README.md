@@ -487,6 +487,11 @@ stereo sample frames per packet to the analyser. The listening gain comes
 after capture for local files. Live input uses a silent worklet output and a
 muted gain stage. This prototype has no physical MIDI or DMX connection.
 
+The streaming status distinguishes waiting for audio, quiet input, finding
+the first tempo and holding a previous estimate. A fallback BPM keeps
+patterns moving. After a second without tracking, the display shows how
+long the last estimate has been held, measured in processed audio time.
+
 The analyser combines left and right band powers every 10 ms and checks
 the last eight seconds of attacks once per second for 165–185 BPM. It
 starts at 174 BPM and holds the last tempo during weak evidence. When
