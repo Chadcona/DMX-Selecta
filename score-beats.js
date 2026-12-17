@@ -104,6 +104,8 @@ function reviewForMix(data,marks){
     if(Array.isArray(marks[kind])&&marks[kind].some(t=>t>=marks.duration))
       throw Error('Marker falls outside the reviewed recording');
   }
+  if(marks.dropReview===undefined&&Array.isArray(marks.drops))
+    return {...marks,dropReview:[[0,Math.min(duration,marks.duration)]]};
   if(!Array.isArray(marks.dropReview))return marks;
   const dropReview=marks.dropReview.map(range=>{
     if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[1]>marks.duration)
