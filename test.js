@@ -466,3 +466,23 @@ console.log('Unsupported coloured dimmers excluded from stepped colour playback'
   }
 }
 console.log('White dimmers follow chase intensity alongside muted single-slot wheels');
+
+// A border leaves a hole in the second row. The address order must skip
+// that hole while keeping the same spatial IDs and seeded channel maps.
+{
+  const layout={rows:3,cols:3,type:'RGB',shape:'Border',mirror:true,firstAddress:11};
+  const expected={Rows:[0,3,5,1,6,2,4,7],'Snake rows':[0,4,5,1,6,2,3,7],Columns:[0,1,2,3,4,5,6,7]};
+  let reference;
+  for(const [addressOrder,ranks] of Object.entries(expected)){
+    const rig=lab.createRig(13,'array',{...layout,addressOrder});
+    const scan=lab.detect((d,t)=>rig.camera(d,22,t));
+    let step;do step=scan.next();while(!step.done);
+    const {found}=step.value;
+    assert.equal(rig.audit(found).exact,8);
+    assert.deepEqual(found.map(f=>f.start),ranks.map(rank=>11+rank*20));
+    const signature=found.map(f=>[f.x,f.y,f.map]);
+    reference??=signature;
+    assert.deepEqual(signature,reference);
+  }
+}
+console.log('Row, snake and column addressing preserve spatial IDs across gaps');

@@ -5,6 +5,7 @@ const Lab = (() => {
   const mixedProfiles=['RGB','RGBW','RGBWA','M','MD'];
   const channelMaps=[...mixedProfiles,'RGBA','RGBD','RGBWD','RGBAD','RGBWAD','W'];
   const arrayTypes=Object.freeze(['Mixed',...channelMaps,'MFX','MDFX']);
+  const addressOrders=Object.freeze(['Shuffled','Rows','Snake rows','Columns']);
   const primaries={R:[255,0,0],G:[0,255,0],B:[0,0,255],W:[255,255,255],A:[255,115,0]};
   const steps=[[0,[0,0,0]],[13,[255,0,0]],[43,[0,255,0]],[82,[0,0,255]],[110,[255,90,0]],[132,[190,0,255]],[175,[0,230,255]],[210,[255,35,105]],[238,[255,255,255]]];
   function random(seed){
@@ -70,12 +71,19 @@ const Lab = (() => {
         Object.assign(f,{type:pair.type,map:pair.map,wheel:pair.wheel});
       }
     }
-    if(grid&&array.packed){
-      // Use the same shuffled address order, after symmetry finalizes each footprint.
+    if(grid){
+      // Assign addresses after all seeded draws and mirroring. Keep stage
+      // order intact so changing the patch never moves a light or its cues.
+      const {addressOrder='Shuffled'}=array;
+      if(!addressOrders.includes(addressOrder))throw RangeError('Unknown address order');
+      const order=units.slice();
+      if(addressOrder==='Shuffled')order.sort((a,b)=>a.start-b.start);
+      else if(addressOrder!=='Columns')order.sort((a,b)=>a.row-b.row||
+        (addressOrder==='Snake rows'&&a.row%2?b.x-a.x:a.x-b.x));
       let next=1;
-      for(const unit of [...units].sort((a,b)=>a.start-b.start)){
+      for(const unit of order){
         unit.start=next;
-        next+=unit.map.length;
+        next+=array.packed?unit.map.length:20;
       }
     }
     if(scenario==='advanced'){
@@ -580,6 +588,6 @@ const Lab = (() => {
     });
     return {phase,levels};
   }
-  return {W,H,arrayTypes,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTimeoutMs,tapTempo,render,applyMaster,cameraSample,measureCycle};
+  return {W,H,arrayTypes,addressOrders,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTimeoutMs,tapTempo,render,applyMaster,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;

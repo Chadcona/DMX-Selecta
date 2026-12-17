@@ -63,6 +63,7 @@ const Show=(()=>{
         show.array.rowTypes=a.rowTypes.map(type=>type===null?null:choice(type,profiles));
       }
       if(a.packed!==undefined)show.array.packed=choice(a.packed,[true,false]);
+      if(a.addressOrder!==undefined)show.array.addressOrder=choice(a.addressOrder,engine.addressOrders);
       if(a.firstAddress!==undefined){
         show.array.firstAddress=integer(a.firstAddress,1,512);
         // Validate the final footprint after row overrides, packing and mirroring.

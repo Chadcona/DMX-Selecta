@@ -141,6 +141,7 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <div class="row" id="shapeKeys" role="group" aria-label="Shape"></div>
 <button id="mirror" aria-pressed="false">↔ Symmetry</button>
 <button id="packed" aria-pressed="false" title="Assign consecutive DMX addresses without gaps">Pack addresses</button>
+<label id="orderEditor" hidden>Address order <select id="addressOrder"><option>Shuffled</option><option>Rows</option><option>Snake rows</option><option>Columns</option></select></label>
 <label id="addressEditor" hidden>First DMX address <input type="number" id="firstAddress" min="1" max="512" value="1" aria-describedby="addressLimit"></label>
 <small id="addressLimit" aria-live="polite"></small>
 <em class="mono" id="layout"  aria-live="polite"></em>

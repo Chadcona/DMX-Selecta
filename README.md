@@ -160,6 +160,13 @@ address follows the previous fixture’s channel count. The stage order and
 fixture types stay the same. Toggle it off to restore the original 20-slot
 spacing. Saved shows remember this setting. Older arrays use spaced addresses.
 
+**Address order** defaults to Shuffled for discovery practice. Rows assigns
+addresses from left to right starting at the top. Snake rows reverses every
+second row. Columns goes down each column from the left. Empty positions
+are skipped. These settings change only the simulated patch. Stage IDs,
+fixture profiles and chase order stay in place. Rescan after a change.
+Saved shows retain the selected order.
+
 Set **First DMX address** to reserve the lower channels of the simulated
 universe. The displayed range accounts for every fixture through slot 512.
 Changing the address requires a new scan. If a layout change or shuffle

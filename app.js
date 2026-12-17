@@ -159,6 +159,11 @@ for(const key of ['mirror','packed'])if($(key))$(key).onclick=()=>{
   $('scenario').value='array';
   reset();
 };
+const addressOrder=$('addressOrder');
+if(addressOrder)addressOrder.onchange=()=>{
+  array.addressOrder=addressOrder.value;
+  reset();
+};
 const firstAddress=$('firstAddress');
 if(firstAddress)firstAddress.onchange=()=>{
   const value=firstAddress.valueAsNumber;
@@ -541,6 +546,7 @@ function controls(){
     $(key).disabled=scanning;
     $(key).setAttribute('aria-pressed',String(custom()&&!!array[key]));
   }
+  if(addressOrder)addressOrder.disabled=scanning||!custom();
   if(firstAddress)firstAddress.disabled=scanning||!custom();
   if($('rowEditor'))$('rowEditor').hidden=!custom();
   rowSelectors.forEach(({label,select},i)=>{
@@ -589,6 +595,10 @@ function reset(){
   const overflow=custom()&&array.firstAddress>base.maxFirst;
   if(overflow)delete array.firstAddress;
   rig=custom()&&array.firstAddress>1?Lab.createRig(seed,'array',array):base;
+  if(addressOrder){
+    $('orderEditor').hidden=!custom();
+    addressOrder.value=array.addressOrder??'Shuffled';
+  }
   if(firstAddress){
     $('addressEditor').hidden=!custom();
     firstAddress.value=array.firstAddress??1;
@@ -1050,7 +1060,7 @@ function loadShow(show){
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;
-    if(show.array)Object.assign(array,{firstAddress:undefined,packed:undefined,rowTypes:undefined,independentRows:undefined},show.array);
+    if(show.array)Object.assign(array,{addressOrder:undefined,firstAddress:undefined,packed:undefined,rowTypes:undefined,independentRows:undefined},show.array);
     paletteLocked=false;
     applyLook(show.playback);
     scan(true);
