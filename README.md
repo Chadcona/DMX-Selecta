@@ -222,6 +222,12 @@ together can resemble a single dimmer. The whole scan fell from 1,014
 to 117 simulated probes with all 25 fixtures mapped exactly. These
 counts measure simulation work. Physical scan time remains untested.
 
+For two-channel wheels, the camera compares both possible dimmer positions
+at two intensities against one full-brightness frame. Independent wheels
+share these five exposures, even when their channel orders differ. A
+5 × 5 Wheel + cycle + dimmer scan at the same settings took 913 probes
+instead of 1,008. All 256 selector values still receive three samples each.
+
 Run **node test.js** using Node 24. The default suite checks 75 array layouts, 18 high-noise array scans and 50 seeded demo scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
 
 ## Limits

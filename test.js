@@ -151,12 +151,19 @@ for(const [rows,cols,shape,type] of [
 ]){
   const rig=checkArray(rows,cols,shape,type);
   const it=lab.detect((d,t)=>rig.camera(d,22,t));
-  let step,channelsDone,searchFrames=0;
+  let step,channelsDone,searchFrames=0,isolated,paired;
   do{
     step=it.next();
+    if(step.value.stage==='Isolate master dimmers')isolated=step.value.frames;
+    if(step.value.stage==='Distinguish selectors and dimmers')paired=step.value.frames;
     if(step.value.stage==='Find channels'){channelsDone=step.value.frames;searchFrames++}
   }while(!step.done);
   const {found}=step.value;
+  if(type==='MD'||type==='MDFX'){
+    assert.equal(paired-isolated,5);
+    assert.equal(step.value.frames-channelsDone,256*3);
+    if(found.length===25)assert.deepEqual(new Set(found.map(f=>f.map)),new Set(['DM','MD']));
+  }
   if(type==='RGBWAD'||type==='RGB'){
     assert.ok(searchFrames<=40,'Independent spots should share channel probes');
     assert.ok(step.value.frames<130,'Master isolation must batch independent spots');

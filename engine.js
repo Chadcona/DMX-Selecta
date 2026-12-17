@@ -209,17 +209,26 @@ const Lab = (() => {
     }
     // Two interdependent slots can be a stepped selector plus intensity.
     // Require proportional response at two levels before assigning intensity.
-    for(const f of found){
-      const required=f.required||[];
-      if(required.length===1)f.master=required[0];
-      if(required.length===2){
+    for(const f of found)if(f.required?.length===1)f.master=f.required[0];
+    const pairs=found.filter(f=>f.required?.length===2);
+    for(const batch of independentGroups(pairs,f=>f.required)){
+      // Both possible channel orders share the same five exposures. Read
+      // each spot before the next capture overwrites the pixel buffer.
+      dmx.fill(255,1);
+      const reference=capture();
+      const candidates=batch.map(f=>({f,full:read(reference,bg,f),linear:[true,true]}));
+      for(const index of [0,1])for(const value of [80,160]){
         dmx.fill(255,1);
-        const full=read(capture(),bg,f);
-        const linear=required.filter(ch=>[80,160].every(v=>{
-          dmx.fill(255,1);dmx[ch]=v;
-          return distance(read(capture(),bg,f),full.map(c=>c*v/255))<38;
-        }));
-        if(linear.length===1)f.master=linear[0];
+        for(const f of batch)dmx[f.required[index]]=value;
+        const img=capture();
+        for(const {f,full,linear} of candidates){
+          const expected=full.map(c=>c*value/255);
+          if(distance(read(img,bg,f),expected)>=38)linear[index]=false;
+        }
+        yield {stage:'Distinguish selectors and dimmers',frames,found};
+      }
+      for(const {f,linear} of candidates){
+        if(linear[0]!==linear[1])f.master=f.required[linear.indexOf(true)];
       }
     }
     const masters=found.filter(f=>f.master);
