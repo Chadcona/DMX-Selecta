@@ -699,6 +699,17 @@ With no marks it shows only the percentage of time on fallback tempo.
 A hi-hat on the offbeat can give a strong signal half a beat out of phase.
 Check independent marks across several passages before choosing a grid.
 
+Run `npm run compare:tempo -- --review` to find up to three 16-second
+passages where at least half the full-band beats fall 80 ms or more from
+the nearest treble beat. Suggestions skip the first eight seconds, mostly
+silent windows and completed passages in the marker export. They are
+spaced at least one minute apart. Only start and end times are shown.
+
+Use **Jump to** in [Listening review](listen.html), choose **Skip drop
+scoring**, then mark beats by ear. Include separately chosen passages too.
+The suggestions focus on difficult cases and cannot estimate accuracy
+across a whole set.
+
 ### Compare the clock with independent markers
 
 Open [listen.html](listen.html) after generating the local preview. This

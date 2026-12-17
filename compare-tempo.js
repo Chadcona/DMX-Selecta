@@ -45,7 +45,48 @@ function offlineHeld(data){
   return Math.round(held*10000/data.levels.length)/100;
 }
 
-function compare(pcm,markers={}){
+// Offline selection only. Keep the listening page free of grid predictions.
+// Rank sustained disagreement, excluding silence and completed passages.
+function reviewWindows(full,high,levels,markers={}){
+  const excluded=[];
+  for(const ranges of [markers.dropReview,markers.timingReview]){
+    if(ranges===undefined)continue;
+    if(!Array.isArray(ranges))throw Error('Invalid review passages');
+    for(const pair of ranges){
+      if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isFinite)||pair[0]<0||pair[1]<=pair[0])
+        throw Error('Invalid review passage');
+      excluded.push(pair);
+    }
+  }
+  const windows=[];
+  let a=0,b=0;
+  const limit=Math.min(levels.length/10,markers.duration??Infinity);
+  for(let start=8;start+16<=limit;start+=16){
+    const end=start+16;
+    if(excluded.some(([lo,hi])=>lo<end&&hi>start))continue;
+    if(levels.slice(start*10,end*10).filter(([level])=>level>0).length<120)continue;
+    const errors=[];
+    while(a<full.length&&full[a]<start)a++;
+    while(a<full.length&&full[a]<end){
+      const mark=full[a++];
+      while(b+1<high.length&&Math.abs(high[b+1]-mark)<Math.abs(high[b]-mark))b++;
+      errors.push(Math.abs(high[b]-mark));
+    }
+    errors.sort((x,y)=>x-y);
+    const gap=errors[Math.floor(errors.length/2)];
+    if(gap>=.08)windows.push({start,end,gap});
+  }
+  const picks=[];
+  for(const candidate of windows.sort((x,y)=>y.gap-x.gap)){
+    if(picks.every(p=>Math.abs(p.start-candidate.start)>=60))picks.push(candidate);
+    if(picks.length===3)break;
+  }
+  return picks.sort((x,y)=>x.start-y.start).map(({start,end})=>({
+    start:score.timestamp(start),end:score.timestamp(end)
+  }));
+}
+
+function compare(pcm,markers={},review){
   const full=analyse(pcm),high=analyse(pcm,{highBandOnly:true});
   const marks=score.reviewForMix(full,markers);
   const report=[];
@@ -68,6 +109,7 @@ function compare(pcm,markers={}){
     }
     report.push(row);
   }
+  if(review)review(reviewWindows(passes[2][1].beats,passes[3][1].beats,full.levels,marks));
   return report;
 }
 if(require.main===module){
@@ -76,7 +118,14 @@ if(require.main===module){
     const markers=fs.existsSync(path)?JSON.parse(fs.readFileSync(path,'utf8')):{};
     if(!markers||typeof markers!=='object'||Array.isArray(markers))throw Error('Invalid marker file');
     const pcm=samples(fs.readFileSync('.local-mix/test.wav'));
-    console.table(compare(pcm,markers));
+    let windows;
+    const review=process.argv.includes('--review')?rows=>{windows=rows}:undefined;
+    console.table(compare(pcm,markers,review));
+    if(windows?.length){
+      console.log('Optional listening checks in listen.html. Use Jump to and Skip drop scoring.');
+      console.table(windows);
+      console.log('Selected for clock disagreement. These passages cannot establish overall accuracy.');
+    }else if(windows)console.log('No remaining active passages with sustained disagreement.');
     console.log('Lower held time alone cannot establish beat accuracy. Playback unchanged.');
     if(!markers.beats&&!markers.downbeats)console.log('Add independent beat or downbeat marks for timing scores.');
   }catch(error){
@@ -84,4 +133,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(compare,{streamingGrid});
+module.exports=Object.assign(compare,{streamingGrid,reviewWindows});

@@ -358,3 +358,22 @@ const trebleGrid=compareTempo.streamingGrid(split,true);
 const trebleChanged=compareTempo.streamingGrid(changed,true);
 assert.deepEqual(trebleGrid.beats.filter(t=>t<=16),trebleChanged.beats.filter(t=>t<=16));
 console.log('Causal treble comparison preserves prefix timing and exposes offbeat ambiguity');
+
+// Review suggestions omit predictions and avoid completed or quiet passages.
+const reviewGrid=Array.from({length:900},(_,i)=>i/3);
+const shiftedGrid=reviewGrid.map(t=>t+.13);
+const active=Array.from({length:3000},()=>[50,0]);
+const suggest=(high,levels,marks)=>compareTempo.reviewWindows(reviewGrid,high,levels,marks);
+assert.deepEqual(suggest(reviewGrid,active),[]);
+assert.deepEqual(suggest(shiftedGrid,active.map(()=>[0,0])),[]);
+const picks=suggest(shiftedGrid,active,{dropReview:[[0,24]],timingReview:[[39,55]]});
+assert.equal(picks.length,3);
+const starts=picks.map(row=>{
+  assert.deepEqual(Object.keys(row),['start','end']);
+  const [m,s]=row.start.split(':').map(Number);
+  return 60*m+s;
+});
+assert(starts[0]>=56&&starts.every((t,i)=>!i||t-starts[i-1]>=60));
+assert.deepEqual(suggest(shiftedGrid,active,{duration:23.9}),[]);
+assert.throws(()=>suggest(shiftedGrid,active,{timingReview:[[8,2]]}),/passage/);
+console.log('Blind timing review suggestions exclude completed, quiet and agreeing passages');
