@@ -336,6 +336,14 @@ rounded millisecond, missed drops and extra Peaks. An opening Peak has no
 preceding transition and is excluded. By default the scorer assumes you reviewed
 the whole recording.
 
+The local report lists drop and Peak times in minutes, seconds and
+milliseconds. Negative offsets mean the lighting cue came early. Use the
+timestamps to replay a mismatch. Precision measures the share of scored
+Peaks that matched a drop. Recall measures the share of marked drops that
+had a matching Peak. A rate with no examples shows as `n/a`. Extra Peaks
+per hour uses only reviewed time, so short excerpts can give extreme rates.
+Keep the terminal report private along with the markers.
+
 For a partial review, supply the start and end times of each passage you
 listened to. For example, this scores the first minute and minute three.
 

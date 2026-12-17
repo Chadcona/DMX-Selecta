@@ -27,7 +27,7 @@ function score(data,marks,spacing=1){
 
 // Peak entries are separated by at least two 16-beat sections. Their
 // one-beat matching windows cannot overlap. Ignore a mix already at Peak.
-function scoreDrops(data,marks,reviewed=[[0,data.levels.length/10]]){
+function dropReport(data,marks,reviewed=[[0,data.levels.length/10]]){
   const duration=data.levels.length/10;
   if(!Array.isArray(reviewed)||!reviewed.length||reviewed.some((range,i)=>
     !Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||
@@ -39,6 +39,7 @@ function scoreDrops(data,marks,reviewed=[[0,data.levels.length/10]]){
   if(!marks.every(covered))throw Error('Every drop marker must fall inside a reviewed interval');
   const beats=marks.map(t=>frame(data,t).beat);
   const result={matched:0,early:0,late:0,onTime:0,missed:marks.length,extra:0};
+  const events=[],paired=new Set();
   let cursor=0;
   for(let t=0;t<duration;){
     const {next}=frame(data,t);
@@ -54,17 +55,42 @@ function scoreDrops(data,marks,reviewed=[[0,data.levels.length/10]]){
     // An early or late cue just outside the review can match an inside
     // marker. Only unmatched cues inside the reviewed audio count as extras.
     if(best<0){
-      if(covered(next.time))result.extra++;
+      if(covered(next.time)){
+        result.extra++;
+        events.push({status:'extra',peak:next.time,drop:null,offsetMs:null});
+      }
       continue;
     }
     result.matched++;
     result.missed--;
     const ms=Math.round(1000*(next.time-marks[best]));
-    if(ms<0)result.early++;
-    else if(ms>0)result.late++;
-    else result.onTime++;
+    const status=ms<0?'early':ms>0?'late':'onTime';
+    result[status]++;
+    paired.add(best);
+    events.push({status,peak:next.time,drop:marks[best],offsetMs:ms||0});
   }
-  return result;
+  marks.forEach((drop,i)=>{
+    if(!paired.has(i))events.push({status:'missed',peak:null,drop,offsetMs:null});
+  });
+  events.sort((a,b)=>(a.drop??a.peak)-(b.drop??b.peak));
+  const reviewedSeconds=reviewed.reduce((sum,[a,b])=>sum+b-a,0);
+  const predictions=result.matched+result.extra;
+  const rates={
+    reviewedSeconds,
+    precision:predictions?result.matched/predictions:null,
+    recall:marks.length?result.matched/marks.length:null,
+    extrasPerHour:result.extra*3600/reviewedSeconds
+  };
+  return {counts:result,rates,events};
+}
+function scoreDrops(data,marks,reviewed){
+  return dropReport(data,marks,reviewed).counts;
+}
+function timestamp(seconds){
+  if(seconds===null)return '—';
+  const ms=Math.round(seconds*1000);
+  return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+
+    '.'+String(ms%1000).padStart(3,'0');
 }
 
 function run(){
@@ -79,8 +105,16 @@ function run(){
   const bars=marks.downbeats&&score(data,marks.downbeats,4);
   if(marks.dropReview!==undefined&&!Array.isArray(marks.drops))
     throw Error('Include a drops list for the reviewed intervals');
-  const drops=marks.drops&&scoreDrops(data,marks.drops,marks.dropReview);
-  if(drops)console.log('Peak entries against marked drops',drops);
+  if(marks.drops){
+    const {counts,rates,events}=dropReport(data,marks.drops,marks.dropReview);
+    const percent=value=>value===null?'n/a':(value*100).toFixed(1)+'%';
+    console.log('Peak entries against marked drops',counts);
+    console.log('Reviewed',timestamp(rates.reviewedSeconds),'· precision',percent(rates.precision),
+      '· recall',percent(rates.recall),'· extra Peaks/hour',rates.extrasPerHour.toFixed(2));
+    if(events.length)console.table(events.map(e=>({
+      status:e.status,drop:timestamp(e.drop),peak:timestamp(e.peak),offsetMs:e.offsetMs??'—'
+    })));
+  }
   if(beats)console.log('Beat alignment',beats);
   if(bars)console.log('Downbeat alignment',bars);
 }
@@ -90,4 +124,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(score,{scoreDrops});
+module.exports=Object.assign(score,{scoreDrops,dropReport,timestamp});

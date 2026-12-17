@@ -175,6 +175,23 @@ for(const ranges of [null,[],[[0,21]],[[2,1]],[[0,4],[3,6]],[[0,'2']]])
   assert.throws(()=>scoreDrops(changing,[],ranges));
 console.log('Partial drop review, silent passages and boundary matches passed');
 
+const detail=score.dropReport(steady,[31.9,36],[[30,40],[58,60]]);
+assert.deepEqual(detail.rates,{reviewedSeconds:12,precision:.5,recall:.5,extrasPerHour:300});
+assert.deepEqual(detail.events,[
+  {status:'late',drop:31.9,peak:32,offsetMs:100},
+  {status:'missed',drop:36,peak:null,offsetMs:null},
+  {status:'extra',drop:null,peak:176/3,offsetMs:null}
+]);
+const quiet=score.dropReport(steady,[],[[0,32]]);
+assert.deepEqual(quiet.rates,{reviewedSeconds:32,precision:null,recall:null,extrasPerHour:0});
+assert.deepEqual(quiet.events,[]);
+const edge=score.dropReport(changing,[change+.05],[[change+.01,12]]);
+assert.equal(edge.events[0].offsetMs,-50);
+assert.equal(edge.rates.precision,1);
+assert.equal(score.timestamp(59.9999),'1:00.000');
+assert.equal(score.timestamp(4307.006),'71:47.006');
+console.log('Chronological cue review and rates over reviewed time passed');
+
 const rehearsal={...changing,show:require('./examples/mirrored-dnb.json')};
 const small={...rehearsal.show,levels:undefined,presets:Array(8).fill(null),
   mixPads:[6,4,7,8],array:{...rehearsal.show.array,rows:1,cols:2,type:'MDFX'}};
