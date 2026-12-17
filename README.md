@@ -413,7 +413,13 @@ start of the recording. Include any combination of the three lists. Example form
 
 Run `npm run score:beats` after generating the rehearsal. It reports median
 and 95th-percentile absolute distance to the nearest estimated beat or
-four-beat bar start in milliseconds. This checks the original analysis
+four-beat bar start in milliseconds. The signed median shows direction.
+Negative means the estimated grid arrived early, positive means late.
+Each report lists up to three marks with the largest absolute offsets.
+Use the marker column in **Review a timestamp** to replay them. A held
+tempo means the analysis relied on a previous tempo or the fallback.
+Opposite errors can cancel in the signed median, so compare it with the
+absolute errors before trying a constant trim. This checks the original analysis
 before manual timing adjustments. It cannot detect missing beats or prove
 the tempo is correct. The marker file stays in the ignored local folder.
 

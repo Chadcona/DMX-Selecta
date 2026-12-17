@@ -11,18 +11,32 @@ function validate(data,marks){
     throw Error('Supply increasing marker times in seconds within the recording');
   return duration;
 }
-function score(data,marks,spacing=1){
+function median(sorted){
+  const n=sorted.length;
+  return Math.round((sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2)||0;
+}
+function beatReport(data,marks,spacing=1){
   const duration=validate(data,marks);
-  const errors=marks.map(t=>{
-    const left=Math.floor(frame(data,t).beat/spacing)*spacing;
+  const events=marks.map(time=>{
+    const {beat,held}=frame(data,time);
+    const left=Math.floor(beat/spacing)*spacing;
     const candidates=[left,left+spacing].map(b=>frame.timeAtBeat(data,b))
-      .filter(time=>time>=0&&time<duration);
+      .filter(t=>t>=0&&t<duration);
     if(!candidates.length)throw Error('No matching grid position in recording');
-    return 1000*Math.min(...candidates.map(time=>Math.abs(time-t)));
-  }).sort((a,b)=>a-b);
-  const n=errors.length;
-  const median=(errors[Math.floor((n-1)/2)]+errors[Math.floor(n/2)])/2;
-  return {count:n,medianMs:Math.round(median),p95Ms:Math.round(errors[Math.ceil(n*.95)-1])};
+    const grid=candidates.reduce((a,b)=>Math.abs(b-time)<Math.abs(a-time)?b:a);
+    return {time,grid,held,offset:1000*(grid-time)};
+  });
+  const signed=events.map(e=>e.offset).sort((a,b)=>a-b);
+  const errors=signed.map(Math.abs).sort((a,b)=>a-b);
+  const count=events.length;
+  const summary={count,medianMs:median(errors),p95Ms:Math.round(errors[Math.ceil(count*.95)-1])};
+  const worst=events.sort((a,b)=>Math.abs(b.offset)-Math.abs(a.offset)).slice(0,3)
+    .map(({time,grid,held,offset})=>({marker:timestamp(time),grid:timestamp(grid),
+      offsetMs:Math.round(offset)||0,tempo:held?'held':'tracked'}));
+  return {summary,signedMedianMs:median(signed),worst};
+}
+function score(data,marks,spacing=1){
+  return beatReport(data,marks,spacing).summary;
 }
 
 // Peak entries are separated by at least two 16-beat sections. Their
@@ -140,8 +154,8 @@ function run(){
   const data=require('./check-mix').readMix();
   marks=reviewForMix(data,marks);
   const checks=sceneChecks(data,marks);
-  const beats=marks.beats&&score(data,marks.beats);
-  const bars=marks.downbeats&&score(data,marks.downbeats,4);
+  const beats=marks.beats&&beatReport(data,marks.beats);
+  const bars=marks.downbeats&&beatReport(data,marks.downbeats,4);
   if(marks.dropReview!==undefined&&!Array.isArray(marks.drops))
     throw Error('Include a drops list for the reviewed intervals');
   if(marks.drops){
@@ -158,8 +172,12 @@ function run(){
     console.log('Build and breakdown spot checks',checks.filter(row=>row.match).length,'of',checks.length,'matched');
     console.table(checks.map(row=>({...row,time:timestamp(row.time)})));
   }
-  if(beats)console.log('Beat alignment',beats);
-  if(bars)console.log('Downbeat alignment',bars);
+  for(const [name,report] of [['Beat',beats],['Downbeat',bars]]){
+    if(!report)continue;
+    console.log(name+' alignment',{...report.summary,signedMedianMs:report.signedMedianMs});
+    console.log(name+' marks with the largest offsets (negative = early grid)');
+    console.table(report.worst);
+  }
 }
 if(require.main===module){
   try{run()}catch(error){
@@ -167,4 +185,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(score,{scoreDrops,dropReport,timestamp,reviewForMix,sceneChecks});
+module.exports=Object.assign(score,{beatReport,scoreDrops,dropReport,timestamp,reviewForMix,sceneChecks});

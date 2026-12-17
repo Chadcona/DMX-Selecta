@@ -155,6 +155,13 @@ console.log('Silent full-rig rehearsal with synthetic audio features passed');
 
 const score=require('./score-beats');
 assert.deepEqual(score(changing,[.01,1.02,2.03,3.04]),{count:4,medianMs:25,p95Ms:40});
+const earlyGrid=score.beatReport(changing,[.01,1.02,2.03,3.04]);
+assert.equal(earlyGrid.signedMedianMs,-25);
+assert.equal(earlyGrid.worst.length,3);
+assert.deepEqual(earlyGrid.worst[0],{marker:'0:03.040',grid:'0:03.000',offsetMs:-40,tempo:'tracked'});
+assert.equal(score.beatReport(changing,[change-.05],4).signedMedianMs,50);
+assert.equal(score.beatReport(changing,[.98,2.02]).signedMedianMs,0);
+assert.equal(score.beatReport(silence,[2]).worst[0].tempo,'held');
 assert.equal(score(changing,[1]).medianMs,0);
 assert.equal(score(changing,[1],4).medianMs,333);
 assert.equal(score(changing,[change],4).medianMs,0);
