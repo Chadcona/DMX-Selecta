@@ -16,6 +16,13 @@ function median(sorted){
   const n=sorted.length;
   return Math.round((sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2)||0;
 }
+function alignment(events){
+  const signed=events.map(e=>e.offset).sort((a,b)=>a-b);
+  const errors=signed.map(Math.abs).sort((a,b)=>a-b);
+  const count=events.length;
+  return {count,medianMs:median(errors),p95Ms:Math.round(errors[Math.ceil(count*.95)-1]),
+    signedMedianMs:median(signed)};
+}
 function beatReport(data,marks,spacing=1){
   const duration=validate(data,marks);
   const events=marks.map(time=>{
@@ -27,14 +34,18 @@ function beatReport(data,marks,spacing=1){
     const grid=candidates.reduce((a,b)=>Math.abs(b-time)<Math.abs(a-time)?b:a);
     return {time,grid,held,offset:1000*(grid-time)};
   });
-  const signed=events.map(e=>e.offset).sort((a,b)=>a-b);
-  const errors=signed.map(Math.abs).sort((a,b)=>a-b);
-  const count=events.length;
-  const summary={count,medianMs:median(errors),p95Ms:Math.round(errors[Math.ceil(count*.95)-1])};
+  const {signedMedianMs,...summary}=alignment(events);
+  // Group by the clock state at the independent mark, even when the
+  // closest grid point falls on the other side of a tempo boundary.
+  const byTempo=[];
+  for(const held of [false,true]){
+    const group=events.filter(event=>event.held===held);
+    if(group.length)byTempo.push({tempo:held?'held':'tracked',...alignment(group)});
+  }
   const worst=events.sort((a,b)=>Math.abs(b.offset)-Math.abs(a.offset)).slice(0,3)
     .map(({time,grid,held,offset})=>({marker:timestamp(time),grid:timestamp(grid),
       offsetMs:Math.round(offset)||0,tempo:held?'held':'tracked'}));
-  return {summary,signedMedianMs:median(signed),worst};
+  return {summary,signedMedianMs,byTempo,worst};
 }
 function score(data,marks,spacing=1){
   return beatReport(data,marks,spacing).summary;
@@ -169,6 +180,7 @@ function run(){
   for(const [name,report] of [['Beat',beats],['Downbeat',bars]]){
     if(!report)continue;
     console.log(name+' alignment',{...report.summary,signedMedianMs:report.signedMedianMs});
+    console.table(report.byTempo);
     console.log(name+' marks with the largest offsets (negative = early grid)');
     console.table(report.worst);
   }

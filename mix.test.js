@@ -162,6 +162,19 @@ assert.deepEqual(earlyGrid.worst[0],{marker:'0:03.040',grid:'0:03.000',offsetMs:
 assert.equal(score.beatReport(changing,[change-.05],4).signedMedianMs,50);
 assert.equal(score.beatReport(changing,[.98,2.02]).signedMedianMs,0);
 assert.equal(score.beatReport(silence,[2]).worst[0].tempo,'held');
+const heldMiddle={...changing,cues:changing.cues.map((cue,i)=>({...cue,held:i===1}))};
+// Both sides of the boundary point at the same beat and bar start.
+// Opposite timing errors would hide the difference in a pooled median.
+for(const spacing of [1,4]){
+  const report=score.beatReport(heldMiddle,[3.98,7.98,8.08,change+.1],spacing);
+  assert.deepEqual(report.byTempo,[
+    {tempo:'tracked',count:2,medianMs:20,p95Ms:20,signedMedianMs:20},
+    {tempo:'held',count:2,medianMs:90,p95Ms:100,signedMedianMs:-90}
+  ]);
+}
+assert.deepEqual(score.beatReport(heldMiddle,[8]).byTempo,[
+  {tempo:'held',count:1,medianMs:0,p95Ms:0,signedMedianMs:0}
+]);
 assert.equal(score(changing,[1]).medianMs,0);
 assert.equal(score(changing,[1],4).medianMs,333);
 assert.equal(score(changing,[change],4).medianMs,0);
