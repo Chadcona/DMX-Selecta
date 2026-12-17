@@ -551,9 +551,8 @@ function controls(){
   $('tap').disabled=$('bpm').disabled;
   const tapPad=$('midiPads').children[8];
   tapPad.disabled=$('tap').disabled;
-  tapPad.textContent=mixDriver?'Tap · Mix clock':$('tap').disabled&&frames?'Tap · Rhythmic only':'Tap';
+  updateTapFeedback();
   $('first').disabled=$('bpm').disabled||!playing;
-  if($('tap').disabled){taps.length=0;$('tap').textContent='Tap tempo';}
   for(const id of ['shuffle','scan','scenario','noise']) $(id).disabled=scanning;
   $('resume').hidden=!solo;
   $('play').textContent=playing?'Pause':'Play';
@@ -845,6 +844,10 @@ function wheelStatus(now){
 }
 function loop(t){
   if(t-last>32){
+    if(taps.length&&t-taps.at(-1)>Lab.tapTimeoutMs){
+      taps.length=0;
+      updateTapFeedback();
+    }
     const mix=mixDriver && frames ? mixDriver() : null;
     const bpm=mix?.bpm??Math.max(60,Math.min(200,$('bpm').valueAsNumber||174));
     // A delayed render skips missed frames, but the transport must keep
@@ -923,10 +926,18 @@ for(const [button,factor] of tempoButtons){
   };
 }
 $('bpm').oninput=updateTempoButtons;
+function updateTapFeedback(){
+  const tap=$('tap');
+  if(tap.disabled)taps.length=0;
+  const progress=taps.length>0&&taps.length<3?'Tap '+taps.length+'/3':'';
+  tap.textContent=progress||'Tap tempo';
+  $('midiPads').children[8].textContent=mixDriver?'Tap · Mix clock':
+    tap.disabled&&frames?'Tap · Rhythmic only':progress||'Tap';
+}
 $('tap').onclick=()=>{
   const tempo=Lab.tapTempo(taps,performance.now());
   if(tempo){$('bpm').value=tempo;updateTempoButtons()}
-  $('tap').textContent=tempo?'Tap tempo':'Tap '+taps.length+'/3';
+  updateTapFeedback();
 };
 $('first').onclick=()=>{
   const plan=currentPlan($('effect').value,'Rhythmic',+$('bpm').value);
@@ -936,7 +947,7 @@ $('first').onclick=()=>{
   clearTiming();
 };
 $('bpm').onchange=()=>{
-  taps.length=0;$('tap').textContent='Tap tempo';
+  taps.length=0;updateTapFeedback();
   $('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)));
   updateTempoButtons();
 };

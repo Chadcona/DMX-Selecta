@@ -95,6 +95,21 @@ async function run(){
   bpm.value=110;bpm.oninput();assert(halfTempo.disabled&&doubleTempo.disabled);
   bpm.value=175;bpm.onchange();halfTempo.click();assert.equal(Number(bpm.value),88);
   bpm.value=174;bpm.onchange();
+  const tapPad=elements.midiPads.children[8];
+  tapPad.click();clock+=500;tap.click();
+  assert.equal(tapPad.text,'Tap 2/3');
+  driver.loop(clock+Lab.tapTimeoutMs+1);
+  clock+=Lab.tapTimeoutMs+1;
+  assert.equal(tap.text,'Tap tempo');
+  assert.equal(tapPad.text,'Tap');
+  assert.equal(Number(bpm.value),174);
+  for(let i=0;i<4;i++){clock+=500;tapPad.click()}
+  assert.equal(Number(bpm.value),120);
+  clock+=50;tap.click();
+  assert.equal(tap.text,'Tap tempo');
+  assert.equal(tapPad.text,'Tap');
+  assert.equal(Number(bpm.value),120);
+  bpm.value=174;bpm.onchange();
   const {policy,lagNote,muteSteps,master,rows}=elements;
   const steps=driver.patch().findIndex(f=>f.selector&&!f.master);
   const dimmer=driver.patch().findIndex(f=>f.selector&&f.master);

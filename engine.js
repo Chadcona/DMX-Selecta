@@ -439,10 +439,11 @@ const Lab = (() => {
       cues
     };
   }
+  const tapTimeoutMs=1050;
   function tapTempo(taps,now){
     const gap=now-taps.at(-1);
     if(gap<240)return null;
-    if(gap>1050)taps.length=0;
+    if(gap>tapTimeoutMs)taps.length=0;
     taps.push(now);
     if(taps.length>7)taps.shift();
     if(taps.length<3)return null;
@@ -572,6 +573,6 @@ const Lab = (() => {
     });
     return {phase,levels};
   }
-  return {W,H,arrayTypes,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTempo,render,applyMaster,cameraSample,measureCycle};
+  return {W,H,arrayTypes,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTimeoutMs,tapTempo,render,applyMaster,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;
