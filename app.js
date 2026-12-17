@@ -47,6 +47,7 @@ function switchMode(next){
 }
 $('setupMode').onclick=()=>switchMode(false);
 $('liveMode').onclick=()=>switchMode(true);
+let patchWarning='';
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
 const custom=()=>$('scenario').value==='array';
@@ -395,9 +396,11 @@ function controls(){
   $('setupMode').setAttribute('aria-pressed',String(!live));
   const blackoutHint=frames?'Blackout active. Press Play to restore the selected look.':
     scanning?'Blackout active during scan.':'Blackout active. Scan or load a rig before pressing Play.';
-  $('modeHint').textContent=dark?blackoutHint:blocked||(live?
+  const hint=dark?blackoutHint:blocked||(live?
     'Live / Busking · '+$('effect').value+' · '+$('palette').value+' · '+(playing?'Playing':'Paused'):
-    'Ready for Live. Switching views keeps the current playback state.');
+    patchWarning?'Partial rig available for Live.':'Ready for Live. Switching views keeps the current playback state.');
+  $('modeHint').textContent=patchWarning?hint+' '+patchWarning:hint;
+  $('modeHint').style.color=patchWarning?'#ffc276':'';
   for(const row of $('detail').children){
     if(row.className==='range')row.disabled=dark||!found[chosen]?.ready;
   }
@@ -450,6 +453,7 @@ function reset(){
   $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
   $('layout').style.color='#81efc6';
   labelRig();
+  patchWarning='';
   channelMeters=[]; frames=0; found=[]; chosen=0; phase=0; playing=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
   $('result').textContent='Awaiting scan';
@@ -534,10 +538,24 @@ function resume(){
   clearSolo();playing=playingBeforeSolo;last=performance.now();controls();
 }
 $('resume').onclick=resume;
+// Use the simulator audit for operator feedback only, never to correct the detector.
+function patchSummary(score){
+  const issues=[];
+  const ids=matches=>found.flatMap((f,i)=>matches(f)?[num(i+1)]:[]).join(', ');
+  const shared=ids(f=>f.shared);
+  const review=ids(f=>!f.ready&&!f.shared);
+  if(shared)issues.push('Shared address · excluded '+shared);
+  if(review)issues.push('Unverified · excluded '+review);
+  if(found.length<score.total)issues.push((score.total-found.length)+' missing · check camera visibility');
+  if(score.extra)issues.push(score.extra+' unmatched · review scan in Setup');
+  if(!issues.length)return '';
+  return found.filter(f=>f.ready).length+' / '+score.total+' independently mapped. '+issues.join('. ')+'.';
+}
 function finish(result,restore){
   ({found,frames}=result); scanning=false; playing=!dark;phase=0;last=performance.now();
   if(restore)$('fileStatus').textContent='Show loaded in blackout. Live recall · '+$('launch').value+'. Press Play to start.';
   const score=rig.audit(found);
+  patchWarning=patchSummary(score);
   $('meter').value=1;
   $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.exact<score.total?'Check camera visibility.':'Select a spot or row to inspect.');
   $('result').textContent=score.exact+' / '+score.total+' exact maps · '+score.extra+' unmatched detections';

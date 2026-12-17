@@ -60,7 +60,27 @@ async function run(){
   assert.ok(store.disabled);
   const {liveMode,setupMode,desk,quickEffects,quickPalette,play,lag}=elements;
   assert.ok(liveMode.disabled);
+  const {scenario,modeHint}=elements;
+  for(const [name,warning,excluded] of [['shared',/Shared address · excluded \d+, \d+/,2],
+      ['hidden',/1 missing · check camera visibility/,1]]){
+    scenario.value=name;scenario.onchange();
+    assert.doesNotMatch(modeHint.text,/missing|excluded/);
+    elements.scan.click();
+    const mapped=driver.patch().filter(f=>f.ready).length;
+    assert.ok(modeHint.text.includes(mapped+' / '+(mapped+excluded)+' independently mapped'));
+    assert.match(modeHint.text,warning);
+    liveMode.click();
+    assert.equal(desk['data-mode'],'live');
+    assert.match(modeHint.text,warning);
+    elements.off.click();
+    assert.match(modeHint.text,/Blackout active/);
+    assert.match(modeHint.text,warning);
+    play.click();setupMode.click();
+  }
+  scenario.value='wheel';scenario.onchange();
   elements.scan.click();
+  assert.match(modeHint.text,/Ready for Live/);
+  assert.doesNotMatch(modeHint.text,/missing|excluded/);
   assert.ok(!liveMode.disabled);
   lag.click();assert.ok(liveMode.disabled);lag.click();
   play.click();
