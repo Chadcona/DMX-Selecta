@@ -29,6 +29,7 @@
     <input type="range" id="seekMix" min="0" step=".1" value="0" aria-label="Mix position">
     <div id="sceneKey" role="group" aria-label="Skip to next scene by type"><small>Skip to next</small></div>
     <div class="row" id="mixTransport"><small id="mixTime"></small><button id="followMix">Auto looks</button>
+    <button id="autoNext" hidden disabled aria-pressed="false">Auto next scene</button>
     <div class="row"><label for="mixVolume">Audio <span id="mixVolumeValue"></span></label>
     <input type="range" id="mixVolume" min="0" max="100" step="1" value="40">
     <button id="muteMix">Mute audio</button></div><a href="index.html" style="color:#80f2cd">Full desk</a></div>
@@ -90,7 +91,20 @@
     }
   };
   let automatic=true,previous=-1;
+  let returnBeat=null;
+  function scheduleReturn(target){
+    returnBeat=target?.beat??null;
+    $('autoNext').setAttribute('aria-pressed',String(returnBeat!==null));
+    $('autoNext').textContent=target?'Cancel auto at '+target.scene:'Auto next scene';
+  }
+  $('autoNext').onclick=()=>{
+    if(automatic||dark||!playing||queued)return;
+    const {next}=mixFrame(mixData,audio.currentTime,delayMs);
+    scheduleReturn(returnBeat===null?next:null);
+  };
   function follow(enabled){
+    scheduleReturn(null);
+    $('autoNext').hidden=enabled;
     automatic=enabled;
     if(enabled)mixOrigin=null;
     previous=-1;
@@ -171,6 +185,7 @@
   $('lightsLater').onclick=()=>setDelay(delayMs+10);
   $('resetOffset').onclick=()=>setDelay(0);
   function seek(time){
+    scheduleReturn(null);
     mixOrigin=null;
     audio.currentTime=time;
     states.clear();cancelLaunch();
@@ -186,7 +201,7 @@
     if(next)seek(next.time+.01);
   };
   const blackout=$('off').onclick;
-  $('off').onclick=()=>{audio.pause();blackout()};
+  $('off').onclick=()=>{scheduleReturn(null);audio.pause();blackout()};
   const toggle=$('play').onclick;
   function failed(){
     $('off').click();
@@ -207,7 +222,7 @@
   // Browser media keys and interruptions can pause the element outside
   // our buttons. Ignore stale pause events after an immediate restart.
   audio.onpause=()=>{
-    if(audio.paused&&!audio.ended&&playing&&!dark)toggle();
+    if(audio.paused&&!audio.ended&&playing&&!dark){scheduleReturn(null);toggle()}
   };
   audio.onplaying=()=>{
     // A media-key resume must never start audio behind a latched blackout.
@@ -224,7 +239,7 @@
     }
     toggle();
     if(playing)audio.play().catch(err=>{if(err.name!=='AbortError')failed()});
-    else audio.pause();
+    else{scheduleReturn(null);audio.pause()}
   };
   const clock=t=>[Math.floor(t/3600),num(Math.floor(t/60)%60),num(Math.floor(t)%60)].join(':');
   mixDriver=()=>{
@@ -232,6 +247,10 @@
     const frame=mixFrame(mixData,audio.currentTime,delayMs);
     if(!live)switchMode(true);
     $('bpm').value=frame.bpm;
+    // Wait for a distinct scene, even when its preceding look spans
+    // several four-bar sections or the render loop skips the boundary.
+    if(returnBeat!==null&&playing&&!dark&&frame.beat>=returnBeat)follow(true);
+    $('autoNext').disabled=automatic||!playing||dark||!!queued||!frame.next;
     if(previous!==frame.index){
       previous=frame.index;
       if(automatic){

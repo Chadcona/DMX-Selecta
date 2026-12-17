@@ -463,11 +463,27 @@ async function testMixPlayer(show){
   assert.equal(followMix['aria-pressed'],'false');
   seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[4].effect);
+  const {autoNext}=elements;
+  autoNext.click();
+  assert.equal(autoNext['aria-pressed'],'true');
   nextPeak.click();step();
+  assert.equal(autoNext['aria-pressed'],'false');
   assert.equal(effect.value,show.presets[4].effect);
   assert(nextPeak.disabled && !audio.paused);
+  assert(autoNext.disabled);
   seekMix.value=0;seekMix.oninput();step();
-  followMix.click();step();
+  autoNext.click();key('6');step();
+  assert.equal(autoNext['aria-pressed'],'false');
+  autoNext.click();elements.off.click();step();
+  assert.equal(autoNext['aria-pressed'],'false');
+  play.click();step();
+  autoNext.click();audio.currentTime=5.31;step();
+  assert.equal(effect.value,show.presets[5].effect);
+  audio.currentTime=5.45;step();
+  assert.equal(effect.value,show.presets[2].effect);
+  assert(autoNext.hidden);
+  assert.equal(followMix['aria-pressed'],'true');
+  seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[3].effect);
   // At 180 BPM the next bar starts at 4/3 s, off the 5-column cycle.
   elements.launch.value='Next bar';

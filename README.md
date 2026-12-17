@@ -231,7 +231,13 @@ the adjustment. Reset timing or reload to return to the original clock.
 This corrects a constant offset only.
 
 Use pads 1–8 or choose a direction or palette to take over. Auto looks
-returns control to the mix. With Next beat or Next bar, a queued look starts
+returns control to the mix immediately. During manual playback, choose
+**Auto next scene** to keep the current look until the next distinct scene
+on the timeline. The button names the target and lets you cancel. A new
+manual look, pause, seek or blackout also cancels the return. The option
+is unavailable while a pad is queued or during the final scene.
+
+With Next beat or Next bar, a queued look starts
 its first chase group at the scheduled beat. Seeking or resuming Auto looks
 realigns the chase with the recording. Master sets the dimmer ceiling. Dimmable lights
 blend between the mix’s 100 ms energy measurements. Stepped fixtures
