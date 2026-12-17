@@ -120,6 +120,11 @@ A show with no saved looks is rejected. Your rig, levels, current look,
 tempo and transport stay unchanged. Recall a pad to audition it and use
 **Save JSON** to keep the combination.
 
+**Undo bank import** restores the previous eight pads and mix assignments
+without interrupting playback or rescanning. It keeps the look currently
+on stage. This option expires when you store or clear a pad, change a mix
+assignment or load a show. A second import replaces the undo snapshot.
+
 After a successful load or bank import in Setup, **Switch back** restores the previous
 rig, preset bank and settings, including unsaved changes. It rescans in
 blackout. Switching again returns to the show you just left. Only one

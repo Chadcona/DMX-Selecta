@@ -285,7 +285,17 @@ $('adjust').onclick=()=>{
   clearTiming();
 };
 let presets=Array(8).fill(null),bankEdit=null,currentSlot=-1;
-let mixPads=Show.mixPads();
+let mixPads=Show.mixPads(),priorBank=null;
+const undoImport=$('undoImport');
+if(undoImport)undoImport.onclick=()=>{
+  if(!priorBank||live||!frames||scanning||loading||bankEdit)return;
+  ({presets,mixPads,lastStore}=priorBank);
+  priorBank=null;
+  currentSlot=-1;
+  $('presetStatus').textContent='Previous bank restored. Recall a pad to change the current look.';
+  $('fileStatus').textContent='Import undone. Rig and playback unchanged.';
+  paintPresets();
+};
 const assignments=[];
 if($('mixAssignments')){
   for(const [i,scene] of ['Roll','Rise','Peak','Break'].entries()){
@@ -297,7 +307,11 @@ if($('mixAssignments')){
       option.value=String(n);
       select.append(option);
     }
-    select.onchange=()=>{mixPads[i]=Number(select.value)};
+    select.onchange=()=>{
+      if(mixPads[i]!==Number(select.value))priorBank=null;
+      mixPads[i]=Number(select.value);
+      paintPresets();
+    };
     $('mixAssignments').append(label);
     $('mixAssignments').append(select);
     assignments.push(select);
@@ -411,7 +425,12 @@ function paintPresets(){
     clearLook.setAttribute('aria-pressed',String(clearing));
   }
   $('store').disabled=!frames||live||clearing;
-  if($('importLooks'))$('importLooks').disabled=!frames||live||scanning||loading||!!bankEdit;
+  const importBlocked=!frames||live||scanning||loading||!!bankEdit;
+  if($('importLooks'))$('importLooks').disabled=importBlocked;
+  if(undoImport){
+    undoImport.hidden=!priorBank;
+    undoImport.disabled=!priorBank||importBlocked;
+  }
   $('store').textContent=bankEdit==='store'?'Cancel store':'Store look';
   $('store').setAttribute('aria-pressed',String(bankEdit==='store'));
   const current=currentLook();
@@ -439,6 +458,7 @@ function presetAction(i,scheduled=false){
   if(!frames)return;
   if(bankEdit==='clear'){
     if(!presets[i]||live||loading)return;
+    priorBank=null;
     lastStore={i,previous:presets[i],action:'clear'};
     presets[i]=null;
     if(currentSlot===i)currentSlot=-1;
@@ -446,6 +466,7 @@ function presetAction(i,scheduled=false){
     $('presetStatus').textContent='Cleared look '+(i+1)+'. Current output unchanged.'+
       (mixPads.includes(i+1)?' Mix assignments to this pad will use the demo look.':'');
   }else if(bankEdit==='store'){
+    priorBank=null;
     lastStore={i,previous:presets[i],action:'store'};
     presets[i]=currentLook();
     const label=Show.lookLabel(lookLabel?.value??'');
@@ -1194,6 +1215,9 @@ async function readShowFile(input,looksOnly){
       if(!frames||bankEdit)throw Error('Finish rig setup and try importing looks again.');
       if(!show.presets?.some(Boolean))throw Error('No saved looks in this show. Current bank unchanged.');
       previousShow=Show.parse(JSON.stringify(showSettings()));
+      // Both arrays are replaced below. Keep their original references for
+      // a bank-only undo without rescanning or touching the running chase.
+      priorBank={presets,mixPads,lastStore};
       presets=show.presets;
       mixPads=Show.mixPads(show.mixPads);
       lastStore=null;
@@ -1218,6 +1242,7 @@ if($('previousShow'))$('previousShow').onclick=()=>{
   if(previousShow&&!loading&&!scanning&&!live)switchShow(previousShow);
 };
 function loadShow(show){
+    priorBank=null;
     lastStore=null;
     presets=show.presets||Array(8).fill(null);
     mixPads=Show.mixPads(show.mixPads);
