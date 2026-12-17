@@ -6,6 +6,11 @@ For a recording-driven show, see [Rehearse with a local drum and bass mix](#rehe
 The [next rehearsal milestone](LIGHTING_PLAN.md#next-rehearsal-milestone)
 explains how to check beat and scene accuracy independently.
 
+Click **? Help** beside Play to enable tips in Setup, Live or the local
+mix rehearsal. Hover over a control or use Tab to focus it. Press Escape
+to dismiss a tip, or click **Help on** to turn tips off. Controls still
+work normally while Help is on. Each page starts with tips off.
+
 ## Try a complete show
 
 Open the [printable rehearsal checklist](rehearsal.html) beside the desk

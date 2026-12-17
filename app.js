@@ -1338,3 +1338,10 @@ function loadShow(show,checkpoint=null){
     scan(true);
 }
 reset();requestAnimationFrame(loop);
+
+// Existing local rehearsal pages also load this script from the desk folder.
+if(document.head){
+  const helpScript=document.createElement('script');
+  helpScript.src='help.js';
+  document.head.append(helpScript);
+}
