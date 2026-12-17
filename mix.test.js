@@ -165,3 +165,12 @@ assert.equal(scoreDrops(changing,[change+.5]).extra,1);
 assert.equal(scoreDrops(steady,[32]).extra,1);
 assert.throws(()=>scoreDrops(changing,[1,1]));
 console.log('One-to-one Peak matching, timing signs and unmatched drops passed');
+
+assert.equal(scoreDrops(steady,[32],[[30,35]]).extra,0);
+assert.equal(scoreDrops(steady,[],[[0,32],[50,58]]).extra,0);
+assert.equal(scoreDrops(steady,[],[[32,33],[58,60]]).extra,2);
+assert.equal(scoreDrops(changing,[change+.05],[[change+.01,12]]).early,1);
+assert.throws(()=>scoreDrops(changing,[change],[[0,change]]));
+for(const ranges of [null,[],[[0,21]],[[2,1]],[[0,4],[3,6]],[[0,'2']]])
+  assert.throws(()=>scoreDrops(changing,[],ranges));
+console.log('Partial drop review, silent passages and boundary matches passed');

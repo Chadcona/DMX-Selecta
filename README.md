@@ -251,5 +251,17 @@ For a full set of drop markers, the same command pairs each estimated
 Peak entry with the nearest marked drop within one estimated beat either
 way. It counts early and late lighting changes, matches within the same
 rounded millisecond, missed drops and extra Peaks. An opening Peak has no
-preceding transition and is excluded. If you mark only part of the mix,
-unmarked Peaks elsewhere will count as extras.
+preceding transition and is excluded. By default the scorer assumes you reviewed
+the whole recording.
+
+For a partial review, supply the start and end times of each passage you
+listened to. For example, this scores the first minute and minute three.
+
+```json
+{"dropReview":[[0,60],[120,180]],"drops":[12.4,56.7,141.9]}
+```
+
+Intervals include the start and exclude the end. List every drop inside
+them, using an empty list if you heard none. A Peak just outside can still
+match a marked drop within one beat. Only unmatched Peaks inside the
+review count as extras. Beat and downbeat scoring use their own lists.
