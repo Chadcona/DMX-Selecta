@@ -3,7 +3,8 @@ const Lab = (() => {
   const W=160,H=90, slots=()=>new Uint8Array(513);
   // Preserve the original Mixed sequence so saved seeds reproduce their rig.
   const mixedProfiles=['RGB','RGBW','RGBWA','M','MD'];
-  const arrayTypes=Object.freeze(['Mixed',...mixedProfiles,'RGBD','RGBWD','RGBWAD']);
+  const channelMaps=[...mixedProfiles,'RGBD','RGBWD','RGBWAD'];
+  const arrayTypes=Object.freeze(['Mixed',...channelMaps,'MFX','MDFX']);
   const primaries={R:[255,0,0],G:[0,255,0],B:[0,0,255],W:[255,255,255],A:[255,115,0]};
   const steps=[[0,[0,0,0]],[13,[255,0,0]],[43,[0,255,0]],[82,[0,0,255]],[110,[255,90,0]],[132,[190,0,255]],[175,[0,230,255]],[210,[255,35,105]],[238,[255,255,255]]];
   function random(seed){
@@ -31,13 +32,18 @@ const Lab = (() => {
       }
     }
     const starts=shuffle(grid?Array.from({length:cells.length},(_,i)=>1+i*20):[1,39,108,165,212,348,408,481]);
-    const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?mixedProfiles[i%mixedProfiles.length]:type):
+    // Auto programs occupy selector ranges, never extra DMX slots.
+    const profile=type==='MFX'?'M':type==='MDFX'?'MD':type;
+    const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?mixedProfiles[i%mixedProfiles.length]:profile):
       ['RGBWA','RGB','RGBW','M','RGBWA','RGB','M','RGBW']);
     const units=types.map((type,i)=>({
       ...(grid?cells[i]:{x:Math.round(14+i*19+rng()*3),y:Math.round((i%2?39:20)+rng()*4)}),
       start:starts[i], type, map:shuffle([...type]).join(''),
       wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
     }));
+    if(grid && type!==profile){
+      for(const f of units)f.wheel[6+Math.floor(rng()*2)][1]=null;
+    }
     if(grid && mirror){
       for(const f of units.filter(f=>f.x>W/2)){
         const pair=units.find(g=>g.x===W-f.x && g.y===f.y);
@@ -65,9 +71,9 @@ const Lab = (() => {
     function light(f,dmx,time){
       if(f.wheel){
         const preset=f.wheel.filter(([v])=>dmx[f.start+f.map.indexOf('M')]>=v).at(-1)[1];
-        if(f.map.includes('D'))return preset.map(v=>Math.round(v*dmx[f.start+f.map.indexOf('D')]/255));
-        if(preset) return preset;
-        return [0,1,2].map(k=>Math.round(127.5*(1+Math.cos(time*Math.PI/1500+k*2*Math.PI/3))));
+        const colour=preset??[0,1,2].map(k=>Math.round(127.5*(1+Math.cos(time*Math.PI/1500+k*2*Math.PI/3))));
+        if(f.map.includes('D'))return colour.map(v=>Math.round(v*dmx[f.start+f.map.indexOf('D')]/255));
+        return colour;
       }
       const master=f.map.indexOf('D');
       const gain=master<0?1:dmx[f.start+master]/255;
@@ -243,7 +249,7 @@ const Lab = (() => {
           f.channels.map(ch=>ch===f.master?'D':'M').join(''):'?';
         f.transition=f.master?'Dimmer only':off?'Hold or cut':'Hold only';
       }
-      f.type=arrayTypes.slice(1).find(t=>[...t].sort().join('')===[...f.map].sort().join(''))||'Unknown';
+      f.type=channelMaps.find(t=>[...t].sort().join('')===[...f.map].sort().join(''))||'Unknown';
       f.shared=found.some(g=>g!==f && g.channels.some(ch=>f.channels.includes(ch)));
       f.ready=!f.shared && f.type!=='Unknown';
     }

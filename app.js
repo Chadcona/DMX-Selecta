@@ -75,7 +75,7 @@ const keys=[];
 function addKeys(group,key,choices){
   for(const value of choices){
     const button=document.createElement('button');
-    button.textContent=({M:'Wheel',MD:'Wheel + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
+    button.textContent=({M:'Wheel',MD:'Wheel + dimmer',MFX:'Wheel + cycle',MDFX:'Wheel + cycle + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
     button.onclick=()=>{
       if(custom() && array[key]===value)return;
       array[key]=value;

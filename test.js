@@ -155,7 +155,27 @@ for(const [rows,cols,shape,type] of [
   const {found}=step.value;
   const count=rig.view(lab.slots()).length;
   assert.deepEqual(rig.audit(found),{exact:count,total:count,extra:0},[rows,cols,shape,type].join(' '));
-  assert.ok(found.every(f=>f.ready && (type==='Mixed'||f.type===type)));
+  const expected=type.replace(/FX$/,'');
+  assert.ok(found.every(f=>f.ready && (type==='Mixed'||f.type===expected)));
+  if(type.endsWith('FX')){
+    for(const f of found){
+      const cycles=f.ranges.filter(r=>r.dynamic);
+      assert.equal(cycles.length,1);
+      const held=lab.slots();
+      held[f.selector]=cycles[0].lo;
+      if(f.master)held[f.master]=255;
+      const light=t=>rig.view(held,t).find(p=>p.x===f.x&&p.y===f.y).rgb;
+      assert.notDeepEqual(light(0),light(750));
+      if(f.master){held[f.master]=0;assert.deepEqual(light(750),[0,0,0])}
+    }
+    for(const palette of Object.keys(lab.palettes)){
+      const output=lab.render(found,0,'All on',{palette});
+      for(const f of found){
+        const value=output[f.selector];
+        assert(f.ranges.some(r=>!r.dynamic&&value>=r.lo&&value<=r.hi));
+      }
+    }
+  }
   if(['RGBD','RGBWD','RGBWAD'].includes(type)){
     const wash=lab.render(found,0,'All on',{palette:'Warm'});
     const half=lab.applyMaster(found,wash,50);
@@ -172,7 +192,7 @@ for(const [rows,cols,shape,type] of [
     assert.equal(new Set(plan.cues.map(c=>c.center)).size,n);
   }
 }
-console.log('75 array layouts and 14 high-noise array scans passed');
+console.log('75 array layouts and 16 high-noise array scans passed');
 
 for(const shape of ['Grid','Checker','Border'])for(let cols=1;cols<=5;cols++){
   for(const seed of [42,43]){
