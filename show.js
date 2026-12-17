@@ -54,6 +54,12 @@ const Show=(()=>{
         type:choice(a.type,engine.arrayTypes),
         shape:choice(a.shape,['Grid','Border','Checker']),
         mirror:choice(a.mirror===undefined?false:a.mirror,[true,false])};
+      if(a.rowTypes!==undefined){
+        if(!Array.isArray(a.rowTypes)||a.rowTypes.length!==show.array.rows)
+          throw Error('Expected one fixture setting per row');
+        const profiles=engine.arrayTypes.filter(type=>type!=='Mixed');
+        show.array.rowTypes=a.rowTypes.map(type=>type===null?null:choice(type,profiles));
+      }
       if(a.packed!==undefined)show.array.packed=choice(a.packed,[true,false]);
     }
     const c=data.version===undefined?defaults:data.playback;

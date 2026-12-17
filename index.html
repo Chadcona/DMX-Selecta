@@ -137,6 +137,11 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <button id="packed" aria-pressed="false" title="Assign consecutive DMX addresses without gaps">Pack addresses</button>
 <em class="mono" id="layout"  aria-live="polite"></em>
 <div class="row" id="typeKeys" role="group" aria-label="Fixture type"><small>Fixtures</small></div>
+<details id="rowEditor" hidden style="width:100%">
+<summary style="cursor:pointer">Fixture types by row</summary>
+<p>Row 1 is at the top. Choosing a fixture type above resets all rows.</p>
+<div id="rowTypes" class="row"></div>
+</details>
 </article>
 <div class="grid" id="workspace">
 <article id="monitor">

@@ -137,6 +137,13 @@ Scan either array and select **Auto cycle** in the inspector to see how
 the colour changes while the selector stays fixed. Automatic looks skip
 that range. Mixed retains its original fixture sequence for saved rigs. The stage previews each change immediately. Press **Scan rig** to discover the new patch. Shuffle changes the simulated addresses and channel assignments while retaining the selected layout.
 
+Expand **Fixture types by row** to put different lights on each tier.
+For example, build a 2 × 4 grid with Symmetry, set Row 1 to Wheel + cycle
++ dimmer and Row 2 to RGBWA + dimmer, then scan. Rows count from the top.
+Default uses the main fixture choice. Choosing any main fixture button
+clears row overrides. Reducing the row count drops removed rows. Shuffle
+and saved shows retain the remaining row choices.
+
 Enable **Pack addresses** to test neighbouring fixtures with no unused DMX
 slots between them. Scan again. The first address is 1 and each next
 address follows the previous fixture’s channel count. The stage order and

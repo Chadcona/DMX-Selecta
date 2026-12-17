@@ -87,13 +87,40 @@ function currentPlan(effect,timing,bpm){
   }
   return cachedPlan.plan;
 }
+const fixtureLabel=value=>({M:'Wheel',MD:'Wheel + dimmer',MFX:'Wheel + cycle',MDFX:'Wheel + cycle + dimmer',RGBA:'RGB + amber',RGBAD:'RGB + amber + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
+const rowSelectors=[];
+if($('rowTypes'))for(let i=0;i<5;i++){
+  const label=document.createElement('label');
+  label.textContent='Row '+(i+1)+' ';
+  const select=document.createElement('select');
+  for(const type of Lab.arrayTypes){
+    const option=document.createElement('option');
+    option.value=type==='Mixed'?'':type;
+    option.textContent=type==='Mixed'?'Default':fixtureLabel(type);
+    select.append(option);
+  }
+  select.onchange=()=>{
+    const rows=Array.from({length:array.rows},(_,n)=>array.rowTypes?.[n]??null);
+    rows[i]=select.value||null;
+    array.rowTypes=rows.some(Boolean)?rows:undefined;
+    reset();
+  };
+  label.append(select);
+  $('rowTypes').append(label);
+  rowSelectors.push({label,select});
+}
 const keys=[];
 function addKeys(group,key,choices){
   for(const value of choices){
     const button=document.createElement('button');
-    button.textContent=({M:'Wheel',MD:'Wheel + dimmer',MFX:'Wheel + cycle',MDFX:'Wheel + cycle + dimmer',RGBA:'RGB + amber',RGBAD:'RGB + amber + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
+    button.textContent=fixtureLabel(value);
     button.onclick=()=>{
-      if(custom() && array[key]===value)return;
+      if(custom()&&array[key]===value&&!(key==='type'&&array.rowTypes))return;
+      if(key==='type')array.rowTypes=undefined;
+      if(key==='rows'&&array.rowTypes){
+        const rows=Array.from({length:value},(_,i)=>array.rowTypes[i]??null);
+        array.rowTypes=rows.some(Boolean)?rows:undefined;
+      }
       array[key]=value;
       $('scenario').value='array';
       reset();
@@ -480,6 +507,13 @@ function controls(){
     $(key).disabled=scanning;
     $(key).setAttribute('aria-pressed',String(custom()&&!!array[key]));
   }
+  if($('rowEditor'))$('rowEditor').hidden=!custom();
+  rowSelectors.forEach(({label,select},i)=>{
+    label.hidden=i>=array.rows;
+    select.disabled=scanning;
+    select.value=array.rowTypes?.[i]??'';
+    select.children[0].textContent='Default · '+fixtureLabel(array.type);
+  });
   for(const {button,key,value} of keys){
     button.disabled=scanning;
     button.setAttribute('aria-pressed',String(custom() && array[key]===value));
@@ -920,7 +954,7 @@ function loadShow(show){
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;
-    if(show.array)Object.assign(array,{packed:undefined},show.array);
+    if(show.array)Object.assign(array,{packed:undefined,rowTypes:undefined},show.array);
     for(const [key,value] of Object.entries(show.playback))$(key).value=value;
     scan(true);
 }

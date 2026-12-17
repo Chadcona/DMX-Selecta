@@ -28,21 +28,35 @@ const Lab = (() => {
       for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
         if(shape==='Border' && col>0 && row>0 && col<cols-1 && row<rows-1)continue;
         if(shape==='Checker' && ((mirror?Math.min(col,cols-1-col):col)+row)%2)continue;
-        cells.push({x:Math.round(W*(col+.5)/cols),y:Math.round(H*(row+.5)/rows)});
+        cells.push({row,x:Math.round(W*(col+.5)/cols),y:Math.round(H*(row+.5)/rows)});
       }
     }
     const starts=shuffle(grid?Array.from({length:cells.length},(_,i)=>1+i*20):[1,39,108,165,212,348,408,481]);
     // Auto programs occupy selector ranges, never extra DMX slots.
-    const profile=type==='MFX'?'M':type==='MDFX'?'MD':type;
+    const profile=type.replace(/FX$/,'');
     const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?mixedProfiles[i%mixedProfiles.length]:profile):
       ['RGBWA','RGB','RGBW','M','RGBWA','RGB','M','RGBW']);
+    const fixture=type=>({
+      type,map:shuffle([...type]).join(''),
+      wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
+    });
     const units=types.map((type,i)=>({
       ...(grid?cells[i]:{x:Math.round(14+i*19+rng()*3),y:Math.round((i%2?39:20)+rng()*4)}),
-      start:starts[i], type, map:shuffle([...type]).join(''),
-      wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
+      start:starts[i],...fixture(type)
     }));
     if(grid && type!==profile){
       for(const f of units)f.wheel[6+Math.floor(rng()*2)][1]=null;
+    }
+    // Build overrides after the default rig so unedited rows retain their
+    // original seeded channel maps. Mirror and pack the final footprints.
+    if(grid&&array.rowTypes){
+      for(const f of units){
+        const override=array.rowTypes[f.row];
+        if(override==null)continue;
+        if(!arrayTypes.includes(override)||override==='Mixed')throw new RangeError('Invalid row fixture');
+        Object.assign(f,fixture(override.replace(/FX$/,'')));
+        if(override.endsWith('FX'))f.wheel[6+Math.floor(rng()*2)][1]=null;
+      }
     }
     if(grid && mirror){
       for(const f of units.filter(f=>f.x>W/2)){
