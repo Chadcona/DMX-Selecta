@@ -6,6 +6,7 @@ const createStreamClock=(()=>{
   return function createStreamClock(rate=11025,channels=1){
     if(channels!==1&&channels!==2)throw RangeError('Expected one or two channels');
     if(!Number.isInteger(rate)||rate<8000||rate>192000)throw RangeError('Invalid sample rate');
+    const drums=(typeof module!=='undefined'?require('./reactive'):Reactive).detector(rate,channels);
     const lowAlpha=1-.905**(11025/rate),midAlpha=1-.27**(11025/rate);
     let count=0,hop=0,end=Math.round(rate/100);
     const low=[0,0],mid=[0,0];
@@ -23,6 +24,7 @@ const createStreamClock=(()=>{
       const power=Math.sqrt((l+m+h)*100/rate/channels);
       l=m=h=0;
       quiet=power<.001?quiet+1:0;
+      drums.tick(hop/100,quiet>=50);
       if(quiet>=50){
         if(quiet===50){
           flux.length=levels.length=0;
@@ -67,6 +69,7 @@ const createStreamClock=(()=>{
     }
     function push(pcm){
       if(!(pcm instanceof Int16Array)||pcm.length%channels)throw TypeError('Expected complete PCM16 frames');
+      let first=0;
       for(let i=0;i<pcm.length;){
         // Combine powers after filtering so opposite stereo phases cannot
         // cancel a pulse before it reaches the detector.
@@ -76,13 +79,15 @@ const createStreamClock=(()=>{
           l+=low[c]*low[c];m+=(mid[c]-low[c])**2;h+=(x-mid[c])**2;
         }
         if(++count===end){
+          drums.add(pcm,first,i);first=i;
           tick();
           end=Math.round((hop+1)*rate/100);
         }
       }
+      if(first<pcm.length)drums.add(pcm,first,pcm.length);
     }
     function read(){
-      return {time:hop/100,beat,bpm,held,confidence,gain,slot,scene:scenes[slot]};
+      return {time:hop/100,beat,bpm,held,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
     return {push,read};
   };

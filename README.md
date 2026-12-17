@@ -356,6 +356,36 @@ There is no physical output. Never route these arbitrary channel sweeps to real 
    Play resumes the same track unless you replace it. The end of the
    track latches blackout. Replaying starts a fresh analysis.
 
+### Route drum hits and spectrum bands
+
+**Audio layer** starts at **Off**. Play a track to watch the ten-band
+spectrum and kick, snare and hi-hat meters before changing the stage.
+
+- **Drums** lets each estimated hit drive a separate lighting pattern.
+  Try Kick → All for a pulse across the rig, Snare → Edges and Hi-hat →
+  Alternate sides. Outward wave starts at the centre and reaches the
+  edges 160 ms later. Choose Off on a route to ignore that instrument.
+- **Spectrum** groups the ten frequency bands into five columns from bass
+  on the left to treble on the right. Each column rises from the bottom.
+- **Both** uses the brighter response at each fixture. **Blend** sets
+  the share of that response in the current chase. At 100% the layer
+  controls brightness on its targets. Unassigned lights keep the chase.
+
+The layer works with Auto looks and manual controls. Colours, master,
+blackout and wheel travel rules still apply. Wheels without dimmers keep
+their normal chase behaviour. These settings last for this page session.
+The meters estimate attacks by comparing short changes in band energy
+with recent levels. They can confuse bass lines, voices and other percussion
+with drums. No individual drum stems are extracted.
+
+Run `npm run check:stream -- Both` for a silent replay with the default
+routes. The reported hit counts are estimates. The 11,025 Hz test recording
+has less treble than a typical stereo file in the browser. Run
+`npm run check:sync` for a synthetic kick-to-camera timing experiment.
+See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
+
+### Streaming analysis
+
 The page uses the mirrored 25-fixture demo. A Web Audio worklet sends 512
 stereo sample frames per packet to the analyser. The listening gain comes
 after capture. The track stays in your browser. This prototype has no

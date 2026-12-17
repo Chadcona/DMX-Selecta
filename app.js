@@ -1159,7 +1159,7 @@ function loop(t){
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const outputPercent=level*(mix?.gain??1);
-    const options={plan,advance,states,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
+    const options={plan,advance,states,layer:mix?.layer,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
     if(delays.size && monitor){

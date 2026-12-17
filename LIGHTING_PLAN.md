@@ -31,6 +31,47 @@ Next, compare both clocks against independent annotations, test recovery
 through blends and silence, and measure browser scheduling delay. Physical
 line input and device loss testing remain open.
 
+### Audio-to-light timing
+
+The streaming prototype now estimates kick, snare and hi-hat attacks and
+routes them to dimmable groups. A ten-band spectrum can also drive the rig.
+Check detection against separate labelled drum examples, including fills,
+bass-only sections and simultaneous hits. Count missed and extra detections
+per instrument and measure signed onset error before tuning thresholds.
+
+**First experiment.** Run `npm run check:sync`. Sixteen synthetic kick pulses
+drive one virtual white dimmer through the streaming detector at 30 lighting
+updates per second. The model assumes 15 ms input delay, 40 ms fixture delay,
+60 camera frames per second and 50 ms delivery delay. It records the first
+camera exposure above a brightness threshold and the later frame arrival.
+Changing delivery delay alone must leave the measured exposure times intact.
+This is a simulation with known timestamps and no real device jitter.
+
+**Physical calibration milestone.**
+
+1. Define the reference at the listening position. Record an electrical
+   audio tap and the acoustic signal separately where possible. Measure
+   mixer, speaker, propagation and microphone offsets at that position.
+2. Put audio sample timestamps, lighting commands and camera exposure
+   timestamps on a common clock. Use a synchronised reference light and
+   audio pulse to measure fixed offsets and clock drift. If only frame
+   arrival is available, report the combined uncertainty. Never subtract
+   an assumed camera delay from a real measurement.
+3. Track brightness in each mapped fixture region under fixed exposure.
+   Match unique, irregularly spaced test pulses to avoid pairing with
+   the wrong beat. Separate onset and peak, account for exposure time
+   and rolling shutter, and report median signed lag, jitter, 95th
+   percentile absolute error, missed pulses and unmatched observations.
+4. For a stable beat grid, schedule predictable cues early by a bounded,
+   verified per-fixture amount. Recheck on independent passages. Exclude
+   intentional chase offsets and wheel travel from the error target.
+   Suspend prediction on low confidence, tempo changes or lost signal.
+   Keep camera feedback slow and optional. Never let it release blackout.
+5. An unexpected hit can only trigger after evidence arrives. For closer
+   alignment, evaluate a direct mixer feed ahead of the house audio path
+   or a recorded source with lookahead. Preserve the DJ monitor path.
+   Report residual error rather than promising zero latency.
+
 ### Next rehearsal milestone
 
 Measure whether the cues land where a DJ would place them before tuning

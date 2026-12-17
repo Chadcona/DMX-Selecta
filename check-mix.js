@@ -76,7 +76,7 @@ function checkFrames(settings,customText,frames,readFrame,hasPreview=false){
   let beat=-Infinity,previous=null,plan,changes=0;
   for(let i=0;i<frames;i++){
     const t=i/30;
-    const current=readFrame(t);
+    const current=readFrame(t,found);
     assert(current.beat>beat&&current.gain>=0&&current.gain<=1);
     beat=current.beat;
     // Count playback time, including a partial final analysis window.
@@ -101,7 +101,7 @@ function checkFrames(settings,customText,frames,readFrame,hasPreview=false){
     }
     const phase=look.timing==='Rhythmic'?(beat+.5)/plan.count:t*1000/plan.duration;
     const outputPercent=show.levels.master*current.gain;
-    const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,settleMs,
+    const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,settleMs,layer:current.layer,
       outputPercent,muteSteps:show.levels.muteSteps,now:t*1000});
     const output=Lab.applyMaster(found,raw,outputPercent,show.levels.muteSteps);
     wheelChanges=observeWheels(output,t*1000);

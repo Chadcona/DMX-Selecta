@@ -13,8 +13,65 @@
     <label>Audio <span id="streamLevel">0%</span> <input id="streamVolume" type="range" min="0" max="100" value="0"></label>
     <a href="index.html" style="color:#80f2cd">Full desk</a>
     </div><p id="streamMessage" role="status">Choose a recording, then press Play. Audio starts muted. Analysis uses only incoming audio.</p>
-    <span id="streamInfo" class="mono"></span>`;
+    <span id="streamInfo" class="mono"></span>
+    <style>
+      #reactPanel{display:grid;grid-template-columns:minmax(185px,1fr) minmax(210px,1fr) minmax(245px,1fr);
+        gap:20px;border-top:1px solid #334052;margin-top:14px;padding-top:14px}
+      #reactPanel label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      #reactPanel select{font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px}
+      #reactPanel input{width:100%;accent-color:#80f2cd}
+      #reactPanel p{font-size:12px;margin:5px 0}
+      #drumRoutes{display:grid;gap:6px}
+      #drumRoutes select{min-width:138px}
+      #drumRoutes label span{flex:1;height:6px;background:#283443;overflow:hidden;border-radius:4px}
+      #drumRoutes i,#spectrum i{display:block;height:100%;background:currentColor;transform-origin:left bottom}
+      #spectrum{display:flex;gap:5px;height:70px;padding:6px 0;border-bottom:1px solid #334052}
+      #spectrum i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#287e88,#80f2cd)}
+      @media(max-width:840px){#reactPanel{grid-template-columns:1fr 1fr}#drumRoutes{grid-column:1/-1}}
+      @media(max-width:540px){#reactPanel{grid-template-columns:1fr}}
+    </style>
+    <div id="reactPanel">
+      <div><label>Audio layer <select id="reactMode"><option>Off</option><option>Drums</option>
+        <option>Spectrum</option><option>Both</option></select></label>
+        <label style="margin-top:10px">Blend <input id="reactDepth" type="range" min="0" max="100" value="70">
+        <output id="reactAmount">70%</output></label>
+        <p id="reactHint"></p></div>
+      <div><small>Live spectrum</small><div id="spectrum" aria-hidden="true"></div>
+        <div class="row"><small>Bass</small><small>Treble</small></div></div>
+      <div id="drumRoutes"></div>
+    </div>`;
   $('workspace').before(panel);
+  const mode=$('reactMode'),depth=$('reactDepth');
+  const bars=Array.from({length:10},()=>{
+    const bar=document.createElement('i');
+    bar.style.transform='scaleY(0)';
+    $('spectrum').append(bar);
+    return bar;
+  });
+  const routes=Reactive.names.map((name,i)=>{
+    const label=document.createElement('label'),select=document.createElement('select');
+    const meter=document.createElement('span'),fill=document.createElement('i');
+    fill.style.color=['#ffb469','#fa91cc','#81dbff'][i];
+    fill.style.transform='scaleX(0)';
+    meter.append(fill);
+    select.id=['kickRoute','snareRoute','hatRoute'][i];
+    for(const route of Reactive.routes)select.add(new Option(route,route));
+    select.value=Reactive.defaults[i];
+    label.append(name,meter,select);
+    $('drumRoutes').append(label);
+    return {select,fill};
+  });
+  function updateRoutes(){
+    const drums=mode.value==='Drums'||mode.value==='Both';
+    routes.forEach(({select})=>select.disabled=!drums);
+    depth.disabled=mode.value==='Off';
+    $('reactHint').textContent=mode.value==='Off'?'Meters only. Choose Drums, Spectrum or Both.':
+      drums?'Estimated hits. Choose where each pulse lands.':'Bass on the left, treble on the right. Bars rise from the bottom.';
+  }
+  mode.onchange=updateRoutes;
+  depth.oninput=()=>$('reactAmount').textContent=depth.value+'%';
+  updateRoutes();
+  let layout;
   const message=$('streamMessage'),file=$('streamFile'),volume=$('streamVolume');
   // Keep tempo searches off the audio render thread. Transfer short blocks
   // of stereo samples while passing stereo through to the listening gain.
@@ -167,6 +224,10 @@
     if(!live)switchMode(true);
     const frame=session?.clock.read()??idle;
     $('bpm').value=frame.bpm;
+    layout??=Reactive.layout(found);
+    bars.forEach((bar,i)=>bar.style.transform='scaleY('+(playing&&!dark?frame.spectrum[i]:0)+')');
+    routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(playing&&!dark?frame.hits[i].pulse:0)+')');
+    frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
       currentSlot=mixPads[frame.slot]-1;

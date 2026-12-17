@@ -1,0 +1,128 @@
+'use strict';
+// Frequency-selective onset estimates, independent of tempo or scene labels.
+const Reactive=(()=>{
+  const names=['Kick','Snare','Hi-hat'];
+  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave'];
+  const defaults=['Outward wave','Edges','Top row'];
+  const decay=[.14,.11,.075];
+  function detector(rate,channels){
+    // Constant-peak bandpass filters. Low-rate replay has less treble
+    // available than the browser, so compress the upper bands below Nyquist.
+    const upper=Math.min(10000,rate*.45);
+    const hz=[60,110,220,440,880,1500,...[1,2,3,4].map(i=>1500*(upper/1500)**(i/4))];
+    const filters=hz.map(freq=>{
+      const w=2*Math.PI*freq/rate,alpha=Math.sin(w)/(2*1.65);
+      return {b:alpha/(1+alpha),a:2*Math.cos(w)/(1+alpha),c:(alpha-1)/(1+alpha),
+        d1:[0,0],d2:[0,0],power:[0,0]};
+    });
+    const spectrum=hz.map(()=>0);
+    let reference=.02;
+    const history=names.map(()=>({time:null,count:0,mean:0,prev:0}));
+    let samples=0;
+    function add(pcm,start,end){
+      samples+=end-start;
+      for(const q of filters){
+        for(let ch=0;ch<channels;ch++){
+          let a=q.d1[ch],b=q.d2[ch],sum=q.power[ch];
+          for(let i=start+ch;i<end;i+=channels){
+            const x=pcm[i]*(q.b/32768),y=x+a;
+            a=b+q.a*y;
+            b=q.c*y-x;
+            sum+=y*y;
+          }
+          q.d1[ch]=a;q.d2[ch]=b;q.power[ch]=sum;
+        }
+      }
+    }
+    function tick(time,quiet){
+      const rms=filters.map(q=>{
+        const value=Math.sqrt((q.power[0]+q.power[1])/samples);
+        q.power[0]=q.power[1]=0;
+        return value;
+      });
+      reference=quiet ? .02 : Math.max(.02,reference*.997,...rms);
+      for(let i=0;i<rms.length;i++){
+        const target=Math.sqrt(rms[i]/reference);
+        spectrum[i]=quiet?0:Math.max(target,spectrum[i]*.93);
+      }
+      samples=0;
+      const low=Math.max(rms[0],rms[1]);
+      const mid=Math.max(...rms.slice(2,7)),high=Math.max(...rms.slice(7));
+      const strongest=Math.max(low,mid,high);
+      for(const [i,value] of [low,mid,high].entries()){
+        const state=history[i];
+        if(quiet){state.mean=state.prev=0;state.time=null;continue}
+        const rise=value-state.prev;
+        // Bass energy spills into the lower midrange. Require a stronger
+        // midrange attack there before labelling the same note a snare.
+        const isolated=value>strongest*[.58,.57,.48][i]&&(i!==1||value>low*.95);
+        const ready=state.time===null||time-state.time>=[.13,.11,.065][i];
+        if(ready&&isolated&&value>.004&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
+          state.time=time;
+          state.count++;
+        }
+        state.mean+=.05*(value-state.mean);
+        state.prev=value;
+      }
+    }
+    function read(time){
+      return {spectrum:spectrum.slice(),hits:history.map(({time:last,count},i)=>{
+        const age=last===null?Infinity:time-last;
+        return {count,age,pulse:Math.exp(-age/decay[i])};
+      })};
+    }
+    return {add,tick,read};
+  }
+  // Map camera positions once. DMX address order never determines geography.
+  function layout(found){
+    const ready=found.filter(f=>f.ready);
+    const axis=key=>[...new Set(ready.map(f=>f[key]))].sort((a,b)=>a-b);
+    const xs=axis('x'),ys=axis('y');
+    const positions=new Map(ready.map(f=>[f,{col:xs.indexOf(f.x),row:ys.indexOf(f.y)}]));
+    return {positions,cols:xs.length,rows:ys.length};
+  }
+  function layer(rig,frame,mode,targets=defaults,depth=.7){
+    if(mode==='Off'||!depth)return null;
+    const {cols,rows,positions}=rig;
+    const {spectrum,hits}=frame;
+    const bands=Array.from({length:cols},(_,i)=>{
+      const start=Math.floor(i*spectrum.length/cols);
+      const end=Math.max(start+1,Math.floor((i+1)*spectrum.length/cols));
+      return Math.max(...spectrum.slice(start,end));
+    });
+    return (fixture,base)=>{
+      const pos=positions.get(fixture);
+      if(!pos||fixture.selector&&!fixture.master)return base;
+      const {row,col}=pos;
+      const x=cols===1?0:2*col/(cols-1)-1;
+      let target=-1;
+      if(mode==='Spectrum'||mode==='Both'){
+        target=Math.min(1,Math.max(0,bands[col]*rows-(rows-row-1)));
+      }
+      if(mode==='Drums'||mode==='Both'){
+        for(let i=0;i<hits.length;i++){
+          const hit=hits[i];
+          let pulse=hit.pulse;
+          switch(targets[i]){
+            case 'All':break;
+            case 'Centre':if(Math.abs(x)>.5)continue;break;
+            case 'Edges':if(Math.abs(x)<.75)continue;break;
+            case 'Top row':if(row!==0)continue;break;
+            case 'Bottom row':if(row!==rows-1)continue;break;
+            case 'Alternate sides':if(hit.count%2?x>=0:x<=0)continue;break;
+            case 'Outward wave':{
+              const age=hit.age-.16*Math.abs(x);
+              pulse=age<0?0:Math.exp(-age/decay[i]);
+              break;
+            }
+            default:continue;
+          }
+          target=Math.max(target,pulse);
+        }
+      }
+      return target<0?base:base*(1-depth)+target*depth;
+    };
+  }
+  return {names,routes,defaults,detector,layout,layer};
+})();
+if(typeof module!=='undefined')module.exports=Reactive;

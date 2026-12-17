@@ -521,7 +521,8 @@ const Lab = (() => {
       const advance=options.advance?.get(f)||0;
       const d=Math.abs(center-(phase+advance/plan.duration)%1);
       const offset=Math.min(d,1-d);
-      const level=effect==='All on'?1:Math.exp(-Math.pow(offset/.15,2));
+      const base=effect==='All on'?1:Math.exp(-Math.pow(offset/.15,2));
+      const level=options.layer?options.layer(f,base):base;
       const target=targetRGB(palette,u);
       if(f.selector){
         const fixed=f.ranges.filter(r=>!r.dynamic && Math.max(...r.rgb)>28);
