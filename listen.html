@@ -22,6 +22,7 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <article>
 <audio id="track" src=".local-mix/preview.m4a" controls preload="metadata"></audio>
 <header><button id="boundary" disabled>Start passage</button><small id="range">No passage selected</small></header>
+<p id="reviewed"></p>
 <p id="status" role="status">Loading local audio…</p>
 <section>
 <button id="beat" disabled>Beat · B</button>
@@ -29,9 +30,9 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <button id="drop" disabled>Drop · P</button>
 </section>
 <p id="counts">0 beats · 0 downbeats · 0 drops</p>
-<footer><button id="undo" disabled>Undo last mark</button><button id="save" disabled>Save markers</button></footer>
+<footer><button id="undo" disabled>Undo last mark</button><button id="cancel" hidden>Cancel empty passage</button><button id="save" disabled>Save all markers</button></footer>
 </article>
-<p>Review the entire selected passage. An unmarked drop counts as absent. Undo removes the most recent tap. Save before leaving this page.</p>
+<p>Review the entire selected passage. An unmarked drop counts as absent. Undo removes the most recent tap. Start another passage anywhere outside completed intervals, or save all markers before leaving.</p>
 <small>Keep the downloaded markers.json private. Place it in the project’s .local-mix folder to run npm run score:beats.</small>
 </main>
 <script src="listen.js"></script>

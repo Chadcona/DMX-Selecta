@@ -238,9 +238,12 @@ audio-only page hides all predictions. Seek to a starting point, choose
 **Start passage** and use the audio controls to play. Tap **B** for a beat,
 **D** for a bar start and **P** for a drop. You can also mark while paused.
 Listen to the entire passage and mark every drop. Choose **End passage**
-after the final marker, then **Save markers**. Move the downloaded
+after the final marker, then **Save all markers**. Move the downloaded
 `markers.json` into `.local-mix/`. Back up any existing markers first.
-The page covers one passage per session. Reload to start another.
+To review multiple passages, repeat Start and End before saving. You can
+review them in any order. Completed intervals cannot overlap. Undo all taps
+in an unfinished passage to cancel it without losing completed work.
+Saving exports all completed passages in chronological order.
 Keystroke and playback latency can affect your measurements.
 
 You can also mark beats by ear before viewing the predicted timeline. Put the times in
