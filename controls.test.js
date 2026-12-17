@@ -10,6 +10,7 @@ class Element {
     this.classList={toggle(){},contains:key=>classes.has(key),add:key=>classes.add(key),remove:key=>classes.delete(key)};
   }
   addEventListener(name,listener){this[name+'Listener']=listener}
+  get lastElementChild(){return this.children.at(-1)}
   get valueAsNumber(){return Number(this.value)}
   set textContent(v){this.text=v;this.children=[]}
   set innerHTML(v){this.children=[]}
@@ -36,7 +37,7 @@ const queue=[];
 let saved;
 const document={
   getElementById:id=>elements[id],createElement:tag=>new Element(tag.toUpperCase()),
-  querySelectorAll:()=>[],querySelector:selector=>selector==='.solo'?elements.detail.children.find(el=>el.classList.contains('solo')):null,addEventListener(name,fn,capture){
+  querySelectorAll:selector=>selector==='.timing'?elements.rows.children.map(row=>row.lastElementChild):[],querySelector:selector=>selector==='.solo'?elements.detail.children.find(el=>el.classList.contains('solo')):null,addEventListener(name,fn,capture){
     const prev=events[name];
     events[name]=prev&&capture?event=>{fn(event);prev(event)}:fn;
   }
@@ -101,6 +102,32 @@ async function run(){
   assert.ok(!lag.disabled);lag.click();assert.ok(lag.disabled);
   effect.value='Horizontal';effect.onchange();
   assert.ok(!lag.disabled);assert.equal(lagNote.text,'');
+  // Render actual simulated camera frames through the controller clock.
+  vm.runInContext('draw=(output,plan,delta,monitor)=>{if(monitor)watchTiming(plan,rig.camera(output,6,last),delta)}',context);
+  rows.children[dimmer].onclick();lag.click();
+  const {sync,adjust}=elements;
+  const renderFrames=n=>{for(let i=0;i<n;i++)driver.loop(clock+=50)};
+  renderFrames(118);
+  assert.match(sync.text,/pass 2\/3/);
+  driver.loop(clock+=180);
+  renderFrames(4);
+  assert.match(sync.text,/Frame gap · 2\/3/);
+  assert.ok(adjust.disabled);
+  renderFrames(56);
+  assert.ok(!adjust.disabled);
+  assert.match(rows.children[dimmer].lastElementChild.text,/^\+\d+ ms$/);
+  driver.loop(clock+=200);renderFrames(4);
+  assert.ok(adjust.disabled);
+  driver.loop(clock+=200);renderFrames(4);
+  assert.match(sync.text,/Measuring one pass/);
+  renderFrames(56);
+  assert.match(sync.text,/pass 1\/3/);
+  driver.loop(clock+=800);renderFrames(4);
+  assert.match(sync.text,/Measuring one pass/);
+  assert.equal(rows.children[dimmer].lastElementChild.text,'—');
+  lag.click();
+  vm.runInContext('draw=()=>{}',context);
+  console.log('Camera timing recovery, fresh correction evidence and long gap reset passed');
   rows.children[driver.patch().findIndex(f=>f.selector)].onclick();
   play.click();
   liveMode.click();

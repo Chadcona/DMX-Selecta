@@ -97,16 +97,37 @@ $('mirror').onclick=()=>{
   reset();
 };
 let passes=[],samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
+let recovering=false;
 const advance=new Map();
 function clearTiming(){
+  recovering=false;
   passes=[];samples=[];elapsed=0;measurements=[];history=[];
-  for(const cell of document.querySelectorAll('.timing'))cell.textContent='—';
+  for(const cell of document.querySelectorAll('.timing')){
+    cell.textContent='—';cell.classList.remove('warn');
+  }
   $('adjust').disabled=!advance.size;
   $('adjust').textContent=advance.size?'Clear correction':'Apply correction';
 }
+function interruptTiming(delta,plan){
+  // A single short stall spoils the current pass. Require a new complete
+  // pass before offering a correction, even if three older passes agreed.
+  if(recovering||!passes.length||delta>Math.min(500,plan.duration/2)){
+    clearTiming();
+    return;
+  }
+  const recent=passes.slice(-2);
+  clearTiming();
+  passes=recent;
+  recovering=true;
+}
 function watchTiming(plan,img,delta){
+  if(delayed&&history.length&&last-history[0].time<100){
+    $('sync').textContent='Filling test delay…';
+    return;
+  }
   if(samples.length)elapsed+=delta;
   if(elapsed>=plan.duration){
+    recovering=false;
     passes.push(Lab.measureCycle(plan,samples));
     if(passes.length>3)passes.shift();
     measurements=Show.summarize(passes);
@@ -125,7 +146,10 @@ function watchTiming(plan,img,delta){
     samples=[];elapsed=0;
   }
   samples.push(Lab.cameraSample(plan,img,phase));
-  if(!measurements.length)$('sync').textContent='Measuring one pass · '+Math.round(100*elapsed/plan.duration)+'%';
+  if(!measurements.length){
+    const progress=recovering?'Frame gap · '+passes.length+'/3 complete · restarting pass':'Measuring one pass';
+    $('sync').textContent=progress+' · '+Math.round(100*elapsed/plan.duration)+'%';
+  }
 }
 $('lag').onclick=()=>{
   delayed=delayed?null:found[chosen];
@@ -718,7 +742,8 @@ function loop(t){
     const level=+$('master').value;
     const monitor=!mix && level>0 && playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
     const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
-    if(key!==signature || t-last>100){signature=key;clearTiming()}
+    if(key!==signature){signature=key;clearTiming()}
+    else if(monitor&&delta>100)interruptTiming(delta,plan);
     if(!monitor)$('sync').textContent=mix?'Timing measurement paused during mix playback.':frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
     if(mix){
       const elapsed=timing==='Rhythmic'?
