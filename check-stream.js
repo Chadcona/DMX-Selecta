@@ -6,39 +6,64 @@ const {checkFrames}=require('./check-mix');
 const Reactive=require('./reactive');
 const demo=require('./examples/mirrored-dnb.json');
 
-function replay(pcm,rate=11025,mode='Off',pattern='Outward wave'){
+function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0){
+  // Keep packets shorter than the 30 Hz render interval minus one 10 ms hop.
+  if(!Number.isInteger(packetFrames)||packetFrames<0||packetFrames>rate*.02)
+    throw Error('Use an integer packet size up to 20 ms');
   if(!Object.hasOwn(Reactive.patterns,pattern))throw Error('Choose '+Object.keys(Reactive.patterns).join(', '));
   const preset=Reactive.patterns[pattern];
   if(!['Off','Drums','Spectrum','Both'].includes(mode))throw Error('Choose Off, Drums, Spectrum or Both');
   if(!(pcm instanceof Int16Array)||pcm.length<rate)throw Error('Expected at least one second of PCM16');
   const clock=createStreamClock(rate);
   let cursor=0,firstLock=null,longest=0,overBudget=0;
-  let rig;
+  let rig,firstVisible=null;
+  const waits=[],ages=[];
+  function feed(end){
+    while(cursor<end){
+      const next=packetFrames?cursor+packetFrames:end;
+      // Isolate arriving samples from the recording's future suffix.
+      clock.push(pcm.slice(cursor,next));
+      cursor=next;
+    }
+  }
   const result=checkFrames(demo,undefined,Math.ceil(pcm.length*30/rate),(time,found)=>{
-    const end=Math.floor(time*rate+1e-7);
-    // Copy so the analyser cannot see the suffix via the backing buffer.
-    const chunk=pcm.slice(cursor,end);
-    cursor=end;
+    const available=Math.floor(time*rate+1e-7);
+    const end=packetFrames?available-available%packetFrames:available;
     const start=performance.now();
-    clock.push(chunk);
+    feed(end);
     const frame=clock.read();
     const elapsed=performance.now()-start;
     longest=Math.max(longest,elapsed);
     if(elapsed>1000/30)overBudget++;
-    if(!frame.held)firstLock??=frame.time;
+    if(!frame.held){firstLock??=frame.time;firstVisible??=time}
+    if(packetFrames){
+      waits.push((available-end)*1000/rate);
+      ages.push(Math.max(0,(time-frame.time)*1000));
+    }
     rig??=Reactive.layout(found);
     frame.layer=Reactive.layer(rig,frame,mode,preset.targets,.7,preset);
     return frame;
   });
-  // Finish the partial block after the last scheduled lighting frame.
-  clock.push(pcm.slice(cursor));
+  // Complete packets after the final render contribute only to hit totals.
+  const tail=packetFrames?pcm.length%packetFrames:0;
+  feed(pcm.length-tail);
+  function summary(list){
+    list.sort((a,b)=>a-b);
+    return {p95:+list[Math.ceil(list.length*.95)-1].toFixed(3),max:+list.at(-1).toFixed(3)};
+  }
+  const delivery=packetFrames?{packetFrames,rate,packets:cursor/packetFrames,unpostedFrames:tail,
+    packetWaitMs:summary(waits),analysisAgeMs:summary(ages),
+    firstVisibleTempoSeconds:firstVisible===null?null:+firstVisible.toFixed(3)}:undefined;
   const estimates=Object.fromEntries(clock.read().hits.map((hit,i)=>[Reactive.names[i],hit.count]));
-  return {...result,mode,pattern,estimates,firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
+  return {...result,mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
 }
 if(require.main===module){
   try{
     const pcm=samples(fs.readFileSync('.local-mix/test.wav'));
-    console.log('Silent streaming rehearsal',replay(pcm,11025,process.argv[2],process.argv[3]));
+    const args=process.argv.slice(2);
+    const [mode,pattern]=args.filter(arg=>arg!=='--packets');
+    // 128 samples at 11,025 Hz take exactly 512 samples' time at 44,100 Hz.
+    console.log('Silent streaming rehearsal',replay(pcm,11025,mode,pattern,args.includes('--packets')?128:0));
   }catch(error){
     console.error(error.path?'Could not open the private WAV':error.message);
     process.exitCode=1;

@@ -505,10 +505,22 @@ For a silent full-length test run `npm run check:stream` after preparing
 and checks the virtual rig at 30 frames per second. The WAV used for this
 test is mono at 11,025 Hz. Browser playback uses the audio context's rate
 and stereo channels, so estimates can differ. The test runs faster than
-playback. `maxAnalysisMs` and `overBudget` cover only the analyser per
-render interval, excluding browser scheduling, decoding and lighting.
+playback. `maxAnalysisMs` and `overBudget` cover sample copying and analysis
+per render interval, excluding browser scheduling, decoding and lighting.
 `firstTempoSeconds` records the first estimate above the confidence
 threshold. It does not verify alignment by ear.
+
+Run `npm run check:stream -- Both --packets` to model the browser's packet
+cadence. Each complete 128-sample block of the private mono WAV spans the
+same time as 512 frames at 44.1 kHz. The final incomplete packet stays
+unposted. Tests also use 512-frame synthetic inputs at 44.1 and 48 kHz.
+
+At each lighting update, `packetWaitMs` measures the audio still waiting
+for a full packet. `analysisAgeMs` measures how far the latest completed
+10 ms analysis step trails the render clock. Both report the 95th
+percentile and maximum. `firstVisibleTempoSeconds` gives the first render
+that can use a tempo estimate. These simulated times exclude sound card,
+OS, fixture and camera delays.
 
 ## Rehearse with a local drum and bass mix
 

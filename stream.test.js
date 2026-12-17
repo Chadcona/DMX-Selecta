@@ -90,6 +90,27 @@ const report=replay(clicks(11025,174,8));
 assert.equal(report.frames,240);
 assert.equal(report.fixtures,25);
 assert(report.firstTempoSeconds>=3&&report.firstTempoSeconds<=6);
+for(const rate of [11025,44100,48000]){
+  const size=rate===11025?128:512;
+  const pcm=clicks(rate,174,8);
+  const run=replay(pcm,rate,'Both','Pulse & chase',size);
+  const d=run.delivery;
+  assert.equal(d.packets*size+d.unpostedFrames,pcm.length);
+  assert(d.packetWaitMs.max<size*1000/rate);
+  assert(d.analysisAgeMs.max<=size*1000/rate+10.1);
+  assert(d.firstVisibleTempoSeconds>=run.firstTempoSeconds);
+  assert(d.firstVisibleTempoSeconds-run.firstTempoSeconds<.05);
+  assert.equal(run.activeDarkFrames,0);
+  if(d.unpostedFrames){
+    const changed=pcm.slice();
+    changed.fill(32767,d.packets*size);
+    const again=replay(changed,rate,'Both','Pulse & chase',size);
+    assert.deepEqual(again.estimates,run.estimates);
+    assert.deepEqual(again.delivery,d);
+  }
+}
+assert.throws(()=>replay(mono,11025,'Both',undefined,512),/packet size/);
+console.log('Packet delivery timing and incomplete tail isolation passed');
 console.log('Causal stream prefix, chunk independence, silence and tempo recovery passed');
 
 // Execute the exact capture code from the desk with a silent worklet stub.
