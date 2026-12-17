@@ -523,7 +523,7 @@ const Lab = (() => {
       const offset=Math.min(d,1-d);
       const base=effect==='All on'?1:Math.exp(-Math.pow(offset/.15,2));
       const level=options.layer?options.layer(f,base):base;
-      const target=targetRGB(palette,u);
+      const target=options.mood?.(f)??targetRGB(palette,u);
       if(f.selector){
         const fixed=f.ranges.filter(r=>!r.dynamic && Math.max(...r.rgb)>28);
         if(!fixed.length)continue;

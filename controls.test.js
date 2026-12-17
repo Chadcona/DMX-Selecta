@@ -55,7 +55,7 @@ const context=vm.createContext({
     addEventListener(type,handler){assert.equal(type,'beforeunload');unloadHandlers.add(handler)},
     removeEventListener(type,handler){assert.equal(type,'beforeunload');unloadHandlers.delete(handler)}
   },
-  Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
+  Lab,Show,Mood:require('./mood'),MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
 const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,currentPlan,stageLabel,phase:()=>phase,beat:()=>beat,patch:()=>found,meters:()=>channelMeters})',context);
@@ -536,6 +536,26 @@ async function run(){
   play.click();
   assert.equal(pads[9]['aria-pressed'],'false');
   assert.equal(pads[1].text,'Look 2 · Selected');
+  const mood=vm.runInContext("setMood({names:['Red','Blue'],style:'Travel',duration:300,dwell:25});activeMood",context);
+  demo.click();
+  driver.loop(clock+=90000);
+  assert.equal(mood.progress,.3);
+  assert.match(elements.modeHint.text,/Red → Blue/);
+  mood.hold();
+  driver.loop(clock+=30000);
+  assert.equal(mood.progress,.3);
+  mood.hold();
+  elements.off.click();
+  driver.loop(clock+=30000);
+  assert.equal(mood.progress,.3);
+  play.click();driver.loop(clock+=3000);
+  assert.equal(mood.progress,.31);
+  setupMode.click();driver.loop(clock+=30000);
+  assert.equal(mood.progress,.31);
+  elements.save.click();
+  assert.deepEqual(Show.parse(await saved.text()).mood,{names:['Red','Blue'],style:'Travel',duration:300,dwell:25});
+  vm.runInContext('setMood(null)',context);
+  liveMode.click();
   demo.click();
   assert.equal(demo['aria-pressed'],'true');
   assert.equal(effect.value,'Horizontal');

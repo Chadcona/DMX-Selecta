@@ -24,6 +24,16 @@
     policy:'For wheels without dimmers, Cut switches between colour and off. Hold keeps the colour lit.',
     wheelTravel:'Keep the dimmer closed while a wheel moves. Increase this if you see unwanted colours during changes.',
     palette:'Choose the colours used along the chase.',
+    moodOpen:'Choose a colour mood that continues through changes to patterns and automatic scenes. Tap a palette to begin.',
+    moodHold:'Pause or resume the colour change while the chase and audio reactions keep playing.',
+    moodBoost:'Temporarily split the rig into three colours. Return to mood restores the previous progress and hold state.',
+    moodExit:'Release the mood and use the current look’s palette again. This removes the mood from your next show export.',
+    moodStyle:'Travel changes mirrored pairs first. Blend fades mixing lights together. Split keeps colours side by side.',
+    moodDuration:'Total playing time for the complete sequence. The last colour stays on until you choose another mood.',
+    moodDwell:'Choose how much of each transition stays entirely in its starting colour.',
+    moodSeek:'Drag to a point in the current colour transition and hold it. Resume colour continues from there.',
+    moodApply:'Start the chosen colours and timing from the beginning. This releases a palette lock.',
+    moodClose:'Close the editor without applying pending timing or colour edits.',
     paletteLock:'Keep the current colours when changing looks. You can still choose a new palette manually.',
     reverseChase:'Reverse travel from the current position. Takes manual control and cancels queued looks.',
     master:'Scale brightness across the rig. Lights without dimmers remain at full output until zero.',
@@ -73,6 +83,9 @@
     resetOffset:'Remove the lighting timing adjustment without seeking the audio.'
   };
   const groups={
+    moodTabs:'Browse one, two or three colours without changing the current lighting.',
+    moodPresets:'Start this palette now using the selected style and duration.',
+    moodStops:'Choose the colours in order, then apply to restart. Select None to omit a colour.',
     rowKeys:'Set the number of rows, then scan the new layout.',
     colKeys:'Set the number of columns, then scan the new layout.',
     shapeKeys:'Choose a full grid, an outside border or alternating checkerboard positions.',

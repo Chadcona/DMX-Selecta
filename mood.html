@@ -102,14 +102,10 @@ footer{padding:0 0 24px;color:var(--muted);font-size:13px}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const colours={Red:'#ff2239',Blue:'#2765ff',Green:'#0cd78a',Purple:'#973bff',Amber:'#ff9c18',Cyan:'#27e6f8',Pink:'#ff3998',White:'#e4ecff'};
-const decks={Solo:['Red','Blue','Purple','Green','Amber','Cyan','Pink','White'],
-  Duo:['Red Blue','Green Blue','Red Green','Purple Amber','Pink Cyan'],
-  Trio:['Red Purple Blue','Red Green Amber','Blue Cyan White','Purple Pink Amber','Red Blue White']};
+const {colours,decks,rgb}=Mood;
 const hints={Travel:'Mirrored pairs change first. The centre keeps the starting colour longest.',
   Split:'Keep all chosen colours on stage together in a fixed, mirrored pattern.',
   Blend:'All lights fade together, passing through the colours in between.'};
-const rgb=name=>colours[name].slice(1).match(/../g).map(v=>parseInt(v,16));
 const dot=name=>'<i style="--c:'+colours[name]+'"></i>';
 let saved=null;
 let names=['Red','Blue'],stops=names.map(rgb),style='Travel',pattern='Pulse',progress=.30,held=false,fast=false,tab='Duo';

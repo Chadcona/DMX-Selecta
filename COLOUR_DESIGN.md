@@ -57,6 +57,10 @@ The design study illustrates four brightness patterns. The full desk already has
 
 ## Integration order and acceptance checks
 
+**Simulator status** · [Live controls](README.md#colour-moods-in-live) now cover the separate colour clock, camera-position grouping, mixed fixtures, reversible Trio boost and one optional saved mood per show. The existing palette lock remains available when following looks. A silent 25-fixture replay with a five-minute Red → Purple → Blue mood covered 129,243 frames and 120 scene changes. Every fixture lit and there were no all-dark frames during active passages.
+
+The checklist below includes further work. Trio boost currently switches mixing colours immediately. Short fades, a library of named sequences, operator testing and physical fixture verification remain open.
+
 1. **Prove the interaction in isolation.** Check the study on desktop and narrow screens. Test whether a DJ can find a solid red wash, add two blue accents, hold them and return from a trio without reading setup instructions.
 2. **Integrate the colour clock into the simulator.** Preserve existing show behaviour by default. When a mood owns colour, pad recalls and automatic scene changes can change intensity, timing and movement while colour continues. Reuse the existing palette lock for static colours. While Travel or Blend owns colour, show Hold and Resume in the same control position. An explicit Follow looks action hands colour back to the current look. Never reset beat phase during handoff.
 3. **Use the real simulated patch.** Build mirror pairs from the detected stage coordinates, independently of address order. For small arrays retain at least one source group until the final step when possible. Use a single fade on one mixing fixture. Skip unverified fixtures. White-only lamps follow intensity. Hold stepped wheels until a verified dark interval and observe travel time. Show pending changes separately from visible colours.

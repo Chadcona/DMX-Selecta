@@ -124,7 +124,7 @@ In weeks 7–8, if a camera and isolated test rig are available, validate one kn
 
 ## Colour direction and Live interface
 
-Try the [colour study](mood.html) and see the [design proposal](COLOUR_DESIGN.md) for the next Live interaction review. It separates slow colour changes from musical patterns and preserves a simple default view. Integration with saved shows and mixed fixtures follows the standalone study.
+[Colour moods](README.md#colour-moods-in-live) now run on the simulated Live desk and both local rehearsal pages. A show can store one optional mood independent of the look pads. The [colour study](mood.html) still offers accelerated previews. Next, review first-use controls with a DJ, test a short fade into and out of Trio boost on mixing lamps and check pending wheel changes against visible output. See the [design and acceptance checks](COLOUR_DESIGN.md).
 
 ## Stepped colour policy
 

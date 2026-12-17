@@ -12,6 +12,7 @@ mix rehearsal. Hover over a control or use Tab to focus it. Press Escape
 to dismiss a tip, or click **Help on** to turn tips off. Controls still
 work normally while Help is on. Each page starts with tips off.
 
+Use [Colour moods in Live](#colour-moods-in-live) on a scanned rig or either local rehearsal page.
 Try the [colour mood preview](mood.html) to hold a palette while changing
 patterns, or rehearse a five-minute transition at 10× speed. This standalone
 [design study](COLOUR_DESIGN.md) uses simulated RGB lights and leaves the
@@ -34,6 +35,39 @@ Use keys **1–4** to perform the intro, build, drop and breakdown from the scri
 **Live / Busking** shows the stage, one-click chase and palette buttons, timing controls and eight recall pads. Keys 1–8 recall stored looks. Selecting a different look while blacked out prepares it for Play. Calibration, patch changes, file access and preset editing stay in Setup.
 
 The top bar keeps Play/Pause and Blackout in the same place. Switching views preserves the running phase, current look, tempo, pause and blackout state. It cancels a pending preset write. Both views use simulated fixtures only.
+
+### Colour moods in Live
+
+Open **Colour mood ＋** beneath Master. Choose **Travel** and **5 minutes**,
+then tap **Duo** and **Red / Blue**. Tapping a palette starts it immediately.
+You can also prepare it in blackout. The transition starts when the rig plays.
+
+With the default 25% dwell, the first 75 seconds stay red. Travel introduces
+blue on the outside first, in mirrored groups based on detected positions.
+The centre changes last. Try **Fine tune → Preview and hold** at 30% to
+inspect the first accents. Change pads or chases, then choose **Resume colour**.
+The transition ends on blue and stays there.
+
+- **Blend** fades the mixing lights together. **Split** spreads fixed colours
+  across the rig. A small rig may have fewer lamps than colours.
+- **Solo** holds one colour. For a custom sequence, choose up to three
+  colours under **Fine tune**, adjust the dwell and press **Start mood**.
+  The selected duration covers the whole sequence.
+- **Hold colour** freezes the transition while patterns keep playing.
+  **Trio boost** temporarily adds a three-way split. **Return to mood**
+  restores the previous progress and hold state.
+- **Follow looks** restores the current pad or scene palette and removes
+  the mood from the next show export.
+
+The mood clock pauses during pause, blackout and Setup. Seeking through a
+recording leaves colour progress alone. Setup shows the underlying palette.
+**Save JSON** includes the mood settings. Reloading starts in blackout at
+the beginning of the mood, with Hold and Trio boost off. Importing looks
+alone keeps the destination mood. Older shows still follow their looks.
+
+White dimmers follow intensity. Simulated wheels select discrete colours
+and wait for darkness and settling time. A continuous wash can leave a wheel
+on its previous colour.
 
 ### Hold a palette through cue changes
 

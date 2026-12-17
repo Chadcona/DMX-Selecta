@@ -7,6 +7,7 @@ const {analyse,samples}=require('./mix-analysis');
 const frame=require('./mix-clock');
 const Show=require('./show');
 const Lab=require('./engine');
+const Mood=require('./mood');
 const {timestamp}=frame;
 
 // Inspect final bytes independently of the renderer’s internal wheel state.
@@ -52,6 +53,7 @@ function checkFrames(settings,customText,frames,readFrame,hasPreview=false){
   const demo=Show.parse(JSON.stringify(settings));
   const show=customText===undefined?demo:Show.rehearsalRig(Show.parse(customText),demo);
   const pads=Show.mixPads(show.mixPads);
+  const mood=show.mood&&Mood.create(show.mood);
   const rig=Lab.createRig(show.seed,show.scenario,show.array);
   const detector=Lab.detect((dmx,t)=>rig.camera(dmx,show.noise,t));
   let step;
@@ -101,7 +103,7 @@ function checkFrames(settings,customText,frames,readFrame,hasPreview=false){
     }
     const phase=look.timing==='Rhythmic'?(beat+.5)/plan.count:t*1000/plan.duration;
     const outputPercent=show.levels.master*current.gain;
-    const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,settleMs,layer:current.layer,
+    const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,settleMs,layer:current.layer,mood:mood?.frame(found,i?1/30:0),
       outputPercent,muteSteps:show.levels.muteSteps,now:t*1000});
     const output=Lab.applyMaster(found,raw,outputPercent,show.levels.muteSteps);
     wheelChanges=observeWheels(output,t*1000);

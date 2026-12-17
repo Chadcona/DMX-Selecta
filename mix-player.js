@@ -66,7 +66,7 @@
   function describePad(slot,current=false){
     const number=mixPads[slot],look=presets[number-1];
     const label=look.label||look.effect;
-    const colour=paletteLocked?$('palette').value+' locked':current?$('palette').value:look.palette;
+    const colour=liveMood()?.label??(paletteLocked?$('palette').value+' locked':current?$('palette').value:look.palette);
     return 'Pad '+number+' · '+label+' / '+colour+(borrowedPads.has(number)?' (demo fallback)':'');
   }
   function rigControls(){

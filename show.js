@@ -52,6 +52,14 @@ const Show=(()=>{
     if(!Array.isArray(pads)||pads.length!==4)throw Error('Expected four mix pad assignments');
     return pads.map(pad=>integer(pad,1,8));
   }
+  function mood(settings){
+    const names=settings?.names;
+    if(!Array.isArray(names)||names.length<1||names.length>3||new Set(names).size!==names.length)
+      throw Error('Choose one to three distinct mood colours');
+    const allowed=['Red','Blue','Green','Purple','Amber','Cyan','Pink','White'];
+    return {names:names.map(n=>choice(n,allowed)),style:choice(settings.style,['Travel','Split','Blend']),
+      duration:choice(settings.duration,[30,120,300,600,1200]),dwell:integer(settings.dwell,0,70)};
+  }
   function parse(text){
     if(typeof text!=='string'||text.length>1_000_000)throw new Error('Invalid show size');
     const data=JSON.parse(text);
@@ -87,6 +95,7 @@ const Show=(()=>{
     }
     if(data.wheelTravelMs!==undefined)show.wheelTravelMs=choice(data.wheelTravelMs,[300,500,750,1000]);
     if(data.name!==undefined)show.name=name(data.name);
+    if(data.mood!==undefined)show.mood=mood(data.mood);
     if(data.mixPads!==undefined)show.mixPads=mixPads(data.mixPads);
     if(data.recall!==undefined)show.recall=choice(data.recall,['Now','Next beat','Next bar']);
     if(data.presets!==undefined)show.presets=bank(data.presets);
@@ -133,6 +142,6 @@ const Show=(()=>{
     const section=rehearsal[Math.floor((bar-1)/4)];
     return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
   }
-  return {parse,lookLabel,patchUsage,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
+  return {parse,mood,lookLabel,patchUsage,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;

@@ -42,7 +42,7 @@ events.keydown({key:'Escape',stopImmediatePropagation(){}});
 assert(tip.hidden);
 assert.equal(off.getAttribute('aria-describedby'),'other');
 assert.equal(off.getAttribute('title'),'Blackout');
-for(const file of ['index.html','mix-player.js','stream-player.js']){
+for(const file of ['index.html','mix-player.js','stream-player.js','mood-desk.js']){
   const source=fs.readFileSync(__dirname+'/'+file,'utf8');
   for(const [tag,id] of source.matchAll(/<(?:button|select|input) [^>]*?id="(\w+)"[^>]*>/g)){
     if(tag.includes('type="file"'))continue;

@@ -7,12 +7,12 @@ const css=c=>'rgb('+c.join(',')+')';
 const states=new Map(),taps=[];
 const previewWheels=new Map();
 let solo=null,playingBeforeSolo=false,live=false,loading=false;
-function paletteBar(name){
+function paletteBar(name,override){
   const bar=document.createElement('span');
   bar.className='paletteBar';
-  const stops=Lab.palettes[name].map(css);
+  const stops=override||Lab.palettes[name].map(css);
   const fill=name==='Red / Blue'?stops[0]+' 50%, '+stops[1]+' 50%':stops.join(', ');
-  bar.style.background='linear-gradient(90deg, '+fill+')';
+  bar.style.background=stops.length===1?stops[0]:'linear-gradient(90deg, '+fill+')';
   return bar;
 }
 let wheelTravelMs=300;
@@ -22,11 +22,21 @@ if(travelControl)travelControl.onchange=()=>{
   clearTiming();
   controls();
 };
+// Keep the current look up to date underneath a Live colour override.
+// Older generated rehearsals load the extension after the desk starts.
+let moodSettings=null,activeMood=null,moodPanel=null;
+function setMood(settings){
+  moodSettings=settings||null;
+  activeMood=settings&&typeof Mood!=='undefined'?Mood.create(settings):null;
+  if(settings)paletteLocked=false;
+  moodPanel?.reset();
+}
+function liveMood(){return live?activeMood:null}
 let paletteLocked=false;
 const paletteLock=document.createElement('button');
 paletteLock.id='paletteLock';
 paletteLock.onclick=()=>{
-  if(!live)return;
+  if(!live||liveMood())return;
   paletteLocked=!paletteLocked;
   controls();
 };
@@ -66,6 +76,7 @@ for(const [group,setting,values] of [
     if(setting==='palette')button.prepend(paletteBar(value));
     button.onclick=()=>{
       if(!live)return;
+      if(setting==='palette'&&liveMood())return;
       if(setting!=='palette'||!paletteLocked){stopRehearsal();cancelLaunch()}
       $(setting).value=value;
       controls();
@@ -492,7 +503,7 @@ function paintPresets(){
   }
   $('store').textContent=bankEdit==='store'?'Cancel store':'Store look';
   $('store').setAttribute('aria-pressed',String(bankEdit==='store'));
-  const current=currentLook();
+  const current=currentLook(),mood=liveMood();
   for(const [i,button] of [...$('presets').children].entries()){
     const slot=presets[i];
     button.setAttribute('data-queued',String(queued?.i===i));
@@ -506,8 +517,8 @@ function paintPresets(){
     const state=queued?.i===i?'Queued':selected?(dark?'Staged':'Selected'):slot?'':'Empty';
     pad.textContent=MidiDesk.notes[i]+(state?' · '+state:'');
     button.textContent=(i+1)+' · '+(slot?(slot.reverse?'↶ ':'')+(slot.label||slot.effect):'Empty');
-    const colour=paletteLocked?current.palette:slot?.palette;
-    if(slot)button.prepend(paletteBar(colour));
+    const colour=mood?.label??(paletteLocked?current.palette:slot?.palette);
+    if(slot)button.prepend(paletteBar(colour,mood?.names.map(name=>Mood.colours[name])));
     const detail=document.createElement('span');
     detail.textContent=slot?(clearing?'Clear · ':'')+[slot.label&&slot.effect,colour,slot.timing,slot.policy].filter(Boolean).join(' / '):bankEdit==='store'?'Store here':'—';
     button.append(detail);
@@ -677,7 +688,7 @@ function controls(){
   const blackoutHint=frames?'Blackout active. Press Play to restore the selected look.':
     scanning?'Blackout active during scan.':'Blackout active. Scan or load a rig before pressing Play.';
   const hint=dark?blackoutHint:blocked||(live?
-    'Live / Busking · '+$('effect').value+' · '+$('palette').value+' · '+(playing?'Playing':'Paused'):
+    'Live / Busking · '+$('effect').value+' · '+(liveMood()?.label??$('palette').value)+' · '+(playing?'Playing':'Paused'):
     patchWarning?'Partial rig available for Live.':'Ready for Live. Switching views keeps the current playback state.');
   $('modeHint').textContent=patchWarning?hint+' '+patchWarning:hint;
   $('modeHint').style.color=patchWarning?'#ffc276':'';
@@ -688,6 +699,7 @@ function controls(){
   const blackoutPad=$('midiPads').children[9];
   blackoutPad.setAttribute('aria-pressed',String(dark));
   blackoutPad.textContent=MidiDesk.notes[9]+(dark?' · Latched':'');
+  moodPanel?.sync();
   paletteLock.setAttribute('aria-pressed',String(paletteLocked));
   paletteLock.textContent=paletteLocked?'Unlock palette · '+$('palette').value:'Lock palette';
   const hasWheelDimmer=found.some(f=>f.ready&&f.selector&&f.master);
@@ -1159,7 +1171,9 @@ function loop(t){
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const outputPercent=level*(mix?.gain??1);
-    const options={plan,advance,states,layer:mix?.layer,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
+    const mood=liveMood()?.frame(found,playing&&!dark&&!solo?delta/1000:0);
+    moodPanel?.tick();
+    const options={plan,advance,states,mood,layer:mix?.layer,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
     if(delays.size && monitor){
@@ -1255,7 +1269,7 @@ $('off').onclick=()=>{
 };
 function showSettings(){
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  return {version:1,wheelTravelMs,name:showName||undefined,playback,presets,mixPads,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
+  return {version:1,mood:moodSettings??undefined,wheelTravelMs,name:showName||undefined,playback,presets,mixPads,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
 }
 $('save').onclick=()=>{
   const a=document.createElement('a');
@@ -1318,6 +1332,7 @@ if($('previousShow'))$('previousShow').onclick=()=>{
   if(previousShow&&!loading&&!scanning&&!live)switchShow(previousShow);
 };
 function loadShow(show,checkpoint=null){
+    setMood(show.mood);
     priorBank=null;
     lastStore=null;
     presets=show.presets||Array(8).fill(null);
@@ -1341,7 +1356,10 @@ reset();requestAnimationFrame(loop);
 
 // Existing local rehearsal pages also load this script from the desk folder.
 if(document.head){
-  const helpScript=document.createElement('script');
-  helpScript.src='help.js';
-  document.head.append(helpScript);
+  for(const src of ['help.js','mood.js','mood-desk.js']){
+    const script=document.createElement('script');
+    script.async=false;
+    script.src=src;
+    document.head.append(script);
+  }
 }
