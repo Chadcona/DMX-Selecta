@@ -434,7 +434,7 @@ function select(i){
   const label=f.selector?'Stepped colour':f.type.replace(/D$/,' + master');
   const note=f.shared?'Shared address. Solo disabled.':!f.ready?'Unverified mapping.':f.master?
     'DMX '+f.master+' gates the whole fixture. Select a row to solo it.':
-    f.ranges.some(r=>r.dynamic)?'Color changed after 750 ms at a fixed value. Click Auto cycle to preview.':'Click a row to preview it in isolation.';
+    f.ranges.some(r=>r.dynamic)?'Colour changed during a 750 ms hold. Click Auto cycle to preview.':'Click a row to preview it in isolation.';
   $('detail').innerHTML='<p>Fixture '+num(i+1)+' · '+label+'</p><p>'+note+'</p>';
   if(f.selector){
     const info=document.createElement('p');

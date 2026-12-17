@@ -264,3 +264,30 @@ for(const mode of ['mixed','advanced']){
   assert.deepEqual(used,new Set(['W','A']));
 }
 console.log('White and amber mixing reproduced palette targets on shuffled fixtures');
+
+// At four and eight times normal speed the endpoints of each 750 ms
+// probe match. Test only through camera pixels, including a reused buffer.
+for(const [type,speed] of [['MFX',4],['MDFX',8]]){
+  const rig=lab.createRig(17,'array',{rows:2,cols:3,type,mirror:true});
+  let buffer;
+  const scan=lab.detect((dmx,time)=>{
+    const pixels=rig.camera(dmx,22,time*speed);
+    if(!buffer)buffer=pixels.slice();
+    else buffer.set(pixels);
+    return buffer;
+  });
+  let step;do step=scan.next();while(!step.done);
+  const {found}=step.value;
+  assert.deepEqual(rig.audit(found),{exact:6,total:6,extra:0});
+  for(const f of found){
+    const cycle=f.ranges.find(r=>r.dynamic);
+    assert(cycle);
+    const dmx=lab.slots();
+    dmx[f.selector]=cycle.lo;
+    if(f.master)dmx[f.master]=255;
+    const at=t=>rig.view(dmx,t*speed).find(p=>p.x===f.x&&p.y===f.y).rgb;
+    assert.deepEqual(at(0),at(750));
+    assert.notDeepEqual(at(0),at(290));
+  }
+}
+console.log('Synchronized colour cycles detected inside the hold interval');

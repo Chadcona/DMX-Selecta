@@ -223,16 +223,17 @@ const Lab = (() => {
         yield {stage:'Identify emitters',frames,found};
       }
     }
-    // Probe independent spots in parallel. Hold each value for a second
-    // observation to distinguish moving colors from fixed combinations.
+    // Sample inside the existing hold as well as at its end. A programme
+    // can cycle back to the same colour during the 750 ms interval.
     const wheels=found.filter(f=>f.selector);
     for(let v=0;wheels.length && v<=255;v++){
       dmx.fill(0);
       for(const f of wheels){if(f.master)dmx[f.master]=255;dmx[f.selector]=v;}
-      const first=capture().slice(),second=capture(750);
+      const first=capture().slice(),middle=capture(290).slice(),lastFrame=capture(460);
       for(const f of wheels){
         const rgb=read(first,bg,f);
-        const dynamic=distance(rgb,read(second,bg,f))>55;
+        const dynamic=distance(rgb,read(middle,bg,f))>55||
+          distance(rgb,read(lastFrame,bg,f))>55;
         const last=f.ranges.at(-1);
         if(!last || dynamic!==last.dynamic || (!dynamic && distance(rgb,last.rgb)>48))
           f.ranges.push({lo:v,hi:v,dynamic,rgb:dynamic?null:rgb});
