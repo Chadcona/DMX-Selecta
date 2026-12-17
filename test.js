@@ -424,3 +424,21 @@ for(const [type,speed] of [['MFX',4],['MDFX',8]]){
   }
 }
 console.log('Synchronized colour cycles detected inside the hold interval');
+
+// Tie three LED inputs to a single continuous dimmer. A slowly drifting
+// response has no stepped colour slots and no verified off range.
+for(const noise of [0,6,22]){
+  const rig=lab.createRig(1,'array',{rows:1,cols:1,type:'RGB',packed:true});
+  const scan=lab.detect((dmx,time)=>rig.camera(lab.slots().fill(dmx[1],1,4),noise,time));
+  let result;do result=scan.next();while(!result.done);
+  const {found}=result.value;
+  assert.equal(found.length,1);
+  const [spot]=found;
+  assert.equal(spot.type,'Unknown');
+  assert.equal(spot.ready,false);
+  assert.equal(spot.selector,undefined);
+  assert.equal(spot.off,undefined);
+  assert.deepEqual(spot.ranges,[]);
+  assert.equal(lab.chasePlan(found,'Horizontal','Rhythmic',174).cues.length,0);
+}
+console.log('Continuous dimmers excluded from stepped colour playback');

@@ -321,6 +321,7 @@ const Lab = (() => {
     // Sample inside the existing hold as well as at its end. A programme
     // can cycle back to the same colour during the 750 ms interval.
     const wheels=found.filter(f=>f.selector);
+    const previousFixed=new Map(),ramps=new Set();
     for(let v=0;wheels.length && v<=255;v++){
       dmx.fill(0);
       for(const f of wheels){if(f.master)dmx[f.master]=255;dmx[f.selector]=v;}
@@ -330,6 +331,12 @@ const Lab = (() => {
         const dynamic=distance(rgb,read(middle,bg,f))>55||
           distance(rgb,read(lastFrame,bg,f))>55;
         const last=f.ranges.at(-1);
+        // A gradual ramp can drift far from a range's first sample without
+        // a discrete change between adjacent DMX values.
+        if(!dynamic&&previousFixed.has(f)&&distance(rgb,last.rgb)>48&&
+           distance(rgb,previousFixed.get(f))<32)ramps.add(f);
+        if(dynamic)previousFixed.delete(f);
+        else previousFixed.set(f,rgb);
         if(!last || dynamic!==last.dynamic || (!dynamic && distance(rgb,last.rgb)>48))
           f.ranges.push({lo:v,hi:v,dynamic,rgb:dynamic?null:rgb});
         else last.hi=v;
@@ -337,7 +344,11 @@ const Lab = (() => {
       yield {stage:'Compare held colors',frames,found};
     }
     for(const f of found){
-      if(f.selector){
+      if(ramps.has(f)){
+        f.map='?'.repeat(f.channels.length);
+        f.ranges=[];
+        delete f.selector;
+      }else if(f.selector){
         const fixed=f.ranges.filter(r=>!r.dynamic);
         const off=fixed.find(r=>Math.max(...r.rgb)<28);
         f.off=off?midpoint(off):null;
