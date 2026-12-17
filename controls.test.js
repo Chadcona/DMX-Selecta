@@ -13,7 +13,7 @@ class Element {
   get lastElementChild(){return this.children.at(-1)}
   get valueAsNumber(){return Number(this.value)}
   set textContent(v){this.text=v;this.children=[]}
-  set innerHTML(v){this.children=[]}
+  set innerHTML(v){this.html=v;this.children=[]}
   before(child){elements[child.id]=child}
   append(child){this.children.push(child)}
   prepend(child){this.children.unshift(child)}
@@ -72,6 +72,7 @@ async function run(){
     const mapped=driver.patch().filter(f=>f.ready).length;
     assert.ok(modeHint.text.includes(mapped+' / '+(mapped+excluded)+' independently mapped'));
     assert.match(modeHint.text,warning);
+    assert.match(elements.patchUsage.text,/Incomplete patch/);
     liveMode.click();
     assert.equal(desk['data-mode'],'live');
     assert.match(modeHint.text,warning);
@@ -510,6 +511,8 @@ async function run(){
   elements.scan.click();elements.save.click();
   const shifted=Show.parse(await saved.text());
   assert.equal(shifted.array.firstAddress,481);
+  assert.match(elements.patchUsage.text,/32 \/ 512 slots detected · Largest gap · 1–480/);
+  assert.match(rows.children[1].html,/<td>507–512<\/td>/);
   assert.equal(shifted.array.addressOrder,'Snake rows');
   assert.deepEqual(driver.patch().map(f=>f.start),[481,507,483,501,485,495,487,489]);
   address.value=482;address.onchange();

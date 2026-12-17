@@ -81,6 +81,16 @@ const Show=(()=>{
     if(data.presets!==undefined)show.presets=bank(data.presets);
     return show;
   }
+  // Count each observed slot once, including shared and unverified fixtures.
+  function patchUsage(found){
+    const used=new Set(found.flatMap(f=>f.channels));
+    let run=0,longest=0,end=null;
+    for(let slot=1;slot<=512;slot++){
+      run=used.has(slot)?0:run+1;
+      if(run>longest){longest=run;end=slot}
+    }
+    return {used:used.size,longest,start:longest?end-longest+1:null,end};
+  }
   // Require three consecutive measurements of the same direction and similar size.
   function summarize(passes){
     if(!passes.length)return [];
@@ -105,6 +115,6 @@ const Show=(()=>{
     const section=rehearsal[Math.floor((bar-1)/4)];
     return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
   }
-  return {parse,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
+  return {parse,patchUsage,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;

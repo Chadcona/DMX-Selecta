@@ -189,3 +189,8 @@ for(const effect of Show.effects.filter(e=>e!=='All on')){
   }
 }
 console.log('Reverse chases preserve spatial colours and saved direction');
+
+assert.deepEqual(Show.patchUsage([{channels:[1,2,512]},{channels:[2,257]}]),
+  {used:4,longest:254,start:3,end:256});
+assert.deepEqual(Show.patchUsage([{channels:Array.from({length:512},(_,i)=>i+1)}]),
+  {used:512,longest:0,start:null,end:null});

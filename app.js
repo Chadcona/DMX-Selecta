@@ -613,6 +613,7 @@ function reset(){
   channelMeters=[]; frames=0; found=[]; chosen=0; phase=0; playing=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
   $('result').textContent='Awaiting scan';
+  if($('patchUsage'))$('patchUsage').textContent='';
   patchRows=[];renderPatchRows();$('detail').textContent='Select a fixture after scanning.';
   $('meter').value=0; controls();
 }
@@ -728,9 +729,17 @@ function finish(result,restore){
   $('meter').value=1;
   $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.exact<score.total?'Check camera visibility.':'Select a spot or row to inspect.');
   $('result').textContent=score.exact+' / '+score.total+' exact maps · '+score.extra+' unmatched detections';
+  if($('patchUsage')){
+    const {used,longest,start,end}=Show.patchUsage(found);
+    const gap=patchWarning?'Incomplete patch. Check exclusions before assigning addresses.':
+      longest?'Largest gap · '+start+'–'+end+' ('+longest+' slots)':'No gap';
+    $('patchUsage').textContent=used+' / 512 slots detected · '+gap;
+  }
   patchRows=found.map((f,i)=>{
     const r=document.createElement('tr');r.tabIndex=0;
-    const parts=[num(i+1),f.start,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type==='W'?'White':f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
+    const slots=f.channels.length>1&&f.channels.every((ch,k)=>ch===f.start+k)?
+      f.start+'–'+f.channels.at(-1):f.channels.join(', ')||'—';
+    const parts=[num(i+1),slots,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type==='W'?'White':f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
     r.innerHTML=parts.map(v=>'<td>'+v+'</td>').join('');
     const cell=document.createElement('td');cell.className='timing';cell.textContent='—';r.append(cell);
     r.onclick=()=>select(i);r.onkeydown=e=>{if(e.key==='Enter')select(i)};
