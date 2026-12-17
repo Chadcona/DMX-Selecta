@@ -52,7 +52,7 @@ $('pace').before(reverseButton);
 function applyLook(look){
   reversed=!!look.reverse;
   for(const [key,value] of Object.entries(look)){
-    if(key!=='reverse'&&(key!=='palette'||!paletteLocked))$(key).value=value;
+    if(key!=='label'&&key!=='reverse'&&(key!=='palette'||!paletteLocked))$(key).value=value;
   }
 }
 const shortcuts=[];
@@ -385,10 +385,18 @@ if(undoStore)undoStore.onclick=()=>{
   $('presetStatus').textContent='Look '+(i+1)+(previous?' restored.':' cleared.')+' Current output unchanged.';
   paintPresets();
 };
+const lookLabel=$('lookLabel');
+if(lookLabel)lookLabel.onkeydown=e=>{
+  if(e.key==='Escape'&&!e.isComposing&&bankEdit==='store')$('store').click();
+};
 function paintPresets(){
+  if(lookLabel){
+    $('labelEditor').hidden=bankEdit!=='store';
+    if(bankEdit!=='store')lookLabel.value='';
+  }
   assignments.forEach((select,i)=>{
     presets.forEach((look,n)=>{
-      select.children[n].textContent=(n+1)+' · '+(look?look.effect+' / '+look.palette:'Demo');
+      select.children[n].textContent=(n+1)+' · '+(look?[look.label,look.effect,look.palette].filter(Boolean).join(' / '):'Demo');
     });
     select.value=String(mixPads[i]);
   });
@@ -412,18 +420,18 @@ function paintPresets(){
     button.setAttribute('data-queued',String(queued?.i===i));
     button.disabled=!frames || (clearing?!slot:!bankEdit&&(!slot||!!solo));
     const selected=i===currentSlot && !!slot && !!slot.reverse===reversed && Object.keys(slot).every(k=>
-      (paletteLocked&&k==='palette')||slot[k]===current[k]);
+      k==='label'||(paletteLocked&&k==='palette')||slot[k]===current[k]);
     button.setAttribute('aria-pressed',String(selected));
     const pad=$('midiPads').children[i];
     pad.setAttribute('aria-pressed',String(selected));
     pad.setAttribute('data-queued',String(queued?.i===i));
     const state=queued?.i===i?'Queued':selected?(dark?'Staged':'Selected'):slot?'':'Empty';
     pad.textContent=MidiDesk.notes[i]+(state?' · '+state:'');
-    button.textContent=(i+1)+' · '+(slot?(slot.reverse?'↶ ':'')+slot.effect:'Empty');
+    button.textContent=(i+1)+' · '+(slot?(slot.reverse?'↶ ':'')+(slot.label||slot.effect):'Empty');
     const colour=paletteLocked?current.palette:slot?.palette;
     if(slot)button.prepend(paletteBar(colour));
     const detail=document.createElement('span');
-    detail.textContent=slot?(clearing?'Clear · ':'')+[colour,slot.timing,slot.policy].join(' / '):bankEdit==='store'?'Store here':'—';
+    detail.textContent=slot?(clearing?'Clear · ':'')+[slot.label&&slot.effect,colour,slot.timing,slot.policy].filter(Boolean).join(' / '):bankEdit==='store'?'Store here':'—';
     button.append(detail);
   }
 }
@@ -440,6 +448,8 @@ function presetAction(i,scheduled=false){
   }else if(bankEdit==='store'){
     lastStore={i,previous:presets[i],action:'store'};
     presets[i]=currentLook();
+    const label=Show.lookLabel(lookLabel?.value??'');
+    if(label)presets[i].label=label;
     currentSlot=i;bankEdit=null;
     $('presetStatus').textContent='Stored look '+(i+1)+'. Save JSON to keep the bank after closing.';
   }else{
@@ -467,7 +477,7 @@ for(let i=0;i<8;i++){
 }
 $('store').onclick=()=>{
   bankEdit=bankEdit?null:'store';
-  $('presetStatus').textContent=bankEdit?'Choose a slot to store or replace. Tempo stays global.':'Store cancelled.';
+  $('presetStatus').textContent=bankEdit?'Optionally label the look, then choose a slot to store or replace.':'Store cancelled.';
   paintPresets();
 };
 if(clearLook)clearLook.onclick=()=>{

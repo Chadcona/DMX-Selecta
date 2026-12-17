@@ -73,7 +73,7 @@ CC 7 is a seven-bit master brightness control with soft pickup. Move through the
 
 ## Store and recall looks
 
-After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, then choose one of eight slots. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** after adjusting any slider, including the mix position. Text fields, number fields, file inputs and menus keep their normal keyboard behaviour. Solo preview blocks recall. Immediate recall keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
+After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, optionally enter a **Look label** of up to 24 characters, then choose one of eight slots. Labels appear on the Live pads and in mix assignments. Leave the field blank to use the effect name. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** after adjusting any slider, including the mix position. Text fields, number fields, file inputs and menus keep their normal keyboard behaviour. Solo preview blocks recall. Immediate recall keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
 
 In Setup, choose **Clear look** and click a filled pad to empty it without
 changing the running look. Escape cancels. Number keys and virtual MIDI

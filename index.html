@@ -43,7 +43,7 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 #beatStrip span{flex:1;background:#202a3a;color:#a2afc6;border-radius:4px;padding:5px 0;text-align:center;font:12px monospace}
 #beatStrip span.current{background:#81efc6;color:#09251d}
 #presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 18px}
-#presets button{font-size:13px;text-align:left;padding:9px;min-height:66px}
+#presets button{overflow-wrap:anywhere;font-size:13px;text-align:left;padding:9px;min-height:66px}
 #presets button span{display:block;font-size:11px;margin-top:5px;color:#a2afc6}
 #presets button[aria-pressed=true],#midiPads button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
 :is(#store,#clearLook)[aria-pressed=true]{color:#ffc276;border-color:#ffc276}
@@ -206,6 +206,10 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <select id="launch"><option>Now</option><option>Next beat</option><option>Next bar</option></select>
 <span id="barBeat" class="mono"></span>
 </div>
+<p id="labelEditor" class="setupOnly" hidden style="margin:0 18px 12px">
+<label for="lookLabel">Look label</label>
+<input id="lookLabel" type="text" maxlength="24" autocomplete="off" placeholder="Optional, e.g. First drop">
+</p>
 <div id="presets" role="group" aria-label="Show presets"></div>
 <details class="setupOnly" style="padding:12px 18px">
 <summary>Auto looks for mix rehearsals</summary>

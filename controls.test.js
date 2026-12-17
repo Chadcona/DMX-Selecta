@@ -223,7 +223,19 @@ async function run(){
   undoStore.click();
   assert(presets.children[6].disabled&&undoStore.disabled);
   effect.value='Centre out';palette.value='Warm';
-  store.click();presets.children[7].click();
+  const {lookLabel,labelEditor}=elements;
+  store.click();lookLabel.value='Cancelled';
+  lookLabel.onkeydown({key:'Escape'});
+  assert(labelEditor.hidden&&!lookLabel.value);
+  store.click();
+  assert(!labelEditor.hidden);
+  lookLabel.value='  First drop  ';
+  key('b',lookLabel);
+  assert.equal(store['aria-pressed'],'true');
+  presets.children[7].click();
+  assert.equal(presets.children[7].text,'8 · First drop');
+  assert.match(presets.children[7].lastElementChild.text,/Centre out/);
+  assert(labelEditor.hidden&&!lookLabel.value);
   effect.value='Vertical';bpm.value=128;palette.value='Cool';
   store.click();presets.children[7].click();
   liveMode.click();assert(undoStore.disabled);
@@ -265,7 +277,7 @@ async function run(){
   assert.equal(Show.parse(await saved.text()).presets[7],null);
   undoStore.click();
   assert(!presets.children[7].disabled);
-  assert.match(peakPad.children[7].text,/Centre out/);
+  assert.match(peakPad.children[7].text,/First drop .*Centre out/);
   assert.equal(count.text,'Blackout');
   elements.showName.value='  Main room / Saturday  ';
   elements.showName.oninput();
@@ -279,6 +291,7 @@ async function run(){
   elements.showName.value='Temporary';
   elements.showName.oninput();
   assert.equal(data.presets[7].effect,'Centre out');
+  assert.equal(data.presets[7].label,'First drop');
   assert.deepEqual(data.levels,{master:37,muteSteps:true});
   elements.master.value=99;elements.master.oninput();elements.muteSteps.click();
   effect.value='All on';store.click();presets.children[7].click();
@@ -413,6 +426,7 @@ async function run(){
   assert.equal(driver.tickBeat(500,120),true);
   assert.equal(palette.value,'Red / Blue');
   assert.equal(presets.children[7]['aria-pressed'],'true');
+  assert.equal(presets.children[7].text,'8 · First drop');
   assert.match(presets.children[7].lastElementChild.text,/Red \/ Blue/);
   elements.off.click();key('2');
   assert.equal(count.text,'Blackout');

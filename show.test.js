@@ -67,6 +67,10 @@ bank[7]=Show.look({...show.playback,effect:'Outside in',palette:'Cool'});
 assert.ok(!('bpm' in bank[0]));
 const recalled=read({...show,presets:bank});
 assert.deepEqual(recalled.presets,bank);
+const labelled=label=>read({...show,presets:[{...bank[0],label},...bank.slice(1)]}).presets[0];
+assert.equal(labelled('  Drop\u202e 1  ').label,'Drop 1');
+assert.deepEqual(labelled('  '),bank[0]);
+for(const label of [42,null,'x'.repeat(25)])assert.throws(()=>labelled(label));
 assert.equal(recalled.playback.bpm,162);
 assert.equal(read(show).presets,undefined);
 for(const presets of [null,[],[...bank,null],bank.slice(1),bank.map((s,i)=>i===2?{...bank[0],effect:'invalid'}:s)])

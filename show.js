@@ -21,9 +21,19 @@ const Show=(()=>{
       timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
       palette:choice(c.palette,paletteNames)};
   }
+  function lookLabel(value){
+    if(typeof value!=='string'||value.length>24)throw Error('Use a look label up to 24 characters');
+    return name(value);
+  }
   function bank(slots){
     if(!Array.isArray(slots)||slots.length!==8)throw new Error('Expected eight preset slots');
-    return slots.map(slot=>slot===null?null:look(slot));
+    return slots.map(slot=>{
+      if(slot===null)return null;
+      const preset=look(slot);
+      const label=slot.label===undefined?'':lookLabel(slot.label);
+      if(label)preset.label=label;
+      return preset;
+    });
   }
   function name(value){
     if(typeof value!=='string'||value.length>48)throw Error('Use a show name up to 48 characters');
@@ -117,6 +127,6 @@ const Show=(()=>{
     const section=rehearsal[Math.floor((bar-1)/4)];
     return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
   }
-  return {parse,patchUsage,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
+  return {parse,lookLabel,patchUsage,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;
