@@ -60,8 +60,7 @@
     rigMessage=label;
     follow(true);
     // Keep the imported settings isolated from the bundled rehearsal.
-    const bank=demoShow.presets.map((fallback,i)=>show.presets?.[i]??fallback);
-    loadShow({...show,presets:bank});
+    loadShow(Show.rehearsalRig(show,demoShow));
     rigControls();
   }
   $('mixRestore').onclick=()=>{if(dark&&!scanning&&!importing)replaceRig(demoShow,'Demo rig')};

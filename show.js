@@ -32,6 +32,11 @@ const Show=(()=>{
     const slug=name(title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
     return 'selecta-sim-'+(slug?slug+'-':'')+seed+'.json';
   }
+  // Both rehearsal paths use the demo pad in each empty slot.
+  function rehearsalRig(show,demo){
+    const presets=demo.presets.map((fallback,i)=>show.presets?.[i]??fallback);
+    return {...show,presets,levels:show.levels??{master:100,muteSteps:false}};
+  }
   function mixPads(pads=[1,2,3,4]){
     if(!Array.isArray(pads)||pads.length!==4)throw Error('Expected four mix pad assignments');
     return pads.map(pad=>integer(pad,1,8));
@@ -85,6 +90,6 @@ const Show=(()=>{
     const section=rehearsal[Math.floor((bar-1)/4)];
     return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
   }
-  return {parse,name,filename,mixPads,summarize,look,bank,effects,rehearsalCue};
+  return {parse,name,filename,mixPads,rehearsalRig,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;

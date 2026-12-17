@@ -174,3 +174,13 @@ assert.throws(()=>scoreDrops(changing,[change],[[0,change]]));
 for(const ranges of [null,[],[[0,21]],[[2,1]],[[0,4],[3,6]],[[0,'2']]])
   assert.throws(()=>scoreDrops(changing,[],ranges));
 console.log('Partial drop review, silent passages and boundary matches passed');
+
+const rehearsal={...changing,show:require('./examples/mirrored-dnb.json')};
+const small={...rehearsal.show,levels:undefined,presets:Array(8).fill(null),
+  mixPads:[6,4,7,8],array:{...rehearsal.show.array,rows:1,cols:2,type:'MDFX'}};
+small.presets[6]=rehearsal.show.presets[0];
+assert.equal(checkMix(rehearsal,JSON.stringify(small)).fixtures,2);
+assert.equal(rehearsal.show.array.rows,5);
+assert.throws(()=>checkMix(rehearsal,JSON.stringify({...small,scenario:'shared'})),/Shared/);
+assert.throws(()=>checkMix(rehearsal,'{}'),/simulation file/);
+console.log('Custom silent rehearsal, fallback bank and shared patch checks passed');

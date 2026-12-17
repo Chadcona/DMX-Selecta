@@ -265,8 +265,14 @@ use a server supporting byte ranges so the browser can seek.
 ### Check a local rehearsal without playback
 
 After generating the demo, run `npm run check:mix` in the project folder.
-It compares the embedded analysis with the local WAV, rescans the bundled
-rig, renders the recording in memory at 30 frames per second and checks
+To test your own saved rig, run
+`npm run check:mix -- ".local-mix/my-show.json"`. Empty pads borrow the
+same demo looks as the player. The check requires every fixture to be
+visible and independently mapped, so the blocked and shared-address
+scenarios deliberately fail. It leaves the saved show and demo untouched.
+
+The command compares the embedded analysis with the local WAV, rescans the
+selected rig, renders the recording in memory at 30 frames per second and checks
 beat progression, scene changes and static wheel ranges. It also checks
 scene jumps and replay lead-ins at −250, 0 and +250 ms. The check prints
 aggregate counts and does not play audio. It cannot verify musical accuracy
