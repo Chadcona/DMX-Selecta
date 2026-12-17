@@ -623,6 +623,25 @@ async function testMixPlayer(show){
   assert.equal(elements.syncOffset.text,'250 ms late');
   assert.match(seekMix.style.backgroundImage,/0% 55\.83/);
   assert.equal(audio.currentTime,0);
+  const {reviewTime,leadReview,goReview}=elements;
+  reviewTime.tagName='INPUT';reviewTime.type='text';
+  key('5',reviewTime);
+  assert.equal(followMix['aria-pressed'],'true');
+  reviewTime.value='0:00:06.125';reviewTime.onkeydown({key:'Enter'});
+  assert.equal(audio.currentTime,6.125);
+  reviewTime.value=' 0:06.125 ';leadReview.click();step();
+  assert(Math.abs(audio.currentTime-(6.125-4/3))<1e-8);
+  assert.equal(count.text,'Blackout');
+  assert(audio.paused);
+  const priorTime=audio.currentTime;
+  for(const invalid of ['0:10','-1:02','0:60','1:60:00','00:09.1234','5','']){
+    reviewTime.value=invalid;goReview.click();
+    assert.equal(reviewTime['aria-invalid'],'true');
+    assert.equal(audio.currentTime,priorTime);
+  }
+  reviewTime.value='0:01';leadReview.click();step();
+  assert.equal(reviewTime['aria-invalid'],'false');
+  assert.equal(audio.currentTime,0);
   const sceneButtons=elements.sceneKey.children;
   assert.deepEqual(sceneButtons.map(b=>b.disabled),[true,true,true,false]);
   const nextPeak=sceneButtons.find(b=>b['aria-label']==='Next Peak');

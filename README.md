@@ -298,6 +298,14 @@ available after the first scene change. Both buttons preserve pause,
 blackout and manual control. With Auto looks off the countdown is a
 suggestion for busking.
 
+Expand **Review a timestamp** to enter a time from the local drop report,
+such as `71:03.250` or `1:11:03.250`. Press Enter or **Go to time** to
+seek there. **4 beats before** uses the estimated tempo grid to give you
+a lead-in, even for a missed drop with no predicted scene. These are audio
+times, independent of the lighting adjustment. Seeking keeps blackout,
+pause and manual control intact and cancels queued actions. Browser seek
+precision can vary.
+
 To try a custom rig, build and scan it in Setup, then use **Save JSON**.
 In the mix page, press **Blackout**, expand **Rehearsal rig** and choose
 **Load show JSON**. The simulator rescans the rig and stays in blackout at

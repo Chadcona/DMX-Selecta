@@ -17,6 +17,8 @@
     #seekMix::-moz-range-track{background:transparent}
     #seekMix:focus-visible{outline:2px solid white;outline-offset:2px}
     #mixTransport{flex-wrap:wrap;gap:8px}
+    #reviewTime{font:16px monospace;color:inherit;background:#101621;border:1px solid #44526b;border-radius:6px;padding:10px;width:14ch}
+    #reviewTime[aria-invalid=true]{border-color:#ff7887}
     #mixVolume{width:96px;accent-color:#80f2cd}
     #mixVolumeValue{display:inline-block;min-width:4ch}
     #sceneKey{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
@@ -33,6 +35,15 @@
     <div class="row"><label for="mixVolume">Audio <span id="mixVolumeValue"></span></label>
     <input type="range" id="mixVolume" min="0" max="100" step="1" value="40">
     <button id="muteMix">Mute audio</button></div><a href="index.html" style="color:#80f2cd">Full desk</a></div>
+    <details><summary>Review a timestamp</summary>
+      <div class="row" style="flex-wrap:wrap">
+        <label for="reviewTime">Mix time</label>
+        <input id="reviewTime" type="text" placeholder="32:15.400" maxlength="16" autocomplete="off" aria-describedby="reviewStatus">
+        <button id="goReview">Go to time</button>
+        <button id="leadReview">4 beats before</button>
+      </div>
+      <small id="reviewStatus" role="status">Enter minutes:seconds or hours:minutes:seconds. Milliseconds are optional.</small>
+    </details>
     <details><summary>Rehearsal rig</summary>
       <div class="row"><button id="mixLoad" disabled>Load show JSON</button>
       <input hidden id="mixFile" type="file" accept=".json,application/json">
@@ -200,6 +211,26 @@
     states.clear();cancelLaunch();
   }
   $('seekMix').oninput=()=>seek(+$('seekMix').value);
+  function reviewTimestamp(lead){
+    const field=$('reviewTime');
+    const match=/^(?:(\d+):([0-5]\d)|(\d+)):([0-5]\d(?:\.\d{1,3})?)$/.exec(field.value.trim());
+    const seconds=match?Number(match[1]||0)*3600+Number(match[2]||match[3])*60+Number(match[4]):NaN;
+    const valid=Number.isFinite(seconds)&&seconds<playbackEnd;
+    field.setAttribute('aria-invalid',String(!valid));
+    if(!valid){
+      $('reviewStatus').textContent='Enter a time within the mix, for example 0:03.250.';
+      return;
+    }
+    // Review markers are audio timestamps. Lighting trim never moves them.
+    const target=lead?Math.max(0,timeAtBeat(mixData,mixPosition(mixData,seconds).beat-4)):seconds;
+    seek(target);
+    $('reviewStatus').textContent='Seek requested at '+target.toFixed(3)+' seconds.';
+  }
+  $('goReview').onclick=()=>reviewTimestamp(false);
+  $('leadReview').onclick=()=>reviewTimestamp(true);
+  $('reviewTime').onkeydown=event=>{
+    if(event.key==='Enter'&&!event.repeat&&!event.isComposing)reviewTimestamp(false);
+  };
   $('replayMix').onclick=()=>{
     const {replayTime}=currentFrame();
     if(replayTime!==null)seek(replayTime);
