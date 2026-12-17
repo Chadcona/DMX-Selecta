@@ -42,6 +42,7 @@ const Show=(()=>{
     if(data.levels!==undefined){
       show.levels={master:integer(data.levels?.master,0,100),muteSteps:choice(data.levels?.muteSteps,[true,false])};
     }
+    if(data.recall!==undefined)show.recall=choice(data.recall,['Now','Next beat','Next bar']);
     if(data.presets!==undefined)show.presets=bank(data.presets);
     return show;
   }

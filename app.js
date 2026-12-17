@@ -473,7 +473,7 @@ function resume(){
 $('resume').onclick=resume;
 function finish(result,restore){
   ({found,frames}=result); scanning=false; playing=!dark;phase=0;last=performance.now();
-  if(restore)$('fileStatus').textContent='Show loaded in blackout. Press Play to start.';
+  if(restore)$('fileStatus').textContent='Show loaded in blackout. Live recall · '+$('launch').value+'. Press Play to start.';
   const score=rig.audit(found);
   $('meter').value=1;
   $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.exact<score.total?'Check camera visibility.':'Select a spot or row to inspect.');
@@ -688,7 +688,7 @@ $('off').onclick=()=>{
 $('save').onclick=()=>{
   const a=document.createElement('a');
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  const data={version:1,playback,presets,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const data={version:1,playback,presets,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download='selecta-sim-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -711,6 +711,7 @@ $('file').onchange=async()=>{
 };
 function loadShow(show){
     presets=show.presets||Array(8).fill(null);
+    $('launch').value=show.recall??'Now';
     $('master').value=show.levels?.master??100;
     muteSteps=show.levels?.muteSteps??false;
     seed=show.seed;

@@ -10,6 +10,8 @@ for(const changes of [{version:2},{simulationOnly:false},{seed:-1},{scenario:'ba
   {noise:33},{array:null},{array:{...show.array,rows:6}},{array:{...show.array,mirror:1}},
   {playback:{...show.playback,bpm:999}},{playback:{...show.playback,effect:'other'}}])
   assert.throws(()=>read({...show,...changes}));
+for(const recall of ['Now','Next beat','Next bar'])assert.equal(read({...show,recall}).recall,recall);
+for(const recall of [null,[],42,'Later'])assert.throws(()=>read({...show,recall}));
 assert.throws(()=>Show.parse('!'));
 assert.throws(()=>Show.parse(' '.repeat(1000001)));
 const f={};
