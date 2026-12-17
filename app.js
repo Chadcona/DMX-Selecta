@@ -185,7 +185,13 @@ if(firstAddress)firstAddress.onchange=()=>{
   reset();
 };
 let passes=[],samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
-let recovering=false;
+let recovering=false,delayMs=100;
+const testDelay=$('testDelay');
+if(testDelay)testDelay.onchange=()=>{
+  delayMs=Number(testDelay.value);
+  if(delayed){advance.clear();clearTiming()}
+  updateDelayTest();
+};
 const advance=new Map();
 function clearTiming(){
   recovering=false;
@@ -209,7 +215,12 @@ function interruptTiming(delta,plan){
   recovering=true;
 }
 function watchTiming(plan,img,delta){
-  if(delayed&&history.length&&last-history[0].time<100){
+  // Phase measurements wrap at half a pass. A larger delay could appear early.
+  if(delayed&&2*delayMs>=plan.duration){
+    $('sync').textContent='Delay spans half a pass or more. Lower BPM or choose a shorter delay.';
+    return;
+  }
+  if(delayed&&history.length&&last-history[0].time<delayMs){
     $('sync').textContent='Filling test delay…';
     return;
   }
@@ -489,8 +500,9 @@ function updateDelayTest(){
     stepped&&muteSteps?'Unmute steps to measure this light.':
     stepped&&$('policy').value!=='Cut'?'Choose Cut on / off or a dimmable light. Held colour has no timing pulse.':'';
   $('lag').disabled=!frames||(!delayed&&!!reason);
-  $('lag').textContent=delayed?'Remove test delay':'Delay selected +100 ms';
-  const target=delayed?'Fixture '+num(found.indexOf(delayed)+1)+' · simulated +100 ms':'';
+  if(testDelay)testDelay.disabled=!frames;
+  $('lag').textContent=delayed?'Remove test delay':'Delay selected +'+delayMs+' ms';
+  const target=delayed?'Fixture '+num(found.indexOf(delayed)+1)+' · simulated +'+delayMs+' ms':'';
   $('lagNote').textContent=[target,reason].filter(Boolean).join(' · ');
 }
 function updateLevels(){
@@ -998,9 +1010,9 @@ function loop(t){
     if(dark){dmx.fill(0);states.clear();}
     if(delayed && monitor){
       history.push({time:t,frame:dmx.slice()});
-      while(history.length>1 && history[1].time<=t-100)history.shift();
+      while(history.length>1 && history[1].time<=t-delayMs)history.shift();
       const older=history[0],newer=history[1];
-      const sample=newer && Math.abs(newer.time-t+100)<Math.abs(older.time-t+100)?newer:older;
+      const sample=newer && Math.abs(newer.time-t+delayMs)<Math.abs(older.time-t+delayMs)?newer:older;
       for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
     }
     const output=frames&&!dark?Lab.applyMaster(found,dmx,outputPercent,muteSteps):dmx;
