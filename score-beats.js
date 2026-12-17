@@ -93,6 +93,26 @@ function timestamp(seconds){
     '.'+String(ms%1000).padStart(3,'0');
 }
 
+// Match the player's tolerance for preview encoding and 100 ms analysis bins.
+// Exclude trailing padding from reviewed time without moving any marked event.
+function reviewForMix(data,marks){
+  if(marks.duration===undefined)return marks;
+  const duration=data.levels.length/10;
+  if(!Number.isFinite(marks.duration)||marks.duration<=0||Math.abs(marks.duration-duration)>.25)
+    throw Error('Marker duration differs from this mix. Check the recording before scoring.');
+  for(const kind of ['beats','downbeats','drops']){
+    if(Array.isArray(marks[kind])&&marks[kind].some(t=>t>=marks.duration))
+      throw Error('Marker falls outside the reviewed recording');
+  }
+  if(!Array.isArray(marks.dropReview))return marks;
+  const dropReview=marks.dropReview.map(range=>{
+    if(!Array.isArray(range)||range.length!==2||!range.every(Number.isFinite)||range[1]>marks.duration)
+      throw Error('Invalid passage in marker file');
+    return [range[0],Math.min(range[1],duration)];
+  });
+  return {...marks,dropReview};
+}
+
 function run(){
   const file='.local-mix/markers.json';
   if(!fs.existsSync(file))throw Error('Create .local-mix/markers.json using the example in README.md');
@@ -101,6 +121,7 @@ function run(){
   catch{throw Error('Check that markers.json is readable and contains valid JSON')}
   if(!marks||(!marks.beats&&!marks.downbeats&&!marks.drops))throw Error('Supply beats, downbeats or drops');
   const data=require('./check-mix').readMix();
+  marks=reviewForMix(data,marks);
   const beats=marks.beats&&score(data,marks.beats);
   const bars=marks.downbeats&&score(data,marks.downbeats,4);
   if(marks.dropReview!==undefined&&!Array.isArray(marks.drops))
@@ -124,4 +145,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(score,{scoreDrops,dropReport,timestamp});
+module.exports=Object.assign(score,{scoreDrops,dropReport,timestamp,reviewForMix});

@@ -336,6 +336,9 @@ the same mix. Undo applies only to new taps. Save again to download a combined
 copy. The page checks passage boundaries and marker order. New exports also
 record the preview duration to help catch a wrong recording. Older exports
 lack this check and equal lengths cannot establish track identity.
+The scorer also checks the exported duration against the analysis, allowing
+up to 250 ms difference as in the player. A passage ending in preview padding
+is trimmed to the analysed interval. Markers beyond it are rejected.
 Keystroke and playback latency can affect your measurements.
 
 You can also mark beats by ear before viewing the predicted timeline. Put the times in

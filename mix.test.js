@@ -157,7 +157,16 @@ assert.equal(score(changing,[change],4).medianMs,0);
 for(const invalid of [[],[1,1],[1,0],[20],[-1],['1']])assert.throws(()=>score(changing,invalid));
 console.log('Independent beat and downbeat marker scoring passed');
 
-const {scoreDrops}=score;
+const {scoreDrops,reviewForMix}=score;
+const padded={duration:20.08,dropReview:[[0,5],[15,20.08]],drops:[]};
+const aligned=reviewForMix(changing,padded);
+assert.equal(score.dropReport(changing,aligned.drops,aligned.dropReview).rates.reviewedSeconds,10);
+assert.equal(padded.dropReview[1][1],20.08);
+assert.deepEqual(reviewForMix(changing,{beats:[1]}),{beats:[1]});
+for(const duration of [19.74,20.26,null,'20'])assert.throws(()=>reviewForMix(changing,{duration,beats:[1]}));
+assert.throws(()=>reviewForMix(changing,{duration:19.9,downbeats:[19.95]}));
+assert.throws(()=>reviewForMix(changing,{...padded,dropReview:[[0,20.1]]}));
+console.log('Marker duration checks, legacy exports and preview padding passed');
 assert.deepEqual(scoreDrops(changing,[change]),{matched:1,early:0,late:0,onTime:1,missed:0,extra:0});
 assert.deepEqual(scoreDrops(changing,[change-.1,change+.04]),{matched:1,early:1,late:0,onTime:0,missed:1,extra:0});
 assert.equal(scoreDrops(changing,[change-60/165]).late,1);
