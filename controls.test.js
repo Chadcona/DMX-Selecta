@@ -427,7 +427,18 @@ async function run(){
   const pads=elements.midiPads.children;
   assert.ok(elements.bank.children.includes(elements.midiTest));
   assert.ok(!pads[8].disabled);
+  // Ten 50 ms ticks at 120 BPM sum to 0.9999999999999999 beats.
+  launch.value='Next beat';pads[1].click();
+  for(let n=1;n<10;n++)assert.equal(driver.tickBeat(50,120),false);
+  assert.equal(driver.tickBeat(50,120),true);
+  assert.equal(effect.value,'Vertical');
+  assert.equal(elements.barBeat.text,'Beat 2 / 4');
+  pads[7].click();
+  assert.equal(driver.tickBeat(499.999,120),false);
+  assert.equal(driver.tickBeat(.001,120),true);
+  quickEffects.children[0].click();first.click();
   launch.value='Next bar';pads[7].click();
+  assert.match(elements.barBeat.text,/Look 8 in 4 beats/);
   assert.equal(pads[7].text,'Look 8 · Queued');
   assert.equal(presets.children[7]['data-queued'],'true');
   pads[1].click();
@@ -440,9 +451,11 @@ async function run(){
   assert.equal(Number(bpm.value),60);
   assert.equal(driver.phase(),queuedPhase);
   assert.equal(driver.tickBeat(1000,Number(bpm.value)),false);
+  assert.match(elements.barBeat.text,/Look 2 in 3 beats/);
   doubleTempo.click();
   assert.equal(Number(bpm.value),120);
   assert.equal(driver.tickBeat(1499,120),false);
+  assert.match(elements.barBeat.text,/Look 2 in 1 beat$/);
   assert.equal(effect.value,'Horizontal');
   assert.equal(driver.tickBeat(2,120),true);
   assert.equal(pads[1].text,'Look 2 · Selected');
@@ -469,6 +482,7 @@ async function run(){
   launch.value='Next beat';key('8');key('8');
   assert.equal(driver.tickBeat(500,120),false);
   key('8');key('Escape');
+  assert.doesNotMatch(elements.barBeat.text,/Look/);
   assert.equal(driver.tickBeat(500,120),false);
   key('8');assert.equal(driver.tickBeat(499,120),true);
   assert.equal(effect.value,'Centre out');
@@ -1056,6 +1070,7 @@ async function testMixPlayer(show){
   assert.equal(followMix['aria-pressed'],'false');
   assert.equal(elements.midiPads.children[0]['data-queued'],'true');
   audio.currentTime=1.3;step();
+  assert.match(elements.barBeat.text,/Look 1 in 1 beat$/);
   assert.equal(effect.value,show.presets[3].effect);
   audio.currentTime=1.4;step();
   assert.equal(effect.value,'Horizontal');

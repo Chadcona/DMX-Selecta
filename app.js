@@ -381,10 +381,22 @@ $('demo').onclick=()=>{
   $('demo').setAttribute('aria-pressed','true');
   updateRehearsal(+$('bpm').value);
 };
+function showRecallClock(){
+  const position=Math.floor(beat);
+  let label=launchEnabled()?(beat<0?'Count-in':'Beat '+(position%4+1)+' / 4'):'Immediate';
+  if(queued&&queued.at>beat){
+    const remaining=queued.at-position;
+    label+=' · Look '+(queued.i+1)+' in '+remaining+(remaining===1?' beat':' beats');
+  }
+  if($('barBeat').textContent!==label)$('barBeat').textContent=label;
+}
 function tickBeat(delta,bpm){
   if(playing)beat+=delta*bpm/60000;
-  const label=launchEnabled()?(beat<0?'Count-in':'Beat '+(Math.floor(beat)%4+1)+' / 4'):'Immediate';
-  if($('barBeat').textContent!==label)$('barBeat').textContent=label;
+  // Floating-point sums just shy of a whole beat can defer a recall by
+  // a full frame. Keep scheduling, display and launch on the same boundary.
+  const nearest=Math.round(beat);
+  if(Math.abs(beat-nearest)<1e-9)beat=nearest;
+  showRecallClock();
   if(rehearsal)return updateRehearsal(bpm);
   if(!queued||beat<queued.at)return false;
   const {i,at}=queued;
@@ -424,6 +436,7 @@ if(lookLabel)lookLabel.onkeydown=e=>{
   if(e.key==='Escape'&&!e.isComposing&&bankEdit==='store')$('store').click();
 };
 function paintPresets(){
+  showRecallClock();
   if(lookLabel){
     $('labelEditor').hidden=bankEdit!=='store';
     if(bankEdit!=='store')lookLabel.value='';
@@ -1194,7 +1207,7 @@ $('tap').onclick=()=>{
 };
 $('first').onclick=()=>{
   const plan=currentPlan($('effect').value,'Rhythmic',+$('bpm').value);
-  stopRehearsal();cancelLaunch();beat=0;
+  stopRehearsal();cancelLaunch();beat=0;showRecallClock();
   phase=.5/plan.count;
   last=performance.now();
   clearTiming();
