@@ -230,6 +230,9 @@ Wait for the mirrored 5×5 scan, then press Play. If the browser reports an
 audio duration more than 250 ms away from the analysis length, playback
 stops in blackout. Rebuild both files from the same recording and reload.
 The duration check cannot distinguish recordings of equal length.
+The timeline ends at the shorter of the audio and analysis. Scene jumps
+and Auto next scene skip transitions beyond that point, including ones
+pushed past the end by a lighting delay.
 The **Audio** slider starts at 40% and adjusts the rehearsal recording
 independently of master brightness. Mute audio keeps the mix clock running.
 Moving the slider while muted sets the level for when you unmute. Changing

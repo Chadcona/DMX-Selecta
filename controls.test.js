@@ -533,6 +533,14 @@ async function testMixPlayer(show){
   assert.equal(count.text,'Blackout');
   audio.duration=9.93;
   audio.ondurationchange();
+  assert.equal(seekMix.max,9.93);
+  assert.ok(seekMix.style.backgroundImage.includes(100*(16/3)/9.93+'%'));
+  audio.duration=10.12;
+  audio.ondurationchange();
+  assert.equal(seekMix.max,10);
+  audio.currentTime=10.08;step();
+  assert.equal(seekMix.value,10);
+  audio.currentTime=0;step();
   assert.equal(count.text,'Blackout');
   assert.match(mixAhead.text,/Peak.*16 beats/);
   const originalBar=seekMix.style.backgroundImage;

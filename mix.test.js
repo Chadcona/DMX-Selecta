@@ -66,6 +66,10 @@ for(const delay of [-250,0,250]){
 const clipped={...tail,levels:tail.levels.slice(0,55)};
 assert.equal(frame(clipped,0,250).next,null);
 assert.equal(frame(clipped,0).next.scene,'Roll');
+assert.equal(frame(clipped,0,0,5.3).next,null);
+assert.equal(frame(clipped,0,0,16/3).next,null);
+assert.equal(frame(clipped,0,-100,5.3).next.scene,'Roll');
+assert.equal(frame(clipped,0,250,5.7).next,null);
 console.log('Light timing advances, delays, scene jumps and boundaries passed');
 
 assert.equal(frame(longBreak,8).replayTime,null);

@@ -45,7 +45,9 @@
     </details>`;
   $('monitor').prepend(panel);
   document.title=$('mixTitle').textContent=mixData.title;
-  $('seekMix').max=mixData.levels.length/10;
+  const analysisEnd=mixData.levels.length/10;
+  let playbackEnd=analysisEnd;
+  $('seekMix').max=playbackEnd;
   for(const id of ['rehearsalPanel','modes','tap','first'])$(id).style.setProperty('display','none','important');
   const demoShow=Show.parse(JSON.stringify(mixData.show));
   let importing=null,rigMessage='Demo rig';
@@ -98,7 +100,7 @@
   }
   $('autoNext').onclick=()=>{
     if(automatic||dark||!playing||queued)return;
-    const {next}=mixFrame(mixData,audio.currentTime,delayMs);
+    const {next}=currentFrame();
     scheduleReturn(returnBeat===null?next:null);
   };
   function follow(enabled){
@@ -141,6 +143,13 @@
   audio.onvolumechange=showVolume;
   showVolume();
   let delayMs=0;
+  function currentFrame(){
+    return mixFrame(mixData,Math.min(audio.currentTime,playbackEnd),delayMs,playbackEnd);
+  }
+  // Keep even a very short final scene inside the playable interval.
+  function enterScene(time){
+    seek(time+Math.min(.01,(playbackEnd-time)/2));
+  }
   const sceneButtons=Object.entries(sceneColors).map(([name,color])=>{
     const button=document.createElement('button');
     button.textContent='■ '+name;
@@ -150,7 +159,7 @@
     const starts=[];
     button.onclick=()=>{
       const target=starts.find(t=>t>audio.currentTime);
-      if(target!==undefined)seek(target+.01);
+      if(target!==undefined)enterScene(target);
     };
     $('sceneKey').append(button);
     return {name,button,starts};
@@ -158,7 +167,7 @@
   function paintTimeline(){
     // Each run shares one next cue. Paint it once, in media time, so
     // the bar and the jump buttons stay aligned after a timing adjustment.
-    const duration=mixData.levels.length/10;
+    const duration=playbackEnd;
     const stops=[];
     for(const {starts} of sceneButtons)starts.length=0;
     let start=0;
@@ -187,18 +196,18 @@
   function seek(time){
     scheduleReturn(null);
     mixOrigin=null;
-    audio.currentTime=time;
+    audio.currentTime=Math.min(time,playbackEnd);
     states.clear();cancelLaunch();
   }
   $('seekMix').oninput=()=>seek(+$('seekMix').value);
   $('replayMix').onclick=()=>{
-    const {replayTime}=mixFrame(mixData,audio.currentTime,delayMs);
+    const {replayTime}=currentFrame();
     if(replayTime!==null)seek(replayTime);
   };
   $('jumpMix').onclick=()=>{
-    const {next}=mixFrame(mixData,audio.currentTime,delayMs);
+    const {next}=currentFrame();
     // Land just inside the scene despite media timestamp rounding.
-    if(next)seek(next.time+.01);
+    if(next)enterScene(next.time);
   };
   const blackout=$('off').onclick;
   $('off').onclick=()=>{scheduleReturn(null);audio.pause();blackout()};
@@ -211,7 +220,16 @@
   // Level windows round the recording up to 100 ms. Leave room for AAC
   // padding, but stop a stale rehearsal paired with a different-length file.
   function durationMatches(){
-    if(!Number.isFinite(audio.duration)||Math.abs(audio.duration-mixData.levels.length/10)<=.25)return true;
+    if(!Number.isFinite(audio.duration))return true;
+    if(Math.abs(audio.duration-analysisEnd)<=.25){
+      const end=Math.min(audio.duration,analysisEnd);
+      if(end!==playbackEnd){
+        playbackEnd=end;
+        $('seekMix').max=end;
+        paintTimeline();
+      }
+      return true;
+    }
     $('off').click();
     $('mixError').textContent='Audio length differs from this rehearsal. Rebuild the audio preview and analysis from the same recording, then reload.';
     $('mixError').hidden=false;
@@ -244,12 +262,13 @@
   const clock=t=>[Math.floor(t/3600),num(Math.floor(t/60)%60),num(Math.floor(t)%60)].join(':');
   mixDriver=()=>{
     rigControls();
-    const frame=mixFrame(mixData,audio.currentTime,delayMs);
+    const frame=currentFrame();
     if(!live)switchMode(true);
     $('bpm').value=frame.bpm;
     // Wait for a distinct scene, even when its preceding look spans
     // several four-bar sections or the render loop skips the boundary.
     if(returnBeat!==null&&playing&&!dark&&frame.beat>=returnBeat)follow(true);
+    if(returnBeat!==null&&!frame.next)scheduleReturn(null);
     $('autoNext').disabled=automatic||!playing||dark||!!queued||!frame.next;
     if(previous!==frame.index){
       previous=frame.index;
@@ -275,9 +294,10 @@
     }
     $('jumpMix').disabled=!next;
     $('replayMix').disabled=frame.replayTime===null;
-    $('seekMix').value=audio.currentTime;
-    $('seekMix').setAttribute('aria-valuetext',clock(audio.currentTime)+' · '+frame.scene);
-    $('mixTime').textContent=clock(audio.currentTime)+' / '+clock(mixData.levels.length/10);
+    const position=Math.min(audio.currentTime,playbackEnd);
+    $('seekMix').value=position;
+    $('seekMix').setAttribute('aria-valuetext',clock(position)+' · '+frame.scene);
+    $('mixTime').textContent=clock(position)+' / '+clock(playbackEnd);
     return frame;
   };
   mixDriver.timeAtBeat=beat=>timeAtBeat(mixData,beat);

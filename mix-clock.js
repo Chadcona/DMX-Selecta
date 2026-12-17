@@ -79,7 +79,7 @@ function mixGain(levels,time){
 
 // Positive delay holds lights behind the audio. Keep lighting time for
 // spatial movement and report jump targets back in media time.
-function mixFrame(data,mediaTime,delayMs=0){
+function mixFrame(data,mediaTime,delayMs=0,mediaEnd=Infinity){
   const duration=data.levels.length/10;
   const delay=delayMs/1000;
   const time=Math.max(0,Math.min(mediaTime-delay,duration));
@@ -88,7 +88,7 @@ function mixFrame(data,mediaTime,delayMs=0){
   const index=Math.min(looks.length-1,Math.max(0,Math.floor(beat/16)));
   const {scene,slot,next:target,leadIn}=looks[index];
   const replayTime=leadIn===null?null:Math.max(0,leadIn+delay);
-  const next=target && target.time+delay<duration?
+  const next=target && target.time+delay<Math.min(duration,mediaEnd)?
     {...target,time:target.time+delay}:null;
   return {time,index,beat,bpm,held,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
