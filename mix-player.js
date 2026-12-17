@@ -223,8 +223,7 @@
   $('seekMix').oninput=()=>seek(+$('seekMix').value);
   function reviewTimestamp(lead){
     const field=$('reviewTime');
-    const match=/^(?:(\d+):([0-5]\d)|(\d+)):([0-5]\d(?:\.\d{1,3})?)$/.exec(field.value.trim());
-    const seconds=match?Number(match[1]||0)*3600+Number(match[2]||match[3])*60+Number(match[4]):NaN;
+    const seconds=parseMixTime(field.value);
     const valid=Number.isFinite(seconds)&&seconds<playbackEnd;
     field.setAttribute('aria-invalid',String(!valid));
     if(!valid){

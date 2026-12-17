@@ -96,6 +96,10 @@ function mixFrame(data,mediaTime,delayMs=0,mediaEnd=Infinity){
     {...target,time:target.time+delay}:null;
   return {time,index,beat,bpm,held,scene,sceneStartBeat,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
+function parseMixTime(input){
+  const match=/^(?:(\d+):([0-5]\d)|(\d+)):([0-5]\d(?:\.\d{1,3})?)$/.exec(input.trim());
+  return match?Number(match[1]||0)*3600+Number(match[2]||match[3])*60+Number(match[4]):NaN;
+}
 function timestamp(seconds){
   if(seconds===null)return '—';
   const ms=Math.round(seconds*1000);

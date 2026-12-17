@@ -9,7 +9,8 @@ header,footer,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 header,footer{justify-content:space-between}strong{color:#81efc6}small,p{color:#bac7da}
 article{background:#121720;border:1px solid #334052;border-radius:16px;padding:20px}
 h1{font-size:clamp(26px,5vw,38px);margin-bottom:0}audio{width:100%;margin:10px 0}
-button{font:inherit;padding:10px 16px;color:inherit;background:#212d40;border:1px solid #44526b;border-radius:9px;cursor:pointer}
+button,#listenTime{font:inherit;padding:10px 16px;color:inherit;background:#212d40;border:1px solid #44526b;border-radius:9px;cursor:pointer}
+#listenTime{width:10em;cursor:text}#listenTime[aria-invalid=true]{border-color:#ffdb9f}
 button:disabled{opacity:.45;cursor:default}button:enabled:hover{border-color:#81efc6}
 section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 #drop{background:#54263e}#save{background:#81efc6;color:#091925}
@@ -21,6 +22,8 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <p>Choose a starting point, then press Start passage. Mark what you hear without seeing the lighting predictions. Press End passage when finished.</p>
 <article>
 <audio id="track" src=".local-mix/preview.m4a" controls preload="metadata"></audio>
+<div><label>Jump to <input id="listenTime" placeholder="m:ss.sss" autocomplete="off" spellcheck="false"></label>
+<button id="goTime" disabled>Go</button></div>
 <p><label><input type="checkbox" id="skipDrops"> Skip drop scoring for this passage</label><br>
 <small>Use this for timing practice or spot checks. Mark at least one beat, downbeat, build or break.</small></p>
 <header><button id="boundary" disabled>Start passage</button><button id="reopen" disabled>Reopen last passage</button><small id="range">No passage selected</small></header>
@@ -43,5 +46,6 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <p>Review the entire selected passage. With drop scoring enabled, an unmarked drop counts as absent. Optionally mark a point inside a build or breakdown to check the look at that instant. Undo removes the latest tap in the open passage. Reopen last passage returns to its start with marks intact. End it again before saving. Imported passages stay locked. Start another passage anywhere outside completed intervals, or save all markers before leaving.</p>
 <small>Keep the downloaded markers.json private. Place it in the project’s .local-mix folder to run npm run score:beats.</small>
 </main>
+<script src="mix-clock.js"></script>
 <script src="listen.js"></script>
 </html>

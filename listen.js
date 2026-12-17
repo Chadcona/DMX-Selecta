@@ -1,6 +1,7 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const track=el('track'),boundary=el('boundary');
+const listenTime=el('listenTime'),goTime=el('goTime');
 const keys={b:'beats',d:'downbeats',u:'builds',k:'breaks',p:'drops'};
 const buttons={beat:'beats',bar:'downbeats',build:'builds',break:'breaks',drop:'drops'};
 const taps=[],passages=[],completedHere=[];
@@ -21,6 +22,7 @@ function refresh(message){
   el('unsaved').hidden=!dirty;
   el('unsaved').textContent=open?'Passage open. End it before saving.':'Unsaved review. Save all markers before leaving.';
   boundary.disabled=loading||!!track.error||!Number.isFinite(track.duration);
+  goTime.disabled=boundary.disabled;
   el('resume').disabled=boundary.disabled||open||passages.length>0;
   skipDrops.disabled=open||loading;
   boundary.textContent=open?'End passage':'Start passage';
@@ -104,6 +106,28 @@ el('markerFile').onchange=async()=>{
     refresh(message);
   }
 };
+function jumpToTime(){
+  if(goTime.disabled)return;
+  let seconds=parseMixTime(listenTime.value);
+  const open=start!==null;
+  // The displayed millisecond may round just outside a media boundary.
+  if(open&&seconds<start&&timestamp(seconds)===timestamp(start))seconds=start;
+  if(open&&seconds>limit&&timestamp(seconds)===timestamp(limit))seconds=limit;
+  const valid=Number.isFinite(seconds)&&(open?seconds>=start&&seconds<=limit:seconds<track.duration);
+  listenTime.setAttribute('aria-invalid',String(!valid));
+  if(!valid)return refresh(open?
+    'Enter a time from '+timestamp(start)+' through '+timestamp(limit)+' (m:ss.sss).':
+    'Enter a time within the recording, for example 1:02.500.');
+  track.pause();
+  track.currentTime=seconds;
+  goTime.focus();
+  refresh('Jump requested at '+timestamp(seconds)+'. Playback paused.');
+}
+goTime.onclick=jumpToTime;
+listenTime.oninput=()=>listenTime.setAttribute('aria-invalid','false');
+listenTime.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.repeat&&!e.isComposing)jumpToTime();
+};
 function mark(kind){
   const time=track.currentTime;
   if(start===null||track.seeking||kind==='drops'&&skipDrops.checked)return;
@@ -114,6 +138,7 @@ function mark(kind){
 }
 for(const [id,kind] of Object.entries(buttons))el(id).onclick=()=>mark(kind);
 document.addEventListener('keydown',e=>{
+  if(e.target===listenTime||e.isComposing)return;
   if(!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey&&Object.hasOwn(keys,e.key))mark(keys[e.key]);
 });
 boundary.onclick=()=>{

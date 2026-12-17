@@ -3,6 +3,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync(__dirname+'/listen.html','utf8');
 function openReview(){
   const elements=Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(([,id])=>[id,{}]));
+  elements.listenTime.setAttribute=function(name,value){this[name]=value};
+  elements.goTime.focus=function(){this.focused=true};
   let key,download;
   const handlers=new Set();
   const window={
@@ -20,10 +22,48 @@ function openReview(){
     createElement:()=>({click(){assert.equal(this.download,'markers.json')}})};
   const {track}=elements;
   Object.assign(track,{duration:20,currentTime:2,muted:true,pause(){this.paused=true}});
-  vm.runInNewContext(fs.readFileSync(__dirname+'/listen.js','utf8'),{
+  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(([,file])=>fs.readFileSync(__dirname+'/'+file,'utf8'));
+  vm.runInNewContext(scripts.join('\n'),{
     document,window,Blob,setTimeout(){},URL:{createObjectURL:blob=>{download=blob;return 'blob:test'}}
   });
   return {elements,key,warns,output:()=>download};
+}
+{
+  const {elements,key,warns}=openReview();
+  const {track,listenTime,goTime,boundary,undo}=elements;
+  track.duration=4300;
+  for(const value of ['34:60','1:12:00','71:40','-1:00','0:10.0001']){
+    listenTime.value=value;
+    goTime.onclick();
+    assert.equal(listenTime['aria-invalid'],'true');
+    assert.equal(track.currentTime,2);
+  }
+  listenTime.value=' 1:01:02.125 ';
+  listenTime.onkeydown({key:'Enter'});
+  assert.equal(track.currentTime,3662.125);
+  track.currentTime=3662.1248;
+  assert(track.paused&&goTime.focused&&!warns());
+  boundary.onclick();
+  track.currentTime=3700;
+  boundary.onclick();
+  listenTime.value='24:30';
+  goTime.onclick();
+  assert.equal(track.currentTime,1470);
+  boundary.onclick();
+  for(const letter of 'bdpuk')key({key:letter,target:listenTime});
+  assert(undo.disabled);
+  key({key:'b'});
+  for(const value of ['24:29.999','61:02.126']){
+    listenTime.value=value;
+    goTime.onclick();
+    assert.equal(track.currentTime,1470);
+  }
+  listenTime.value='61:02.125';
+  goTime.onclick();
+  assert.equal(track.currentTime,3662.1248);
+  assert(!undo.disabled&&warns());
+  boundary.onclick();
+  assert.equal(elements.range.textContent,'2 completed');
 }
 const {elements,key,warns,output}=openReview();
 const {track,boundary,undo,save}=elements;

@@ -477,8 +477,11 @@ Check independent marks across several passages before choosing a grid.
 ### Compare the clock with independent markers
 
 Open [listen.html](listen.html) after generating the local preview. This
-audio-only page hides all predictions. Seek to a starting point, choose
-**Start passage** and use the audio controls to play. Tap **B** for a beat,
+audio-only page hides all predictions. Scrub to a starting point or enter
+a timestamp such as `24:30.000` in **Jump to** and press Enter. A jump
+pauses playback and keeps existing marks. During a passage you can jump
+from its start through its end limit. Choose **Start passage** and use
+the audio controls to play. Tap **B** for a beat,
 **D** for a bar start and **P** for a drop. You can also mark while paused.
 For optional checks, tap **U** inside a build and **K** inside a breakdown.
 The local scorer compares the estimated look at those timestamps with
