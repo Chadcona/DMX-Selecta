@@ -425,11 +425,11 @@ for(const [type,speed] of [['MFX',4],['MDFX',8]]){
 }
 console.log('Synchronized colour cycles detected inside the hold interval');
 
-// Tie three LED inputs to a single continuous dimmer. A slowly drifting
+// Tie two LED inputs to a single continuous dimmer. A slowly drifting
 // response has no stepped colour slots and no verified off range.
 for(const noise of [0,6,22]){
   const rig=lab.createRig(1,'array',{rows:1,cols:1,type:'RGB',packed:true});
-  const scan=lab.detect((dmx,time)=>rig.camera(lab.slots().fill(dmx[1],1,4),noise,time));
+  const scan=lab.detect((dmx,time)=>rig.camera(lab.slots().fill(dmx[1],1,3),noise,time));
   let result;do result=scan.next();while(!result.done);
   const {found}=result.value;
   assert.equal(found.length,1);
@@ -441,4 +441,28 @@ for(const noise of [0,6,22]){
   assert.deepEqual(spot.ranges,[]);
   assert.equal(lab.chasePlan(found,'Horizontal','Rhythmic',174).cues.length,0);
 }
-console.log('Continuous dimmers excluded from stepped colour playback');
+console.log('Unsupported coloured dimmers excluded from stepped colour playback');
+
+// Adjacent single-channel fixtures can have completely different behaviour.
+{
+  const rig=lab.createRig(42,'array',{rows:2,cols:3,type:'W',rowTypes:[null,'M'],packed:true,mirror:true});
+  const scan=lab.detect((dmx,time)=>rig.camera(dmx,22,time));
+  let step;do step=scan.next();while(!step.done);
+  const {found}=step.value;
+  assert.equal(rig.audit(found).exact,6);
+  const whites=found.filter(f=>f.type==='W');
+  assert.equal(whites.length,3);
+  const plan=lab.chasePlan(found,'Vertical','Rhythmic',120,true);
+  for(const phase of [.25,.4,.75]){
+    const frame=lab.render(found,phase,'Vertical',{plan,palette:'Red / Blue'});
+    const output=lab.applyMaster(found,frame,50,true);
+    const stage=rig.view(output);
+    for(const f of whites){
+      assert(!f.master&&!f.selector&&f.ready);
+      const value=phase===.25?128:phase===.4?47:0;
+      assert.deepEqual(stage.find(p=>p.x===f.x&&p.y===f.y).rgb,[value,value,value]);
+    }
+    for(const wheel of found.filter(f=>f.selector))assert.equal(output[wheel.selector],wheel.off);
+  }
+}
+console.log('White dimmers follow chase intensity alongside muted single-slot wheels');

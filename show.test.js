@@ -158,7 +158,7 @@ assert.equal(Show.name('Hall\nB\u202e'),'HallB');
 for(const name of [42,null,'x'.repeat(49)])assert.throws(()=>read({...show,name}));
 console.log('Show display names and safe export filenames passed');
 
-for(const type of ['RGBA','RGBD','RGBWD','RGBAD','RGBWAD','MFX','MDFX']){
+for(const type of ['W','RGBA','RGBD','RGBWD','RGBAD','RGBWAD','MFX','MDFX']){
   assert.equal(read({...show,array:{...show.array,type}}).array.type,type);
 }
 assert.deepEqual(Show.mixPads(),[1,2,3,4]);

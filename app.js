@@ -106,7 +106,7 @@ function currentPlan(effect,timing,bpm){
   }
   return cachedPlan.plan;
 }
-const fixtureLabel=value=>({M:'Wheel',MD:'Wheel + dimmer',MFX:'Wheel + cycle',MDFX:'Wheel + cycle + dimmer',RGBA:'RGB + amber',RGBAD:'RGB + amber + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
+const fixtureLabel=value=>({W:'White dimmer',M:'Wheel',MD:'Wheel + dimmer',MFX:'Wheel + cycle',MDFX:'Wheel + cycle + dimmer',RGBA:'RGB + amber',RGBAD:'RGB + amber + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
 const rowSelectors=[];
 if($('rowTypes'))for(let i=0;i<5;i++){
   const label=document.createElement('label');
@@ -596,7 +596,7 @@ function select(i){
   chosen=i;controls();
   [...$('rows').children].forEach((r,j)=>r.classList.toggle('active',i===j));
   const f=found[i]; if(!f)return;
-  const label=f.selector?'Stepped colour':f.type.replace(/D$/,' + master');
+  const label=f.selector?'Stepped colour':fixtureLabel(f.type).replace(/D$/,' + master');
   const note=f.shared?'Shared address. Solo disabled.':!f.ready?'Unverified mapping.':f.master?
     'DMX '+f.master+' gates the whole fixture. Select a row to solo it.':
     f.ranges.some(r=>r.dynamic)?'Colour changed during a 750 ms hold. Click Auto cycle to preview.':'Click a row to preview it in isolation.';
@@ -685,7 +685,7 @@ function finish(result,restore){
   $('rows').innerHTML='';
   found.forEach((f,i)=>{
     const r=document.createElement('tr');r.tabIndex=0;
-    const parts=[num(i+1),f.start,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
+    const parts=[num(i+1),f.start,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type==='W'?'White':f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
     r.innerHTML=parts.map(v=>'<td>'+v+'</td>').join('');
     const cell=document.createElement('td');cell.className='timing';cell.textContent='—';r.append(cell);
     r.onclick=()=>select(i);r.onkeydown=e=>{if(e.key==='Enter')select(i)};

@@ -125,7 +125,12 @@ Run **`npm test`** with Node 24 to check the app syntax and all four simulation,
 
 ## Build an array
 
-Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed or a dedicated RGB, RGBW, RGB + amber, RGBWA or Wheel profile.
+Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed or a dedicated RGB, RGBW, RGB + amber, RGBWA, White dimmer or Wheel profile.
+**White dimmer** models one linear intensity channel. Try it above a row of
+single-channel wheels. The virtual scan checks for proportional white output
+throughout the sweep. White lights follow chase intensity and master level
+regardless of palette or step mute. Fine greyscale steps within the simulated
+noise tolerance can resemble a continuous dimmer.
 **RGB + amber** (RGBA) has the same channel count as RGBW. Scan both
 and try Sunset to see how the camera identifies the fourth emitter.
 The patch uses A for amber and W for white.

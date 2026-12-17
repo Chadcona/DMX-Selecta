@@ -3,7 +3,7 @@ const Lab = (() => {
   const W=160,H=90, slots=()=>new Uint8Array(513);
   // Preserve the original Mixed sequence so saved seeds reproduce their rig.
   const mixedProfiles=['RGB','RGBW','RGBWA','M','MD'];
-  const channelMaps=[...mixedProfiles,'RGBA','RGBD','RGBWD','RGBAD','RGBWAD'];
+  const channelMaps=[...mixedProfiles,'RGBA','RGBD','RGBWD','RGBAD','RGBWAD','W'];
   const arrayTypes=Object.freeze(['Mixed',...channelMaps,'MFX','MDFX']);
   const primaries={R:[255,0,0],G:[0,255,0],B:[0,0,255],W:[255,255,255],A:[255,115,0]};
   const steps=[[0,[0,0,0]],[13,[255,0,0]],[43,[0,255,0]],[82,[0,0,255]],[110,[255,90,0]],[132,[190,0,255]],[175,[0,230,255]],[210,[255,35,105]],[238,[255,255,255]]];
@@ -321,15 +321,19 @@ const Lab = (() => {
     // Sample inside the existing hold as well as at its end. A programme
     // can cycle back to the same colour during the 750 ms interval.
     const wheels=found.filter(f=>f.selector);
+    // White dimmers and stepped wheels can both have one required slot.
+    // Verify proportional white output across the entire selector sweep.
+    const whiteDimmers=new Set(wheels.filter(f=>!f.master));
     const previousFixed=new Map(),ramps=new Set();
     for(let v=0;wheels.length && v<=255;v++){
       dmx.fill(0);
       for(const f of wheels){if(f.master)dmx[f.master]=255;dmx[f.selector]=v;}
       const first=capture().slice(),middle=capture(290).slice(),lastFrame=capture(460);
       for(const f of wheels){
-        const rgb=read(first,bg,f);
-        const dynamic=distance(rgb,read(middle,bg,f))>55||
-          distance(rgb,read(lastFrame,bg,f))>55;
+        const rgb=read(first,bg,f),mid=read(middle,bg,f),end=read(lastFrame,bg,f);
+        const dynamic=distance(rgb,mid)>55||distance(rgb,end)>55;
+        if(whiteDimmers.has(f)&&[rgb,mid,end].some(sample=>sample.some(c=>Math.abs(c-v)>22)))
+          whiteDimmers.delete(f);
         const last=f.ranges.at(-1);
         // A gradual ramp can drift far from a range's first sample without
         // a discrete change between adjacent DMX values.
@@ -344,8 +348,8 @@ const Lab = (() => {
       yield {stage:'Compare held colors',frames,found};
     }
     for(const f of found){
-      if(ramps.has(f)){
-        f.map='?'.repeat(f.channels.length);
+      if(whiteDimmers.has(f)||ramps.has(f)){
+        f.map=whiteDimmers.has(f)?'W':'?'.repeat(f.channels.length);
         f.ranges=[];
         delete f.selector;
       }else if(f.selector){
@@ -469,6 +473,10 @@ const Lab = (() => {
   // component, then amber replaces as much red and green as it can cover.
   // Round its green contribution exactly as the simulated lamp does.
   function additiveFrame(f,target,level,dmx){
+    if(f.map==='W'){
+      dmx[f.channels[0]]=Math.round(level*255);
+      return;
+    }
     const gain=f.master?1:level;
     const [r,g,b]=target.map(v=>Math.round(v*gain));
     const white=f.map.includes('W')?Math.min(r,g,b):0;
