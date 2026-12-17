@@ -364,7 +364,22 @@ for(const [index,name] of MidiDesk.notes.entries()){
 }
 $('midiFader').oninput=()=>receiveMidi([0xb0,7,+$('midiFader').value]);
 let muteSteps=false;
+function updateDelayTest(){
+  const fixture=delayed||found[chosen];
+  const stepped=fixture?.selector&&!fixture.master;
+  const reason=!frames?'':!fixture?.ready?'Select an independently mapped light.':
+    $('effect').value==='All on'?'Choose a chase to create a timing pulse.':
+    +$('master').value===0?'Raise master brightness to measure a pulse.':
+    stepped&&!Number.isInteger(fixture.off)?'No off range. Select a dimmable light.':
+    stepped&&muteSteps?'Unmute steps to measure this light.':
+    stepped&&$('policy').value!=='Cut'?'Choose Cut on / off or a dimmable light. Held colour has no timing pulse.':'';
+  $('lag').disabled=!frames||(!delayed&&!!reason);
+  $('lag').textContent=delayed?'Remove test delay':'Delay selected +100 ms';
+  const target=delayed?'Fixture '+num(found.indexOf(delayed)+1)+' · simulated +100 ms':'';
+  $('lagNote').textContent=[target,reason].filter(Boolean).join(' · ');
+}
 function updateLevels(){
+  updateDelayTest();
   const level=+$('master').value;
   const stepped=found.filter(f=>f.ready&&f.selector&&!f.master);
   const controllable=stepped.filter(f=>Number.isInteger(f.off)).length;
@@ -419,10 +434,6 @@ function controls(){
   }
   $('mirror').disabled=scanning;
   $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
-  $('lag').disabled=!frames || (!delayed && !found[chosen]?.ready);
-  $('lag').textContent=delayed?'Remove test delay':'Delay selected +100 ms';
-  $('lagNote').textContent=delayed?'Fixture '+num(found.indexOf(delayed)+1)+' · simulated +100 ms':'';
-
   for(const {button,key,value} of keys){
     button.disabled=scanning;
     button.setAttribute('aria-pressed',String(custom() && array[key]===value));
