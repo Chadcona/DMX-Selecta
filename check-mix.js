@@ -62,6 +62,7 @@ function checkMix(data,customText){
     found.findIndex(f=>Math.hypot(unit.x-f.x,unit.y-f.y)<2)+1);
   assert(!ids.includes(0)&&new Set(ids).size===found.length);
   const unlit=new Set(ids);
+  let heldFrames=0,heldRun=0,heldRuns=0,longestHold=0,holdEnd=0;
   let darkFrames=0,darkRun=0,longestDarkRun=0;
   let activeDarkFrames=0,runStart=null,longest=null;
   const states=new Map();
@@ -72,6 +73,15 @@ function checkMix(data,customText){
     const current=frame(data,t);
     assert(current.beat>beat&&current.gain>=0&&current.gain<=1);
     beat=current.beat;
+    // Count playback time, including a partial final analysis window.
+    if(current.held){
+      heldFrames++;
+      if(!heldRun)heldRuns++;
+      if(++heldRun>longestHold){
+        longestHold=heldRun;
+        holdEnd=i+1;
+      }
+    }else heldRun=0;
     const look=show.presets[pads[current.slot]-1];
     if(previous?.slot!==current.slot||previous.bpm!==current.bpm){
       plan=Lab.chasePlan(found,look.effect,look.timing,current.bpm,show.scenario==='array',look.reverse);
@@ -130,7 +140,13 @@ function checkMix(data,customText){
     start:timestamp(longest.index/30),end:timestamp((longest.index+longest.length)/30),
     durationMs:Math.round(longest.length*1000/30),startScene:longest.scene,startPad:longest.pad
   };
-  return {frames,changes,wheelChanges,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
+  const tempoHolds={
+    count:heldRuns,durationMs:Math.round(heldFrames*1000/30),
+    percent:Math.round(heldFrames*10000/frames)/100,
+    longest:longestHold?{start:timestamp((holdEnd-longestHold)/30),end:timestamp(holdEnd/30),
+      durationMs:Math.round(longestHold*1000/30)}:null
+  };
+  return {frames,changes,wheelChanges,tempoHolds,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
     longestDarkMs:Math.round(longestDarkRun*1000/30),unlitIds:[...unlit].sort((a,b)=>a-b)};
 }
 

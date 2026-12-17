@@ -437,13 +437,19 @@ selected rig, renders the recording in memory at 30 frames per second and checks
 beat progression, scene changes and static wheel ranges. An independent
 check reads the final DMX bytes and counts colour changes in `wheelChanges`.
 It excludes initial colours and cuts back to the same colour. A change
-requires two dark samples. Wheels with dimmers must also stay closed for
+requires two dark samples. Wheels with dimmers must also stay closed
 for the configured wheel travel time after a selector change. Failures identify the stage ID and mix
 time. This checks the simulated timing policy only. It also checks
 scene jumps and replay lead-ins at −250, 0 and +250 ms. The report counts fully dark frames, the longest continuous dark interval
 in milliseconds and stage IDs that never lit. It measures simulated RGB
 output after dimming. A nonzero colour selector behind a closed dimmer still
 counts as dark.
+
+`tempoHolds` shows how often the analyser fell back to the previous tempo
+or initial default, the total time and percentage of the mix affected,
+and the longest continuous passage. Use its start and end times to check
+that section by ear. A hold indicates weak timing evidence. Even a tracked
+passage can be out of time.
 
 `activeDarkFrames` counts dark frames while the analysed mix gain is above
 zero. `longestActiveDark` gives the longest such gap, its start scene and

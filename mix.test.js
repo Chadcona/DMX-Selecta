@@ -150,7 +150,8 @@ console.log('Abrupt tempo changes and silent lead-ins avoid early switches');
 
 const checkMix=require('./check-mix');
 const result=checkMix({...changing,show:require('./examples/mirrored-dnb.json')});
-assert.deepEqual(result,{wheelChanges:10,frames:600,changes:2,fixtures:25,darkFrames:0,activeDarkFrames:0,longestActiveDark:null,longestDarkMs:0,unlitIds:[]});
+assert.deepEqual(result,{tempoHolds:{count:0,durationMs:0,percent:0,longest:null},
+  wheelChanges:10,frames:600,changes:2,fixtures:25,darkFrames:0,activeDarkFrames:0,longestActiveDark:null,longestDarkMs:0,unlitIds:[]});
 console.log('Silent full-rig rehearsal with synthetic audio features passed');
 
 const score=require('./score-beats');
@@ -246,6 +247,14 @@ assert.throws(()=>checkMix(rehearsal,JSON.stringify({...small,scenario:'shared'}
 assert.throws(()=>checkMix(rehearsal,'{}'),/simulation file/);
 console.log('Custom silent rehearsal, fallback bank and shared patch checks passed');
 
+// The final cue spans only four seconds. Adjacent holds form a single
+// passage, and separate holds must not absorb the tracked section.
+const holds=flags=>checkMix({...rehearsal,cues:changing.cues.map((cue,i)=>({...cue,held:flags[i]}))},
+  JSON.stringify({...small,array:{...small.array,type:'RGB'}})).tempoHolds;
+assert.deepEqual(holds([false,true,true]),{count:1,durationMs:12000,percent:60,
+  longest:{start:'0:08.000',end:'0:20.000',durationMs:12000}});
+assert.deepEqual(holds([true,false,true]),{count:2,durationMs:12000,percent:60,
+  longest:{start:'0:00.000',end:'0:08.000',durationMs:8000}});
 const darkShow={...small,levels:{master:0,muteSteps:false}};
 const darkReport=checkMix(rehearsal,JSON.stringify(darkShow));
 assert.deepEqual(darkReport.unlitIds,[1,2]);
