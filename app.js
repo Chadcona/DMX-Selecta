@@ -14,6 +14,20 @@ function paletteBar(name){
   bar.style.background='linear-gradient(90deg, '+fill+')';
   return bar;
 }
+let paletteLocked=false;
+const paletteLock=document.createElement('button');
+paletteLock.id='paletteLock';
+paletteLock.onclick=()=>{
+  if(!live)return;
+  paletteLocked=!paletteLocked;
+  controls();
+};
+$('wheelPolicy').before(paletteLock);
+function applyLook(look){
+  for(const [key,value] of Object.entries(look)){
+    if(key!=='palette'||!paletteLocked)$(key).value=value;
+  }
+}
 const shortcuts=[];
 for(const [group,setting,values] of [
   ['quickEffects','effect',Show.effects],
@@ -25,7 +39,7 @@ for(const [group,setting,values] of [
     if(setting==='palette')button.prepend(paletteBar(value));
     button.onclick=()=>{
       if(!live)return;
-      stopRehearsal();cancelLaunch();
+      if(setting!=='palette'||!paletteLocked){stopRehearsal();cancelLaunch()}
       $(setting).value=value;
       controls();
     };
@@ -37,6 +51,7 @@ function switchMode(next){
   if(live===next || (next && $('liveMode').disabled))return;
   stopRehearsal();cancelLaunch();
   live=next;
+  if(!live)paletteLocked=false;
   storing=false;
   $('desk').setAttribute('data-mode',live?'live':'setup');
   $('desk').scrollIntoView?.({block:'start'});
@@ -206,9 +221,7 @@ function updateRehearsal(bpm){
   if($('sectionInfo').textContent!==info)$('sectionInfo').textContent=info;
   if(sectionStart===cue.at)return false;
   sectionStart=cue.at;
-  $('effect').value=cue.effect;
-  $('palette').value=cue.palette;
-  $('timing').value='Rhythmic';
+  applyLook({effect:cue.effect,palette:cue.palette,timing:'Rhythmic'});
   const plan=currentPlan(cue.effect,'Rhythmic',bpm);
   phase=((.5+beat-cue.at)/plan.count)%1;
   currentSlot=-1;
@@ -283,7 +296,8 @@ function paintPresets(){
     const slot=presets[i];
     button.setAttribute('data-queued',String(queued?.i===i));
     button.disabled=!frames || (!storing && (!slot || !!solo));
-    const selected=i===currentSlot && !!slot && Object.keys(slot).every(k=>slot[k]===current[k]);
+    const selected=i===currentSlot && !!slot && Object.keys(slot).every(k=>
+      (paletteLocked&&k==='palette')||slot[k]===current[k]);
     button.setAttribute('aria-pressed',String(selected));
     const pad=$('midiPads').children[i];
     pad.setAttribute('aria-pressed',String(selected));
@@ -291,9 +305,10 @@ function paintPresets(){
     const state=queued?.i===i?'Queued':selected?(dark?'Staged':'Selected'):slot?'':'Empty';
     pad.textContent=MidiDesk.notes[i]+(state?' · '+state:'');
     button.textContent=(i+1)+' · '+(slot?slot.effect:'Empty');
-    if(slot)button.prepend(paletteBar(slot.palette));
+    const colour=paletteLocked?current.palette:slot?.palette;
+    if(slot)button.prepend(paletteBar(colour));
     const detail=document.createElement('span');
-    detail.textContent=slot?[slot.palette,slot.timing,slot.policy].join(' / '):storing?'Store here':'—';
+    detail.textContent=slot?[colour,slot.timing,slot.policy].join(' / '):storing?'Store here':'—';
     button.append(detail);
   }
 }
@@ -316,7 +331,7 @@ function presetAction(i,scheduled=false){
       paintPresets();
       return;
     }
-    for(const [key,value] of Object.entries(slot))$(key).value=value;
+    applyLook(slot);
     currentSlot=i;
     $('presetStatus').textContent='Recalled look '+(i+1)+(dark?' in blackout. Press Play to start.':'. Tempo unchanged.');
   }
@@ -448,6 +463,8 @@ function controls(){
   const blackoutPad=$('midiPads').children[9];
   blackoutPad.setAttribute('aria-pressed',String(dark));
   blackoutPad.textContent=MidiDesk.notes[9]+(dark?' · Latched':'');
+  paletteLock.setAttribute('aria-pressed',String(paletteLocked));
+  paletteLock.textContent=paletteLocked?'Unlock palette · '+$('palette').value:'Lock palette';
   $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour');
   for(const {button,setting,value} of shortcuts)button.setAttribute('aria-pressed',String($(setting).value===value));
   $('load').disabled=scanning||loading||live;
@@ -476,6 +493,7 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  paletteLocked=false;
   stopRehearsal();
   midi.reset();
   $('midiStatus').textContent='Simulation only. No connected devices.';

@@ -20,11 +20,23 @@ Use keys **1–4** to perform the intro, build, drop and breakdown from the scri
 
 The top bar keeps Play/Pause and Blackout in the same place. Switching views preserves the running phase, current look, tempo, pause and blackout state. It cancels a pending preset write. Both views use simulated fixtures only.
 
+### Hold a palette through cue changes
+
+In Live, choose **Lock palette** to keep the current colours through pad
+recalls, the scripted loop and automatic mix scenes. While locked, pick a
+different palette to recolour the show without cancelling a queued look or
+taking over automation. Pad swatches show the colours that will be used.
+Stepped wheels still wait for a dark interval to change colour.
+
+Blackout keeps the lock. **Unlock palette** leaves the current colours in
+place until the next recall or scene change. Returning to Setup or loading
+a rig clears the lock. Saved looks retain their original palettes.
+
 ### Rehearse a 16-bar DnB sequence
 
 With playback running in Live, press **Start loop**. The simulation starts on beat one at the current BPM and cycles through four scripted sections. Bars 1–4 use Horizontal / Cool, 5–8 use Outside in / Sunset, 9–12 use Centre out / Neon and 13–16 use Ripple / Forest. Each change aligns the first group with the downbeat. The loop uses rhythmic timing and leaves master brightness, step mute, wheel policy and stored presets alone.
 
-Choose an effect, palette, timing mode, saved look or Beat 1 to take over. Stop loop leaves the current look selected. Pause, blackout or returning to Setup also stops automation. Play does not restart the loop. This is a rehearsal clock, with no audio analysis or device access.
+Choose an effect, unlocked palette, timing mode, saved look or Beat 1 to take over. Stop loop leaves the current look selected. Pause, blackout or returning to Setup also stops automation. Play does not restart the loop. This is a rehearsal clock, with no audio analysis or device access.
 
 ### Master brightness
 
@@ -66,7 +78,7 @@ this preference with the rig. Both the standard desk and the audio rehearsal
 restore it from saved shows. Older files default to **Now**. No pending
 launch is saved. During rhythmic chase playback the 4/4 counter follows the manual tempo independently of the chase length. Press **Beat 1** on a downbeat to align it. A queued rhythmic look peaks on its first group at launch. A queued spatial look starts at the beginning of its pass.
 
-The amber pad indicates the pending look. Press it again to cancel or choose another to replace it. Switching workspaces, changing launch mode, resetting Beat 1, pausing, blackout or a direct effect or palette choice cancels the queue. Recall is immediate in Setup, during blackout or pause, and while a spatial chase or All on is active. Blackout remains latched. Queued actions are temporary. This simulation uses the browser playback clock, with no external beat synchronization. During playback a delayed screen update skips to the current beat and discards interrupted camera measurements. Pause before leaving the desk if you want to freeze the transport.
+The amber pad indicates the pending look. Press it again to cancel or choose another to replace it. Switching workspaces, changing launch mode, resetting Beat 1, pausing, blackout or a direct effect or unlocked palette choice cancels the queue. Recall is immediate in Setup, during blackout or pause, and while a spatial chase or All on is active. Blackout remains latched. Queued actions are temporary. This simulation uses the browser playback clock, with no external beat synchronization. During playback a delayed screen update skips to the current beat and discards interrupted camera measurements. Pause before leaving the desk if you want to freeze the transport.
 
 ### Assign looks to mix scenes
 

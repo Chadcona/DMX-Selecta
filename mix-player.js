@@ -114,6 +114,7 @@
   $('followMix').onclick=()=>{cancelLaunch();follow(!automatic)};
   for(const id of ['quickEffects','quickPalette','presets','midiPads']){
     $(id).addEventListener('click',event=>{
+      if(id==='quickPalette'&&paletteLocked)return;
       const button=event.target.closest('button');
       if(button && (id!=='midiPads'||[...$(id).children].indexOf(button)<8))follow(false);
     },true);
@@ -255,7 +256,7 @@
       if(automatic){
         const pad=mixPads[frame.slot]-1;
         const slot=presets[pad];
-        for(const [key,value] of Object.entries(slot))$(key).value=value;
+        applyLook(slot);
         currentSlot=pad;
         controls();
       }

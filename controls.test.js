@@ -14,6 +14,7 @@ class Element {
   get valueAsNumber(){return Number(this.value)}
   set textContent(v){this.text=v;this.children=[]}
   set innerHTML(v){this.children=[]}
+  before(child){elements[child.id]=child}
   append(child){this.children.push(child)}
   prepend(child){this.children.unshift(child)}
   getContext(){return {}}
@@ -297,6 +298,22 @@ async function run(){
   assert.equal(pads[1]['aria-pressed'],'true');
   assert.equal(effect.value,'Vertical');
   assert.ok(Math.abs(driver.phase()-.502/8)<1e-8);
+  const {paletteLock}=elements;
+  paletteLock.click();
+  launch.value='Next beat';key('8');
+  quickPalette.children[5].click();
+  assert.equal(presets.children[7]['data-queued'],'true');
+  assert.equal(driver.tickBeat(500,120),true);
+  assert.equal(palette.value,'Red / Blue');
+  assert.equal(presets.children[7]['aria-pressed'],'true');
+  assert.match(presets.children[7].lastElementChild.text,/Red \/ Blue/);
+  elements.off.click();key('2');
+  assert.equal(count.text,'Blackout');
+  assert.equal(palette.value,'Red / Blue');
+  play.click();setupMode.click();
+  assert.equal(paletteLock['aria-pressed'],'false');
+  assert.match(presets.children[7].lastElementChild.text,/Warm/);
+  key('2');liveMode.click();
   launch.value='Next beat';key('8');key('8');
   assert.equal(driver.tickBeat(500,120),false);
   key('8');key('Escape');
@@ -331,7 +348,10 @@ async function run(){
   demo.click();
   assert.equal(demo['aria-pressed'],'true');
   assert.equal(effect.value,'Horizontal');
+  paletteLock.click();quickPalette.children[1].click();
   assert.equal(driver.tickBeat(8000,120),true);
+  assert.equal(palette.value,'Warm');
+  paletteLock.click();
   assert.match(sectionInfo.text,/Build/);assert.equal(effect.value,'Outside in');
   driver.tickBeat(8000,120);assert.equal(effect.value,'Centre out');
   assert.equal(palette.value,'Neon');
@@ -524,7 +544,14 @@ async function testMixPlayer(show){
   const sceneButtons=elements.sceneKey.children;
   assert.deepEqual(sceneButtons.map(b=>b.disabled),[true,true,true,false]);
   const nextPeak=sceneButtons.find(b=>b['aria-label']==='Next Peak');
+  elements.paletteLock.click();
+  elements.quickPalette.clickListener({target:elements.quickPalette.children[1]});
+  elements.quickPalette.children[1].click();
   nextPeak.click();step();
+  assert.equal(elements.palette.value,'Warm');
+  assert.equal(effect.value,show.presets[2].effect);
+  assert.equal(followMix['aria-pressed'],'true');
+  elements.paletteLock.click();
   assert(nextPeak.disabled);
   assert.equal(count.text,'Blackout');
   assert(audio.paused && jumpMix.disabled);
