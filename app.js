@@ -209,7 +209,22 @@ function currentLook(){
   return Show.look({effect:$('effect').value,timing:$('timing').value,
     policy:$('policy').value,palette:$('palette').value});
 }
+let lastStore=null;
+const undoStore=$('undoStore');
+if(undoStore)undoStore.onclick=()=>{
+  if(!lastStore||live||!frames||storing||loading)return;
+  const {i,previous}=lastStore;
+  presets[i]=previous;
+  lastStore=null;
+  if(currentSlot===i)currentSlot=-1;
+  $('presetStatus').textContent='Look '+(i+1)+(previous?' restored.':' cleared.')+' Current output unchanged.';
+  paintPresets();
+};
 function paintPresets(){
+  if(undoStore){
+    undoStore.disabled=!lastStore||live||!frames||storing||loading;
+    undoStore.textContent=lastStore?'Undo store '+(lastStore.i+1):'Undo store';
+  }
   $('store').disabled=!frames||live;
   $('store').textContent=storing?'Cancel store':'Store look';
   $('store').setAttribute('aria-pressed',String(storing));
@@ -230,6 +245,7 @@ function paintPresets(){
 function presetAction(i,scheduled=false){
   if(!frames)return;
   if(storing){
+    lastStore={i,previous:presets[i]};
     presets[i]=currentLook();
     currentSlot=i;storing=false;
     $('presetStatus').textContent='Stored look '+(i+1)+'. Save JSON to keep the bank after closing.';
@@ -719,6 +735,7 @@ $('file').onchange=async()=>{
   }
 };
 function loadShow(show){
+    lastStore=null;
     presets=show.presets||Array(8).fill(null);
     $('launch').value=show.recall??'Now';
     $('master').value=show.levels?.master??100;

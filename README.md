@@ -52,6 +52,11 @@ CC 7 is a seven-bit master brightness control with soft pickup. Move through the
 
 After a scan, set the effect, timing mode, palette and stepped fixture policy. Click **Store look**, then choose one of eight slots. Selecting a filled slot while storing replaces it. Escape cancels store mode. Recall with the slot button or keys **1–8** after adjusting any slider, including the mix position. Text fields, number fields, file inputs and menus keep their normal keyboard behaviour. Solo preview blocks recall. Immediate recall keeps the global BPM, phase, pause and blackout states. A change in group count can change the length of the next pass.
 
+**Undo store** in Setup reverses the most recent pad write, including
+an accidental overwrite. It leaves the running look, brightness and tempo
+alone. Recall the restored pad to apply it. Loading another show clears
+the undo history.
+
 The bank stays available across shuffles and rescans. Use **Save JSON** before closing or loading another show. Loading replaces the entire bank. Older files without presets open with empty slots.
 
 ### Launch presets on a beat
