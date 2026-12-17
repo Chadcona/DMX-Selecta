@@ -460,6 +460,20 @@ Intentional mutes and gaps in chases can produce these readings. The check is si
 by ear or test browser playback of the M4A. Regular `npm test` uses synthetic
 data and requires no private recording.
 
+### Compare tempo evidence
+
+Run `npm run compare:tempo` to analyse the private WAV twice in memory.
+The first pass uses the normal three bands. The second uses only high-band
+attacks to test whether competing rhythms obscure the pulse. Both use the
+same tempo range and confidence threshold. The command leaves the player,
+recording and annotations unchanged.
+
+With beat or downbeat marks in `.local-mix/markers.json`, the table also
+compares median and 95th-percentile absolute errors against the same marks.
+With no marks it shows only the percentage of time on fallback tempo.
+A hi-hat on the offbeat can give a strong signal half a beat out of phase.
+Check independent marks across several passages before choosing a grid.
+
 ### Compare the clock with independent markers
 
 Open [listen.html](listen.html) after generating the local preview. This

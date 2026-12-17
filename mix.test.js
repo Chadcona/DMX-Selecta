@@ -304,3 +304,23 @@ cut([0,0],80);
 assert.equal(cut([0,80],120),1);
 assert.throws(()=>cut([0,200],160),/cycling/);
 console.log('Final wheel output checked for exposed changes and premature dimmer openings');
+
+// Offbeat low-frequency hits can cancel the beat harmonic of brighter hits.
+// Compare against a known grid, then move the labels to the offbeats to
+// demonstrate that strong high-band evidence alone does not establish phase.
+const compareTempo=require('./compare-tempo');
+const split=new Int16Array(11025*32);
+for(let i=0;i<split.length;i+=3675)for(let j=0;j<500;j++){
+  split[i+j]=20000*(j%2?1:-1)*Math.exp(-j/100);
+  split[i+1838+j]=20000*Math.sin(.05*j)*Math.exp(-j/200);
+}
+const beats=Array.from({length:90},(_,i)=>(i+1)/3);
+const [full,high]=compareTempo(split,{beats,downbeats:beats.filter((_,i)=>i%4===3)});
+assert.equal(full.heldPercent,100);
+assert.equal(high.heldPercent,0);
+assert(high.beatsP95Ms<10&&high.downbeatsP95Ms<10);
+assert(full.beatsP95Ms>100);
+assert(compareTempo(split,{beats:beats.map(t=>t+1/6)})[1].beatsMedianMs>150);
+assert(compareTempo(new Int16Array(11025*9)).every(row=>row.heldPercent===100));
+assert.throws(()=>compareTempo(split,{duration:90,beats}),/duration/);
+console.log('Independent high-band comparison, offbeat ambiguity and silence passed');

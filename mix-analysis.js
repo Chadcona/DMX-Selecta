@@ -44,7 +44,7 @@ function grid(flux,start,end){
   return best;
 }
 
-function analyse(pcm){
+function analyse(pcm,{highBandOnly=false}={}){
   const flux=[],levels=[];
   let low=0,mid=0,prev=[0,0,0],power=0,bass=0;
   for(let i=0,p=0;p<pcm.length;i++){
@@ -56,7 +56,8 @@ function analyse(pcm){
       l+=low*low;m+=(mid-low)**2;h+=(v-mid)**2;
     }
     const bands=[l,m,h].map(v=>Math.log1p(100*v));
-    flux.push(bands.reduce((sum,v,j)=>sum+Math.max(0,v-prev[j]),0));
+    // The offline comparison changes only the onset signal, leaving levels intact.
+    flux.push(highBandOnly?Math.max(0,bands[2]-prev[2]):bands.reduce((sum,v,j)=>sum+Math.max(0,v-prev[j]),0));
     prev=bands;power+=l+m+h;bass+=l;
     if(i%10===9||p===pcm.length){
       levels.push([Math.sqrt(power),Math.sqrt(bass)]);
