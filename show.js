@@ -63,6 +63,11 @@ const Show=(()=>{
         show.array.rowTypes=a.rowTypes.map(type=>type===null?null:choice(type,profiles));
       }
       if(a.packed!==undefined)show.array.packed=choice(a.packed,[true,false]);
+      if(a.firstAddress!==undefined){
+        show.array.firstAddress=integer(a.firstAddress,1,512);
+        // Validate the final footprint after row overrides, packing and mirroring.
+        engine.createRig(show.seed,scenario,show.array);
+      }
     }
     const c=data.version===undefined?defaults:data.playback;
     show.playback={...look(c),bpm:integer(c.bpm,60,200)};

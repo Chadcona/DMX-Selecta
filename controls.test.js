@@ -483,6 +483,24 @@ async function run(){
   assert(elements.rowTypes.children[2].hidden);
   const packedChannels=driver.patch().flatMap(f=>f.channels).sort((a,b)=>a-b);
   assert(packedChannels.every((ch,i)=>ch===i+1));
+  const address=elements.firstAddress;
+  assert.equal(address.max,481);
+  address.value=482;address.onchange();
+  assert.equal(address.value,1);
+  assert.equal(driver.patch().length,8);
+  address.value=481;address.onchange();
+  assert.equal(driver.patch().length,0);
+  elements.scan.click();elements.save.click();
+  const shifted=Show.parse(await saved.text());
+  assert.equal(shifted.array.firstAddress,481);
+  assert.deepEqual(driver.patch().flatMap(f=>f.channels).sort((a,b)=>a-b),packedChannels.map(ch=>ch+480));
+  elements.packed.click();
+  assert.equal(address.value,1);
+  assert.match(elements.addressLimit.text,/Reset to 1/);
+  file.files=[saved];await file.onchange();
+  assert.equal(address.value,481);
+  assert.equal(count.text,'Blackout');
+  assert.deepEqual(bottomMaps(),originalMaps);
   // A slow file read must not replace a newly scanned patch or unlock a newer import.
   let finishStale,failBank,finishCurrent;
   file.files=[{size:100,text:()=>new Promise(resolve=>{finishStale=resolve})}];
@@ -508,6 +526,7 @@ async function run(){
   await bank;
   assert.equal(elements.fileStatus.text,loadedStatus);
   assert.equal(elements.packed['aria-pressed'],'false');
+  assert.equal(address.value,1);
   assert.equal(topRow.value,'');
   assert.ok(driver.patch().some(f=>f.start===481));
   assert.equal(elements.showName.value,'');

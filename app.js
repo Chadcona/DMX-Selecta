@@ -159,6 +159,18 @@ for(const key of ['mirror','packed'])if($(key))$(key).onclick=()=>{
   $('scenario').value='array';
   reset();
 };
+const firstAddress=$('firstAddress');
+if(firstAddress)firstAddress.onchange=()=>{
+  const value=firstAddress.valueAsNumber;
+  if(!Number.isInteger(value)||value<1||value>rig.maxFirst){
+    firstAddress.value=array.firstAddress??1;
+    $('addressLimit').textContent='Unchanged. Enter 1–'+rig.maxFirst+'.';
+    return;
+  }
+  if(value===(array.firstAddress??1))return;
+  array.firstAddress=value;
+  reset();
+};
 let passes=[],samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
 let recovering=false;
 const advance=new Map();
@@ -529,6 +541,7 @@ function controls(){
     $(key).disabled=scanning;
     $(key).setAttribute('aria-pressed',String(custom()&&!!array[key]));
   }
+  if(firstAddress)firstAddress.disabled=scanning||!custom();
   if($('rowEditor'))$('rowEditor').hidden=!custom();
   rowSelectors.forEach(({label,select},i)=>{
     label.hidden=i>=array.rows;
@@ -571,7 +584,18 @@ function reset(){
   $('fileStatus').textContent='';
   solo=null;
   states.clear();delayed=null;advance.clear();clearTiming();
-  rig=Lab.createRig(seed,$('scenario').value,array);
+  // A larger layout may no longer fit at the previously chosen address.
+  const base=Lab.createRig(seed,$('scenario').value,{...array,firstAddress:undefined});
+  const overflow=custom()&&array.firstAddress>base.maxFirst;
+  if(overflow)delete array.firstAddress;
+  rig=custom()&&array.firstAddress>1?Lab.createRig(seed,'array',array):base;
+  if(firstAddress){
+    $('addressEditor').hidden=!custom();
+    firstAddress.value=array.firstAddress??1;
+    firstAddress.max=rig.maxFirst;
+    $('addressLimit').textContent=custom()?
+      (overflow?'Reset to 1 to fit this rig. ':'')+'Range 1–'+rig.maxFirst:'';
+  }
   $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
   $('layout').style.color='#81efc6';
   labelRig();
@@ -1026,7 +1050,7 @@ function loadShow(show){
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;
-    if(show.array)Object.assign(array,{packed:undefined,rowTypes:undefined,independentRows:undefined},show.array);
+    if(show.array)Object.assign(array,{firstAddress:undefined,packed:undefined,rowTypes:undefined,independentRows:undefined},show.array);
     paletteLocked=false;
     applyLook(show.playback);
     scan(true);

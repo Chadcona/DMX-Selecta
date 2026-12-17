@@ -95,6 +95,13 @@ const Lab = (() => {
     }
     if(scenario==='shared') Object.assign(units[7],{...units[0],x:units[7].x,y:units[7].y});
     if(scenario==='hidden') units[4].hidden=true;
+    const maxFirst=513-Math.max(...units.map(f=>f.start+f.map.length-1));
+    if(grid&&array.firstAddress!==undefined){
+      const first=array.firstAddress;
+      if(!Number.isInteger(first)||first<1||first>maxFirst)
+        throw RangeError('First address must be between 1 and '+maxFirst+' for this array.');
+      for(const unit of units)unit.start+=first-1;
+    }
     function light(f,dmx,time){
       if(f.wheel){
         const preset=f.wheel.filter(([v])=>dmx[f.start+f.map.indexOf('M')]>=v).at(-1)[1];
@@ -136,7 +143,7 @@ const Lab = (() => {
       }
       return {exact,total:units.length,extra:found.length-exact};
     }
-    return {camera,audit,view:(dmx,time=0)=>units.map(f=>({x:f.x,y:f.y,rgb:light(f,dmx,time)}))};
+    return {camera,audit,maxFirst,view:(dmx,time=0)=>units.map(f=>({x:f.x,y:f.y,rgb:light(f,dmx,time)}))};
   }
   function locate(bg,img){
     const mask=new Uint8Array(W*H),out=[];

@@ -155,10 +155,16 @@ Older shows with row overrides reproduce their original layout until the
 first row profile edit, which switches the rig to independent row generation.
 
 Enable **Pack addresses** to test neighbouring fixtures with no unused DMX
-slots between them. Scan again. The first address is 1 and each next
+slots between them. Scan again. The first address defaults to 1 and each next
 address follows the previous fixture’s channel count. The stage order and
 fixture types stay the same. Toggle it off to restore the original 20-slot
 spacing. Saved shows remember this setting. Older arrays use spaced addresses.
+
+Set **First DMX address** to reserve the lower channels of the simulated
+universe. The displayed range accounts for every fixture through slot 512.
+Changing the address requires a new scan. If a layout change or shuffle
+makes the array too large, Setup resets the address to 1 and displays a
+notice. Loading a show that would overflow the universe is rejected.
 
 Fixture IDs run down each column from left to right. In Rhythmic mode, Horizontal cues a whole column per beat and Vertical cues a whole row. A 5 × 5 grid plays in five beats either way. Spatial mode follows the measured camera coordinates. The exported JSON includes the custom layout settings.
 
