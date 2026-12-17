@@ -1,6 +1,6 @@
 'use strict';
-// Browser rehearsal with a user-selected recording. Only the worklet's
-// arriving PCM enters the clock. No access to microphones or DMX devices.
+// Only arriving PCM enters the clock. Capture requires an explicit Connect.
+// All lighting output remains simulated.
 (()=>{
   document.title='DMX Selecta · Streaming rehearsal';
   for(const id of ['modes','tap','first','rehearsalPanel'])$(id).style.setProperty('display','none','important');
@@ -8,13 +8,18 @@
   panel.style.cssText='padding:14px 18px;margin:12px 0';
   panel.innerHTML=`<div class="row" style="flex-wrap:wrap">
     <h2>Streaming rehearsal</h2>
-    <label>Local track <input id="streamFile" type="file" accept="audio/*"></label>
+    <label>Source <select id="streamSource"><option>Local track</option><option>Mic / line</option></select></label>
+    <label id="trackPicker">Local track <input id="streamFile" type="file" accept="audio/*"></label>
+    <label id="inputPicker" hidden>Input <select id="inputDevice"><option value="">System default</option></select></label>
+    <button id="inputConnect" hidden>Connect input</button>
     <button id="streamAuto" aria-pressed="true">Auto looks on</button>
-    <label>Audio <span id="streamLevel">0%</span> <input id="streamVolume" type="range" min="0" max="100" value="0"></label>
+    <label id="listenLevel">Audio <span id="streamLevel">0%</span> <input id="streamVolume" type="range" min="0" max="100" value="0"></label>
     <a href="index.html" style="color:#80f2cd">Full desk</a>
     </div><p id="streamMessage" role="status">Choose a recording, then press Play. Audio starts muted. Analysis uses only incoming audio.</p>
     <span id="streamInfo" class="mono"></span>
     <style>
+      #streamSource,#inputDevice{max-width:200px;font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px}
+      #inputPicker[hidden],#trackPicker[hidden],#inputConnect[hidden],#listenLevel[hidden]{display:none}
       #reactPanel{display:grid;grid-template-columns:minmax(185px,1fr) minmax(210px,1fr) minmax(245px,1fr);
         gap:20px;border-top:1px solid #334052;margin-top:14px;padding-top:14px}
       #reactPanel label{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -132,14 +137,18 @@
   // of stereo samples while passing stereo through to the listening gain.
   const source=`
     class Capture extends AudioWorkletProcessor{
-      constructor(){
+      constructor(options){
         super();
+        this.silent=options?.processorOptions?.silent;
         this.data=new Int16Array(1024);
         this.used=0;
       }
       process([input],[output]){
         if(!input.length)return true;
-        for(let ch=0;ch<output.length;ch++)output[ch].set(input[ch]||input[0]);
+        for(let ch=0;ch<output.length;ch++){
+          if(this.silent)output[ch].fill(0);
+          else output[ch].set(input[ch]||input[0]);
+        }
         for(let i=0;i<input[0].length;i++){
           for(let ch=0;ch<2;ch++){
             const x=(input[ch]||input[0])[i];
@@ -176,6 +185,94 @@
     if(deskShortcut(e)&&/^[1-8]$/.test(e.key))setAuto(false);
   },true);
   $('timing').addEventListener('change',()=>setAuto(false));
+  const sourceMenu=$('streamSource'),device=$('inputDevice'),connect=$('inputConnect');
+  const moduleURL='data:text/javascript;charset=utf-8,'+encodeURIComponent(source);
+  let listing=0;
+  async function listInputs(){
+    const id=++listing;
+    try{
+      const devices=await navigator.mediaDevices.enumerateDevices();
+      if(id!==listing)return;
+      const selected=device.value;
+      device.replaceChildren(new Option('System default',''));
+      for(const input of devices){
+        if(input.kind==='audioinput'&&input.deviceId&&input.deviceId!=='default')
+          device.add(new Option(input.label||'Input '+device.length,input.deviceId));
+      }
+      if([...device.options].some(o=>o.value===selected))device.value=selected;
+      else if(selected)device.add(new Option('Unavailable input',selected,true,true));
+    }catch{} // The system default can still be requested without a list.
+  }
+  function release(){
+    const s=session;
+    session=null;
+    if(!s)return;
+    if(s.liveInput)s.capture?.close();
+    else{
+      s.audio.pause();
+      s.ctx.close().catch(()=>{});
+      URL.revokeObjectURL(s.url);
+    }
+  }
+  function inputStopped(reason){
+    release();
+    blackout();
+    previous=-1;mixOrigin=null;
+    connect.textContent='Connect input';
+    sourceMenu.disabled=device.disabled=false;
+    message.textContent=reason+' Blackout active. Choose an input and connect to try again.';
+  }
+  sourceMenu.onchange=()=>{
+    if(!dark)return;
+    release();
+    previous=-1;mixOrigin=null;
+    const mic=sourceMenu.value==='Mic / line';
+    $('trackPicker').hidden=$('listenLevel').hidden=mic;
+    $('inputPicker').hidden=connect.hidden=!mic;
+    volume.disabled=mic;
+    volume.value='0';$('streamLevel').textContent='0%';
+    device.disabled=false;
+    connect.textContent='Connect input';
+    connect.disabled=!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode;
+    message.textContent=!mic?'Choose a recording, then press Play. Audio starts muted.':
+      connect.disabled?'Live input unavailable. Use Chrome on localhost with microphone access.':
+      'Choose an input and connect. Allow audio access when prompted. Monitoring is silent.';
+    if(mic&&!connect.disabled)listInputs();
+  };
+  navigator.mediaDevices?.addEventListener?.('devicechange',()=>{
+    if(!connect.hidden&&!session)listInputs();
+  });
+  connect.onclick=async()=>{
+    if(session?.liveInput){inputStopped('Input released.');return}
+    if(!dark||connect.hidden)return;
+    const s=session={liveInput:true,ready:false};
+    device.disabled=true;
+    connect.textContent='Cancel input';
+    message.textContent='Waiting for audio access…';
+    try{
+      s.capture=openLiveInput({deviceId:device.value,moduleURL,
+        onData:data=>{
+          if(session!==s)return;
+          s.clock.push(data);
+          if(!s.ready){
+            s.ready=true;
+            message.textContent=s.label+' · Monitoring silently. Press Play for lights or Disconnect to release.';
+          }
+        },
+        onLoss:reason=>{if(session===s)inputStopped(reason)}
+      });
+      s.clock=createStreamClock(s.capture.rate,2);
+      s.label=await s.capture.ready;
+      if(session!==s)return;
+      connect.textContent='Disconnect';
+      message.textContent='Waiting for input samples…';
+      listInputs();
+    }catch(error){
+      if(session===s)inputStopped(error.name==='NotAllowedError'?'Audio access denied. Check browser and system permissions.':
+        'Unable to open input. Check the device and browser audio support.');
+    }
+  };
+  window.addEventListener('pagehide',()=>{if(session?.liveInput)inputStopped('Input released.')});
   function stop(){
     request++;
     if(session){
@@ -183,9 +280,10 @@
       session.gain.gain.value=0;
       session.ctx.suspend().catch(()=>{});
     }
-    file.disabled=false;
+    sourceMenu.disabled=file.disabled=false;
   }
   $('off').onclick=()=>{
+    if(session?.liveInput){inputStopped('Input released.');return}
     stop();blackout();
     if(session?.ready)message.textContent='Blackout. Press Play to resume or choose a different track.';
   };
@@ -197,13 +295,9 @@
   file.onchange=()=>{
     const track=file.files[0];
     file.value='';
-    if(!track||!dark)return;
+    if(!track||!dark||!connect.hidden)return;
     $('off').click();
-    if(session){
-      session.ctx.close().catch(()=>{});
-      URL.revokeObjectURL(session.url);
-      session=null;
-    }
+    release();
     mixOrigin=null;
     setAuto(true);
     volume.value='0';
@@ -234,8 +328,7 @@
     message.textContent='Preparing audio…';
     // File-origin pages can reject blob module URLs. This source is fixed
     // application code, independent of the chosen track and its metadata.
-    const url='data:text/javascript;charset=utf-8,'+encodeURIComponent(source);
-    ctx.audioWorklet.addModule(url).then(()=>{
+    ctx.audioWorklet.addModule(moduleURL).then(()=>{
       if(session!==s)return;
       const node=new AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2]});
       node.onprocessorerror=()=>{s.ready=false;fail(s)};
@@ -249,16 +342,28 @@
   };
   volume.oninput=()=>{
     $('streamLevel').textContent=volume.value+'%';
-    if(session&&playing&&!dark)session.gain.gain.value=Number(volume.value)/100;
+    if(session?.gain&&playing&&!dark)session.gain.gain.value=Number(volume.value)/100;
   };
   $('play').onclick=()=>{
     const s=session;
+    if(!connect.hidden){
+      if(!s?.ready){
+        if(!s)message.textContent='Connect an input before starting the lights.';
+        return;
+      }
+      s.frozen=playing?s.clock.read():null;
+      toggle();
+      sourceMenu.disabled=true;
+      message.textContent=s.label+(playing?' · Live input active. Monitoring is silent. Blackout releases the input.':
+        ' · Lights paused. Input still active. Press Play to rejoin live audio or Blackout to disconnect.');
+      return;
+    }
     if(!s?.ready||s.audio.error){
       message.textContent='Choose a playable local track and wait for audio setup.';
       return;
     }
     if(playing){
-      stop();toggle();file.disabled=true;
+      stop();toggle();sourceMenu.disabled=file.disabled=true;
       message.textContent='Paused. Press Play to continue or Blackout to change tracks.';
       return;
     }
@@ -269,7 +374,7 @@
     }
     const token=++request;
     toggle();
-    file.disabled=true;
+    sourceMenu.disabled=file.disabled=true;
     volume.oninput();
     message.textContent='Analysing as the track plays. Use Blackout to change tracks.';
     Promise.all([s.ctx.resume(),s.audio.play()]).catch(()=>{if(token===request)fail(s)});
@@ -277,11 +382,12 @@
   const idle=createStreamClock().read();
   mixDriver=()=>{
     if(!live)switchMode(true);
-    const frame=session?.clock.read()??idle;
+    const frame=session?.frozen??session?.clock?.read()??idle;
     $('bpm').value=frame.bpm;
     layout??=Reactive.layout(found);
-    bars.forEach((bar,i)=>bar.style.transform='scaleY('+(playing&&!dark?frame.spectrum[i]:0)+')');
-    routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(playing&&!dark?frame.hits[i].pulse:0)+')');
+    const meters=session?.liveInput?session.ready&&!session.frozen:playing&&!dark;
+    bars.forEach((bar,i)=>bar.style.transform='scaleY('+(meters?frame.spectrum[i]:0)+')');
+    routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(meters?frame.hits[i].pulse:0)+')');
     frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
@@ -296,12 +402,12 @@
     return frame;
   };
   mixDriver.timeAtBeat=target=>{
-    const frame=session.clock.read();
+    const frame=session?.frozen??session?.clock?.read()??idle;
     return frame.time+(target-frame.beat)*60/frame.bpm;
   };
   mixDriver.reverseAt=(position,plan,timing)=>{
     setAuto(false);
-    const frame=session?.clock.read()??idle;
+    const frame=session?.frozen??session?.clock?.read()??idle;
     if(timing==='Rhythmic')mixOrigin={...mixOrigin,beat:frame.beat+.5-position*plan.count};
     else mixOrigin={...mixOrigin,time:frame.time-position*plan.duration/1000};
   };

@@ -2,7 +2,7 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
-To analyse a local song as it plays, try the [streaming rehearsal](#streaming-rehearsal).
+For a microphone, mixer feed or local track, try the [streaming rehearsal](#streaming-rehearsal).
 For a recording-driven show, see [Rehearse with a local drum and bass mix](#rehearse-with-a-local-drum-and-bass-mix).
 The [next rehearsal milestone](LIGHTING_PLAN.md#next-rehearsal-milestone)
 explains how to check beat and scene accuracy independently.
@@ -386,7 +386,7 @@ There is no physical output. Never route these arbitrary channel sweeps to real 
 
 1. Run `npm run build:stream` with Node 24. Open `Stream.local.html` in
    Chrome from this folder. The generated page contains the demo rig.
-2. Choose **Local track** and select an audio file your browser can play.
+2. For [live input](#microphone-or-line-input), follow the steps below. For a recording, choose **Local track** and select an audio file your browser can play.
    Wait for the ready message, then press **Play**. Audio starts at 0%.
    Raise **Audio** to listen. The master fader controls lighting separately.
 3. Try an effect or pad to take manual control. Press **Auto looks** to
@@ -394,6 +394,34 @@ There is no physical output. Never route these arbitrary channel sweeps to real 
    stops playback, turns the rig dark and allows a new file selection.
    Play resumes the same track unless you replace it. The end of the
    track latches blackout. Replaying starts a fresh analysis.
+
+### Microphone or line input
+
+1. In **Stream.local.html**, start in blackout. Choose **Source → Mic / line**.
+   Select the browser input connected to your mixer or use **System default**.
+   If the device list is incomplete, connect once to allow access, disconnect,
+   then select the named input.
+2. Click **Connect input** and allow audio access. Watch the spectrum while
+   the stage stays dark. The input runs locally with no recording, upload
+   or speaker monitoring. If access is denied, check your browser and OS
+   microphone permissions. The local track option still works without access.
+3. Try **Audio layer → Drums → Pulse & chase**, then press **Play**.
+   **Pause** freezes the lighting while the live input keeps running.
+   Press **Play** to rejoin the current audio. The tempo tracker currently
+   focuses on 165–185 BPM. Drum and spectrum responses work independently
+   of tempo lock.
+4. **Blackout** or **Disconnect** stops capture and turns off the simulated
+   lights. Reconnect explicitly to restart. You can also cancel during the
+   permission prompt. If the browser reports a muted or ended track, a
+   worklet failure or a gap in audio packets longer than two seconds, the
+   desk releases the input and enters blackout. Ordinary silence still
+   delivers samples and leaves the device connected.
+
+This workflow has been tested with simulated browser devices. Check your
+specific interface, channel selection and timing before relying on the
+preview. It accepts the first two channels supplied by the browser and
+duplicates mono. The requested stereo and audio processing preferences
+depend on device and browser support.
 
 ### Route drum hits and spectrum bands
 
@@ -446,8 +474,8 @@ See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
 
 The page uses the mirrored 25-fixture demo. A Web Audio worklet sends 512
 stereo sample frames per packet to the analyser. The listening gain comes
-after capture. The track stays in your browser. This prototype has no
-microphone, line input, physical MIDI or DMX connection.
+after capture for local files. Live input uses a silent worklet output and a
+muted gain stage. This prototype has no physical MIDI or DMX connection.
 
 The analyser combines left and right band powers every 10 ms and checks
 the last eight seconds of attacks once per second for 165–185 BPM. It
@@ -569,7 +597,7 @@ beat near the start. The actual downbeat can differ and quiet passages may drift
 Break, Rise, Roll and Peak are energy-based guesses. Break and Peak use
 a five-point release margin on the 0–100 energy scale so small changes
 near a threshold don't repeatedly switch looks. These guesses can miss a drop
-or a phrase boundary. There is no live audio capture or physical output.
+or a phrase boundary. The preanalysed page has no live audio capture or physical output.
 The generated page includes private analysis and references the local M4A.
 Keep both local. Regenerate after changing the main page. For HTTP testing
 use a server supporting byte ranges so the browser can seek.

@@ -92,3 +92,14 @@ for(let block=0;block<8;block++){
 assert.deepEqual(packets[0],Int16Array.from({length:1024},(_,i)=>i%2?32767:16384));
 assert.deepEqual(packets[1],new Int16Array(1024).fill(-32768));
 console.log('Worklet stereo passthrough, mono duplication and PCM packet transfer passed');
+
+const silent=new Capture({processorOptions:{silent:true}});
+let livePacket;
+silent.port={postMessage:data=>livePacket=data};
+for(let block=0;block<4;block++){
+  const output=[new Float32Array(128).fill(1),new Float32Array(128).fill(1)];
+  silent.process([[new Float32Array(128).fill(.5),new Float32Array(128).fill(-.5)]],[output]);
+  assert(output.every(channel=>channel.every(sample=>sample===0)));
+}
+assert.deepEqual([...livePacket.slice(0,4)],[16384,-16384,16384,-16384]);
+console.log('Live worklet analyses both channels with silent speaker output');

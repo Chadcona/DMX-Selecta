@@ -24,12 +24,15 @@ separate testing with only past and present samples available.
 ### Streaming prototype · 17 December 2026
 
 The [streaming rehearsal](README.md#streaming-rehearsal) now feeds incoming
-stereo PCM from a selected recording into a separate causal tempo and
-lighting engine. The silent replay checks the same clock against the
+stereo PCM from a selected recording or [live audio input](README.md#microphone-or-line-input)
+into a separate causal tempo and lighting engine. The silent replay checks the same clock against the
 virtual rig. The preanalysed rehearsal remains available for comparison.
 Next, compare both clocks against independent annotations, test recovery
-through blends and silence, and measure browser scheduling delay. Physical
-line input and device loss testing remain open.
+through blends and silence, and measure browser scheduling delay.
+Simulated browser inputs cover permission handling, silent monitoring,
+pause and resume, disconnection and blackout. Bench-test a physical mixer
+feed for channel mapping, input processing, latency and unplug recovery.
+Check both a named device and the system default for unexpected rerouting.
 
 ### Audio-to-light timing
 

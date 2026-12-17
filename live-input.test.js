@@ -1,0 +1,75 @@
+'use strict';
+const assert=require('node:assert/strict');
+const open=require('./live-input');
+function setup(){
+  const permission=Promise.withResolvers();
+  const log={loss:[],packets:[],now:0,closed:0,stopped:0};
+  const track={readyState:'live',label:'Test line',stop(){log.stopped++}};
+  const stream={getTracks:()=>[track],getAudioTracks:()=>[track]};
+  function connect(next){return next}
+  const host={
+    navigator:{mediaDevices:{getUserMedia(options){log.options=options;return permission.promise}}},
+    performance:{now:()=>log.now},
+    setInterval(fn){log.poll=fn;return 1},
+    clearInterval(){log.poll=null},
+    AudioContext:class{
+      sampleRate=48000;
+      audioWorklet={addModule:async()=>{}};
+      async resume(){}
+      async close(){log.closed++}
+      createMediaStreamSource(input){assert.equal(input,stream);return {connect}}
+      createGain(){return log.mute={connect,gain:{value:1}}}
+    },
+    AudioWorkletNode:class{
+      port={};
+      connect=connect;
+      constructor(ctx,name,options){
+        assert.equal(name,'stream-capture');
+        assert.equal(options.processorOptions.silent,true);
+        log.node=this;
+      }
+    }
+  };
+  const session=open({deviceId:'line',moduleURL:'test',onData:data=>log.packets.push(data),
+    onLoss:reason=>log.loss.push(reason)},host);
+  return {session,track,log,allow:()=>permission.resolve(stream),deny:()=>permission.reject(Error('Denied'))};
+}
+(async()=>{
+  const pending=setup();
+  pending.session.close();
+  pending.allow();
+  await pending.session.ready;
+  assert.equal(pending.log.stopped,1);
+  assert.equal(pending.log.node,undefined);
+  const denied=setup();
+  denied.deny();
+  await assert.rejects(denied.session.ready,/Denied/);
+  assert.equal(denied.log.closed,1);
+  for(const trigger of ['ended','mute','timeout','processorerror']){
+    const {session,track,log,allow}=setup();
+    allow();
+    assert.equal(await session.ready,'Test line');
+    assert.equal(session.rate,48000);
+    assert.equal(log.options.video,false);
+    assert.deepEqual(log.options.audio.deviceId,{exact:'line'});
+    assert.equal(log.mute.gain.value,0);
+    const send=log.node.port.onmessage;
+    log.now=1900;
+    send({data:1});
+    log.now=3100;
+    log.poll();
+    assert.equal(log.loss.length,0);
+    if(trigger==='timeout'){log.now=4000;log.poll()}
+    else if(trigger==='processorerror')log.node.onprocessorerror();
+    else track['on'+trigger]();
+    track.onended();
+    session.close();
+    send({data:2});
+    assert.deepEqual(log.packets,[1]);
+    assert.equal(log.loss.length,1);
+    assert.equal(log.stopped,1);
+    assert.equal(log.closed,1);
+    assert.equal(log.poll,null);
+  }
+  console.log('Live audio selection, mute, release, permission races, lost packets and processor errors passed');
+})().catch(error=>{console.error(error);process.exitCode=1});
