@@ -189,7 +189,9 @@ patch. Incomplete scans hide the gap because unseen fixtures may occupy it.
 
 In **Detected patch**, choose **Sort by → DMX address** to inspect the
 patch in channel order, including shared addresses. Choose **Stage ID**
-to return to spatial order. Sorting keeps the selected fixture, its timing
+to return to spatial order. On a focused row, use ↑ or ↓ to move through
+the list, Home or End to jump, then Enter or Space to inspect. Moving
+focus alone leaves a solo running. Sorting keeps the selected fixture, its timing
 readings and the running chase intact. The sort is local to the open page.
 
 Select a detected fixture on stage or in the patch table. The **Channel

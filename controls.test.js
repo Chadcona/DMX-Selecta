@@ -141,7 +141,20 @@ async function run(){
   patchSort.value='DMX address';patchSort.onchange();
   assert(byAddress.some(({i},j)=>i!==j));
   byAddress.forEach(({i},j)=>assert.equal(rows.children[j],stageRows[i]));
-  rows.children[byAddress.findIndex(entry=>entry.i===dimmer)].onclick();
+  const targetRow=rows.children[byAddress.findIndex(entry=>entry.i===dimmer)];
+  const lastRow=rows.lastElementChild;
+  let focused=null;
+  lastRow.focus=()=>{focused=lastRow};
+  const press=(row,key)=>{
+    let prevented=false;
+    row.onkeydown({key,preventDefault(){prevented=true}});
+    assert(prevented);
+  };
+  press(rows.children[0],'End');
+  assert.equal(focused,lastRow);
+  press(targetRow,' ');
+  assert.equal(targetRow['aria-current'],'true');
+  assert.equal(stageRows.filter(r=>r['aria-current']==='true').length,1);
   assert.deepEqual(Array.from(driver.meters(),m=>m.channel),driver.patch()[dimmer].channels);
   lag.click();
   const {sync,adjust}=elements;

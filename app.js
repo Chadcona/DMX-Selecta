@@ -628,7 +628,10 @@ function inspectOutput(output){
 function select(i){
   if(solo)resume();
   chosen=i;controls();
-  patchRows.forEach((r,j)=>r.classList.toggle('active',i===j));
+  patchRows.forEach((r,j)=>{
+    r.classList.toggle('active',i===j);
+    r.setAttribute('aria-current',String(i===j));
+  });
   const f=found[i]; if(!f)return;
   const label=f.selector?'Stepped colour':fixtureLabel(f.type).replace(/D$/,' + master');
   const note=f.shared?'Shared address. Solo disabled.':!f.ready?'Unverified mapping.':f.master?
@@ -742,7 +745,22 @@ function finish(result,restore){
     const parts=[num(i+1),slots,f.selector?(f.master?'Steps + D':f.ranges.some(r=>r.dynamic)?'Steps + FX':'Steps'):f.type==='W'?'White':f.type.replace(/D$/,' + D'),f.selector?f.ranges.length+' ranges':[...f.map].map(c=>'<span class="chip" style="background:'+colors[c]+'">'+c+'</span>').join(''),f.x+' / '+f.y,f.ready?'<em>Ready</em>':'<span class="warn">'+(f.shared?'Shared':'Review')+'</span>'];
     r.innerHTML=parts.map(v=>'<td>'+v+'</td>').join('');
     const cell=document.createElement('td');cell.className='timing';cell.textContent='—';r.append(cell);
-    r.onclick=()=>select(i);r.onkeydown=e=>{if(e.key==='Enter')select(i)};
+    r.onclick=()=>select(i);
+    r.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        if(!e.repeat)select(i);
+        return;
+      }
+      // Navigate in displayed order without interrupting an active solo.
+      const rows=$('rows').children;
+      const next={ArrowUp:r.previousElementSibling,ArrowDown:r.nextElementSibling,
+        Home:rows[0],End:rows[rows.length-1]};
+      if(!Object.hasOwn(next,e.key))return;
+      e.preventDefault();
+      next[e.key]?.focus();
+    };
     return r;
   });
   renderPatchRows();
