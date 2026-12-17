@@ -344,3 +344,17 @@ assert.equal(marked.beatsP95Ms,20);
 assert.equal(marked.downbeatsSignedMs,-30);
 assert.equal(marked.downbeatsMedianMs,30);
 console.log('Streaming comparison respects packet causality, render boundaries and signed marker errors');
+
+// Compare the two streaming clocks after warm-up on conflicting rhythms.
+// Changing the independent labels reverses the apparent advantage.
+const settled=beats.filter(t=>t>=10);
+const [,,normalLive,trebleLive]=compareTempo(split,{beats:settled});
+const offbeatLive=compareTempo(split,{beats:settled.map(t=>t+1/6)})[3];
+assert(trebleLive.heldPercent<normalLive.heldPercent);
+assert(trebleLive.beatsP95Ms<=34&&normalLive.beatsP95Ms>100);
+assert.equal(offbeatLive.heldPercent,trebleLive.heldPercent);
+assert(offbeatLive.beatsMedianMs>100);
+const trebleGrid=compareTempo.streamingGrid(split,true);
+const trebleChanged=compareTempo.streamingGrid(changed,true);
+assert.deepEqual(trebleGrid.beats.filter(t=>t<=16),trebleChanged.beats.filter(t=>t<=16));
+console.log('Causal treble comparison preserves prefix timing and exposes offbeat ambiguity');

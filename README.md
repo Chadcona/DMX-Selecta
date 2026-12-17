@@ -678,13 +678,15 @@ data and requires no private recording.
 
 ### Compare tempo evidence
 
-Run `npm run compare:tempo` to compare three clocks on the private WAV.
+Run `npm run compare:tempo` to compare four clocks on the private WAV.
 The first pass uses the normal three bands. The second uses only high-band
 attacks to test whether competing rhythms obscure the pulse. Both use the
-same tempo range and confidence threshold. The streaming row uses only
-complete packets available at each 30 Hz render. It scores the first render
-where the clock crosses each beat or fourth beat, including beat zero.
-Its offsets include packet and render delays. The offline rows score
+same tempo range and confidence threshold. The two streaming rows repeat
+the all-band and high-band comparison with only complete packets available
+at each 30 Hz render. Both score the first render where the clock crosses
+each beat or fourth beat, including beat zero. Their offsets include packet
+and render delays. The streaming high-band experiment changes only the
+tempo evidence. Live playback continues to use all bands. The offline rows score
 continuous grid times. The command leaves the player,
 recording and annotations unchanged.
 

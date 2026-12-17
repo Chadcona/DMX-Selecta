@@ -3,7 +3,7 @@
 // or precomputed cues enter the analyser. All timing comes from sample count.
 const createStreamClock=(()=>{
   const estimate=typeof module!=='undefined'?require('./tempo-grid'):grid;
-  return function createStreamClock(rate=11025,channels=1){
+  return function createStreamClock(rate=11025,channels=1,{highBandOnly=false}={}){
     if(channels!==1&&channels!==2)throw RangeError('Expected one or two channels');
     if(!Number.isInteger(rate)||rate<8000||rate>192000)throw RangeError('Invalid sample rate');
     const drums=(typeof module!=='undefined'?require('./reactive'):Reactive).detector(rate,channels);
@@ -19,7 +19,8 @@ const createStreamClock=(()=>{
       hop++;
       beat+=bpm/6000+slew;
       const bands=[l,m,h].map(v=>Math.log1p(100*v*11025/rate/channels));
-      const attack=bands.reduce((sum,v,i)=>sum+Math.max(0,v-previous[i]),0);
+      // The comparison tool can isolate treble onsets for tempo only.
+      const attack=highBandOnly?Math.max(0,bands[2]-previous[2]):bands.reduce((sum,v,i)=>sum+Math.max(0,v-previous[i]),0);
       previous=bands;
       const power=Math.sqrt((l+m+h)*100/rate/channels);
       l=m=h=0;

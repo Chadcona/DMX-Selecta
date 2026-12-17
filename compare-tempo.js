@@ -7,8 +7,8 @@ const makeClock=require('./stream-analysis');
 
 // Build the visible grid before reading any labels. Match check:stream's
 // 44.1 kHz packet cadence on the private 11,025 Hz mono recording.
-function streamingGrid(pcm){
-  const rate=11025,clock=makeClock(rate),frames=Math.ceil(pcm.length*30/rate);
+function streamingGrid(pcm,highBandOnly=false){
+  const rate=11025,clock=makeClock(rate,1,{highBandOnly}),frames=Math.ceil(pcm.length*30/rate);
   const beats=[],downbeats=[];
   let held=0,cursor=0,next=0;
   for(let i=0;i<frames;i++){
@@ -37,7 +37,6 @@ function visibleScore(grid,marks){
   return score.alignment(events);
 }
 
-
 function offlineHeld(data){
   let held=0;
   for(const [i,cue] of data.cues.entries()){
@@ -50,13 +49,17 @@ function compare(pcm,markers={}){
   const full=analyse(pcm),high=analyse(pcm,{highBandOnly:true});
   const marks=score.reviewForMix(full,markers);
   const report=[];
-  const live=streamingGrid(pcm);
-  for(const [source,data] of [['All bands',full],['High band',high],['Streaming · 30 Hz',live]]){
-    const row={source,heldPercent:data===live?live.heldPercent:offlineHeld(data)};
+  const passes=[
+    ['All bands',full,false],['High band',high,false],
+    ['Streaming · 30 Hz',streamingGrid(pcm),true],
+    ['Streaming high · 30 Hz',streamingGrid(pcm,true),true]
+  ];
+  for(const [source,data,streaming] of passes){
+    const row={source,heldPercent:streaming?data.heldPercent:offlineHeld(data)};
     for(const [kind,spacing] of [['beats',1],['downbeats',4]]){
       if(marks[kind]===undefined)continue;
       // The offline reports validate the common marker set first.
-      const result=data===live?visibleScore(data[kind],marks[kind]):score.beatReport(data,marks[kind],spacing);
+      const result=streaming?visibleScore(data[kind],marks[kind]):score.beatReport(data,marks[kind],spacing);
       const summary=result.summary??result;
       row[kind]=summary.count;
       row[kind+'MedianMs']=summary.medianMs;
