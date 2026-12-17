@@ -275,6 +275,7 @@ function paintPresets(){
     undoStore.textContent=lastStore?'Undo store '+(lastStore.i+1):'Undo store';
   }
   $('store').disabled=!frames||live;
+  if($('importLooks'))$('importLooks').disabled=!frames||live||scanning||loading||storing;
   $('store').textContent=storing?'Cancel store':'Store look';
   $('store').setAttribute('aria-pressed',String(storing));
   const current=currentLook();
@@ -813,22 +814,38 @@ $('save').onclick=()=>{
   a.download=Show.filename(showName,seed);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('load').onclick=()=>$('file').click();
-$('file').onchange=async()=>{
-  const file=$('file').files[0];
-  $('file').value='';
-  if(!file||live||scanning)return;
+$('file').onchange=()=>readShowFile($('file'),false);
+if($('importLooks')){
+  $('importLooks').onclick=()=>$('looksFile').click();
+  $('looksFile').onchange=()=>readShowFile($('looksFile'),true);
+}
+async function readShowFile(input,looksOnly){
+  const file=input.files[0];
+  input.value='';
+  if(!file||live||scanning||loading)return;
+  const patch=found;
   loading=true;controls();
   try{
     if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
     const show=Show.parse(await file.text());
     if(scanning)throw new Error('Wait for the current scan');
-    switchShow(show);
+    if(looksOnly){
+      if(!frames||patch!==found||storing)throw Error('Finish rig setup and try importing looks again.');
+      if(!show.presets?.some(Boolean))throw Error('No saved looks in this show. Current bank unchanged.');
+      previousShow=Show.parse(JSON.stringify(showSettings()));
+      presets=show.presets;
+      mixPads=Show.mixPads(show.mixPads);
+      lastStore=null;
+      currentSlot=-1;
+      $('presetStatus').textContent='Imported bank. Recall a pad to change the current look.';
+      $('fileStatus').textContent=presets.filter(Boolean).length+' looks imported. Switch back restores the prior show in blackout.';
+    }else switchShow(show);
   }catch(err){
     $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
   }finally{
     loading=false;controls();
   }
-};
+}
 // Keep one prior settings snapshot in memory. Never restore output bytes,
 // the running transport, or a patch without a new virtual scan.
 function switchShow(show){

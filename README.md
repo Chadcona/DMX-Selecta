@@ -85,7 +85,14 @@ the rig number. Unnamed shows keep the original filename format.
 
 Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
 
-After a successful load in Setup, **Switch back** restores the previous
+To reuse a bank on a different rig, scan the destination rig and choose
+**Import looks only** in Setup. Select another saved show. All eight slots
+are replaced, including empty slots, along with the four mix assignments.
+A show with no saved looks is rejected. Your rig, levels, current look,
+tempo and transport stay unchanged. Recall a pad to audition it and use
+**Save JSON** to keep the combination.
+
+After a successful load or bank import in Setup, **Switch back** restores the previous
 rig, preset bank and settings, including unsaved changes. It rescans in
 blackout. Switching again returns to the show you just left. Only one
 previous show stays in memory. Another load replaces it and closing the
