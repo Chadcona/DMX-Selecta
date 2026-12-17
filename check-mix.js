@@ -38,7 +38,7 @@ function checkMix(data,customText){
     beat=current.beat;
     const look=show.presets[pads[current.slot]-1];
     if(previous?.slot!==current.slot||previous.bpm!==current.bpm){
-      plan=Lab.chasePlan(found,look.effect,look.timing,current.bpm,show.scenario==='array');
+      plan=Lab.chasePlan(found,look.effect,look.timing,current.bpm,show.scenario==='array',look.reverse);
     }
     if(previous&&previous.scene!==current.scene){
       changes++;

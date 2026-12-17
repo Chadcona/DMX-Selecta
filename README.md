@@ -187,6 +187,14 @@ Try **Diagonal right** from the top left, **Diagonal left** from the top right, 
 
 ## Chase timing
 
+Press **Reverse** in Setup or Live to run the chase in the opposite
+direction. Horizontal starts at the right, Vertical starts at the bottom,
+and Ripple moves inward. Each fixture keeps its palette position. The
+clock keeps running, so a mid-pass reversal can jump to another group.
+Reverse cancels a queued recall and takes over from automation. Store the
+direction with a look (marked ↶) for a beat-aligned switch. Older looks
+use forward playback. All on has no direction.
+
 After scanning, expand **Chase order and spacing** in Setup. Each row lists
 the fixture IDs scheduled to peak together, the target time in milliseconds
 and the gap from the preceding peak. The first gap includes the loop boundary.

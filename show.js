@@ -16,7 +16,8 @@ const Show=(()=>{
   }
   function look(c){
     if(!c)throw new Error('Missing playback settings');
-    return {effect:choice(c.effect,effects),
+    const reverse=c.reverse===undefined?false:choice(c.reverse,[true,false]);
+    return {...(reverse&&c.effect!=='All on'?{reverse:true}:{}),effect:choice(c.effect,effects),
       timing:choice(c.timing,['Rhythmic','Spatial']),policy:choice(c.policy,['Hold','Cut']),
       palette:choice(c.palette,paletteNames)};
   }

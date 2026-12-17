@@ -165,3 +165,24 @@ assert.deepEqual(Show.mixPads(),[1,2,3,4]);
 assert.deepEqual(read({...show,mixPads:[8,8,2,4]}).mixPads,[8,8,2,4]);
 for(const mixPads of [null,[],[1,2,3,9],[0,2,3,4],[1,2,'3',4]])
   assert.throws(()=>read({...show,mixPads}));
+
+assert.throws(()=>Show.look({...show.playback,reverse:'false'}));
+for(const effect of Show.effects.filter(e=>e!=='All on')){
+  const playback={...show.playback,effect,reverse:true};
+  const saved=read({...show,playback,presets:Array(8).fill(playback)});
+  assert(saved.playback.reverse&&saved.presets.every(p=>p.reverse));
+  const rig=Lab.createRig(42,'array',{rows:3,cols:5});
+  const patch=rig.view(Lab.slots()).map(f=>({...f,ready:true}));
+  for(const timing of ['Spatial','Rhythmic']){
+    const forward=Lab.chasePlan(patch,effect,timing,174,true);
+    const reverse=Lab.chasePlan(patch,effect,timing,174,true,true);
+    assert.equal(reverse.duration,forward.duration);
+    for(const cue of forward.cues){
+      const back=reverse.cues.find(c=>c.f===cue.f);
+      assert.equal(back.u,cue.u);
+      assert.equal(back.rank,forward.count-1-cue.rank);
+      assert.equal(back.center,1-cue.center);
+    }
+  }
+}
+console.log('Reverse chases preserve spatial colours and saved direction');

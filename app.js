@@ -23,9 +23,19 @@ paletteLock.onclick=()=>{
   controls();
 };
 $('wheelPolicy').before(paletteLock);
+let reversed=false;
+const reverseButton=document.createElement('button');
+reverseButton.id='reverseChase';
+reverseButton.onclick=()=>{
+  stopRehearsal();cancelLaunch();
+  reversed=!reversed;
+  controls();
+};
+$('pace').before(reverseButton);
 function applyLook(look){
+  reversed=!!look.reverse;
   for(const [key,value] of Object.entries(look)){
-    if(key!=='palette'||!paletteLocked)$(key).value=value;
+    if(key!=='reverse'&&(key!=='palette'||!paletteLocked))$(key).value=value;
   }
 }
 const shortcuts=[];
@@ -81,9 +91,9 @@ let cachedPlan=null;
 function currentPlan(effect,timing,bpm){
   const grouped=custom();
   if(!cachedPlan||cachedPlan.patch!==found||cachedPlan.effect!==effect||
-     cachedPlan.timing!==timing||cachedPlan.bpm!==bpm||cachedPlan.grouped!==grouped){
-    cachedPlan={patch:found,effect,timing,bpm,grouped,
-      plan:Lab.chasePlan(found,effect,timing,bpm,grouped)};
+     cachedPlan.timing!==timing||cachedPlan.bpm!==bpm||cachedPlan.grouped!==grouped||cachedPlan.reversed!==reversed){
+    cachedPlan={patch:found,effect,timing,bpm,grouped,reversed,
+      plan:Lab.chasePlan(found,effect,timing,bpm,grouped,reversed)};
   }
   return cachedPlan.plan;
 }
@@ -291,7 +301,7 @@ function tickBeat(delta,bpm){
 }
 $('launch').onchange=cancelLaunch;
 function currentLook(){
-  return Show.look({effect:$('effect').value,timing:$('timing').value,
+  return Show.look({reverse:reversed,effect:$('effect').value,timing:$('timing').value,
     policy:$('policy').value,palette:$('palette').value});
 }
 let lastStore=null;
@@ -325,7 +335,7 @@ function paintPresets(){
     const slot=presets[i];
     button.setAttribute('data-queued',String(queued?.i===i));
     button.disabled=!frames || (!storing && (!slot || !!solo));
-    const selected=i===currentSlot && !!slot && Object.keys(slot).every(k=>
+    const selected=i===currentSlot && !!slot && !!slot.reverse===reversed && Object.keys(slot).every(k=>
       (paletteLocked&&k==='palette')||slot[k]===current[k]);
     button.setAttribute('aria-pressed',String(selected));
     const pad=$('midiPads').children[i];
@@ -333,7 +343,7 @@ function paintPresets(){
     pad.setAttribute('data-queued',String(queued?.i===i));
     const state=queued?.i===i?'Queued':selected?(dark?'Staged':'Selected'):slot?'':'Empty';
     pad.textContent=MidiDesk.notes[i]+(state?' · '+state:'');
-    button.textContent=(i+1)+' · '+(slot?slot.effect:'Empty');
+    button.textContent=(i+1)+' · '+(slot?(slot.reverse?'↶ ':'')+slot.effect:'Empty');
     const colour=paletteLocked?current.palette:slot?.palette;
     if(slot)button.prepend(paletteBar(colour));
     const detail=document.createElement('span');
@@ -467,6 +477,7 @@ function updateLevels(){
 $('master').oninput=updateLevels;
 $('muteSteps').onclick=()=>{muteSteps=!muteSteps;updateLevels()};
 function controls(){
+  if($('effect').value==='All on')reversed=false;
   $('demo').disabled=!live||!playing||dark||!!solo||!frames;
   $('midiFader').disabled=!frames;
   for(const [i,pad] of [...$('midiPads').children].entries())pad.disabled=i!==9 && !frames;
@@ -522,6 +533,9 @@ function controls(){
   }
   for(const id of ['play','save','effect','palette','policy']) $(id).disabled=!frames;
   const chase=$('effect').value!=='All on';
+  reverseButton.disabled=!frames||!chase;
+  reverseButton.textContent=reversed?'Reverse on':'Reverse';
+  reverseButton.setAttribute('aria-pressed',String(reversed));
   $('timing').disabled=!frames||!chase;
   $('bpm').disabled=!!mixDriver||$('timing').disabled||$('timing').value!=='Rhythmic';
   updateTempoButtons();
@@ -835,7 +849,7 @@ function loop(t){
     if($('pace').textContent!==pace)$('pace').textContent=pace;
     const level=+$('master').value;
     const monitor=!mix && level>0 && playing && !dark && !solo && effect!=='All on' && plan.cues.length>0;
-    const key=[effect,timing,bpm,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
+    const key=[effect,timing,bpm,reversed,$('policy').value,$('palette').value,monitor,level,muteSteps].join('/');
     if(key!==signature){signature=key;clearTiming()}
     else if(monitor&&delta>100)interruptTiming(delta,plan);
     if(!monitor)$('sync').textContent=mix?'Timing measurement paused during mix playback.':frames&&level===0?'Raise master brightness to measure timing.':frames?'Play a chase to measure timing.':'Scan a rig to measure the chase.';
@@ -989,7 +1003,8 @@ function loadShow(show){
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;
     if(show.array)Object.assign(array,{packed:undefined,rowTypes:undefined,independentRows:undefined},show.array);
-    for(const [key,value] of Object.entries(show.playback))$(key).value=value;
+    paletteLocked=false;
+    applyLook(show.playback);
     scan(true);
 }
 reset();requestAnimationFrame(loop);

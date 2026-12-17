@@ -135,6 +135,7 @@
   document.addEventListener('keydown',e=>{
     if(frames&&deskShortcut(e)&&/^[1-8]$/.test(e.key))follow(false);
   },true);
+  reverseButton.addEventListener('click',()=>follow(false));
   $('timing').addEventListener('change',()=>follow(false));
   function showVolume(){
     const level=Math.round(audio.volume*100);

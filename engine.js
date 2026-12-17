@@ -380,7 +380,16 @@ const Lab = (() => {
     return {count,cues,unit:ripple?'ring':'diagonal',
       duration:rhythmic?count*60000/bpm:4500,cutRadius:Math.min(.08,.4/count)};
   }
-  function chasePlan(found,effect,timing='Spatial',bpm=174,groupLines=false){
+  function chasePlan(found,effect,timing='Spatial',bpm=174,groupLines=false,reverse=false){
+    if(reverse&&effect!=='All on'){
+      // Reflect time only. Keep each light's palette coordinate and paired group.
+      const plan=chasePlan(found,effect,timing,bpm,groupLines);
+      for(const cue of plan.cues){
+        cue.rank=plan.count-1-cue.rank;
+        cue.center=1-cue.center;
+      }
+      return plan;
+    }
     const active=found.filter(f=>f.ready);
     const vertical=effect==='Vertical';
     const paired=effect==='Centre out'||effect==='Outside in';
@@ -467,7 +476,7 @@ const Lab = (() => {
     const {policy='Hold',palette='Cool',states=new Map(),now=0,settleMs=300}=options;
     const dmx=slots();
     const gain=masterGain(options.outputPercent===undefined?100:options.outputPercent);
-    const plan=options.plan||chasePlan(found,effect,options.timing,options.bpm);
+    const plan=options.plan||chasePlan(found,effect,options.timing,options.bpm,false,options.reverse);
     for(const {f,u,center} of plan.cues){
       const advance=options.advance?.get(f)||0;
       const d=Math.abs(center-(phase+advance/plan.duration)%1);
