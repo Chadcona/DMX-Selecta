@@ -190,7 +190,10 @@ Try **Diagonal right** from the top left, **Diagonal left** from the top right, 
 Press **Reverse** in Setup or Live to run the chase in the opposite
 direction. Horizontal starts at the right, Vertical starts at the bottom,
 and Ripple moves inward. Each fixture keeps its palette position. The
-clock keeps running, so a mid-pass reversal can jump to another group.
+clock keeps running. The Reverse button turns the chase around at its
+current position, including when paused. The target brightness stays
+continuous for uncorrected fixtures. Per-light timing corrections and
+wheel travel can affect the visible result.
 Reverse cancels a queued recall and takes over from automation. Store the
 direction with a look (marked ↶) for a beat-aligned switch. Older looks
 use forward playback. All on has no direction.

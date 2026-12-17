@@ -135,7 +135,6 @@
   document.addEventListener('keydown',e=>{
     if(frames&&deskShortcut(e)&&/^[1-8]$/.test(e.key))follow(false);
   },true);
-  reverseButton.addEventListener('click',()=>follow(false));
   $('timing').addEventListener('change',()=>follow(false));
   function showVolume(){
     const level=Math.round(audio.volume*100);
@@ -331,6 +330,17 @@
     $('seekMix').setAttribute('aria-valuetext',clock(position)+' · '+frame.scene);
     $('mixTime').textContent=clock(position)+' / '+clock(playbackEnd);
     return frame;
+  };
+  mixDriver.reverseAt=(phase,plan,timing)=>{
+    follow(false);
+    const current=currentFrame();
+    // Invert the playback phase equation at the click. Keep the other
+    // clock's origin intact if the operator later changes timing modes.
+    if(timing==='Rhythmic'){
+      mixOrigin={...mixOrigin,beat:current.beat+.5-phase*plan.count};
+    }else{
+      mixOrigin={...mixOrigin,time:current.time-phase*plan.duration/1000};
+    }
   };
   mixDriver.timeAtBeat=beat=>timeAtBeat(mixData,beat);
   audio.src='.local-mix/preview.m4a';

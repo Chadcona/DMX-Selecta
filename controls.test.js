@@ -509,7 +509,18 @@ async function run(){
   assert.deepEqual(scheduleText()[0],['250 ms','500 ms','01, 06, 11, 16, 21']);
   assert(scheduleText().every(row=>row[1]==='500 ms'));
   const {reverseChase}=elements;
+  play.click();tick();
+  const preReverse=driver.phase(),preBeat=driver.beat();
+  const chaseOutput=()=>Lab.render(patch,driver.phase(),'Vertical',{
+    plan:driver.currentPlan('Vertical','Rhythmic',120),policy:'Cut'
+  });
+  const priorOutput=chaseOutput();
   reverseChase.click();tick();
+  assert.equal(driver.beat(),preBeat);
+  assert.equal(driver.phase(),(1-preReverse)%1);
+  assert.deepEqual(chaseOutput(),priorOutput);
+  play.click();tick();
+  assert(Math.abs(driver.phase()-((1-preReverse+.02)%1))<1e-8);
   assert.deepEqual(scheduleText()[0],['250 ms','500 ms','05, 10, 15, 20, 25']);
   store.click();presets.children[6].click();
   reverseChase.click();
@@ -695,6 +706,20 @@ async function testMixPlayer(show){
   key('5',elements.launch);
   assert.equal(followMix['aria-pressed'],'true');
   assert(!audio.paused);
+  for(const timing of ['Rhythmic','Spatial']){
+    elements.timing.value=timing;step();
+    const prior=driver.phase(),beat=driver.beat();
+    elements.reverseChase.click();step();
+    assert.equal(followMix['aria-pressed'],'false');
+    assert.equal(driver.beat(),beat);
+    const mirrored=(1-prior)%1;
+    assert(Math.abs(driver.phase()-mirrored)<1e-8);
+    audio.currentTime+=.1;step();
+    const duration=driver.currentPlan(effect.value,timing,180).duration;
+    assert(Math.abs(driver.phase()-((mirrored+100/duration)%1))<1e-8);
+    followMix.click();step();
+    assert.equal(elements.reverseChase['aria-pressed'],'false');
+  }
   const midiPress=i=>{
     const button=elements.midiPads.children[i];
     elements.midiPads.clickListener({target:{closest:()=>button}});

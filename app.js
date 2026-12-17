@@ -28,7 +28,16 @@ const reverseButton=document.createElement('button');
 reverseButton.id='reverseChase';
 reverseButton.onclick=()=>{
   stopRehearsal();cancelLaunch();
+  // The new peaks are at 1 - center. Reflect the playhead too so each
+  // light keeps its distance to the peak as travel changes direction.
+  phase=(1-phase)%1;
   reversed=!reversed;
+  if(mixDriver){
+    const timing=$('timing').value;
+    const plan=currentPlan($('effect').value,timing,+$('bpm').value);
+    mixDriver.reverseAt(phase,plan,timing);
+  }
+  clearTiming();
   controls();
 };
 $('pace').before(reverseButton);
