@@ -41,6 +41,7 @@ assert.equal(wave(fixtures[12],0),1);
 assert.equal(wave(fixtures[14],0),0);
 frame.hits[0].age=.16;
 assert.equal(wave(fixtures[14],0),1);
+frame.hits[0].age=0;
 const sides=Reactive.layer(rig,frame,'Drums',['Alternate sides'],1);
 assert.equal(sides(fixtures[10],0),1);
 assert.equal(sides(fixtures[14],0),0);
@@ -69,3 +70,47 @@ assert.equal(slower.medianArrivalMs-baseline.medianArrivalMs,100);
 assert(baseline.minCaptureMs>=55&&baseline.maxCaptureMs<120);
 assert(checkSync({fixtureMs:0}).medianCaptureMs<baseline.medianCaptureMs);
 console.log('Virtual camera timing separates frame arrival from light onset');
+
+for(const preset of Object.values(Reactive.patterns)){
+  assert.equal(preset.targets.length,3);
+  assert(preset.targets.every(route=>Reactive.routes.includes(route)));
+  assert(preset.peak.every(n=>n>=0&&n<=100));
+  assert(preset.decay.every(n=>n>=30&&n<=500));
+}
+const shape={peak:[60,0,0],decay:[200,100,100]};
+function response(route,count,age,layout=rig){
+  const hits=[{count,age}];
+  return Reactive.layer(layout,{hits},'Drums',[route],1,shape);
+}
+for(const [route,columns] of [['Column chase',[0,1,2,3,4,0,1,2,3]],['Bounce',[0,1,2,3,4,3,2,1,0]]]){
+  columns.forEach((col,index)=>{
+    const step=response(route,index+1,0);
+    for(const [i,f] of fixtures.entries())assert.equal(step(f,0),i%5===col ? .6 : 0);
+  });
+}
+assert.equal(response('All',1,.2)(fixture,0),.6*Math.exp(-1));
+assert.equal(response('Outward wave',1,.16)(fixtures[14],0),.6);
+for(const route of Reactive.routes.slice(1)){
+  const lamp={ready:true,x:12,y:16};
+  assert.equal(response(route,2,0,Reactive.layout([lamp]))(lamp,0),.6,route);
+}
+for(const cols of [2,3,4,5]){
+  const lamps=fixtures.slice(0,cols),small=Reactive.layout(lamps);
+  const first=response('Outward wave',1,0,small);
+  assert.equal(first(lamps[Math.floor((cols-1)/2)],0),.6);
+  assert.equal(first(lamps[Math.floor(cols/2)],0),.6);
+  if(cols>2)assert.equal(response('Outward wave',1,.16,small)(lamps[0],0),.6);
+  for(const route of ['Centre','Edges','Alternate sides','Column chase','Bounce']){
+    const on=response(route,1,0,small);
+    assert(lamps.some(lamp=>on(lamp,0)===.6),route);
+  }
+}
+shape.peak[0]=0;
+assert.equal(response('All',1,0)(fixture,.75),.75);
+const hats=Reactive.patterns['Pulse & chase'];
+const simultaneous={hits:[{count:1,age:.16},{count:1,age:0},{count:3,age:0}]};
+const layered=Reactive.layer(rig,simultaneous,'Drums',hats.targets,1,hats);
+assert.equal(layered(fixtures[10],0),1);
+assert.equal(layered(fixtures[12],0),.65);
+assert.equal(layered(fixtures[11],0),.9*Math.exp(-1));
+console.log('Drum presets, chase direction, peak, decay, simultaneous hits and single lamps passed');

@@ -34,7 +34,9 @@ line input and device loss testing remain open.
 ### Audio-to-light timing
 
 The streaming prototype now estimates kick, snare and hi-hat attacks and
-routes them to dimmable groups. A ten-band spectrum can also drive the rig.
+routes them to dimmable groups. Four [drum patterns](README.md#route-drum-hits-and-spectrum-bands)
+combine hit-driven chases, mirrored waves and pulses with per-instrument
+peak and decay. A ten-band spectrum can also drive the rig.
 Check detection against separate labelled drum examples, including fills,
 bass-only sections and simultaneous hits. Count missed and extra detections
 per instrument and measure signed onset error before tuning thresholds.

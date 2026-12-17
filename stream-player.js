@@ -21,6 +21,13 @@
       #reactPanel select{font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px}
       #reactPanel input{width:100%;accent-color:#80f2cd}
       #reactPanel p{font-size:12px;margin:5px 0}
+      #drumTools{margin-top:10px}
+      #drumTools[hidden],#drumTune[hidden]{display:none}
+      #drumTune{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;grid-column:1/-1}
+      #drumTune label{margin-top:8px}
+      #drumTune output{min-width:58px;text-align:right}
+      #drumTune input{min-width:0}
+      #drumEdit{font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px 10px;margin-top:8px}
       #drumRoutes{display:grid;gap:6px}
       #drumRoutes select{min-width:138px}
       #drumRoutes label span{flex:1;height:6px;background:#283443;overflow:hidden;border-radius:4px}
@@ -28,17 +35,22 @@
       #spectrum{display:flex;gap:5px;height:70px;padding:6px 0;border-bottom:1px solid #334052}
       #spectrum i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#287e88,#80f2cd)}
       @media(max-width:840px){#reactPanel{grid-template-columns:1fr 1fr}#drumRoutes{grid-column:1/-1}}
-      @media(max-width:540px){#reactPanel{grid-template-columns:1fr}}
+      @media(max-width:540px){#reactPanel,#drumTune{grid-template-columns:1fr}}
     </style>
     <div id="reactPanel">
       <div><label>Audio layer <select id="reactMode"><option>Off</option><option>Drums</option>
         <option>Spectrum</option><option>Both</option></select></label>
         <label style="margin-top:10px">Blend <input id="reactDepth" type="range" min="0" max="100" value="70">
         <output id="reactAmount">70%</output></label>
+        <div id="drumTools" hidden>
+          <label>Pattern <select id="drumPattern"></select></label>
+          <button id="drumEdit" aria-controls="drumTune" aria-expanded="false">Fine tune drums ＋</button>
+        </div>
         <p id="reactHint"></p></div>
       <div><small>Live spectrum</small><div id="spectrum" aria-hidden="true"></div>
         <div class="row"><small>Bass</small><small>Treble</small></div></div>
       <div id="drumRoutes"></div>
+      <div id="drumTune" hidden></div>
     </div>`;
   $('workspace').before(panel);
   const mode=$('reactMode'),depth=$('reactDepth');
@@ -61,9 +73,52 @@
     $('drumRoutes').append(label);
     return {select,fill};
   });
+  const pattern=$('drumPattern'),edit=$('drumEdit');
+  for(const name of Object.keys(Reactive.patterns))pattern.add(new Option(name,name));
+  const custom=new Option('Custom','');
+  custom.disabled=true;
+  pattern.add(custom);
+  const shape={peak:[],decay:[]};
+  const sliders=routes.map(({select,fill},i)=>{
+    const group=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent=Reactive.names[i];
+    title.style.color=fill.style.color;
+    group.append(title);
+    $('drumTune').append(group);
+    function slider(key,text,min,max,unit){
+      const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
+      input.type='range';input.min=min;input.max=max;input.step=5;
+      input.id=select.id.replace('Route',text);
+      input.setAttribute('aria-label',Reactive.names[i]+' '+text);
+      label.append(text,input,output);
+      group.append(label);
+      function set(value){
+        input.value=value;
+        input.setAttribute('aria-valuetext',value+unit);
+        output.textContent=value+unit;
+        shape[key][i]=value;
+      }
+      input.oninput=()=>{pattern.value='';set(+input.value)};
+      return set;
+    }
+    const peak=slider('peak','Peak',0,100,'%'),decay=slider('decay','Decay',30,500,' ms');
+    select.onchange=()=>{pattern.value=''};
+    return preset=>{select.value=preset.targets[i];peak(preset.peak[i]);decay(preset.decay[i])};
+  });
+  pattern.onchange=()=>sliders.forEach(set=>set(Reactive.patterns[pattern.value]));
+  pattern.onchange();
+  function expand(value){
+    $('drumTune').hidden=!value;
+    edit.setAttribute('aria-expanded',String(value));
+    edit.textContent=value?'Fine tune drums −':'Fine tune drums ＋';
+  }
+  edit.onclick=()=>expand($('drumTune').hidden);
   function updateRoutes(){
     const drums=mode.value==='Drums'||mode.value==='Both';
     routes.forEach(({select})=>select.disabled=!drums);
+    $('drumTools').hidden=!drums;
+    if(!drums)expand(false);
     depth.disabled=mode.value==='Off';
     $('reactHint').textContent=mode.value==='Off'?'Meters only. Choose Drums, Spectrum or Both.':
       drums?'Estimated hits. Choose where each pulse lands.':'Bass on the left, treble on the right. Bars rise from the bottom.';
@@ -227,7 +282,7 @@
     layout??=Reactive.layout(found);
     bars.forEach((bar,i)=>bar.style.transform='scaleY('+(playing&&!dark?frame.spectrum[i]:0)+')');
     routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(playing&&!dark?frame.hits[i].pulse:0)+')');
-    frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100);
+    frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
       currentSlot=mixPads[frame.slot]-1;

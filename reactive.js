@@ -2,9 +2,23 @@
 // Frequency-selective onset estimates, independent of tempo or scene labels.
 const Reactive=(()=>{
   const names=['Kick','Snare','Hi-hat'];
-  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave'];
+  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave','Column chase','Bounce'];
   const defaults=['Outward wave','Edges','Top row'];
-  const decay=[.14,.11,.075];
+  const patterns={
+    'Outward wave':{targets:defaults,peak:[100,100,100],decay:[140,110,75]},
+    'Pulse & chase':{targets:['All','Edges','Column chase'],peak:[90,100,65],decay:[160,110,55]},
+    'Side to side':{targets:['Alternate sides','Centre','Bounce'],peak:[100,85,60],decay:[180,120,70]},
+    'Slow glow':{targets:['All','Top row','Off'],peak:[85,65,60],decay:[360,240,75]}
+  };
+  const standard=patterns['Outward wave'];
+  // Step on detected attacks only. Reflect at the ends without repeating them.
+  function chase(count,cols,bounce){
+    if(cols===1)return 0;
+    const step=Math.max(0,count-1);
+    if(!bounce)return step%cols;
+    const edge=cols-1;
+    return edge-Math.abs(step%(2*edge)-edge);
+  }
   function detector(rate,channels){
     // Constant-peak bandpass filters. Low-rate replay has less treble
     // available than the browser, so compress the upper bands below Nyquist.
@@ -68,7 +82,7 @@ const Reactive=(()=>{
     function read(time){
       return {spectrum:spectrum.slice(),hits:history.map(({time:last,count},i)=>{
         const age=last===null?Infinity:time-last;
-        return {count,age,pulse:Math.exp(-age/decay[i])};
+        return {count,age,pulse:Math.exp(-age*1000/standard.decay[i])};
       })};
     }
     return {add,tick,read};
@@ -81,11 +95,13 @@ const Reactive=(()=>{
     const positions=new Map(ready.map(f=>[f,{col:xs.indexOf(f.x),row:ys.indexOf(f.y)}]));
     return {positions,cols:xs.length,rows:ys.length};
   }
-  function layer(rig,frame,mode,targets=defaults,depth=.7){
+  function layer(rig,frame,mode,targets=defaults,depth=.7,shape=standard){
     if(mode==='Off'||!depth)return null;
     const {cols,rows,positions}=rig;
     const {spectrum,hits}=frame;
-    const bands=Array.from({length:cols},(_,i)=>{
+    const drums=mode==='Drums'||mode==='Both';
+    const pulses=drums?hits.map((hit,i)=>shape.peak[i]/100*Math.exp(-hit.age*1000/shape.decay[i])):null;
+    const bands=mode==='Drums'?null:Array.from({length:cols},(_,i)=>{
       const start=Math.floor(i*spectrum.length/cols);
       const end=Math.max(start+1,Math.floor((i+1)*spectrum.length/cols));
       return Math.max(...spectrum.slice(start,end));
@@ -99,20 +115,28 @@ const Reactive=(()=>{
       if(mode==='Spectrum'||mode==='Both'){
         target=Math.min(1,Math.max(0,bands[col]*rows-(rows-row-1)));
       }
-      if(mode==='Drums'||mode==='Both'){
+      if(drums){
         for(let i=0;i<hits.length;i++){
           const hit=hits[i];
-          let pulse=hit.pulse;
+          if(!shape.peak[i])continue;
+          let pulse=pulses[i];
           switch(targets[i]){
             case 'All':break;
-            case 'Centre':if(Math.abs(x)>.5)continue;break;
-            case 'Edges':if(Math.abs(x)<.75)continue;break;
+            case 'Centre':if(cols>2&&Math.abs(x)>.5)continue;break;
+            case 'Edges':if(cols>1&&Math.abs(x)<.75)continue;break;
             case 'Top row':if(row!==0)continue;break;
             case 'Bottom row':if(row!==rows-1)continue;break;
-            case 'Alternate sides':if(hit.count%2?x>=0:x<=0)continue;break;
+            case 'Alternate sides':if(cols>1&&(hit.count%2?x>=0:x<=0))continue;break;
+            case 'Column chase':
+            case 'Bounce':
+              if(col!==chase(hit.count,cols,targets[i]==='Bounce'))continue;
+              break;
             case 'Outward wave':{
-              const age=hit.age-.16*Math.abs(x);
-              pulse=age<0?0:Math.exp(-age/decay[i]);
+              // Both middle columns start immediately on even-width rigs.
+              const radius=Math.floor((cols-1)/2);
+              const distance=radius-Math.min(col,cols-1-col);
+              const age=hit.age-(radius ? .16*distance/radius : 0);
+              pulse=age<0?0:shape.peak[i]/100*Math.exp(-age*1000/shape.decay[i]);
               break;
             }
             default:continue;
@@ -123,6 +147,6 @@ const Reactive=(()=>{
       return target<0?base:base*(1-depth)+target*depth;
     };
   }
-  return {names,routes,defaults,detector,layout,layer};
+  return {names,routes,defaults,patterns,detector,layout,layer};
 })();
 if(typeof module!=='undefined')module.exports=Reactive;

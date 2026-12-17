@@ -66,9 +66,11 @@
     streamFile:'Choose a local recording for real-time analysis. Press Blackout to switch tracks.',
     reactMode:'Drums routes hits to fixture groups. Spectrum builds columns from bass to treble. Both takes the brighter response. Off leaves the normal look intact.',
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',
+    drumPattern:'Apply routes, peak levels and decay times together. Editing a route or slider switches the label to Custom.',
+    drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
     kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre and moves to the sides.',
     snareRoute:'Choose where midrange attacks pulse. Edges lights the outside columns. Other sounds can also trigger this estimate.',
-    hatRoute:'Choose where treble attacks pulse. Alternate sides switches left and right on successive hits.',
+    hatRoute:'Choose where treble attacks pulse. Column chase advances one column per hit. Bounce reverses direction at the edges.',
     streamAuto:'Use the incoming audio to choose looks. Select a pad or effect to take manual control.',
     streamVolume:'Raise this to hear the recording. Listening volume does not affect lighting.',
     mixVolume:'Set recording volume independently of lighting brightness.',
@@ -100,6 +102,9 @@
   };
   function explain(control){
     if(Object.hasOwn(descriptions,control.id))return descriptions[control.id];
+    if(control.closest('#drumTune'))return control.id.endsWith('Peak')?
+      'Set the peak brightness of this pulse before Blend and Master. Zero removes this drum from the layer.':
+      'Time for this pulse to fade to about 37% of its peak. Shorten for crisp attacks or lengthen for a softer glow.';
     if(control.closest('#presets')){
       if($('store').getAttribute('aria-pressed')==='true')return 'Store the current look here, replacing any previous look on this pad.';
       if($('clearLook')?.getAttribute('aria-pressed')==='true')return 'Clear this pad. Undo clear restores the previous look.';

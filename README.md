@@ -410,6 +410,24 @@ spectrum and kick, snare and hi-hat meters before changing the stage.
   the share of that response in the current chase. At 100% the layer
   controls brightness on its targets. Unassigned lights keep the chase.
 
+Choose **Drums** or **Both** to reveal **Pattern**. Selecting a pattern
+sets all three routes and their pulse settings immediately. It leaves
+the current mood, chase timing and overall Blend in place.
+
+| Pattern | Kick | Snare | Hi-hat |
+| --- | --- | --- | --- |
+| Outward wave | Centre to edges | Edges | Top row |
+| Pulse & chase | Whole rig | Edges | One column per hit, left to right |
+| Side to side | Alternating sides | Centre | Bounce back at each edge |
+| Slow glow | Long whole-rig pulse | Soft top row | Off |
+
+**Fine tune drums** adjusts each drum independently. **Peak** sets the
+pulse brightness before Blend and Master. Zero removes that drum from
+the layer. **Decay** sets how long the pulse takes to fall to about 37%
+of its peak. Try 55 ms for tight hats or 360 ms for a lingering kick.
+The meters still show incoming hits. Editing a route or slider marks the
+pattern **Custom**. Choosing a preset replaces those edits.
+
 The layer works with Auto looks and manual controls. Colours, master,
 blackout and wheel travel rules still apply. Wheels without dimmers keep
 their normal chase behaviour. These settings last for this page session.
@@ -418,7 +436,8 @@ with recent levels. They can confuse bass lines, voices and other percussion
 with drums. No individual drum stems are extracted.
 
 Run `npm run check:stream -- Both` for a silent replay with the default
-routes. The reported hit counts are estimates. The 11,025 Hz test recording
+routes, or `npm run check:stream -- Drums "Pulse & chase"` to check a
+specific pattern. The reported hit counts are estimates. The 11,025 Hz test recording
 has less treble than a typical stereo file in the browser. Run
 `npm run check:sync` for a synthetic kick-to-camera timing experiment.
 See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
