@@ -363,6 +363,8 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape' && storing){$('store').click();return}
   if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
 });
+// Older generated mix pages put the controller inside the hidden Setup sidebar.
+if($('midiTest').parentElement!==$('bank'))$('bank').append($('midiTest'));
 const midi=MidiDesk.create();
 function receiveMidi(bytes){
   const event=midi.input(bytes,+$('master').value);
@@ -485,6 +487,9 @@ function controls(){
   $('timing').disabled=!frames||!chase;
   $('bpm').disabled=!!mixDriver||$('timing').disabled||$('timing').value!=='Rhythmic';
   $('tap').disabled=$('bpm').disabled;
+  const tapPad=$('midiPads').children[8];
+  tapPad.disabled=$('tap').disabled;
+  tapPad.textContent=mixDriver?'Tap · Mix clock':$('tap').disabled&&frames?'Tap · Rhythmic only':'Tap';
   $('first').disabled=$('bpm').disabled||!playing;
   if($('tap').disabled){taps.length=0;$('tap').textContent='Tap tempo';}
   for(const id of ['shuffle','scan','scenario','noise']) $(id).disabled=scanning;

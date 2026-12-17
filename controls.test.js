@@ -283,10 +283,12 @@ async function run(){
   effect.value='Horizontal';
   liveMode.click();first.click();
   const pads=elements.midiPads.children;
-  launch.value='Next bar';key('8');
+  assert.ok(elements.bank.children.includes(elements.midiTest));
+  assert.ok(!pads[8].disabled);
+  launch.value='Next bar';pads[7].click();
   assert.equal(pads[7].text,'Look 8 · Queued');
   assert.equal(presets.children[7]['data-queued'],'true');
-  key('2');
+  pads[1].click();
   assert.equal(presets.children[7]['data-queued'],'false');
   assert.equal(presets.children[1]['data-queued'],'true');
   assert.equal(pads[7]['data-queued'],'false');
@@ -582,7 +584,17 @@ async function testMixPlayer(show){
   key('5',elements.launch);
   assert.equal(followMix['aria-pressed'],'true');
   assert(!audio.paused);
+  const midiPress=i=>{
+    const button=elements.midiPads.children[i];
+    elements.midiPads.clickListener({target:{closest:()=>button}});
+    button.click();
+  };
   key('b',seekMix);step();
+  assert(audio.paused);
+  assert.equal(count.text,'Blackout');
+  play.click();step();
+  midiPress(9);step();
+  assert.equal(followMix['aria-pressed'],'true');
   assert(audio.paused);
   assert.equal(count.text,'Blackout');
   play.click();step();
@@ -613,8 +625,12 @@ async function testMixPlayer(show){
   seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[3].effect);
   // At 180 BPM the next bar starts at 4/3 s, off the 5-column cycle.
+  assert.ok(elements.midiPads.children[8].disabled);
+  assert.equal(elements.midiPads.children[8].text,'Tap · Mix clock');
   elements.launch.value='Next bar';
-  key('1');
+  midiPress(0);
+  assert.equal(followMix['aria-pressed'],'false');
+  assert.equal(elements.midiPads.children[0]['data-queued'],'true');
   audio.currentTime=1.3;step();
   assert.equal(effect.value,show.presets[3].effect);
   audio.currentTime=1.4;step();
