@@ -747,6 +747,37 @@ function draw(dmx,plan,delta,monitor){
     ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillStyle=color;ctx.fillText(num(i+1),x,y-69);
   });
 }
+// Keep target timing separate from measured drift and per-light correction.
+let schedulePlan=null,scheduleChoice=-1;
+function showSchedule(plan,effect){
+  const panel=$('schedule');
+  if(!panel||live)return;
+  if(schedulePlan===plan&&scheduleChoice===chosen)return;
+  schedulePlan=plan;scheduleChoice=chosen;
+  panel.hidden=!frames||effect==='All on'||!plan.cues.length;
+  const rows=$('scheduleRows');
+  rows.innerHTML='';
+  if(panel.hidden)return;
+  const groups=new Map();
+  for(const {f,center} of plan.cues){
+    const ms=Math.round(center*plan.duration);
+    if(!groups.has(ms))groups.set(ms,[]);
+    groups.get(ms).push(found.indexOf(f));
+  }
+  const times=[...groups.keys()].sort((a,b)=>a-b);
+  let previous=times.at(-1)-Math.round(plan.duration);
+  for(const ms of times){
+    const row=document.createElement('tr');
+    const ids=groups.get(ms).sort((a,b)=>a-b);
+    if(ids.includes(chosen))row.className='active';
+    for(const value of [ms+' ms',(ms-previous)+' ms',ids.map(i=>num(i+1)).join(', ')]){
+      const cell=document.createElement('td');
+      cell.textContent=value;row.append(cell);
+    }
+    rows.append(row);
+    previous=ms;
+  }
+}
 function showBeat(plan,enabled){
   const strip=$('beatStrip');
   const count=enabled?plan.count:0;
@@ -815,6 +846,7 @@ function loop(t){
       phase=(elapsed%1+1)%1;
     }
     else if(playing && !launched)phase=(phase+delta/plan.duration)%1;
+    showSchedule(plan,effect);
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const outputPercent=level*(mix?.gain??1);

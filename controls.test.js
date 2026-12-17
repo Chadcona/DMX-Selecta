@@ -499,6 +499,20 @@ async function run(){
   play.click();effect.value='Ripple';elements.timing.value='Rhythmic';
   for(let i=0;i<60;i++)tick();
   assert.equal(driver.currentPlan('Ripple','Rhythmic',174),plan);
+  const {schedule,scheduleRows}=elements;
+  const scheduleText=()=>scheduleRows.children.map(row=>row.children.map(cell=>cell.text));
+  assert(!schedule.hidden);
+  assert.equal(scheduleRows.children.length,6);
+  assert.equal(scheduleText()[0][2],'13');
+  effect.value='Vertical';bpm.value=120;tick();
+  assert.equal(scheduleRows.children.length,5);
+  assert.deepEqual(scheduleText()[0],['250 ms','500 ms','01, 06, 11, 16, 21']);
+  assert(scheduleText().every(row=>row[1]==='500 ms'));
+  elements.rows.children[1].click();tick();
+  assert.equal(scheduleRows.children[1].className,'active');
+  elements.timing.value='Spatial';tick();
+  assert.deepEqual(scheduleText()[0],['450 ms','900 ms','01, 06, 11, 16, 21']);
+  elements.timing.value='Rhythmic';bpm.value=174;
   const slower=driver.currentPlan('Ripple','Rhythmic',120);
   assert(slower.duration>plan.duration);
   const spatial=driver.currentPlan('Ripple','Spatial',120);
@@ -517,6 +531,7 @@ async function run(){
   assert.deepEqual([...values()],[0,0,0,0,0]);
   play.click();effect.value='All on';palette.value='Warm';
   clock+=50;driver.loop(clock);
+  assert.ok(schedule.hidden);
   assert.deepEqual([...driver.meters()].map(m=>m.channel),additive.channels);
   const warm=Lab.applyMaster(patch,Lab.render(patch,0,'All on',{
     palette:'Warm',plan:Lab.chasePlan(patch,'All on','Rhythmic',174,true)

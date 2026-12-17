@@ -187,6 +187,14 @@ Try **Diagonal right** from the top left, **Diagonal left** from the top right, 
 
 ## Chase timing
 
+After scanning, expand **Chase order and spacing** in Setup. Each row lists
+the fixture IDs scheduled to peak together, the target time in milliseconds
+and the gap from the preceding peak. The first gap includes the loop boundary.
+Select a fixture on stage to highlight its group. Compare this schedule with
+the patch’s camera measurements to tell a spacing choice from a late light.
+The schedule shows targets before timing correction, including during blackout.
+All on has no chase schedule.
+
 On the original demo rigs, **Rhythmic** gives each independently controlled fixture one equally spaced beat in left-to-right or top-to-bottom order. Adjust the simulated tempo from 60 to 200 BPM. At the default 174 BPM the centres are 345 ms apart. Tempo is manual and independent of audio. Use **Tap tempo** at least three times or enter BPM directly. If you tap a 174 BPM track at 87, press **2×** to correct it. **½×** halves the tempo. Both round to whole BPM, clear tap history and keep the current phase and queued beat. Corrections outside 60–200 BPM are disabled. The local mix uses its recorded clock and hides both controls. Press **Beat 1** during rhythmic playback to align the first group peak with your downbeat. The numbered strip shows the scheduled group, independent of the camera measurement. **Spatial** uses measured camera positions over a fixed 4.5-second pass. Both modes retain the same spatial palette.
 
 In Cut mode the on-window for a fixture without a dimmer is centred on its cue. It spans 80% of one average step, capped at 16% of a full pass. On the default eight-light rig, fixture 07 is on for 276 ms at 174 BPM or 450 ms in Spatial mode. These are engine targets. The browser samples them on screen refresh.

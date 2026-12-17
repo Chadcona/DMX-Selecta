@@ -33,6 +33,12 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 #builder button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
 #builder button:disabled{opacity:.55}
 #layout{margin-left:auto}
+#schedule{margin:12px 18px}
+#schedule summary{cursor:pointer;color:#81efc6}
+#schedule table{white-space:normal}
+#schedule tr{cursor:default}
+#schedule :is(td,th){padding:7px 4px}
+#schedule td:last-child{overflow-wrap:anywhere}
 #beatStrip{display:flex;gap:4px;padding:0 18px}
 #beatStrip span{flex:1;background:#202a3a;color:#a2afc6;border-radius:4px;padding:5px 0;text-align:center;font:12px monospace}
 #beatStrip span.current{background:#81efc6;color:#09251d}
@@ -162,6 +168,12 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <span class="mono" id="pace"></span>
 </nav>
 <div id="beatStrip" aria-label="Scheduled chase group"></div>
+<details id="schedule" class="setupOnly" hidden>
+<summary>Chase order and spacing</summary>
+<p>Target peaks from the start of each pass. The first gap wraps from the previous pass. Held or muted wheels may have no visible pulse. Compare with Camera timing for measured drift.</p>
+<table><thead><tr><th>Peak</th><th>Gap</th><th>Fixture IDs</th></tr></thead>
+<tbody id="scheduleRows"></tbody></table>
+</details>
 <nav class="setupOnly">
 <label for="policy">No dimmer</label>
 <select id="policy"><option value="Hold">Hold colour</option><option value="Cut" selected>Cut on / off</option></select>
