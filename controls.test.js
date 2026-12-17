@@ -686,6 +686,37 @@ async function run(){
   clock+=50;driver.loop(clock);
   assert.doesNotMatch(elements.cue.text,/Dimmer closed/);
   assert(values()[stepped.map.indexOf('D')]>0);
+  const wheelSlot=stepped.map.indexOf('M'),gate=stepped.map.indexOf('D');
+  const originalSlot=values()[wheelSlot];
+  const preview=stepped.ranges.findIndex(r=>r.lo>0&&!r.dynamic&&((r.lo+r.hi)>>1)!==originalSlot);
+  const previewSlot=(stepped.ranges[preview].lo+stepped.ranges[preview].hi)>>1;
+  soloPads()[preview].click();tick();
+  assert.equal(values()[gate],0);
+  assert.equal(values()[wheelSlot],originalSlot);
+  tick();
+  assert.equal(values()[wheelSlot],previewSlot);
+  assert.equal(values()[gate],0);
+  for(let i=0;i<6;i++)tick();
+  assert(values()[gate]>0);
+  elements.resume.click();tick();
+  assert.equal(values()[gate],0);
+  assert.equal(values()[wheelSlot],previewSlot);
+  tick();
+  assert.equal(values()[wheelSlot],originalSlot);
+  assert.equal(values()[gate],0);
+  for(let i=0;i<6;i++)tick();
+  assert(values()[gate]>0);
+  // A rapid return must finish the outbound move before starting back.
+  soloPads()[preview].click();tick();tick();
+  elements.resume.click();
+  for(let i=0;i<5;i++){
+    tick();
+    assert.equal(values()[wheelSlot],previewSlot);
+    assert.equal(values()[gate],0);
+  }
+  tick();
+  assert.equal(values()[wheelSlot],originalSlot);
+  assert.equal(values()[gate],0);
   elements.off.click();clock+=50;driver.loop(clock);
   assert.deepEqual([...values()],[0,0]);
   assert.equal(elements.cue.text,'');

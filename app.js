@@ -5,6 +5,7 @@ const colors={D:"#d3acff",R:'#ff808b',G:'#66e5ae',B:'#88aaff',W:'#fff',A:'#ffbf6
 const num=i=>String(i).padStart(2,'0');
 const css=c=>'rgb('+c.join(',')+')';
 const states=new Map(),taps=[];
+const previewWheels=new Map();
 let solo=null,playingBeforeSolo=false,live=false,loading=false;
 function paletteBar(name){
   const bar=document.createElement('span');
@@ -602,7 +603,7 @@ function reset(){
   $('presetStatus').textContent='Store a look, then recall with keys 1–8. Save JSON before loading another show.';
   $('fileStatus').textContent='';
   solo=null;
-  states.clear();delayed=null;advance.clear();clearTiming();
+  states.clear();previewWheels.clear();delayed=null;advance.clear();clearTiming();
   // A larger layout may no longer fit at the previously chosen address.
   const base=Lab.createRig(seed,$('scenario').value,{...array,firstAddress:undefined});
   const overflow=custom()&&array.firstAddress>base.maxFirst;
@@ -903,6 +904,33 @@ function showBeat(plan,enabled){
   const active=Math.floor(phase*count);
   for(let i=0;i<count;i++)strip.children[i].classList.toggle('current',i===active);
 }
+// Solo bypasses the chase renderer. Guard both entry and return using
+// the last selector and dimmer actually sent to each simulated wheel.
+function guardPreview(output,now){
+  let waiting=false;
+  for(const f of found){
+    if(!f.ready||!f.selector||!f.master)continue;
+    const wheel=previewWheels.get(f)??{slot:output[f.selector],lit:false,until:0};
+    if(solo||wheel.returning){
+      // Keep unrelated wheels parked while their dimmers are closed.
+      if(solo&&f!==found[chosen])output[f.selector]=wheel.slot;
+      if(output[f.selector]!==wheel.slot){
+        if(wheel.lit||now<wheel.until)output[f.selector]=wheel.slot;
+        else wheel.until=now+wheelTravelMs;
+        output[f.master]=0;
+        waiting=true;
+      }else if(now<wheel.until){
+        output[f.master]=0;
+        waiting=true;
+      }else if(!solo)wheel.returning=false;
+      if(solo)wheel.returning=true;
+    }else wheel.until=states.get(f.selector)?.until??0;
+    wheel.slot=output[f.selector];
+    wheel.lit=output[f.master]>0;
+    previewWheels.set(f,wheel);
+  }
+  return waiting;
+}
 function wheelStatus(now){
   if(!frames||!states.size)return '';
   if(solo)return 'Solo preview · automatic colour changes paused.';
@@ -968,8 +996,6 @@ function loop(t){
     const options={plan,advance,states,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
-    const message=wheelStatus(t);
-    if($('cue').textContent!==message)$('cue').textContent=message;
     if(delayed && monitor){
       history.push({time:t,frame:dmx.slice()});
       while(history.length>1 && history[1].time<=t-100)history.shift();
@@ -978,6 +1004,9 @@ function loop(t){
       for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
     }
     const output=frames&&!dark?Lab.applyMaster(found,dmx,outputPercent,muteSteps):dmx;
+    const waiting=frames&&!dark&&guardPreview(output,t);
+    const message=waiting?'Dimmer closed for solo wheel travel.':wheelStatus(t);
+    if($('cue').textContent!==message)$('cue').textContent=message;
     if(frames&&!live)inspectOutput(output);
     draw(output,plan,delta,monitor);
   }
@@ -1043,7 +1072,7 @@ $('shuffle').onclick=()=>{seed=(seed+1)>>>0;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
 $('play').onclick=()=>{stopRehearsal();clearSolo();dark=false;playing=!playing;last=performance.now();controls()};
 $('off').onclick=()=>{
-  stopRehearsal();states.clear();clearSolo();dark=true;playing=false;
+  stopRehearsal();states.clear();previewWheels.clear();clearSolo();dark=true;playing=false;
   if(storing){storing=false;$('presetStatus').textContent='Store cancelled by blackout.'}
   controls();
 };
