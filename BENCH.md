@@ -28,3 +28,12 @@ Aim at separate spots on a matte wall. Keep the camera still, avoid saturated wh
 Confirm the patch and select **Arm in dark**. Confirm that the lamps are actually dark. **Test first · 2 s** briefly drives the first slot or first known fixture. If the response differs from the manual, disarm. **Scan** takes about 3.6 seconds per tested slot or known fixture. Keep the tab visible. Inspect each proposed label and position before choosing **Play mapped lights**. Try Horizontal, Vertical, Pairs or Wash. The camera coordinates determine the order.
 
 Press **Esc** or **Blackout** and verify darkness before closing the tab or stopping the server. The bench disarms on a hidden tab or stale video. The local sender requests dark output after 400 ms without browser updates and rejects expired control keys. It normally sends at 25 Hz. These are software checks, not guarantees on wire timing or optical blackout. Restart the sender after a UDP fault. To stop the server, use Control-C in its Terminal after blackout.
+
+## Reuse a camera patch
+
+After a successful scan, check the labels, press **Blackout** and choose **Save patch** before stopping the camera. The JSON file contains the mode, starting slots, channel maps and 2D positions of confirmed fixtures. It excludes skipped slots, images, network settings, approval and playback state. Keep it local. Demo and physical patches are separate.
+
+1. While disarmed, select the original test mode and choose **Load patch**. Amber boxes show saved positions. Confirm the node and universe separately for a physical rig.
+2. Check the channel list against the current rig. Use a fresh discovery scan if channel order, mode or addressing changed. A position check cannot verify individual colour channels.
+3. Start the camera, approve the physical setup, then choose **Arm in dark → Check positions**. The bench now tests each mapped fixture as a unit. Three RGB fixtures need three checks instead of nine individual slot probes.
+4. Review the new green labels before pressing **Play mapped lights**. Movement over five pixels on the 160 × 90 analysis grid is flagged by starting slot. The new positions determine the chase order. Save again to keep them.

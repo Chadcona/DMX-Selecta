@@ -5,3 +5,5 @@
 markers.json
 markers ([0-9]*).json
 markers [0-9]*.json
+
+selecta-camera-*.json

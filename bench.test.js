@@ -40,6 +40,26 @@ const responses=[...'GBRWRRGB'].map((tone,i)=>({start:i+1,x:i<4?80:15,y:12,tone}
 const {valid,rejected}=Bench.discover(responses);
 assert.equal(valid[0].map,'GBRW');
 assert.equal(rejected.length,1);
+// Saved files cannot transport approval, addresses of nodes, temporary
+// readings, camera frames or the sender key into another session.
+const saved=Bench.snapshot([{...valid[0],secret:'discard'},{start:512,map:'D',x:15,y:12}],'real');
+assert.deepEqual(saved.fixtures,[{start:1,map:'GBRW',x:80,y:12},{start:512,map:'D',x:15,y:12}]);
+const json=JSON.stringify({...saved,key:'discard',approved:true,ip:'192.168.1.2'});
+const restored=Bench.restore(json,'real');
+assert.deepEqual(restored,saved.fixtures);
+assert.deepEqual(Bench.frame(restored,[.6,.9],[0,0,1]),Bench.frame(saved.fixtures,[.6,.9],[0,0,1]));
+assert.throws(()=>Bench.restore(json,'demo'),/interchanged/);
+assert.throws(()=>Bench.restore(JSON.stringify({...saved,mode:'demo'}),'real'),/interchanged/);
+assert.throws(()=>Bench.restore('bad json','real'));
+assert.throws(()=>Bench.restore(' '.repeat(16385),'real'));
+assert.throws(()=>Bench.restore(JSON.stringify({...saved,version:2}),'real'));
+for(const override of [{map:'RGB\n2 D'},{map:'WW'},{start:3},{start:513},{start:'12'},
+  {x:160},{y:90},{y:-1},{x:null},{x:81,y:13}]){
+  const fixtures=[restored[0],{...restored[1],...override}];
+  assert.throws(()=>Bench.restore(JSON.stringify({...saved,fixtures}),'real'));
+}
+assert.throws(()=>Bench.snapshot([],'real'));
+console.log('Camera patch round-trip, slot validation, demo isolation and transient data removal passed');
 const levels=Bench.look([{x:85},{x:30}],0,'Horizontal');
 assert(levels[0]<levels[1]);
 let now=0;

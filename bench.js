@@ -8,6 +8,7 @@
   const demo=[{start:1,map:'RGB',x:128,y:47},{start:4,map:'GRB',x:30,y:55},{start:7,map:'BRG',x:77,y:28}];
   const palette={Red:[1,0,0],Green:[0,1,0],Blue:[0,0,1],White:[1,1,1]};
   let session=null,epoch=0,stream=null,cameraRequest=0,fresh=0,points=[],playing=false,scanning=false,pending=false;
+  let reference=null,loading=false;
   const message=text=>el('message').textContent=text;
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   async function post(path,body,keepalive=false){
@@ -17,7 +18,13 @@
     return data;
   }
   function controls(){
-    const locked=!!session||pending;
+    const locked=!!session||pending||loading;
+    el('loadMap').disabled=locked;
+    el('saveMap').disabled=!points.length||scanning||pending||loading;
+    el('scan').textContent=reference?'Check positions':'Scan';
+    el('mapInfo').textContent=reference?
+      'Loaded '+reference.length+' fixtures. Check channel order before arming. Amber boxes show saved positions.':
+      'Save confirmed fixtures after a scan. Load while disarmed.';
     for(const id of ['mode','method','patch','first','last','host','universe','approved','refresh'])el(id).disabled=locked;
     el('device').disabled=locked||!!stream;
     el('camera').disabled=locked;
@@ -86,16 +93,52 @@
     }catch{if(id===cameraRequest){closeCamera();message('Camera unavailable. Check access and try another device in Chrome.')}}
   };
   function clearMap(){
+    reference=null;
     points=[];el('results').textContent='';el('approved').checked=false;
     controls();
   }
-  for(const id of ['host','universe','patch','first','last','method'])el(id).oninput=clearMap;
+  for(const id of ['patch','first','last','method'])el(id).oninput=clearMap;
+  for(const id of ['host','universe'])el(id).oninput=()=>{
+    if(reference)el('approved').checked=false;
+    else clearMap();
+  };
   el('mode').onchange=()=>{
     closeCamera();clearMap();
+    el('patch').value='';el('method').value='auto';controls();
     el('first').value=real()?'':1;el('last').value=real()?'':9;
     el('hint').textContent=real()?'Use an isolated test line. UDP has no delivery acknowledgement.':'The demo simulates a scrambled three-light rig.';
     message(real()?'Start the camera before arming.':'Arm the demo and scan.');
     if(real())list();
+  };
+  el('saveMap').onclick=()=>{
+    if(el('saveMap').disabled)return;
+    try{
+      const data=Bench.snapshot(points,el('mode').value);
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      link.download='selecta-camera-'+data.mode+'.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    }catch(error){message(error.message)}
+  };
+  el('loadMap').onclick=()=>el('patchFile').click();
+  el('patchFile').onchange=async()=>{
+    const file=el('patchFile').files[0];
+    el('patchFile').value='';
+    if(!file||session||pending||loading)return;
+    const id=epoch;
+    loading=true;controls();
+    try{
+      if(file.size>16384)throw Error('Patch exceeds 16 KB.');
+      const saved=Bench.restore(await file.text(),el('mode').value);
+      if(epoch!==id)return;
+      clearMap();
+      reference=saved;
+      el('method').value='known';
+      el('patch').value=saved.map(p=>p.start+' '+p.map).join('\n');
+      message('Patch loaded in blackout. Review the channel map, arm and check positions before playing.');
+    }catch(error){if(epoch===id)message(error.message)}
+    finally{loading=false;controls()}
   };
   function patch(){
     if(!auto())return el('patch').value;
@@ -121,7 +164,8 @@
         if(id!==epoch||!cameraOK()){await post('/dark',{});return}
       }
       session={...link,lamps,levels:lamps.map(()=>0),colour:palette.White};
-      message(link.key?'Sending dark frames via '+link.local+'. Confirm dark before scanning.':'Demo armed. Press Scan.');
+      if(reference)message('Confirm darkness and choose Check positions to locate each lamp again.');
+      else message(link.key?'Sending dark frames via '+link.local+'. Confirm dark before scanning.':'Demo armed. Press Scan.');
     }catch(error){message(error.message)}
     finally{pending=false;controls()}
   };
@@ -145,8 +189,8 @@
     if(!real()||cameraOK())view.drawImage(real()?video:buffer,0,0,640,360);
     else view.clearRect(0,0,640,360);
     view.font='bold 17px monospace';
-    for(const p of points){
-      view.strokeStyle=view.fillStyle='#85ffd8';
+    for(const p of reference||points){
+      view.strokeStyle=view.fillStyle=reference?'#ffc276':'#85ffd8';
       view.strokeRect(p.x*4-22,p.y*4-22,44,44);
       view.fillText(p.start+' '+p.map,Math.max(3,Math.min(528,p.x*4-22)),Math.max(18,p.y*4-28));
     }
@@ -191,11 +235,14 @@
       }
       const {valid,rejected}=auto()?Bench.discover(readings):{valid:readings,rejected:[]};
       for(const group of rejected)skipped.push(...group.channels.map(c=>c.start));
+      const moved=reference?valid.filter((p,i)=>Math.hypot(p.x-reference[i].x,p.y-reference[i].y)>5):[];
+      reference=null;
       points=valid;
       el('results').textContent=points.map(p=>p.start+' '+p.map+'  ·  x '+Math.round(p.x)+'  y '+Math.round(p.y)).join('\n')+
         (skipped.length?'\nUnconfirmed slots omitted · '+skipped.join(', '):'');
       scanning=false;controls();
-      message(points.length?'Review '+points.length+' detected positions and channel maps. Play only if correct.':'No confirmed lamps. Check exposure, routing and channel mode.');
+      if(moved.length)message('Position changed at '+moved.map(p=>p.start).join(', ')+'. Review the new positions before playing or saving.');
+      else message(points.length?'Review '+points.length+' detected positions and channel maps. Play only if correct.':'No confirmed lamps. Check exposure, routing and channel mode.');
     }catch(error){if(session===s)dark(error.message)}
   };
   el('play').onclick=()=>{

@@ -37,6 +37,9 @@ label{display:block;margin:7px 0}#host{width:158px}
 </article>
 <article>
 <h2>2　Discovery</h2>
+<div class="row"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
+<input type="file" id="patchFile" accept=".json,application/json" hidden></div>
+<small id="mapInfo">Save confirmed fixtures after a scan. Load while disarmed.</small>
 <select id="method" aria-label="Discovery mode"><option value="auto">Find direct colour channels</option><option value="known">Locate known fixtures</option></select>
 <div id="range">
 <div class="row"><label>First slot <input id="first" type="number" value="1" min="1" max="512"></label><label>Last <input id="last" type="number" value="9" min="1" max="512"></label></div>

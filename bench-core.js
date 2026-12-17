@@ -110,6 +110,29 @@ const Bench=(()=>{
     }
     return {valid,rejected};
   }
+  // Only geometry and reviewed slot maps travel between sessions.
+  function snapshot(points,mode){
+    if(!['demo','real'].includes(mode)||!Array.isArray(points)||!points.length||points.length>25)
+      throw Error('Expected 1–25 camera positions in a bench patch.');
+    const fixtures=points.map(p=>{
+      if(!Number.isInteger(p?.start)||typeof p.map!=='string'||!/^[DRGBWA-]+$/.test(p.map)||
+         !Number.isFinite(p.x)||p.x<0||p.x>=width||!Number.isFinite(p.y)||p.y<0||p.y>=height)
+        throw Error('Invalid slot, channel map or camera position.');
+      return {start:p.start,map:p.map,x:p.x,y:p.y};
+    });
+    patch(fixtures.map(p=>p.start+' '+p.map).join('\n'));
+    for(const [i,p] of fixtures.entries())
+      if(fixtures.slice(0,i).some(q=>distance(p,q)<5))throw Error('Overlapping camera positions.');
+    return {format:'selecta-camera-patch',version:1,mode,fixtures};
+  }
+  function restore(text,mode){
+    if(typeof text!=='string'||text.length>16384)throw Error('Expected a small camera patch JSON file.');
+    let data;
+    try{data=JSON.parse(text)}catch{throw Error('Cannot read camera patch JSON.')}
+    if(data?.format!=='selecta-camera-patch'||data.version!==1)throw Error('Expected a version 1 camera patch.');
+    if(data.mode!==mode)throw Error('Demo and physical camera patches cannot be interchanged.');
+    return snapshot(data.fixtures,mode).fixtures;
+  }
   function look(points,ms,style){
     const axis=style==='Vertical'?'y':'x',positions=points.map(p=>p[axis]);
     const left=Math.min(...positions),span=Math.max(...positions)-left;
@@ -120,6 +143,6 @@ const Bench=(()=>{
       return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
     });
   }
-  return {width,height,cap,patch,frame,locate,confirm,discover,look};
+  return {width,height,cap,patch,frame,locate,confirm,discover,snapshot,restore,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;
