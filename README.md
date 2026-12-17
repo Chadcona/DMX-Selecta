@@ -522,6 +522,15 @@ percentile and maximum. `firstVisibleTempoSeconds` gives the first render
 that can use a tempo estimate. These simulated times exclude sound card,
 OS, fixture and camera delays.
 
+The `tempoRecovery` report measures how long the desk coasts after losing
+tracking. Startup is excluded. Two continuous seconds of tracking establish
+the first lock and confirm each return. Recovery ends at the first frame of
+that confirmed stretch. Shorter attempts count as `interrupted` and stay
+inside the same recovery. Median and P95 use nearest ranks over completed
+recoveries. `unresolvedMs` shows time since a loss still unconfirmed at the
+end of the recording. These values measure detector confidence. Checking
+actual beat alignment still requires independently marked beats.
+
 ## Rehearse with a local drum and bass mix
 
 On macOS, run these commands from the project folder with Node installed.

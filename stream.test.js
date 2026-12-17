@@ -86,6 +86,24 @@ clock.push(sustained);
 assert.equal(clock.read().scene,'Peak');
 clock.push(new Int16Array(11025));
 assert.equal(clock.read().scene,'Break');
+const tracker=replay.recoveryTracker();
+function observe(seconds,held){
+  for(let i=0;i<seconds*30;i++)tracker.observe(held);
+}
+observe(4,true);observe(1,false);observe(2,true);
+assert.deepEqual(tracker.report(),{established:false,recovered:0,interrupted:0,medianMs:null,p95Ms:null,unresolvedMs:null});
+observe(2,false);observe(3,true);observe(1,false);observe(2,true);observe(2,false);
+assert.deepEqual(tracker.report(),{established:true,recovered:1,interrupted:1,medianMs:6000,p95Ms:6000,unresolvedMs:null});
+observe(1,true);observe(2,false);observe(4,true);observe(1,false);
+assert.deepEqual(tracker.report(),{established:true,recovered:2,interrupted:1,medianMs:1000,p95Ms:6000,unresolvedMs:5000});
+const transition=new Int16Array(11025*19);
+transition.set(clicks(11025,168,8));
+transition.set(clicks(11025,180,9),11025*10);
+const recovery=replay(transition,11025,'Both','Outward wave',128).tempoRecovery;
+assert.equal(recovery.recovered,1);
+assert.equal(recovery.unresolvedMs,null);
+assert(recovery.medianMs>=4000&&recovery.medianMs<=7000);
+console.log('Tempo recovery excludes startup, merges interrupted returns and reports unfinished holds');
 const report=replay(clicks(11025,174,8));
 assert.equal(report.frames,240);
 assert.equal(report.fixtures,25);

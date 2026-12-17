@@ -6,6 +6,38 @@ const {checkFrames}=require('./check-mix');
 const Reactive=require('./reactive');
 const demo=require('./examples/mirrored-dnb.json');
 
+// Measure returns to sustained tracking at the 30 Hz lighting boundary.
+// A single good estimate between holds must not end a recovery.
+function recoveryTracker(){
+  const durations=[];
+  let index=0,streak=0,locked=false,lost=null,interrupted=0;
+  function observe(held){
+    if(held){
+      if(locked){
+        if(lost===null)lost=index;
+        else if(streak)interrupted++;
+      }
+      streak=0;
+    }else if(++streak===60){
+      locked=true;
+      if(lost!==null){
+        // Backdate to the first tracked render once two seconds confirm it.
+        durations.push(index-59-lost);
+        lost=null;
+      }
+    }
+    index++;
+  }
+  function report(){
+    const sorted=durations.slice().sort((a,b)=>a-b);
+    const ms=frames=>Math.round(frames*1000/30);
+    const percentile=q=>sorted.length?ms(sorted[Math.ceil(q*sorted.length)-1]):null;
+    return {established:locked,recovered:sorted.length,interrupted,
+      medianMs:percentile(.5),p95Ms:percentile(.95),unresolvedMs:lost===null?null:ms(index-lost)};
+  }
+  return {observe,report};
+}
+
 function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0){
   // Keep packets shorter than the 30 Hz render interval minus one 10 ms hop.
   if(!Number.isInteger(packetFrames)||packetFrames<0||packetFrames>rate*.02)
@@ -17,7 +49,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0)
   const clock=createStreamClock(rate);
   let cursor=0,firstLock=null,longest=0,overBudget=0;
   let rig,firstVisible=null;
-  const waits=[],ages=[];
+  const waits=[],ages=[],recovery=recoveryTracker();
   function feed(end){
     while(cursor<end){
       const next=packetFrames?cursor+packetFrames:end;
@@ -35,6 +67,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0)
     const elapsed=performance.now()-start;
     longest=Math.max(longest,elapsed);
     if(elapsed>1000/30)overBudget++;
+    recovery.observe(frame.held);
     if(!frame.held){firstLock??=frame.time;firstVisible??=time}
     if(packetFrames){
       waits.push((available-end)*1000/rate);
@@ -55,7 +88,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0)
     packetWaitMs:summary(waits),analysisAgeMs:summary(ages),
     firstVisibleTempoSeconds:firstVisible===null?null:+firstVisible.toFixed(3)}:undefined;
   const estimates=Object.fromEntries(clock.read().hits.map((hit,i)=>[Reactive.names[i],hit.count]));
-  return {...result,mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
+  return {...result,tempoRecovery:recovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
 }
 if(require.main===module){
   try{
@@ -70,3 +103,4 @@ if(require.main===module){
   }
 }
 module.exports=replay;
+module.exports.recoveryTracker=recoveryTracker;
