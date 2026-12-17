@@ -144,6 +144,20 @@ const Lab = (() => {
     }
     return rgb.map(v=>Math.max(0,Math.min(255,Math.round(v/5.82))));
   }
+  function independentGroups(items,keys){
+    const groups=[];
+    for(const item of items){
+      const ids=keys(item);
+      let group=groups.find(g=>ids.every(id=>!g.used.has(id)));
+      if(!group){
+        group={used:new Set(),items:[]};
+        groups.push(group);
+      }
+      for(const id of ids)group.used.add(id);
+      group.items.push(item);
+    }
+    return groups.map(g=>g.items);
+  }
   function* detect(camera){
     let frames=0;
     const dmx=slots();
@@ -195,19 +209,29 @@ const Lab = (() => {
       }
     }
     const masters=found.filter(f=>f.master);
-    function shot(a,b,v){
-      dmx.fill(0); dmx.fill(v,a,b+1);
-      for(const f of masters)dmx[f.master]=255;
-      return capture();
-    }
-    const stack=[[1,512]];
-    while(stack.length){
-      const [a,b]=stack.pop(),img=shot(a,b,205);
-      const hits=found.filter(f=>lit(img,f));
-      if(hits.length && a!==b){
-        const mid=(a+b)>>1; stack.push([mid+1,b],[a,mid]);
-      }else if(a===b) for(const f of hits) f.channels.push(a);
-      yield {stage:'Find channels',frames,found};
+    // At each depth, probe blocks together only when no spot responded to
+    // both parent blocks. A fixture spanning a split stays in both searches.
+    let blocks=[{a:1,b:512,targets:found}];
+    while(blocks.length){
+      const children=[];
+      for(const batch of independentGroups(blocks,block=>block.targets)){
+        dmx.fill(0);
+        for(const {a,b} of batch)dmx.fill(205,a,b+1);
+        for(const f of masters)dmx[f.master]=255;
+        const img=capture();
+        for(const {a,b,targets} of batch){
+          const hits=targets.filter(f=>lit(img,f));
+          if(!hits.length)continue;
+          if(a===b){
+            for(const f of hits)f.channels.push(a);
+          }else{
+            const mid=(a+b)>>1;
+            children.push({a,b:mid,targets:hits},{a:mid+1,b,targets:hits});
+          }
+        }
+        yield {stage:'Find channels',frames,found};
+      }
+      blocks=children;
     }
     for(const f of found){
       if(f.master)f.channels.push(f.master);
@@ -219,17 +243,9 @@ const Lab = (() => {
     }
     // Each independent spot can identify one emitter in the same exposure.
     // Keep overlapping addresses isolated so a second channel cannot tint a sample.
-    const groups=[];
-    for(const f of found.filter(f=>!f.selector)){
-      let group=groups.find(g=>f.channels.every(ch=>!g.used.has(ch)));
-      if(!group){
-        group={used:new Set(),spots:[]};
-        groups.push(group);
-      }
-      for(const ch of f.channels)group.used.add(ch);
-      group.spots.push({f,emitters:f.channels.filter(ch=>ch!==f.master),roles:new Map()});
-    }
-    for(const {spots} of groups){
+    const additive=found.filter(f=>!f.selector);
+    for(const batch of independentGroups(additive,f=>f.channels)){
+      const spots=batch.map(f=>({f,emitters:f.channels.filter(ch=>ch!==f.master),roles:new Map()}));
       const gated=spots.filter(({f})=>f.master);
       if(gated.length){
         dmx.fill(255,1);

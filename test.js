@@ -151,13 +151,14 @@ for(const [rows,cols,shape,type] of [
 ]){
   const rig=checkArray(rows,cols,shape,type);
   const it=lab.detect((d,t)=>rig.camera(d,22,t));
-  let step,channelsDone;
+  let step,channelsDone,searchFrames=0;
   do{
     step=it.next();
-    if(step.value.stage==='Find channels')channelsDone=step.value.frames;
+    if(step.value.stage==='Find channels'){channelsDone=step.value.frames;searchFrames++}
   }while(!step.done);
   const {found}=step.value;
   if(type==='RGBWAD'||type==='RGB'){
+    assert.ok(searchFrames<=40,'Independent spots should share channel probes');
     const expectedFrames=type==='RGBWAD'?11:6;
     assert.equal(step.value.frames-channelsDone,expectedFrames);
     assert.ok(new Set(found.map(f=>f.map)).size>1);
@@ -220,6 +221,21 @@ for(const [rows,cols,shape,type] of [
     assert.equal(plan.duration,500*n);
     assert.equal(new Set(plan.cues.map(c=>c.center)).size,n);
   }
+}
+// Rewire two RGB fixtures across the universe midpoint. Both spots
+// respond on both sides and their channels must never be conflated.
+{
+  const rig=lab.createRig(42,'array',{rows:1,cols:2,type:'RGB',packed:true});
+  const wiring=[1,256,257,2,255,512];
+  const scan=lab.detect((frame,t)=>{
+    const input=lab.slots();
+    wiring.forEach((ch,i)=>input[i+1]=frame[ch]);
+    return rig.camera(input,22,t);
+  });
+  let step;do step=scan.next();while(!step.done);
+  const {found}=step.value;
+  assert.deepEqual(found.map(f=>f.channels).sort((a,b)=>a[0]-b[0]),[[1,256,257],[2,255,512]]);
+  assert.ok(found.every(f=>f.ready&&f.type==='RGB'));
 }
 console.log('75 array layouts and '+(lab.arrayTypes.length+5)+' high-noise array scans passed');
 
