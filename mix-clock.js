@@ -92,4 +92,11 @@ function mixFrame(data,mediaTime,delayMs=0,mediaEnd=Infinity){
     {...target,time:target.time+delay}:null;
   return {time,index,beat,bpm,held,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
-if(typeof module!=='undefined')module.exports=Object.assign(mixFrame,{timeAtBeat});
+function timestamp(seconds){
+  if(seconds===null)return '—';
+  const ms=Math.round(seconds*1000);
+  return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+
+    '.'+String(ms%1000).padStart(3,'0');
+}
+
+if(typeof module!=='undefined')module.exports=Object.assign(mixFrame,{timeAtBeat,timestamp});

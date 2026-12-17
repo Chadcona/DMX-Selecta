@@ -7,6 +7,7 @@ const {analyse,samples}=require('./mix-analysis');
 const frame=require('./mix-clock');
 const Show=require('./show');
 const Lab=require('./engine');
+const {timestamp}=frame;
 
 function checkMix(data,customText){
   const demo=Show.parse(JSON.stringify(data.show));
@@ -28,6 +29,7 @@ function checkMix(data,customText){
   assert(!ids.includes(0)&&new Set(ids).size===found.length);
   const unlit=new Set(ids);
   let darkFrames=0,darkRun=0,longestDarkRun=0;
+  let activeDarkFrames=0,runStart=null,longest=null;
   const states=new Map();
   let beat=-Infinity,previous=null,plan,changes=0;
   const frames=data.levels.length*3;
@@ -68,6 +70,15 @@ function checkMix(data,customText){
       darkFrames++;
       longestDarkRun=Math.max(longestDarkRun,++darkRun);
     }
+    // Separate silence in the analysis from a dark rig during positive
+    // mix gain. Include intentional desk mutes so the report explains them.
+    if(lit||current.gain===0)runStart=null;
+    else{
+      activeDarkFrames++;
+      runStart??={index:i,scene:current.scene,pad:pads[current.slot]};
+      const length=i+1-runStart.index;
+      if(!longest||length>longest.length)longest={...runStart,length};
+    }
     previous=current;
   }
   for(const delay of [-250,0,250]){
@@ -84,7 +95,11 @@ function checkMix(data,customText){
       assert(Math.abs(next.beat-before.beat-4)<1e-8);
     }
   }
-  return {frames,changes,fixtures:found.length,darkFrames,
+  const longestActiveDark=longest&&{
+    start:timestamp(longest.index/30),end:timestamp((longest.index+longest.length)/30),
+    durationMs:Math.round(longest.length*1000/30),startScene:longest.scene,startPad:longest.pad
+  };
+  return {frames,changes,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
     longestDarkMs:Math.round(longestDarkRun*1000/30),unlitIds:[...unlit].sort((a,b)=>a-b)};
 }
 

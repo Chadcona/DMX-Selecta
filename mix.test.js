@@ -150,7 +150,7 @@ console.log('Abrupt tempo changes and silent lead-ins avoid early switches');
 
 const checkMix=require('./check-mix');
 const result=checkMix({...changing,show:require('./examples/mirrored-dnb.json')});
-assert.deepEqual(result,{frames:600,changes:2,fixtures:25,darkFrames:0,longestDarkMs:0,unlitIds:[]});
+assert.deepEqual(result,{frames:600,changes:2,fixtures:25,darkFrames:0,activeDarkFrames:0,longestActiveDark:null,longestDarkMs:0,unlitIds:[]});
 console.log('Silent full-rig rehearsal with synthetic audio features passed');
 
 const score=require('./score-beats');
@@ -238,6 +238,20 @@ const darkReport=checkMix(rehearsal,JSON.stringify(darkShow));
 assert.deepEqual(darkReport.unlitIds,[1,2]);
 assert.equal(darkReport.darkFrames,darkReport.frames);
 assert.equal(darkReport.longestDarkMs,20000);
+assert.equal(darkReport.activeDarkFrames,600);
+assert.deepEqual(darkReport.longestActiveDark,{
+  start:'0:00.000',end:'0:20.000',durationMs:20000,startScene:'Break',startPad:8
+});
+// Silent lead, short audible island, silence, longer island, silent tail.
+// Gain interpolates between the centres of 100 ms analysis windows.
+const islands={...rehearsal,levels:Array.from({length:200},(_,i)=>
+  (i>=10&&i<20)||(i>=60&&i<100)?[85,85]:[0,0])};
+const gaps=checkMix(islands,JSON.stringify(darkShow));
+assert.equal(gaps.darkFrames,600);
+assert.equal(gaps.activeDarkFrames,156);
+assert.deepEqual(gaps.longestActiveDark,{
+  start:'0:05.967',end:'0:10.067',durationMs:4100,startScene:'Roll',startPad:6
+});
 const muted={...small,array:{...small.array,type:'M'},levels:{master:80,muteSteps:true}};
 assert.deepEqual(checkMix(rehearsal,JSON.stringify(muted)).unlitIds,[1,2]);
 console.log('Silent rehearsal reports closed dimmers and muted wheel fixtures');

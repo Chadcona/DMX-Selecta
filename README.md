@@ -384,7 +384,14 @@ beat progression, scene changes and static wheel ranges. It also checks
 scene jumps and replay lead-ins at −250, 0 and +250 ms. The report counts fully dark frames, the longest continuous dark interval
 in milliseconds and stage IDs that never lit. It measures simulated RGB
 output after dimming. A nonzero colour selector behind a closed dimmer still
-counts as dark. Intentional mutes can trigger a warning. The check is silent. It cannot verify musical accuracy
+counts as dark.
+
+`activeDarkFrames` counts dark frames while the analysed mix gain is above
+zero. `longestActiveDark` gives the longest such gap, its start scene and
+assigned pad. Copy its start time into **Review a timestamp** and choose
+**4 beats before** to inspect the lead-in with the same rig and zero trim.
+The end time is exclusive. A null result means no such gap occurred.
+Intentional mutes and gaps in chases can produce these readings. The check is silent. It cannot verify musical accuracy
 by ear or test browser playback of the M4A. Regular `npm test` uses synthetic
 data and requires no private recording.
 

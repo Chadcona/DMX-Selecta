@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const frame=require('./mix-clock');
+const {timestamp}=frame;
 
 // Match by elapsed time, including when the tempo changes between anchors.
 // A nearest-grid score measures alignment, not missed or duplicated beats.
@@ -100,13 +101,6 @@ function dropReport(data,marks,reviewed=[[0,data.levels.length/10]]){
 function scoreDrops(data,marks,reviewed){
   return dropReport(data,marks,reviewed).counts;
 }
-function timestamp(seconds){
-  if(seconds===null)return '—';
-  const ms=Math.round(seconds*1000);
-  return Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+
-    '.'+String(ms%1000).padStart(3,'0');
-}
-
 // Build and breakdown taps are optional spot checks, so an unmarked
 // scene cannot count as a false trigger.
 function sceneChecks(data,marks){
