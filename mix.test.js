@@ -146,7 +146,7 @@ console.log('Abrupt tempo changes and silent lead-ins avoid early switches');
 
 const checkMix=require('./check-mix');
 const result=checkMix({...changing,show:require('./examples/mirrored-dnb.json')});
-assert.deepEqual(result,{frames:600,changes:2,fixtures:25});
+assert.deepEqual(result,{frames:600,changes:2,fixtures:25,darkFrames:0,longestDarkMs:0,unlitIds:[]});
 console.log('Silent full-rig rehearsal with synthetic audio features passed');
 
 const score=require('./score-beats');
@@ -184,3 +184,12 @@ assert.equal(rehearsal.show.array.rows,5);
 assert.throws(()=>checkMix(rehearsal,JSON.stringify({...small,scenario:'shared'})),/Shared/);
 assert.throws(()=>checkMix(rehearsal,'{}'),/simulation file/);
 console.log('Custom silent rehearsal, fallback bank and shared patch checks passed');
+
+const darkShow={...small,levels:{master:0,muteSteps:false}};
+const darkReport=checkMix(rehearsal,JSON.stringify(darkShow));
+assert.deepEqual(darkReport.unlitIds,[1,2]);
+assert.equal(darkReport.darkFrames,darkReport.frames);
+assert.equal(darkReport.longestDarkMs,20000);
+const muted={...small,array:{...small.array,type:'M'},levels:{master:80,muteSteps:true}};
+assert.deepEqual(checkMix(rehearsal,JSON.stringify(muted)).unlitIds,[1,2]);
+console.log('Silent rehearsal reports closed dimmers and muted wheel fixtures');

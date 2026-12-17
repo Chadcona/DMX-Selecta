@@ -274,8 +274,10 @@ scenarios deliberately fail. It leaves the saved show and demo untouched.
 The command compares the embedded analysis with the local WAV, rescans the
 selected rig, renders the recording in memory at 30 frames per second and checks
 beat progression, scene changes and static wheel ranges. It also checks
-scene jumps and replay lead-ins at −250, 0 and +250 ms. The check prints
-aggregate counts and does not play audio. It cannot verify musical accuracy
+scene jumps and replay lead-ins at −250, 0 and +250 ms. The report counts fully dark frames, the longest continuous dark interval
+in milliseconds and stage IDs that never lit. It measures simulated RGB
+output after dimming. A nonzero colour selector behind a closed dimmer still
+counts as dark. Intentional mutes can trigger a warning. The check is silent. It cannot verify musical accuracy
 by ear or test browser playback of the M4A. Regular `npm test` uses synthetic
 data and requires no private recording.
 

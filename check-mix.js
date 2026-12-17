@@ -22,6 +22,12 @@ function checkMix(data,customText){
   assert(found.every(f=>f.ready),'Shared or unverified fixture. Review the patch in Setup.');
   assert.equal(audit.extra,0);
   const wheels=found.filter(f=>f.ready&&f.selector);
+  // Match the stage numbering even when fixture creation order differs.
+  const ids=rig.view(Lab.slots()).map(unit=>
+    found.findIndex(f=>Math.hypot(unit.x-f.x,unit.y-f.y)<2)+1);
+  assert(!ids.includes(0)&&new Set(ids).size===found.length);
+  const unlit=new Set(ids);
+  let darkFrames=0,darkRun=0,longestDarkRun=0;
   const states=new Map();
   let beat=-Infinity,previous=null,plan,changes=0;
   const frames=data.levels.length*3;
@@ -48,6 +54,20 @@ function checkMix(data,customText){
       const value=output[f.selector];
       assert(f.ranges.some(r=>!r.dynamic&&r.lo<=value&&value<=r.hi));
     }
+    // Selector and emitter bytes may be nonzero behind a closed dimmer.
+    const stage=rig.view(output,t*1000);
+    let lit=false;
+    for(let j=0;j<stage.length;j++){
+      if(stage[j].rgb.some(v=>v>0)){
+        lit=true;
+        unlit.delete(ids[j]);
+      }
+    }
+    if(lit)darkRun=0;
+    else{
+      darkFrames++;
+      longestDarkRun=Math.max(longestDarkRun,++darkRun);
+    }
     previous=current;
   }
   for(const delay of [-250,0,250]){
@@ -64,7 +84,8 @@ function checkMix(data,customText){
       assert(Math.abs(next.beat-before.beat-4)<1e-8);
     }
   }
-  return {frames,changes,fixtures:found.length};
+  return {frames,changes,fixtures:found.length,darkFrames,
+    longestDarkMs:Math.round(longestDarkRun*1000/30),unlitIds:[...unlit].sort((a,b)=>a-b)};
 }
 
 function readMix(){
@@ -89,7 +110,9 @@ if(require.main===module){
         throw Error('Choose a saved show file up to 1 MB');
       customText=fs.readFileSync(file,'utf8');
     }
-    console.log('Silent rehearsal passed',checkMix(readMix(),customText));
+    const result=checkMix(readMix(),customText);
+    console.log('Silent rehearsal complete',result);
+    if(result.unlitIds.length)console.warn('Some fixtures stayed dark. Check master brightness, step mute and assigned looks.');
   }catch(err){
     // Avoid printing local paths or malformed JSON excerpts.
     console.error(err instanceof SyntaxError?'Invalid rehearsal or show JSON':
