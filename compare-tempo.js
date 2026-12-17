@@ -3,23 +3,65 @@
 const fs=require('node:fs');
 const {analyse,samples}=require('./mix-analysis');
 const score=require('./score-beats');
+const makeClock=require('./stream-analysis');
+
+// Build the visible grid before reading any labels. Match check:stream's
+// 44.1 kHz packet cadence on the private 11,025 Hz mono recording.
+function streamingGrid(pcm){
+  const rate=11025,clock=makeClock(rate),frames=Math.ceil(pcm.length*30/rate);
+  const beats=[],downbeats=[];
+  let held=0,cursor=0,next=0;
+  for(let i=0;i<frames;i++){
+    const time=i/30;
+    while(cursor+128<=Math.floor(time*rate+1e-7)){
+      clock.push(pcm.slice(cursor,cursor+128));
+      cursor+=128;
+    }
+    const frame=clock.read();
+    if(frame.held)held++;
+    // The desk cannot display a crossing until the first render after it.
+    if(frame.beat>=next){
+      beats.push(time);
+      if(next%4===0)downbeats.push(time);
+      next++;
+    }
+  }
+  return {beats,downbeats,heldPercent:Math.round(held*10000/frames)/100};
+}
+function visibleScore(grid,marks){
+  let i=0;
+  const events=marks.map(time=>{
+    while(i+1<grid.length&&Math.abs(grid[i+1]-time)<Math.abs(grid[i]-time))i++;
+    return {offset:1000*(grid[i]-time)};
+  });
+  return score.alignment(events);
+}
+
+
+function offlineHeld(data){
+  let held=0;
+  for(const [i,cue] of data.cues.entries()){
+    if(cue.held)held+=Math.min(80,data.levels.length-80*i);
+  }
+  return Math.round(held*10000/data.levels.length)/100;
+}
 
 function compare(pcm,markers={}){
   const full=analyse(pcm),high=analyse(pcm,{highBandOnly:true});
   const marks=score.reviewForMix(full,markers);
   const report=[];
-  for(const [source,data] of [['All bands',full],['High band',high]]){
-    let held=0;
-    for(const [i,cue] of data.cues.entries()){
-      if(cue.held)held+=Math.min(80,data.levels.length-80*i);
-    }
-    const row={source,heldPercent:Math.round(held*10000/data.levels.length)/100};
+  const live=streamingGrid(pcm);
+  for(const [source,data] of [['All bands',full],['High band',high],['Streaming · 30 Hz',live]]){
+    const row={source,heldPercent:data===live?live.heldPercent:offlineHeld(data)};
     for(const [kind,spacing] of [['beats',1],['downbeats',4]]){
       if(marks[kind]===undefined)continue;
-      const result=score(data,marks[kind],spacing);
-      row[kind]=result.count;
-      row[kind+'MedianMs']=result.medianMs;
-      row[kind+'P95Ms']=result.p95Ms;
+      // The offline reports validate the common marker set first.
+      const result=data===live?visibleScore(data[kind],marks[kind]):score.beatReport(data,marks[kind],spacing);
+      const summary=result.summary??result;
+      row[kind]=summary.count;
+      row[kind+'MedianMs']=summary.medianMs;
+      row[kind+'P95Ms']=summary.p95Ms;
+      row[kind+'SignedMs']=result.signedMedianMs;
     }
     report.push(row);
   }
@@ -39,4 +81,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=compare;
+module.exports=Object.assign(compare,{streamingGrid});

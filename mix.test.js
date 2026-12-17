@@ -324,3 +324,23 @@ assert(compareTempo(split,{beats:beats.map(t=>t+1/6)})[1].beatsMedianMs>150);
 assert(compareTempo(new Int16Array(11025*9)).every(row=>row.heldPercent===100));
 assert.throws(()=>compareTempo(split,{duration:90,beats}),/duration/);
 console.log('Independent high-band comparison, offbeat ambiguity and silence passed');
+
+// Labels must not influence the live grid. A different future suffix
+// cannot change any crossing already visible on the lighting desk.
+const liveGrid=compareTempo.streamingGrid(split);
+const changed=split.slice();
+changed.fill(0,11025*16);
+const otherGrid=compareTempo.streamingGrid(changed);
+for(const kind of ['beats','downbeats']){
+  const before=grid=>grid[kind].filter(t=>t<=16);
+  assert.deepEqual(before(liveGrid),before(otherGrid));
+  assert(liveGrid[kind].every(t=>Math.abs(t*30-Math.round(t*30))<1e-8));
+}
+assert.deepEqual(liveGrid.downbeats,liveGrid.beats.filter((_,i)=>i%4===0));
+const marked=compareTempo(split,{beats:liveGrid.beats.slice(1,30).map(t=>t-.02),
+  downbeats:liveGrid.downbeats.slice(1,10).map(t=>t+.03)})[2];
+assert.equal(marked.beatsSignedMs,20);
+assert.equal(marked.beatsP95Ms,20);
+assert.equal(marked.downbeatsSignedMs,-30);
+assert.equal(marked.downbeatsMedianMs,30);
+console.log('Streaming comparison respects packet causality, render boundaries and signed marker errors');

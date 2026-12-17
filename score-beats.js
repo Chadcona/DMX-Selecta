@@ -191,4 +191,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(score,{beatReport,scoreDrops,dropReport,timestamp,reviewForMix,sceneChecks});
+module.exports=Object.assign(score,{alignment,beatReport,scoreDrops,dropReport,timestamp,reviewForMix,sceneChecks});
