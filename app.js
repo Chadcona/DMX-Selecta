@@ -184,12 +184,26 @@ if(firstAddress)firstAddress.onchange=()=>{
   array.firstAddress=value;
   reset();
 };
-let passes=[],samples=[],elapsed=0,measurements=[],delayed=null,history=[],signature='';
+let passes=[],samples=[],elapsed=0,measurements=[],history=[],signature='';
 let recovering=false,delayMs=100;
-const testDelay=$('testDelay');
+const delays=new Map();
+const testDelay=$('testDelay'),clearDelays=$('clearDelays');
+function changeDelays(){
+  advance.clear();
+  clearTiming();
+  controls();
+}
+if(clearDelays)clearDelays.onclick=()=>{
+  delays.clear();
+  changeDelays();
+};
 if(testDelay)testDelay.onchange=()=>{
   delayMs=Number(testDelay.value);
-  if(delayed){advance.clear();clearTiming()}
+  if(delays.has(found[chosen])){
+    delays.set(found[chosen],delayMs);
+    changeDelays();
+    return;
+  }
   updateDelayTest();
 };
 const advance=new Map();
@@ -240,11 +254,12 @@ function interruptTiming(delta,plan){
 }
 function watchTiming(plan,img,delta){
   // Phase measurements wrap at half a pass. A larger delay could appear early.
-  if(delayed&&2*delayMs>=plan.duration){
+  const longest=Math.max(0,...delays.values());
+  if(longest&&2*longest>=plan.duration){
     $('sync').textContent='Delay spans half a pass or more. Lower BPM or choose a shorter delay.';
     return;
   }
-  if(delayed&&history.length&&last-history[0].time<delayMs){
+  if(longest&&history.length&&last-history[0].time<longest){
     $('sync').textContent='Filling test delay…';
     return;
   }
@@ -276,8 +291,9 @@ function watchTiming(plan,img,delta){
   }
 }
 $('lag').onclick=()=>{
-  delayed=delayed?null:found[chosen];
-  advance.clear();clearTiming();controls();
+  const fixture=found[chosen];
+  if(!delays.delete(fixture))delays.set(fixture,delayMs);
+  changeDelays();
 };
 $('adjust').onclick=()=>{
   if(advance.size)advance.clear();
@@ -566,7 +582,9 @@ for(const [index,name] of MidiDesk.notes.entries()){
 $('midiFader').oninput=()=>receiveMidi([0xb0,7,+$('midiFader').value]);
 let muteSteps=false;
 function updateDelayTest(){
-  const fixture=delayed||found[chosen];
+  const fixture=found[chosen],delayed=delays.has(fixture);
+  if(delayed)delayMs=delays.get(fixture);
+  if(clearDelays)clearDelays.hidden=!delays.size;
   const stepped=fixture?.selector&&!fixture.master;
   const reason=!frames?'':!fixture?.ready?'Select an independently mapped light.':
     $('effect').value==='All on'?'Choose a chase to create a timing pulse.':
@@ -575,9 +593,10 @@ function updateDelayTest(){
     stepped&&muteSteps?'Unmute steps to measure this light.':
     stepped&&$('policy').value!=='Cut'?'Choose Cut on / off or a dimmable light. Held colour has no timing pulse.':'';
   $('lag').disabled=!frames||(!delayed&&!!reason);
-  if(testDelay)testDelay.disabled=!frames;
+  if(testDelay){testDelay.disabled=!frames;testDelay.value=String(delayMs)}
   $('lag').textContent=delayed?'Remove test delay':'Delay selected +'+delayMs+' ms';
-  const target=delayed?'Fixture '+num(found.indexOf(delayed)+1)+' · simulated +'+delayMs+' ms':'';
+  const target=found.flatMap((f,i)=>delays.has(f)?
+    ['Fixture '+num(i+1)+' · simulated +'+delays.get(f)+' ms']:[]).join(' · ');
   $('lagNote').textContent=[target,reason].filter(Boolean).join(' · ');
 }
 function updateLevels(){
@@ -607,7 +626,7 @@ function controls(){
   updateLevels();
   paintPresets();
   const blocked=loading?'Loading show…':scanning?'Scanning rig…':!frames?'Scan or load a rig to enable Live.':
-    solo?'Exit solo preview to enter Live.':delayed?'Remove the simulated timing delay to enter Live.':
+    solo?'Exit solo preview to enter Live.':delays.size?'Remove all simulated timing delays to enter Live.':
     !found.some(f=>f.ready)?'Live needs at least one independently mapped fixture.':'';
   $('liveMode').disabled=!!blocked;
   $('liveMode').setAttribute('aria-pressed',String(live));
@@ -691,7 +710,7 @@ function reset(){
   $('presetStatus').textContent='Store a look, then recall with keys 1–8. Save JSON before loading another show.';
   $('fileStatus').textContent='';
   solo=null;
-  states.clear();previewWheels.clear();delayed=null;advance.clear();clearTiming();
+  states.clear();previewWheels.clear();delays.clear();advance.clear();clearTiming();
   // A larger layout may no longer fit at the previously chosen address.
   const base=Lab.createRig(seed,$('scenario').value,{...array,firstAddress:undefined});
   const overflow=custom()&&array.firstAddress>base.maxFirst;
@@ -1099,12 +1118,18 @@ function loop(t){
     const options={plan,advance,states,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
-    if(delayed && monitor){
+    if(delays.size && monitor){
+      // Capture once before applying any delay. Each light reads its own
+      // channels from the closest original frame on the same clock.
       history.push({time:t,frame:dmx.slice()});
-      while(history.length>1 && history[1].time<=t-delayMs)history.shift();
-      const older=history[0],newer=history[1];
-      const sample=newer && Math.abs(newer.time-t+delayMs)<Math.abs(older.time-t+delayMs)?newer:older;
-      for(const ch of delayed.channels)dmx[ch]=sample.frame[ch];
+      const oldest=t-Math.max(...delays.values());
+      while(history.length>1 && history[1].time<=oldest)history.shift();
+      for(const [fixture,ms] of delays){
+        const target=t-ms;
+        const sample=history.reduce((best,item)=>
+          Math.abs(item.time-target)<Math.abs(best.time-target)?item:best);
+        for(const ch of fixture.channels)dmx[ch]=sample.frame[ch];
+      }
     }
     const output=frames&&!dark?Lab.applyMaster(found,dmx,outputPercent,muteSteps):dmx;
     const waiting=frames&&!dark&&guardPreview(output,t);

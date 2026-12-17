@@ -220,8 +220,11 @@ The readings show commanded
 values, so use the virtual camera to check the resulting light.
 
 Select a light, choose a **Simulated delay** and press **Delay selected**.
-Try 150 ms to test correction or 250 ms to test the upper limit. Changing
-an active delay clears its correction and starts fresh measurements.
+Repeat on other fixtures to simulate a rig with different response times.
+Try 100 and 150 ms together, then add a 250 ms delay to test the correction
+limit. Selecting a delayed light recalls its delay for editing. Remove its
+delay individually or press **Remove all delays** before Live. Each change
+clears all corrections and starts fresh measurements.
 A delay of half a chase pass or more can look like an early pulse. The
 camera pauses measurement in that case. Lower BPM or shorten the delay.
 
