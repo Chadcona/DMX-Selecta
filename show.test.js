@@ -28,6 +28,10 @@ assert.ok(check(91,101,112).adjustable);
 for(const vals of [[99],[99,98],[100,40,98],[120,null,105],[201,205,204],[-100,-101,-102],[49,52,54]])
   assert.ok(!check(...vals).adjustable);
 assert.ok(!check(98,175,100).stable);
+assert(check(-50,-40,-10).aligned);
+assert(check(10,35,50).aligned);
+for(const values of [[20,30],[10,null,20],[-25,0,25],[35,45,51],[-51,-49,-47]])
+  assert(!check(...values).aligned);
 console.log('Show validation and multi-pass timing tests passed');
 
 const Lab=require('./engine.js');

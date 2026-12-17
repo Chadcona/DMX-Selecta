@@ -210,7 +210,11 @@ an active delay clears its correction and starts fresh measurements.
 A delay of half a chase pass or more can look like an early pulse. The
 camera pauses measurement in that case. Lower BPM or shorten the delay.
 
-Wait for a complete pass. The button explains how to get a measurable pulse when the current settings prevent one. For a single-channel colour wheel, unmute steps and choose **Cut on / off**. A wheel with a separate dimmer can be tested under either policy. You can always remove an active delay after changing settings. The first two passes show preliminary readings. After that the table displays the median of the last three passes, with ~ for unstable readings. **Apply correction** advances a cue only when all three delays exceed 50 ms, none exceeds 200 ms, and their spread is at most 40 ms. Review the next passes before trusting the adjustment. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
+Wait for a complete pass. The button explains how to get a measurable pulse when the current settings prevent one. For a single-channel colour wheel, unmute steps and choose **Cut on / off**. A wheel with a separate dimmer can be tested under either policy. You can always remove an active delay after changing settings. The first two passes show preliminary readings. After that the table displays the median of the last three passes, with ~ for unstable readings. **Apply correction** advances a cue only when all three delays exceed 50 ms, none exceeds 200 ms, and their spread is at most 40 ms. The camera panel lists each proposed advance by stage ID before you apply it.
+After correction, it shows the last three measured offsets in order. A
+fixture earns **within ±50 ms** only when all three readings are inside
+that range and their spread is at most 40 ms. An unclear pulse or unstable
+result needs another check. Remove the test delay or rescan to reset. Frame rounding, short passes, transitions and changes during a measurement can affect the estimate.
 
 A frame gap longer than 100 ms restarts the current measurement pass while the chase clock keeps moving. A single gap of up to 500 ms and at most half a pass preserves up to two completed passes. Apply correction stays unavailable until a fresh pass confirms the readings. A longer gap or a second interruption before recovery clears the measurement history. The simulated delay also fills before sampling begins.
 

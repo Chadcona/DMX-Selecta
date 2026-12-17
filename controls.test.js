@@ -185,10 +185,17 @@ async function run(){
   assert.match(lagNote.text,/simulated \+150 ms/);
   renderFrames(180);
   assert(!adjust.disabled);
-  adjust.click();renderFrames(180);
+  const report=elements.correctionReport;
+  assert(!report.hidden);
+  assert(report.text.includes('Fixture '+String(dimmer+1).padStart(2,'0')+' · proposed advance'));
+  adjust.click();
+  assert.match(report.text,/advanced .*awaiting three passes/);
+  renderFrames(180);
+  assert.match(report.text,/within ±50 ms · last three offsets/);
   assert.match(sync.text,/correction on/);
   assert(Math.abs(parseInt(rows.children[dimmer].lastElementChild.text))<35);
   delay.value='250';delay.onchange();
+  assert(report.hidden&&!report.text);
   assert(adjust.disabled);
   assert.equal(adjust.text,'Apply correction');
   vm.runInContext('watchTiming({duration:500},null,50)',context);

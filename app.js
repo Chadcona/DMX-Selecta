@@ -193,6 +193,29 @@ if(testDelay)testDelay.onchange=()=>{
   updateDelayTest();
 };
 const advance=new Map();
+function reportCorrection(){
+  const report=$('correctionReport');
+  if(!report)return;
+  const lines=[];
+  for(const [i,f] of found.entries()){
+    const reading=measurements.find(row=>row.f===f);
+    const id='Fixture '+num(i+1);
+    if(!advance.has(f)){
+      if(!advance.size&&reading?.adjustable)lines.push(id+' · proposed advance '+reading.ms+' ms');
+      continue;
+    }
+    const prefix=id+' · advanced '+advance.get(f)+' ms · ';
+    if(passes.length<3||!reading){
+      lines.push(prefix+'awaiting three passes');
+      continue;
+    }
+    const status=reading.aligned?'within ±50 ms':reading.stable?'outside ±50 ms':'unstable or unclear';
+    const offsets=passes.map(pass=>pass.find(row=>row.f===f)?.ms??'—');
+    lines.push(prefix+status+' · last three offsets (ms) '+offsets.join(' / '));
+  }
+  report.hidden=!lines.length;
+  report.textContent=lines.join(' · ');
+}
 function clearTiming(){
   recovering=false;
   passes=[];samples=[];elapsed=0;measurements=[];history=[];
@@ -201,6 +224,7 @@ function clearTiming(){
   }
   $('adjust').disabled=!advance.size;
   $('adjust').textContent=advance.size?'Clear correction':'Apply correction';
+  reportCorrection();
 }
 function interruptTiming(delta,plan){
   // A single short stall spoils the current pass. Require a new complete
@@ -230,6 +254,7 @@ function watchTiming(plan,img,delta){
     passes.push(Lab.measureCycle(plan,samples));
     if(passes.length>3)passes.shift();
     measurements=Show.summarize(passes);
+    reportCorrection();
     let measured=0,flagged=0;
     for(const {f,ms,stable} of measurements){
       const cell=patchRows[found.indexOf(f)].lastElementChild;

@@ -100,7 +100,8 @@ const Show=(()=>{
       if(values.length<3 || !values.every(Number.isFinite))return {f,ms,stable:false};
       values.sort((a,b)=>a-b);
       const stable=values[2]-values[0]<=40;
-      return {f,ms:values[1],stable,adjustable:stable && values[0]>50 && values[2]<=200};
+      const aligned=stable&&values[0]>=-50&&values[2]<=50;
+      return {f,ms:values[1],stable,aligned,adjustable:stable && values[0]>50 && values[2]<=200};
     });
   }
   // Deterministic rehearsal cues. Each section starts on a 4/4 downbeat.
