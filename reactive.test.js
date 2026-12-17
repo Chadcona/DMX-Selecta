@@ -21,6 +21,24 @@ for(const rate of [11025,44100,48000]){
     assert(clock.read().hits.every(hit=>hit.pulse===0));
   }
 }
+// At the retrigger boundary, every hit should advance the chase exactly
+// once. A roll one analysis hop faster must still be rate limited.
+for(const rate of [11025,44100,48000]){
+  for(const [instrument,hz,limit] of [[0,70,130],[1,900,110]]){
+    for(const ms of [limit,limit-10]){
+      const clock=make(rate);
+      const roll=Int16Array.from({length:Math.round(rate*ms*30/1000)},(_,i)=>{
+        const t=(i*1000/rate)%ms;
+        return 20000*Math.sin(2*Math.PI*hz*t/1000)*Math.exp(-t*.08);
+      });
+      for(let i=0;i<roll.length;i+=512)clock.push(roll.subarray(i,i+512));
+      const count=clock.read().hits[instrument].count;
+      if(ms===limit)assert.equal(count,30);
+      else assert(count>0&&count<30);
+    }
+  }
+}
+console.log('Kick and snare retrigger boundaries remain stable across sample rates');
 const bass=make(48000);
 bass.push(Int16Array.from({length:48000},(_,i)=>15000*Math.sin(i*140*Math.PI/24000)));
 assert.deepEqual(bass.read().hits.map(h=>h.count),[1,0,0]);

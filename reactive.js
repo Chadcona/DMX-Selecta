@@ -70,7 +70,9 @@ const Reactive=(()=>{
         // Bass energy spills into the lower midrange. Require a stronger
         // midrange attack there before labelling the same note a snare.
         const isolated=value>strongest*[.58,.57,.48][i]&&(i!==1||value>low*.95);
-        const ready=state.time===null||time-state.time>=[.13,.11,.065][i];
+        // Subtracting two hop timestamps can round an exact 130 or
+        // 110 ms interval just below its threshold. Allow 1 ns of error.
+        const ready=state.time===null||time-state.time+1e-9>=[.13,.11,.065][i];
         if(ready&&isolated&&value>.004&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
           // Even the fastest route accepts hits at least 65 ms apart.
           // Three previous hits cover the 160 ms trip and its fading tail.
