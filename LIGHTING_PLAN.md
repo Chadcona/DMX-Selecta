@@ -122,6 +122,17 @@ Each row ends in an observable decision. The targets below are proposed acceptan
 - **Control** — run 100 blackout trials across automatic and manual states. Require dark values in the next newly rendered frame, no relight until re-arm and a measured optical response for each mode. Any unexpected flash, movement or failed latch blocks release. Test independent blackout with the app stopped.
 - **Audio coexistence** — require zero observed DJ playback interruptions during rehearsal. Log audio overruns, CPU peaks, thermal behavior and device changes. Reduce visualization and analysis load first if contention appears.
 
+### Simulated blackout checkpoint
+
+Run `node controls.test.js` for 100 offline trials on a 25-fixture rig.
+The controller starts each trial lit under automatic, manual, queued or
+paused playback. It triggers blackout from the desk, keyboard or virtual
+MIDI controller. The test checks every simulated slot and lamp on the next
+render and after attempts to resume media, seek, recall a look and raise
+the master. It verifies that Play can restore light. It uses a synthetic
+media clock and measures neither physical latency nor fixture behaviour.
+The physical control and independent blackout checks above remain open.
+
 ### Import boundaries
 
 Read ZIP/XML off the show thread, limit expanded size, disable external entities and reject unsafe paths. Resolve the selected mode, physical offsets, byte order, defaults, channel functions and legal ranges. Compute footprint from occupied offsets including gaps. Test virtual channels, multi-break layouts, geometry references and shared function ranges. Explicitly reject unsupported combinations before arming. Keep the manual editor available. OCR can later draft a profile with source-page references and highlighted uncertain cells for human review.

@@ -732,6 +732,58 @@ async function testMixPlayer(show){
   assert.equal(count.text,'Blackout');
   assert.equal(elements.masterValue.text,'75%');
   assert.equal(elements.launch.value,'Now');
+  // Observe the final universe and simulated lamp output, not the UI label alone.
+  let renders=0,lit,activeSlots;
+  context.observeOutput=(output,lights)=>{
+    renders++;
+    assert.equal(output.length,513);
+    activeSlots=output.some(value=>value!==0);
+    assert.equal(lights.length,25);
+    lit=lights.some(light=>light.rgb.some(value=>value!==0));
+  };
+  vm.runInContext('draw=output=>observeOutput(output,rig.view(output,last))',context);
+  const triggers=[()=>elements.off.click(),()=>key('b',seekMix),()=>midiPress(9)];
+  function expectDark(){
+    const before=renders;
+    step();
+    assert.equal(renders,before+1);
+    assert.equal(activeSlots,false);
+    assert.equal(lit,false);
+    assert(audio.paused);
+    assert.equal(count.text,'Blackout');
+  }
+  for(let trial=0;trial<100;trial++){
+    if(followMix['aria-pressed']!=='true')followMix.click();
+    elements.launch.value='Now';
+    seekMix.value=(trial*1.37)%9;seekMix.oninput();
+    play.click();step();
+    assert(!audio.paused);
+    switch(trial%4){
+      case 0: assert.equal(followMix['aria-pressed'],'true');break;
+      case 1: key(String(1+Math.floor(trial/4)%8));break;
+      case 2:
+        elements.launch.value='Next bar';
+        midiPress(0);
+        assert.equal(elements.midiPads.children[0]['data-queued'],'true');
+        break;
+      case 3: key('8');play.click();break;
+    }
+    step();
+    assert(lit&&activeSlots,'Expected light before blackout trial '+trial);
+    triggers[trial%3]();
+    expectDark();
+    assert.equal(elements.midiPads.children[0]['data-queued'],'false');
+    // Try a media resume, a seek across a scene change and a manual look.
+    audio.paused=false;audio.onplaying();
+    seekMix.value=trial%2?0:7;seekMix.oninput();
+    expectDark();
+    key('8');elements.master.value=100;elements.master.oninput();
+    expectDark();
+  }
+  play.click();step();
+  assert(lit&&!audio.paused);
+  elements.off.click();expectDark();
+  console.log('100 simulated blackout trials passed across automatic, manual, queued and paused playback');
   console.log('Saved mix rig, sparse preset bank, failed import and demo restore passed');
   console.log('Silent mix transport, seek, manual takeover, errors and end blackout passed');
 }
