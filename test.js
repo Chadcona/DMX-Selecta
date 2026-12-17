@@ -230,6 +230,21 @@ for(const [rows,cols,shape,type] of [
     assert.equal(new Set(plan.cues.map(c=>c.center)).size,n);
   }
 }
+// An override on one tier must not reshuffle other customised tiers.
+{
+  const input=lab.slots().map((_,i)=>i*17%256);
+  const bottom=(top,lower,independentRows,seed=42)=>{
+    const opts={rows:2,cols:4,type:'RGB',rowTypes:[top,lower],independentRows};
+    return lab.createRig(seed,'array',opts).view(input).filter(f=>f.y>45).map(f=>f.rgb);
+  };
+  assert.deepEqual(bottom('MDFX','RGBWAD',undefined),[[93,93,93],[97,97,97],[11,6,7],[219,219,219]]);
+  for(const lower of ['RGBWAD','MDFX']){
+    const original=bottom('MDFX',lower,true);
+    assert.deepEqual(bottom('RGB',lower,true),original);
+    assert.deepEqual(bottom(null,lower,true),original);
+    assert.notDeepEqual(bottom('MDFX',lower,true,43),original);
+  }
+}
 // Rewire two RGB fixtures across the universe midpoint. Both spots
 // respond on both sides and their channels must never be conflated.
 {

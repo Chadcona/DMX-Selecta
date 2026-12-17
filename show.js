@@ -57,6 +57,7 @@ const Show=(()=>{
       if(a.rowTypes!==undefined){
         if(!Array.isArray(a.rowTypes)||a.rowTypes.length!==show.array.rows)
           throw Error('Expected one fixture setting per row');
+        if(a.independentRows!==undefined)show.array.independentRows=choice(a.independentRows,[true,false]);
         const profiles=engine.arrayTypes.filter(type=>type!=='Mixed');
         show.array.rowTypes=a.rowTypes.map(type=>type===null?null:choice(type,profiles));
       }

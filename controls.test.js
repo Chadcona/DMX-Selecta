@@ -445,11 +445,17 @@ async function run(){
   const compact=Show.parse(await saved.text());
   assert.equal(compact.array.packed,true);
   assert.deepEqual(compact.array.rowTypes,['MDFX','RGBWAD']);
+  assert.equal(compact.array.independentRows,true);
   const top=driver.patch().filter(f=>f.y<45);
   assert.equal(top.length,4);
   assert(top.every(f=>f.master&&f.ranges.some(r=>r.dynamic)));
   assert(driver.patch().filter(f=>f.y>45).every(f=>f.type==='RGBWAD'));
   assert.equal(top[0].map,top.at(-1).map);
+  const bottomMaps=()=>driver.patch().filter(f=>f.y>45).map(f=>f.map);
+  const originalMaps=bottomMaps();
+  topRow.value='RGB';topRow.onchange();elements.scan.click();
+  assert.deepEqual(bottomMaps(),originalMaps);
+  topRow.value='MDFX';topRow.onchange();
   elements.rowKeys.children[2].click();
   assert.equal(topRow.value,'MDFX');
   assert(!elements.rowTypes.children[2].hidden);
@@ -458,6 +464,7 @@ async function run(){
   file.files=[saved];await file.onchange();
   assert.equal(topRow.value,'MDFX');
   assert.equal(secondRow.value,'RGBWAD');
+  assert.deepEqual(bottomMaps(),originalMaps);
   assert(elements.rowTypes.children[2].hidden);
   const packedChannels=driver.patch().flatMap(f=>f.channels).sort((a,b)=>a-b);
   assert(packedChannels.every((ch,i)=>ch===i+1));

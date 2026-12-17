@@ -12,9 +12,9 @@ const Lab = (() => {
   }
   function createRig(seed=42,scenario='mixed',array={}){
     const rng=random(seed);
-    const shuffle=a=>{
+    const shuffle=(a,draw=rng)=>{
       for(let i=a.length-1;i>0;i--){
-        let j=Math.floor(rng()*(i+1)); [a[i],a[j]]=[a[j],a[i]];
+        let j=Math.floor(draw()*(i+1)); [a[i],a[j]]=[a[j],a[i]];
       }
       return a;
     };
@@ -36,9 +36,9 @@ const Lab = (() => {
     const profile=type.replace(/FX$/,'');
     const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?mixedProfiles[i%mixedProfiles.length]:profile):
       ['RGBWA','RGB','RGBW','M','RGBWA','RGB','M','RGBW']);
-    const fixture=type=>({
-      type,map:shuffle([...type]).join(''),
-      wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1])).map((c,k)=>[steps[k+1][0]+Math.floor(rng()*9),c])]:null
+    const fixture=(type,draw=rng)=>({
+      type,map:shuffle([...type],draw).join(''),
+      wheel:type.includes('M')?[[0,steps[0][1]],...shuffle(steps.slice(1).map(s=>s[1]),draw).map((c,k)=>[steps[k+1][0]+Math.floor(draw()*9),c])]:null
     });
     const units=types.map((type,i)=>({
       ...(grid?cells[i]:{x:Math.round(14+i*19+rng()*3),y:Math.round((i%2?39:20)+rng()*4)}),
@@ -50,12 +50,17 @@ const Lab = (() => {
     // Build overrides after the default rig so unedited rows retain their
     // original seeded channel maps. Mirror and pack the final footprints.
     if(grid&&array.rowTypes){
+      // Earlier exports drew every override from one stream. Keep that
+      // order on reload, but isolate new edits by row and rig seed.
+      const streams=Array.from({length:rows},(_,i)=>array.independentRows?
+        random(seed^Math.imul(i+1,0x9e3779b9)):rng);
       for(const f of units){
         const override=array.rowTypes[f.row];
         if(override==null)continue;
         if(!arrayTypes.includes(override)||override==='Mixed')throw new RangeError('Invalid row fixture');
-        Object.assign(f,fixture(override.replace(/FX$/,'')));
-        if(override.endsWith('FX'))f.wheel[6+Math.floor(rng()*2)][1]=null;
+        const draw=streams[f.row];
+        Object.assign(f,fixture(override.replace(/FX$/,''),draw));
+        if(override.endsWith('FX'))f.wheel[6+Math.floor(draw()*2)][1]=null;
       }
     }
     if(grid && mirror){

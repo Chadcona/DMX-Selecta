@@ -103,6 +103,7 @@ if($('rowTypes'))for(let i=0;i<5;i++){
     const rows=Array.from({length:array.rows},(_,n)=>array.rowTypes?.[n]??null);
     rows[i]=select.value||null;
     array.rowTypes=rows.some(Boolean)?rows:undefined;
+    array.independentRows=array.rowTypes?true:undefined;
     reset();
   };
   label.append(select);
@@ -121,6 +122,7 @@ function addKeys(group,key,choices){
         const rows=Array.from({length:value},(_,i)=>array.rowTypes[i]??null);
         array.rowTypes=rows.some(Boolean)?rows:undefined;
       }
+      if(!array.rowTypes)array.independentRows=undefined;
       array[key]=value;
       $('scenario').value='array';
       reset();
@@ -954,7 +956,7 @@ function loadShow(show){
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;
-    if(show.array)Object.assign(array,{packed:undefined,rowTypes:undefined},show.array);
+    if(show.array)Object.assign(array,{packed:undefined,rowTypes:undefined,independentRows:undefined},show.array);
     for(const [key,value] of Object.entries(show.playback))$(key).value=value;
     scan(true);
 }

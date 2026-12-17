@@ -144,6 +144,11 @@ Default uses the main fixture choice. Choosing any main fixture button
 clears row overrides. Reducing the row count drops removed rows. Shuffle
 and saved shows retain the remaining row choices.
 
+Changing one row preserves the channel order and wheel colours of other
+rows. Packed addresses can move when a row needs more or fewer channels.
+Older shows with row overrides reproduce their original layout until the
+first row profile edit, which switches the rig to independent row generation.
+
 Enable **Pack addresses** to test neighbouring fixtures with no unused DMX
 slots between them. Scan again. The first address is 1 and each next
 address follows the previous fixture’s channel count. The stage order and
