@@ -215,9 +215,11 @@ is checked in both. Once channels are located, each exposure can test one
 emitter per independent spot. Overlapping address sets are tested separately.
 
 On a 5 × 5 RGBWA + dimmer array at seed 42 with high noise and spaced
-addresses, batching reduced channel search from 449 to 35 frames and
-emitter identification from 275 to 11. The whole scan fell from 1,014
-to 336 simulated probes with all 25 fixtures mapped exactly. These
+addresses, batching reduced master isolation from 288 to 69 frames, channel
+search from 449 to 35 and emitter identification from 275 to 11. The
+detector rechecks individual cuts because several emitters going dark
+together can resemble a single dimmer. The whole scan fell from 1,014
+to 117 simulated probes with all 25 fixtures mapped exactly. These
 counts measure simulation work. Physical scan time remains untested.
 
 Run **node test.js** using Node 24. The default suite checks 75 array layouts, 18 high-noise array scans and 50 seeded demo scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.

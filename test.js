@@ -159,6 +159,7 @@ for(const [rows,cols,shape,type] of [
   const {found}=step.value;
   if(type==='RGBWAD'||type==='RGB'){
     assert.ok(searchFrames<=40,'Independent spots should share channel probes');
+    assert.ok(step.value.frames<130,'Master isolation must batch independent spots');
     const expectedFrames=type==='RGBWAD'?11:6;
     assert.equal(step.value.frames-channelsDone,expectedFrames);
     assert.ok(new Set(found.map(f=>f.map)).size>1);
@@ -236,6 +237,26 @@ for(const [rows,cols,shape,type] of [
   const {found}=step.value;
   assert.deepEqual(found.map(f=>f.channels).sort((a,b)=>a[0]-b[0]),[[1,256,257],[2,255,512]]);
   assert.ok(found.every(f=>f.ready&&f.type==='RGB'));
+}
+// Three masters sit next to three emitters of the same fixture. The
+// simultaneous cut of 2, 130 and 258 turns that fixture completely off,
+// but none of those three emitters should be mistaken for its master.
+{
+  const rig=lab.createRig(42,'array',{rows:1,cols:3,type:'RGBD',packed:true});
+  const wiring=[2,130,258,1,129,131,132,133,257,259,260,261];
+  let combined=false;
+  const scan=lab.detect((frame,t)=>{
+    const input=lab.slots();
+    wiring.forEach((ch,i)=>input[i+1]=frame[ch]);
+    if(input[4]&&input[5]&&input[9]&&!input[1]&&!input[2]&&!input[3])combined=true;
+    return rig.camera(input,22,t);
+  });
+  let step;do step=scan.next();while(!step.done);
+  const {found}=step.value;
+  assert(combined);
+  assert.deepEqual(found.map(f=>f.master).sort((a,b)=>a-b),[1,129,257]);
+  for(const f of found)assert.deepEqual(f.required,[f.master]);
+  assert.ok(found.every(f=>f.ready&&f.type==='RGBD'));
 }
 console.log('75 array layouts and '+(lab.arrayTypes.length+5)+' high-noise array scans passed');
 

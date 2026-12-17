@@ -171,27 +171,41 @@ const Lab = (() => {
     const found=locate(bg,capture());
     yield {stage:'Locate',frames,found};
     const lit=(img,f)=>Math.max(...read(img,bg,f))>85;
-    // Removing a master alone extinguishes an otherwise fully lit spot.
-    // Follow dark branches down to single slots. A macro also goes dark
-    // alone, so verify that the candidate cannot light its spot by itself.
-    const cuts=[[1,512,found]];
+    // A required slot always extinguishes its spot when cut, even
+    // alongside unrelated cuts. Combined cuts may also remove all the
+    // emitters of a split fixture, so confirm candidates individually.
+    let cuts=[{a:1,b:512,targets:found}];
     while(cuts.length){
-      const [a,b,targets]=cuts.pop();
-      if(!targets.length)continue;
-      dmx.fill(205,1);dmx.fill(0,a,b+1);
-      const img=capture();
-      const dark=targets.filter(f=>!lit(img,f));
-      if(a===b){
-        if(dark.length){
-          dmx.fill(0);dmx[a]=205;
-          const solo=capture();
-          for(const f of dark)if(!lit(solo,f)) (f.required??=[]).push(a);
+      const children=[];
+      for(const batch of independentGroups(cuts,cut=>cut.targets)){
+        dmx.fill(205,1);
+        for(const {a,b} of batch)dmx.fill(0,a,b+1);
+        const img=capture();
+        // Read every spot before capture reuses the camera buffer.
+        const results=batch.map(({a,b,targets})=>({a,b,dark:targets.filter(f=>!lit(img,f))}));
+        for(const {a,b,dark} of results){
+          if(!dark.length)continue;
+          if(a!==b){
+            const mid=(a+b)>>1;
+            children.push({a,b:mid,targets:dark},{a:mid+1,b,targets:dark});
+            continue;
+          }
+          let confirmed=dark;
+          if(batch.length>1){
+            dmx.fill(205,1);dmx[a]=0;
+            const single=capture();
+            confirmed=dark.filter(f=>!lit(single,f));
+          }
+          if(confirmed.length){
+            dmx.fill(0);dmx[a]=205;
+            const solo=capture();
+            for(const f of confirmed)if(!lit(solo,f))(f.required??=[]).push(a);
+          }
+          yield {stage:'Verify master dimmers',frames,found};
         }
-      }else if(dark.length){
-        const mid=(a+b)>>1;
-        cuts.push([mid+1,b,dark],[a,mid,dark]);
+        yield {stage:'Isolate master dimmers',frames,found};
       }
-      yield {stage:'Isolate master dimmers',frames,found};
+      cuts=children;
     }
     // Two interdependent slots can be a stepped selector plus intensity.
     // Require proportional response at two levels before assigning intensity.
