@@ -378,6 +378,12 @@ Open [listen.html](listen.html) after generating the local preview. This
 audio-only page hides all predictions. Seek to a starting point, choose
 **Start passage** and use the audio controls to play. Tap **B** for a beat,
 **D** for a bar start and **P** for a drop. You can also mark while paused.
+For optional checks, tap **U** inside a build and **K** inside a breakdown.
+The local scorer compares the estimated look at those timestamps with
+Rise and Break respectively. The marker lists are `builds` and `breaks`.
+These checks measure the scene at that moment. Unmarked builds and breaks
+do not count against the score or affect drop matching.
+
 Listen to the entire passage and mark every drop. Choose **End passage**
 after the final marker, then **Save all markers**. Move the downloaded
 `markers.json` into `.local-mix/`. Back up any existing markers first.

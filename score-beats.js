@@ -93,6 +93,21 @@ function timestamp(seconds){
     '.'+String(ms%1000).padStart(3,'0');
 }
 
+// Build and breakdown taps are optional spot checks, so an unmarked
+// scene cannot count as a false trigger.
+function sceneChecks(data,marks){
+  const rows=[];
+  for(const [kind,expected] of [['builds','Rise'],['breaks','Break']]){
+    if(marks[kind]===undefined)continue;
+    validate(data,marks[kind]);
+    for(const time of marks[kind]){
+      const {scene}=frame(data,time);
+      rows.push({time,expected,scene,match:scene===expected});
+    }
+  }
+  return rows.sort((a,b)=>a.time-b.time);
+}
+
 // Match the player's tolerance for preview encoding and 100 ms analysis bins.
 // Exclude trailing padding from reviewed time without moving any marked event.
 function reviewForMix(data,marks){
@@ -100,7 +115,7 @@ function reviewForMix(data,marks){
   const duration=data.levels.length/10;
   if(!Number.isFinite(marks.duration)||marks.duration<=0||Math.abs(marks.duration-duration)>.25)
     throw Error('Marker duration differs from this mix. Check the recording before scoring.');
-  for(const kind of ['beats','downbeats','drops']){
+  for(const kind of ['beats','downbeats','drops','builds','breaks']){
     if(Array.isArray(marks[kind])&&marks[kind].some(t=>t>=marks.duration))
       throw Error('Marker falls outside the reviewed recording');
   }
@@ -121,9 +136,10 @@ function run(){
   let marks;
   try{marks=JSON.parse(fs.readFileSync(file,'utf8'))}
   catch{throw Error('Check that markers.json is readable and contains valid JSON')}
-  if(!marks||(!marks.beats&&!marks.downbeats&&!marks.drops))throw Error('Supply beats, downbeats or drops');
+  if(!marks||(!marks.beats&&!marks.downbeats&&!marks.drops&&!marks.builds&&!marks.breaks))throw Error('Supply beats, downbeats, drops, builds or breaks');
   const data=require('./check-mix').readMix();
   marks=reviewForMix(data,marks);
+  const checks=sceneChecks(data,marks);
   const beats=marks.beats&&score(data,marks.beats);
   const bars=marks.downbeats&&score(data,marks.downbeats,4);
   if(marks.dropReview!==undefined&&!Array.isArray(marks.drops))
@@ -138,6 +154,10 @@ function run(){
       status:e.status,drop:timestamp(e.drop),peak:timestamp(e.peak),offsetMs:e.offsetMs??'—'
     })));
   }
+  if(checks.length){
+    console.log('Build and breakdown spot checks',checks.filter(row=>row.match).length,'of',checks.length,'matched');
+    console.table(checks.map(row=>({...row,time:timestamp(row.time)})));
+  }
   if(beats)console.log('Beat alignment',beats);
   if(bars)console.log('Downbeat alignment',bars);
 }
@@ -147,4 +167,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(score,{scoreDrops,dropReport,timestamp,reviewForMix});
+module.exports=Object.assign(score,{scoreDrops,dropReport,timestamp,reviewForMix,sceneChecks});

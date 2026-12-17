@@ -1,8 +1,8 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const track=el('track'),boundary=el('boundary');
-const keys={b:'beats',d:'downbeats',p:'drops'};
-const buttons={beat:'beats',bar:'downbeats',drop:'drops'};
+const keys={b:'beats',d:'downbeats',u:'builds',k:'breaks',p:'drops'};
+const buttons={beat:'beats',bar:'downbeats',build:'builds',break:'breaks',drop:'drops'};
 const taps=[],passages=[];
 let start=null,limit=null,firstTap=0,protectedTaps=0,loading=false;
 function refresh(message){

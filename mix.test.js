@@ -161,6 +161,14 @@ assert.equal(score(changing,[change],4).medianMs,0);
 for(const invalid of [[],[1,1],[1,0],[20],[-1],['1']])assert.throws(()=>score(changing,invalid));
 console.log('Independent beat and downbeat marker scoring passed');
 
+assert.deepEqual(score.sceneChecks(changing,{breaks:[4,12],builds:[6]}),[
+  {time:4,expected:'Break',scene:'Break',match:true},
+  {time:6,expected:'Rise',scene:'Rise',match:true},
+  {time:12,expected:'Break',scene:'Peak',match:false}
+]);
+assert.deepEqual(score.sceneChecks(changing,{drops:[]}),[]);
+assert.throws(()=>score.sceneChecks(changing,{builds:[8,7]}));
+assert.throws(()=>score.sceneChecks(changing,{breaks:[20]}));
 const {scoreDrops,reviewForMix}=score;
 const padded={duration:20.08,dropReview:[[0,5],[15,20.08]],drops:[]};
 const aligned=reviewForMix(changing,padded);

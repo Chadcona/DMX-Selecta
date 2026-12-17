@@ -65,10 +65,21 @@ Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
   ui.track.currentTime=5;ui.boundary.onclick();
   assert.match(ui.status.textContent,/Already reviewed/);
   ui.track.currentTime=9;ui.boundary.onclick();next.key({key:'p'});
+  ui.track.currentTime=10;next.key({key:'u'});next.key({key:'u'});
+  ui.track.currentTime=11;ui.break.onclick();
   ui.track.currentTime=12;ui.boundary.onclick();ui.save.onclick();
   assert.deepEqual(JSON.parse(await next.output().text()),{...review,
-    dropReview:[[0,2],[2,8],[9,12],[12,15]],drops:[1,4,9]});
-  ui.undo.onclick();assert(ui.undo.disabled);
+    dropReview:[[0,2],[2,8],[9,12],[12,15]],drops:[1,4,9],builds:[10],breaks:[11]});
+  const resumed=openReview();
+  resumed.elements.markerFile.files=[next.output()];
+  await resumed.elements.markerFile.onchange();
+  resumed.elements.save.onclick();
+  assert.deepEqual(JSON.parse(await resumed.output().text()),JSON.parse(await next.output().text()));
+  for(const kind of ['break','build','drop']){
+    ui.undo.onclick();
+    assert.ok(ui.status.textContent.startsWith('Removed '+kind+' at '));
+  }
+  assert(ui.undo.disabled);
   const legacy=openReview().elements;
   legacy.markerFile.files=[new Blob(['{"dropReview":[[1,4]],"drops":[]}'])];
   await legacy.markerFile.onchange();

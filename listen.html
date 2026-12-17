@@ -30,12 +30,14 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <section>
 <button id="beat" disabled>Beat · B</button>
 <button id="bar" disabled>Downbeat · D</button>
+<button id="build" disabled>Build · U</button>
+<button id="break" disabled>Break · K</button>
 <button id="drop" disabled>Drop · P</button>
 </section>
-<p id="counts">0 beats · 0 downbeats · 0 drops</p>
+<p id="counts">0 beats · 0 downbeats · 0 builds · 0 breaks · 0 drops</p>
 <footer><button id="undo" disabled>Undo last mark</button><button id="cancel" hidden>Cancel empty passage</button><button id="save" disabled>Save all markers</button></footer>
 </article>
-<p>Review the entire selected passage. An unmarked drop counts as absent. Undo removes the most recent tap. Start another passage anywhere outside completed intervals, or save all markers before leaving.</p>
+<p>Review the entire selected passage. An unmarked drop counts as absent. Optionally mark a point inside a build or breakdown to check the look at that instant. Undo removes the most recent tap. Start another passage anywhere outside completed intervals, or save all markers before leaving.</p>
 <small>Keep the downloaded markers.json private. Place it in the project’s .local-mix folder to run npm run score:beats.</small>
 </main>
 <script src="listen.js"></script>
