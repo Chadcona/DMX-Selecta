@@ -95,6 +95,8 @@ async function run(){
   scenario.value='wheel';scenario.onchange();
   elements.scan.click();
   assert.match(modeHint.text,/Ready for Live/);
+  const scanIssues=vm.runInContext('patchSummary({total:8,missing:1,mismatches:[2],extra:1})',context);
+  assert.match(scanIssues,/1 missing.*Map mismatch · review 02.*1 unmatched/);
   assert.doesNotMatch(modeHint.text,/missing|excluded/);
   assert.ok(!liveMode.disabled);
   const {halfTempo,doubleTempo,tap}=elements;

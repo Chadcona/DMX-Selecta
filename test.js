@@ -5,8 +5,14 @@ for(const mode of ['wheel','advanced','mixed','shared','hidden']) for(let seed=1
   let result; do result=it.next(); while(!result.done);
   const {found,frames}=result.value;
   const n=mode==='hidden'?7:8;
-  assert.deepEqual(rig.audit(found),{exact:n,total:8,extra:0},mode+seed);
+  assert.deepEqual(rig.audit(found),{exact:n,total:8,missing:8-n,mismatches:[],extra:0},mode+seed);
   assert.equal(found.filter(f=>f.shared).length,mode==='shared'?2:0);
+  if(mode==='hidden'&&seed===1){
+    // A duplicate reflection can mask a missing fixture in a simple count.
+    const faulty=[...found,{...found[0]}];
+    faulty[1]={...found[1],start:999};
+    assert.deepEqual(rig.audit(faulty),{exact:6,total:8,missing:1,mismatches:[2],extra:1});
+  }
   if(mode==='wheel'){
     const stepped=found.filter(f=>f.selector);
     assert.equal(stepped.length,2);
@@ -197,7 +203,7 @@ for(const [rows,cols,shape,type] of [
     assert.ok(new Set(found.map(f=>f.map)).size>1);
   }
   const count=rig.view(lab.slots()).length;
-  assert.deepEqual(rig.audit(found),{exact:count,total:count,extra:0},[rows,cols,shape,type].join(' '));
+  assert.deepEqual(rig.audit(found),{exact:count,total:count,missing:0,mismatches:[],extra:0},[rows,cols,shape,type].join(' '));
   const expected=type.replace(/FX$/,'');
   assert.ok(found.every(f=>f.ready && (type==='Mixed'||f.type===expected)));
   if(type==='RGBA'||type==='RGBAD'){
@@ -353,7 +359,7 @@ for(const type of ['Mixed','RGBWAD','MDFX']){
     const scan=lab.detect((d,t)=>rig.camera(d,22,t));
     let step;do step=scan.next();while(!step.done);
     const {found}=step.value;
-    assert.deepEqual(rig.audit(found),{exact:25,total:25,extra:0});
+    assert.deepEqual(rig.audit(found),{exact:25,total:25,missing:0,mismatches:[],extra:0});
     assert(found.every(f=>f.ready));
     const channels=found.flatMap(f=>f.channels).sort((a,b)=>a-b);
     if(packed)assert(channels.every((ch,i)=>ch===i+1));
@@ -411,7 +417,7 @@ for(const [type,speed] of [['MFX',4],['MDFX',8]]){
   });
   let step;do step=scan.next();while(!step.done);
   const {found}=step.value;
-  assert.deepEqual(rig.audit(found),{exact:6,total:6,extra:0});
+  assert.deepEqual(rig.audit(found),{exact:6,total:6,missing:0,mismatches:[],extra:0});
   for(const f of found){
     const cycle=f.ranges.find(r=>r.dynamic);
     assert(cycle);

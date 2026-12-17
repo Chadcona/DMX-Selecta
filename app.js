@@ -870,7 +870,8 @@ function patchSummary(score){
   const review=ids(f=>!f.ready&&!f.shared);
   if(shared)issues.push('Shared address · excluded '+shared);
   if(review)issues.push('Unverified · excluded '+review);
-  if(found.length<score.total)issues.push((score.total-found.length)+' missing · check camera visibility');
+  if(score.missing)issues.push(score.missing+' missing · check camera visibility');
+  if(score.mismatches.length)issues.push('Map mismatch · review '+score.mismatches.map(id=>num(id)).join(', '));
   if(score.extra)issues.push(score.extra+' unmatched · review scan in Setup');
   if(!issues.length)return '';
   return found.filter(f=>f.ready).length+' / '+score.total+' independently mapped. '+issues.join('. ')+'.';
@@ -894,8 +895,8 @@ function finish(result,restore){
   const score=rig.audit(found);
   patchWarning=patchSummary(score);
   $('meter').value=1;
-  $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.exact<score.total?'Check camera visibility.':'Select a spot or row to inspect.');
-  $('result').textContent=score.exact+' / '+score.total+' exact maps · '+score.extra+' unmatched detections';
+  $('status').textContent=found.length+' spots located in '+frames+' probes. '+(found.some(f=>f.shared)?'Shared addresses excluded.':score.missing?'Check camera visibility.':score.mismatches.length||score.extra?'Review detected maps.':'Select a spot or row to inspect.');
+  $('result').textContent=score.exact+' / '+score.total+' exact maps · '+score.missing+' missing · '+score.mismatches.length+' incorrect maps · '+score.extra+' unmatched detections';
   if($('patchUsage')){
     const {used,longest,start,end}=Show.patchUsage(found);
     const gap=patchWarning?'Incomplete patch. Check exclusions before assigning addresses.':

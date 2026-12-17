@@ -142,14 +142,19 @@ const Lab = (() => {
     }
     // The evaluator and viewer have the answer key. The detector receives only camera().
     function audit(found){
-      let exact=0;
+      let exact=0,missing=0;
+      const mismatches=[],remaining=new Set(found.keys());
       for(const f of units){
-        const hit=found.find(h=>Math.hypot(h.x-f.x,h.y-f.y)<2);
-        if(hit && hit.start===f.start && hit.map===f.map &&
+        const i=found.findIndex((h,index)=>remaining.has(index)&&Math.hypot(h.x-f.x,h.y-f.y)<2);
+        if(i<0){missing++;continue}
+        remaining.delete(i);
+        const hit=found[i];
+        if(hit.start===f.start && hit.map===f.map &&
           (!f.wheel || hit.ranges.map(r=>r.lo).join()===f.wheel.map(r=>r[0]).join() &&
           hit.ranges.every((r,i)=>f.wheel[i][1]===null?r.dynamic:!r.dynamic && r.rgb.every((v,k)=>Math.abs(v-f.wheel[i][1][k])<28)))) exact++;
+        else mismatches.push(i+1);
       }
-      return {exact,total:units.length,extra:found.length-exact};
+      return {exact,total:units.length,missing,mismatches,extra:remaining.size};
     }
     return {camera,audit,maxFirst,view:(dmx,time=0)=>units.map(f=>({x:f.x,y:f.y,rgb:light(f,dmx,time)}))};
   }
