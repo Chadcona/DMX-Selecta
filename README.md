@@ -343,7 +343,10 @@ such as `71:03.250` or `1:11:03.250`. Press Enter or **Go to time** to
 seek there. **4 beats before** uses the estimated tempo grid to give you
 a lead-in, even for a missed drop with no predicted scene. These are audio
 times, independent of the lighting adjustment. Seeking keeps blackout,
-pause and manual control intact and cancels queued actions. Browser seek
+pause and manual control intact and cancels queued look recalls and
+automatic returns. A lit colour wheel keeps its current slot until a dark
+interval. A dimmer already closed for wheel travel completes its remaining
+wait even when you jump forward or backward in the mix. Browser seek
 precision can vary.
 
 To try a custom rig, build and scan it in Setup, then use **Save JSON**.

@@ -208,7 +208,9 @@
     scheduleReturn(null);
     mixOrigin=null;
     audio.currentTime=Math.min(time,playbackEnd);
-    states.clear();cancelLaunch();
+    // Wheel travel uses elapsed render time. Preserve held colours and
+    // dimmer deadlines across jumps in either direction on the audio clock.
+    cancelLaunch();
   }
   $('seekMix').oninput=()=>seek(+$('seekMix').value);
   function reviewTimestamp(lead){

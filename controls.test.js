@@ -991,9 +991,10 @@ async function testMixPlayer(show){
   assert.equal(elements.masterValue.text,'75%');
   assert.equal(elements.launch.value,'Now');
   // Observe the final universe and simulated lamp output, not the UI label alone.
-  let renders=0,lit,activeSlots;
+  let renders=0,lit,activeSlots,universe;
   context.observeOutput=(output,lights)=>{
     renders++;
+    universe=output.slice();
     assert.equal(output.length,513);
     activeSlots=output.some(value=>value!==0);
     assert.equal(lights.length,25);
@@ -1010,6 +1011,28 @@ async function testMixPlayer(show){
     assert(audio.paused);
     assert.equal(count.text,'Blackout');
   }
+  // Seeking the recording cannot move a lit wheel or shorten its travel.
+  play.click();key('8');step();
+  const wheels=driver.patch().filter(f=>f.selector);
+  const gated=wheels.filter(f=>f.master);
+  assert(gated.length&&wheels.some(f=>!f.master));
+  const slots=()=>wheels.map(f=>universe[f.selector]);
+  const warm=slots();
+  elements.quickPalette.children[0].click();step();
+  assert.match(elements.cue.text,/Colour queued/);
+  seekMix.value=7;seekMix.oninput();step();
+  assert.deepEqual(slots(),warm);
+  assert.match(elements.cue.text,/Colour queued/);
+  elements.master.value=0;elements.master.oninput();step();step();
+  const moving=gated.filter(f=>universe[f.selector]!==warm[wheels.indexOf(f)]);
+  assert(moving.length);
+  elements.master.value=75;elements.master.oninput();
+  seekMix.value=1;seekMix.oninput();step();
+  assert(moving.every(f=>universe[f.master]===0));
+  assert.match(elements.cue.text,/Dimmer closed/);
+  for(let i=0;i<5;i++)step();
+  assert(moving.every(f=>universe[f.master]>0));
+  elements.off.click();expectDark();
   for(let trial=0;trial<100;trial++){
     if(followMix['aria-pressed']!=='true')followMix.click();
     elements.launch.value='Now';
