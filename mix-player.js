@@ -240,8 +240,9 @@
     // Land just inside the scene despite media timestamp rounding.
     if(next)enterScene(next.time);
   };
+  let playRequest=0;
   const blackout=$('off').onclick;
-  $('off').onclick=()=>{scheduleReturn(null);audio.pause();blackout()};
+  $('off').onclick=()=>{playRequest++;scheduleReturn(null);audio.pause();blackout()};
   const toggle=$('play').onclick;
   function failed(){
     $('off').click();
@@ -271,7 +272,7 @@
   // Browser media keys and interruptions can pause the element outside
   // our buttons. Ignore stale pause events after an immediate restart.
   audio.onpause=()=>{
-    if(audio.paused&&!audio.ended&&playing&&!dark){scheduleReturn(null);toggle()}
+    if(audio.paused&&!audio.ended&&playing&&!dark){playRequest++;scheduleReturn(null);toggle()}
   };
   audio.onplaying=()=>{
     // A media-key resume must never start audio behind a latched blackout.
@@ -286,8 +287,11 @@
       importing=null;
       rigMessage='Import cancelled. Rig unchanged';
     }
+    // An older play promise may reject after a pause and a successful retry.
+    // Only a failure of the current request should latch blackout.
+    const request=++playRequest;
     toggle();
-    if(playing)audio.play().catch(err=>{if(err.name!=='AbortError')failed()});
+    if(playing)audio.play().catch(()=>{if(request===playRequest)failed()});
     else{scheduleReturn(null);audio.pause()}
   };
   const clock=t=>[Math.floor(t/3600),num(Math.floor(t/60)%60),num(Math.floor(t)%60)].join(':');
