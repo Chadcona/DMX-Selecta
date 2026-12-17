@@ -114,3 +114,22 @@ assert.equal(layered(fixtures[10],0),1);
 assert.equal(layered(fixtures[12],0),.65);
 assert.equal(layered(fixtures[11],0),.9*Math.exp(-1));
 console.log('Drum presets, chase direction, peak, decay, simultaneous hits and single lamps passed');
+
+// Rapid 150 ms kicks arrive before their predecessors reach the edges.
+const roll=make(48000);
+for(let j=0;j<50;j++){
+  roll.push(Int16Array.from({length:480},(_,i)=>{
+    const t=((j%15)*480+i)/48000;
+    return 20000*Math.sin(440*t)*Math.exp(-45*t);
+  }));
+  const current=roll.read();
+  const travel=Reactive.layer(rig,current,'Drums',['Outward wave'],1);
+  if(j<16)assert.equal(travel(fixtures[14],0),0);
+  if(j%15===0)assert.equal(travel(fixtures[12],0),1);
+  if(j>=16&&j%15===1)assert(travel(fixtures[14],0)>.999);
+}
+assert.equal(roll.read().hits[0].prior.length,3);
+roll.push(new Int16Array(48000));
+assert.equal(roll.read().hits[0].prior.length,0);
+assert.equal(Reactive.layer(rig,roll.read(),'Drums',['Outward wave'],1)(fixtures[14],0),0);
+console.log('Overlapping waves reach the edges and silence clears pending pulses');

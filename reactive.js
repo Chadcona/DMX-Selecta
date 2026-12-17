@@ -31,7 +31,7 @@ const Reactive=(()=>{
     });
     const spectrum=hz.map(()=>0);
     let reference=.02;
-    const history=names.map(()=>({time:null,count:0,mean:0,prev:0}));
+    const history=names.map(()=>({time:null,count:0,mean:0,prev:0,prior:[]}));
     let samples=0;
     function add(pcm,start,end){
       samples+=end-start;
@@ -65,13 +65,19 @@ const Reactive=(()=>{
       const strongest=Math.max(low,mid,high);
       for(const [i,value] of [low,mid,high].entries()){
         const state=history[i];
-        if(quiet){state.mean=state.prev=0;state.time=null;continue}
+        if(quiet){state.mean=state.prev=0;state.time=null;state.prior.length=0;continue}
         const rise=value-state.prev;
         // Bass energy spills into the lower midrange. Require a stronger
         // midrange attack there before labelling the same note a snare.
         const isolated=value>strongest*[.58,.57,.48][i]&&(i!==1||value>low*.95);
         const ready=state.time===null||time-state.time>=[.13,.11,.065][i];
         if(ready&&isolated&&value>.004&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
+          // Even the fastest route accepts hits at least 65 ms apart.
+          // Three previous hits cover the 160 ms trip and its fading tail.
+          if(state.time!==null){
+            state.prior.unshift(state.time);
+            if(state.prior.length>3)state.prior.pop();
+          }
           state.time=time;
           state.count++;
         }
@@ -80,9 +86,9 @@ const Reactive=(()=>{
       }
     }
     function read(time){
-      return {spectrum:spectrum.slice(),hits:history.map(({time:last,count},i)=>{
+      return {spectrum:spectrum.slice(),hits:history.map(({time:last,count,prior},i)=>{
         const age=last===null?Infinity:time-last;
-        return {count,age,pulse:Math.exp(-age*1000/standard.decay[i])};
+        return {count,age,prior:prior.map(t=>time-t),pulse:Math.exp(-age*1000/standard.decay[i])};
       })};
     }
     return {add,tick,read};
@@ -135,8 +141,12 @@ const Reactive=(()=>{
               // Both middle columns start immediately on even-width rigs.
               const radius=Math.floor((cols-1)/2);
               const distance=radius-Math.min(col,cols-1-col);
-              const age=hit.age-(radius ? .16*distance/radius : 0);
-              pulse=age<0?0:shape.peak[i]/100*Math.exp(-age*1000/shape.decay[i]);
+              const delay=radius ? .16*distance/radius : 0;
+              // A new centre pulse must not erase one still travelling.
+              // Use the most recent hit that has reached this column.
+              let age=hit.age;
+              if(age+1e-9<delay)age=hit.prior?.find(a=>a+1e-9>=delay)??Infinity;
+              pulse=shape.peak[i]/100*Math.exp(-Math.max(0,age-delay)*1000/shape.decay[i]);
               break;
             }
             default:continue;
