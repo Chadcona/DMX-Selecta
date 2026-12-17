@@ -49,6 +49,8 @@ header{position:sticky;top:0;background:#0a0d12f7;z-index:5;flex-wrap:wrap;min-h
 #off{border-color:#e46472;color:#ffb1bb;background:#351922;font-weight:700}
 #off[aria-pressed=true]{background:#ff7887;color:#22060d}
 #transport button{min-height:44px;min-width:94px}
+#seed{overflow-wrap:anywhere}
+#showName{display:block;width:100%;margin:6px 0 12px;padding:9px;border:1px solid #44526b;border-radius:7px;background:#090d16;color:inherit;font:inherit}
 #modeHint{margin:14px 0;color:#b3c2d5}
 .title{margin-top:16px}
 #workspace{grid-template-areas:'monitor calibration' 'bank calibration';grid-template-rows:auto 1fr}
@@ -196,6 +198,8 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <section style="border-top:1px solid #334052;padding-top:15px">
 <h2>Show file</h2>
 <p>Save the rig, presets and playback settings. Load to rescan and start in blackout.</p>
+<label for="showName">Show name</label>
+<input id="showName" type="text" maxlength="48" placeholder="Optional" autocomplete="off">
 <button id="save">Save JSON</button> <button id="load">Load JSON</button>
 <input type="file" hidden accept=".json,application/json" id="file">
 <p role="status" id="fileStatus"></p></section>

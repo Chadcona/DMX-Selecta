@@ -86,9 +86,15 @@ async function run(){
   assert.equal(bpm.value,128);
   assert.equal(count.text,'Blackout');
   elements.launch.value='Next bar';
+  elements.showName.value='  Main room / Saturday  ';
+  elements.showName.oninput();
+  key('b',elements.showName);
   elements.save.click();
   elements.launch.value='Now';
   const data=Show.parse(await saved.text());
+  assert.equal(data.name,'Main room / Saturday');
+  elements.showName.value='Temporary';
+  elements.showName.oninput();
   assert.equal(data.presets[7].effect,'Centre out');
   assert.deepEqual(data.levels,{master:37,muteSteps:true});
   elements.master.value=99;elements.master.oninput();elements.muteSteps.click();
@@ -96,6 +102,8 @@ async function run(){
   file.files=[saved];await file.onchange();
   assert.equal(elements.launch.value,'Next bar');
   assert.match(elements.fileStatus.text,/Live recall · Next bar/);
+  assert.equal(elements.showName.value,data.name);
+  assert(elements.seed.text.startsWith(data.name));
   assert.equal(elements.masterValue.text,'37%');
   assert.equal(elements.muteSteps['aria-pressed'],'true');
   assert.equal(count.text,'Blackout');
@@ -248,6 +256,8 @@ async function run(){
   setupMode.click();
   const example=fs.readFileSync(__dirname+'/examples/mirrored-dnb.json','utf8');
   file.files=[new Blob([example])];await file.onchange();
+  assert.equal(elements.showName.value,'');
+  assert(elements.seed.text.startsWith('Rig '));
   assert.equal(elements.launch.value,'Now');
   assert.equal(count.text,'Blackout');
   assert.match(elements.result.text,/25 \/ 25 exact maps/);
@@ -472,7 +482,7 @@ async function testMixPlayer(show){
   const {mixFile,mixRestore,mixLoad,mixRigStatus}=elements;
   const priorPlan=driver.currentPlan('Horizontal','Rhythmic',180);
   const savedTime=audio.currentTime;
-  const custom={...show,recall:'Next beat',array:{...show.array,rows:2,cols:3},
+  const custom={...show,name:'Small rig',recall:'Next beat',array:{...show.array,rows:2,cols:3},
     levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
   custom.presets[2]=show.presets[5];
   // Let an old read finish during a new blackout and a different import.
@@ -498,6 +508,7 @@ async function testMixPlayer(show){
   await mixFile.onchange();step();
   assert.match(elements.result.text,/6 \/ 6 exact maps/);
   assert.equal(elements.launch.value,'Next beat');
+  assert(elements.seed.text.startsWith('Small rig'));
   const newPlan=driver.currentPlan('Horizontal','Rhythmic',180);
   assert.notEqual(priorPlan,newPlan);
   assert.equal(newPlan.cues.length,6);

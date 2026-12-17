@@ -147,3 +147,11 @@ for(let beat=0;beat<192;beat++){
 assert.equal(Show.rehearsalCue(15.99).name,'Intro');
 assert.equal(Show.rehearsalCue(16).name,'Build');
 console.log('Three complete simulated rehearsal cycles passed');
+
+assert.equal(read({...show,name:'  North / Main  '}).name,'North / Main');
+assert.equal(Show.filename('../North / Main',42),'selecta-sim-north-main-42.json');
+assert.equal(Show.filename('',42),'selecta-sim-42.json');
+assert.equal(Show.filename('🎧',42),'selecta-sim-42.json');
+assert.equal(Show.name('Hall\nB\u202e'),'HallB');
+for(const name of [42,null,'x'.repeat(49)])assert.throws(()=>read({...show,name}));
+console.log('Show display names and safe export filenames passed');

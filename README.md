@@ -65,6 +65,11 @@ The amber pad indicates the pending look. Press it again to cancel or choose ano
 
 ## Recall a show
 
+In Setup, enter an optional **Show name** of up to 48 characters before
+saving. The stage displays it beside the rig number in both workspaces
+and in mix rehearsals. The download filename uses a simplified name and
+the rig number. Unnamed shows keep the original filename format.
+
 Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
 
 Run **`npm test`** with Node 24 to check the app syntax and all four simulation, MIDI, show and controller suites. No dependency installation is needed. The controller test uses a lightweight DOM substitute without drawing the canvas.

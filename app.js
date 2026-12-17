@@ -50,6 +50,15 @@ $('liveMode').onclick=()=>switchMode(true);
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
 const custom=()=>$('scenario').value==='array';
+let showName='';
+function labelRig(){
+  $('seed').textContent=(showName?showName+' · ':'')+'Rig '+seed+'  /  Universe 01';
+}
+// Older generated rehearsal pages have no name field.
+if($('showName'))$('showName').oninput=()=>{
+  showName=Show.name($('showName').value);
+  labelRig();
+};
 // Detection replaces the patch as a unit. Reuse its spatial ordering until
 // the patch or a plan input changes. Never cache per-frame output or phase.
 let cachedPlan=null;
@@ -386,7 +395,7 @@ function reset(){
   rig=Lab.createRig(seed,$('scenario').value,array);
   $('layout').textContent=custom()?array.rows+' × '+array.cols+' · '+rig.view(Lab.slots()).length+' lights':'Select a button to build';
   $('layout').style.color='#81efc6';
-  $('seed').textContent='Rig '+seed+'  /  Universe 01';
+  labelRig();
   channelMeters=[]; frames=0; found=[]; chosen=0; phase=0; playing=false;
   $('status').textContent='Scan to locate lights and learn their DMX channels from virtual camera frames.';
   $('result').textContent='Awaiting scan';
@@ -688,9 +697,9 @@ $('off').onclick=()=>{
 $('save').onclick=()=>{
   const a=document.createElement('a');
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  const data={version:1,playback,presets,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const data={version:1,name:showName||undefined,playback,presets,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-  a.download='selecta-sim-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.download=Show.filename(showName,seed);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
@@ -714,6 +723,8 @@ function loadShow(show){
     $('launch').value=show.recall??'Now';
     $('master').value=show.levels?.master??100;
     muteSteps=show.levels?.muteSteps??false;
+    showName=show.name??'';
+    if($('showName'))$('showName').value=showName;
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;

@@ -23,6 +23,14 @@ const Show=(()=>{
     if(!Array.isArray(slots)||slots.length!==8)throw new Error('Expected eight preset slots');
     return slots.map(slot=>slot===null?null:look(slot));
   }
+  function name(value){
+    if(typeof value!=='string'||value.length>48)throw Error('Use a show name up to 48 characters');
+    return value.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim();
+  }
+  function filename(title,seed){
+    const slug=name(title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    return 'selecta-sim-'+(slug?slug+'-':'')+seed+'.json';
+  }
   function parse(text){
     if(typeof text!=='string'||text.length>1_000_000)throw new Error('Invalid show size');
     const data=JSON.parse(text);
@@ -42,6 +50,7 @@ const Show=(()=>{
     if(data.levels!==undefined){
       show.levels={master:integer(data.levels?.master,0,100),muteSteps:choice(data.levels?.muteSteps,[true,false])};
     }
+    if(data.name!==undefined)show.name=name(data.name);
     if(data.recall!==undefined)show.recall=choice(data.recall,['Now','Next beat','Next bar']);
     if(data.presets!==undefined)show.presets=bank(data.presets);
     return show;
@@ -70,6 +79,6 @@ const Show=(()=>{
     const section=rehearsal[Math.floor((bar-1)/4)];
     return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
   }
-  return {parse,summarize,look,bank,effects,rehearsalCue};
+  return {parse,name,filename,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;
