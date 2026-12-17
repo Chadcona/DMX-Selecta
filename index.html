@@ -39,7 +39,7 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 #presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 18px}
 #presets button{font-size:13px;text-align:left;padding:9px;min-height:66px}
 #presets button span{display:block;font-size:11px;margin-top:5px;color:#a2afc6}
-#presets button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
+#presets button[aria-pressed=true],#midiPads button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
 #store[aria-pressed=true]{color:#ffc276;border-color:#ffc276}
 @media(max-width:600px){#presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 header{position:sticky;top:0;background:#0a0d12f7;z-index:5;flex-wrap:wrap;min-height:72px;height:auto;padding-block:10px}
@@ -47,7 +47,7 @@ header{position:sticky;top:0;background:#0a0d12f7;z-index:5;flex-wrap:wrap;min-h
 #modes button{border:0;background:transparent;color:#b9c6da}
 #modes button[aria-pressed=true],.liveOnly button[aria-pressed=true]{background:#81efc6;color:#09251d}
 #off{border-color:#e46472;color:#ffb1bb;background:#351922;font-weight:700}
-#off[aria-pressed=true]{background:#ff7887;color:#22060d}
+#off[aria-pressed=true],#midiPads button:last-child[aria-pressed=true]{background:#ff7887;color:#22060d}
 #transport button{min-height:44px;min-width:94px}
 #seed,#previousShow{overflow-wrap:anywhere;max-width:100%}
 #showName{display:block;width:100%;margin:6px 0 12px;padding:9px;border:1px solid #44526b;border-radius:7px;background:#090d16;color:inherit;font:inherit}
@@ -100,7 +100,7 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 #muteSteps[aria-pressed=true]{border-color:#ffc276;color:#ffc276}
 [data-mode=live] #presets button{min-height:clamp(72px,10vh,100px)}
 #launchBar{padding:0 18px 14px;flex-wrap:wrap}
-#presets button[data-queued=true]{border-color:#ffc276;background:#352819;color:#ffd6a2}
+#presets button[data-queued=true],#midiPads button[data-queued=true]{border-color:#ffc276;background:#352819;color:#ffd6a2}
 #midiPads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}
 #midiPads button{padding:9px 2px;font-size:12px}
 #midiPads button:nth-last-child(-n+2){grid-column:span 2}

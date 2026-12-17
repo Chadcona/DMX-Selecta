@@ -44,7 +44,7 @@ Download and extract the project, then open **index.html** in a recent desktop b
 
 ## Virtual MIDI controller
 
-Open **Virtual MIDI controller** in Setup after scanning. The panel simulates channel 1 messages in memory. It does not request MIDI access. Notes 36–43 recall looks 1–8, note 44 taps tempo and note 45 latches blackout. Each pad click sends a note-on then a note-off. Held notes cannot retrigger until released. Pad recalls cannot overwrite slots during Store or exit solo. Only Play releases blackout.
+Open **Virtual MIDI controller** in Setup after scanning. The panel simulates channel 1 messages in memory. It does not request MIDI access. Notes 36–43 recall looks 1–8, note 44 taps tempo and note 45 latches blackout. Each pad click sends a note-on then a note-off. Held notes cannot retrigger until released. Pad recalls cannot overwrite slots during Store or exit solo. Only Play releases blackout. Pads mirror the selected look and any queued launch. During blackout, **Staged** shows which look will resume when you press Play. The blackout pad stays red and reads **Latched** until release.
 
 CC 7 is a seven-bit master brightness control with soft pickup. Move through the current percentage to take control. Moving the regular master independently requires pickup again. Physical controller input, device feedback and custom mappings remain future work.
 

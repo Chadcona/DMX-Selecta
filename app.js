@@ -257,8 +257,13 @@ function paintPresets(){
     const slot=presets[i];
     button.setAttribute('data-queued',String(queued?.i===i));
     button.disabled=!frames || (!storing && (!slot || !!solo));
-    button.setAttribute('aria-pressed',String(i===currentSlot && !!slot &&
-      Object.keys(slot).every(k=>slot[k]===current[k])));
+    const selected=i===currentSlot && !!slot && Object.keys(slot).every(k=>slot[k]===current[k]);
+    button.setAttribute('aria-pressed',String(selected));
+    const pad=$('midiPads').children[i];
+    pad.setAttribute('aria-pressed',String(selected));
+    pad.setAttribute('data-queued',String(queued?.i===i));
+    const state=queued?.i===i?'Queued':selected?(dark?'Staged':'Selected'):slot?'':'Empty';
+    pad.textContent=MidiDesk.notes[i]+(state?' · '+state:'');
     button.textContent=(i+1)+' · '+(slot?slot.effect:'Empty');
     if(slot)button.prepend(paletteBar(slot.palette));
     const detail=document.createElement('span');
@@ -397,6 +402,9 @@ function controls(){
     if(row.className==='range')row.disabled=dark||!found[chosen]?.ready;
   }
   $('off').setAttribute('aria-pressed',String(dark));
+  const blackoutPad=$('midiPads').children[9];
+  blackoutPad.setAttribute('aria-pressed',String(dark));
+  blackoutPad.textContent=MidiDesk.notes[9]+(dark?' · Latched':'');
   $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour');
   for(const {button,setting,value} of shortcuts)button.setAttribute('aria-pressed',String($(setting).value===value));
   $('load').disabled=scanning||loading||live;
