@@ -235,10 +235,10 @@ data and requires no private recording.
 
 Mark beats by ear before viewing the predicted timeline. Put the times in
 seconds in `.local-mix/markers.json`. Use increasing times measured from the
-start of the recording. Either list can be omitted. Example format
+start of the recording. Include any combination of the three lists. Example format
 
 ```json
-{"beats":[1.0,1.345,1.69,2.035],"downbeats":[1.0,2.38]}
+{"beats":[1.0,1.345,1.69,2.035],"downbeats":[1.0,2.38],"drops":[12.4,56.7]}
 ```
 
 Run `npm run score:beats` after generating the rehearsal. It reports median
@@ -246,3 +246,10 @@ and 95th-percentile absolute distance to the nearest estimated beat or
 four-beat bar start in milliseconds. This checks the original analysis
 before manual timing adjustments. It cannot detect missing beats or prove
 the tempo is correct. The marker file stays in the ignored local folder.
+
+For a full set of drop markers, the same command pairs each estimated
+Peak entry with the nearest marked drop within one estimated beat either
+way. It counts early and late lighting changes, matches within the same
+rounded millisecond, missed drops and extra Peaks. An opening Peak has no
+preceding transition and is excluded. If you mark only part of the mix,
+unmarked Peaks elsewhere will count as extras.

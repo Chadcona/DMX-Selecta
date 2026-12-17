@@ -156,3 +156,12 @@ assert.equal(score(changing,[1],4).medianMs,333);
 assert.equal(score(changing,[change],4).medianMs,0);
 for(const invalid of [[],[1,1],[1,0],[20],[-1],['1']])assert.throws(()=>score(changing,invalid));
 console.log('Independent beat and downbeat marker scoring passed');
+
+const {scoreDrops}=score;
+assert.deepEqual(scoreDrops(changing,[change]),{matched:1,early:0,late:0,onTime:1,missed:0,extra:0});
+assert.deepEqual(scoreDrops(changing,[change-.1,change+.04]),{matched:1,early:1,late:0,onTime:0,missed:1,extra:0});
+assert.equal(scoreDrops(changing,[change-60/165]).late,1);
+assert.equal(scoreDrops(changing,[change+.5]).extra,1);
+assert.equal(scoreDrops(steady,[32]).extra,1);
+assert.throws(()=>scoreDrops(changing,[1,1]));
+console.log('One-to-one Peak matching, timing signs and unmatched drops passed');
