@@ -3,8 +3,8 @@ const el=id=>document.getElementById(id);
 const track=el('track'),boundary=el('boundary');
 const keys={b:'beats',d:'downbeats',u:'builds',k:'breaks',p:'drops'};
 const buttons={beat:'beats',bar:'downbeats',build:'builds',break:'breaks',drop:'drops'};
-const taps=[],passages=[];
-let start=null,limit=null,firstTap=0,protectedTaps=0,loading=false;
+const taps=[],passages=[],completedHere=[];
+let start=null,limit=null,firstTap=0,loading=false;
 function refresh(message){
   const open=start!==null;
   boundary.disabled=loading||!!track.error||!Number.isFinite(track.duration);
@@ -14,7 +14,8 @@ function refresh(message){
     passages.length+' completed';
   el('reviewed').textContent=passages.map(([a,b])=>a.toFixed(3)+' – '+b.toFixed(3)+' s').join(' · ');
   for(const id of Object.keys(buttons))el(id).disabled=!open;
-  el('undo').disabled=taps.length<=(open?firstTap:protectedTaps);
+  el('undo').disabled=!open||taps.length<=firstTap;
+  el('reopen').disabled=boundary.disabled||open||!completedHere.length;
   el('cancel').hidden=!open;
   el('cancel').disabled=taps.length!==firstTap;
   el('save').disabled=open||!passages.length;
@@ -66,7 +67,6 @@ el('markerFile').onchange=async()=>{
     if(track.error||!Number.isFinite(track.duration))throw Error('Audio unavailable.');
     for(const pair of ranges)passages.push(pair);
     for(const mark of marks)taps.push(mark);
-    protectedTaps=taps.length;
     message='Review restored. Seek outside completed passages to continue.';
   }catch(error){
     message=error instanceof SyntaxError?'Invalid marker JSON.':error.message;
@@ -100,12 +100,26 @@ boundary.onclick=()=>{
   }else{
     if(time>limit)return refresh('This overlaps a completed passage. Seek back to the end limit.');
     if(time<=start||taps.slice(firstTap).some(t=>t.time>=time))return refresh('End after the start and all marks.');
-    passages.push([start,time]);
+    const range=[start,time];
+    completedHere.push({range,firstTap});
+    passages.push(range);
     passages.sort((a,b)=>a[0]-b[0]);
     start=null;
     track.pause();
     refresh('Seek to another passage or save all markers.');
   }
+};
+el('reopen').onclick=()=>{
+  if(el('reopen').disabled||track.seeking)return;
+  // Completion order can differ from the chronological order used for scoring.
+  const last=completedHere.pop();
+  passages.splice(passages.indexOf(last.range),1);
+  firstTap=last.firstTap;
+  start=last.range[0];
+  limit=passages.find(([a])=>a>start)?.[0]??track.duration;
+  track.pause();
+  track.currentTime=start;
+  refresh('Marks kept. Previous end · '+last.range[1].toFixed(3)+' s. Review and end the passage again.');
 };
 el('cancel').onclick=()=>{
   if(start===null||taps.length!==firstTap)return;

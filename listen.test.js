@@ -36,6 +36,15 @@ track.currentTime=3;boundary.onclick();
 assert.match(elements.status.textContent,/overlaps/);
 track.currentTime=2;boundary.onclick();
 assert(!save.disabled);
+// Reopen by completion order even though the later interval was reviewed first.
+assert(undo.disabled);
+elements.reopen.onclick();
+assert.equal(track.currentTime,0);
+assert(save.disabled&&elements.reopen.disabled);
+undo.onclick();
+assert(undo.disabled);
+track.currentTime=1;key({key:'p'});
+track.currentTime=2;boundary.onclick();
 track.currentTime=9;boundary.onclick();
 key({key:'b'});undo.onclick();
 elements.cancel.onclick();
@@ -75,11 +84,21 @@ Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
   await resumed.elements.markerFile.onchange();
   resumed.elements.save.onclick();
   assert.deepEqual(JSON.parse(await resumed.output().text()),JSON.parse(await next.output().text()));
+  assert(ui.undo.disabled&&resumed.elements.reopen.disabled);
+  ui.reopen.onclick();
+  assert.equal(ui.track.currentTime,9);
+  assert(ui.save.disabled&&ui.track.paused);
+  ui.track.currentTime=13;ui.boundary.onclick();
+  assert.match(ui.status.textContent,/overlaps/);
   for(const kind of ['break','build','drop']){
     ui.undo.onclick();
     assert.ok(ui.status.textContent.startsWith('Removed '+kind+' at '));
   }
   assert(ui.undo.disabled);
+  ui.cancel.onclick();
+  assert(ui.reopen.disabled&&!ui.save.disabled);
+  ui.save.onclick();
+  assert.deepEqual(JSON.parse(await next.output().text()),review);
   const legacy=openReview().elements;
   legacy.markerFile.files=[new Blob(['{"dropReview":[[1,4]],"drops":[]}'])];
   await legacy.markerFile.onchange();

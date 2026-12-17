@@ -401,7 +401,10 @@ after the final marker, then **Save all markers**. Move the downloaded
 To review multiple passages, repeat Start and End before saving. You can
 review them in any order. Completed intervals cannot overlap. Undo all taps
 in an unfinished passage to cancel it without losing completed work.
-Saving exports all completed passages in chronological order.
+**Reopen last passage** pauses at the start of the passage you finished
+most recently on this page. It keeps your marks so you can undo a tap or
+add a missed drop. Choose **End passage** again before saving. Imported
+passages stay locked. Saving exports all completed passages in chronological order.
 
 To continue another day, open a fresh listening page and choose **Resume
 from markers** before starting a passage. Select your previous export from
