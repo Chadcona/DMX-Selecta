@@ -1,6 +1,9 @@
 'use strict';
 const Lab = (() => {
   const W=160,H=90, slots=()=>new Uint8Array(513);
+  // Preserve the original Mixed sequence so saved seeds reproduce their rig.
+  const mixedProfiles=['RGB','RGBW','RGBWA','M','MD'];
+  const arrayTypes=Object.freeze(['Mixed',...mixedProfiles,'RGBD','RGBWD','RGBWAD']);
   const primaries={R:[255,0,0],G:[0,255,0],B:[0,0,255],W:[255,255,255],A:[255,115,0]};
   const steps=[[0,[0,0,0]],[13,[255,0,0]],[43,[0,255,0]],[82,[0,0,255]],[110,[255,90,0]],[132,[190,0,255]],[175,[0,230,255]],[210,[255,35,105]],[238,[255,255,255]]];
   function random(seed){
@@ -16,11 +19,10 @@ const Lab = (() => {
     };
     const grid=scenario==='array';
     const {rows=2,cols=4,type='Mixed',shape='Grid',mirror=false}=array;
-    const profiles=['RGB','RGBW','RGBWA','M','MD'];
     const cells=[];
     if(grid){
       if(![rows,cols].every(n=>Number.isInteger(n)&&n>=1&&n<=5) ||
-         !['Grid','Border','Checker'].includes(shape) || !['Mixed',...profiles].includes(type))
+         !['Grid','Border','Checker'].includes(shape) || !arrayTypes.includes(type))
         throw new RangeError('Invalid fixture array');
       for(let col=0;col<cols;col++)for(let row=0;row<rows;row++){
         if(shape==='Border' && col>0 && row>0 && col<cols-1 && row<rows-1)continue;
@@ -29,7 +31,7 @@ const Lab = (() => {
       }
     }
     const starts=shuffle(grid?Array.from({length:cells.length},(_,i)=>1+i*20):[1,39,108,165,212,348,408,481]);
-    const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?profiles[i%profiles.length]:type):
+    const types=shuffle(grid?cells.map((_,i)=>type==='Mixed'?mixedProfiles[i%mixedProfiles.length]:type):
       ['RGBWA','RGB','RGBW','M','RGBWA','RGB','M','RGBW']);
     const units=types.map((type,i)=>({
       ...(grid?cells[i]:{x:Math.round(14+i*19+rng()*3),y:Math.round((i%2?39:20)+rng()*4)}),
@@ -241,7 +243,7 @@ const Lab = (() => {
           f.channels.map(ch=>ch===f.master?'D':'M').join(''):'?';
         f.transition=f.master?'Dimmer only':off?'Hold or cut':'Hold only';
       }
-      f.type=['RGB','RGBW','RGBWA','RGBWD','RGBWAD','M','MD'].find(t=>[...t].sort().join('')===[...f.map].sort().join(''))||'Unknown';
+      f.type=arrayTypes.slice(1).find(t=>[...t].sort().join('')===[...f.map].sort().join(''))||'Unknown';
       f.shared=found.some(g=>g!==f && g.channels.some(ch=>f.channels.includes(ch)));
       f.ready=!f.shared && f.type!=='Unknown';
     }
@@ -434,6 +436,6 @@ const Lab = (() => {
     });
     return {phase,levels};
   }
-  return {W,H,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTempo,render,applyMaster,cameraSample,measureCycle};
+  return {W,H,arrayTypes,palettes,targetRGB,slots,createRig,detect,chasePlan,tapTempo,render,applyMaster,cameraSample,measureCycle};
 })();
 if(typeof module!=='undefined') module.exports=Lab;

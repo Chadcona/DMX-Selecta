@@ -146,7 +146,7 @@ for(let rows=1;rows<=5;rows++)for(let cols=1;cols<=5;cols++){
 }
 assert.throws(()=>lab.createRig(42,'array',{rows:6}),RangeError);
 for(const [rows,cols,shape,type] of [
-  ...['Mixed','RGB','RGBW','RGBWA','M','MD'].map(type=>[5,5,'Grid',type]),
+  ...lab.arrayTypes.map(type=>[5,5,'Grid',type]),
   [1,1,'Grid','MD'],[1,5,'Grid','RGB'],[5,1,'Grid','M'],[3,4,'Border','Mixed'],[5,5,'Checker','Mixed']
 ]){
   const rig=checkArray(rows,cols,shape,type);
@@ -156,6 +156,15 @@ for(const [rows,cols,shape,type] of [
   const count=rig.view(lab.slots()).length;
   assert.deepEqual(rig.audit(found),{exact:count,total:count,extra:0},[rows,cols,shape,type].join(' '));
   assert.ok(found.every(f=>f.ready && (type==='Mixed'||f.type===type)));
+  if(['RGBD','RGBWD','RGBWAD'].includes(type)){
+    const wash=lab.render(found,0,'All on',{palette:'Warm'});
+    const half=lab.applyMaster(found,wash,50);
+    for(const f of found){
+      assert.equal(f.channels[f.map.indexOf('D')],f.master);
+      assert.equal(half[f.master],128);
+      for(const ch of f.channels)if(ch!==f.master)assert.equal(half[ch],wash[ch]);
+    }
+  }
   for(const effect of ['Horizontal','Vertical']){
     const plan=lab.chasePlan(found,effect,'Rhythmic',120,true);
     const n=effect==='Horizontal'?cols:rows;
@@ -163,7 +172,7 @@ for(const [rows,cols,shape,type] of [
     assert.equal(new Set(plan.cues.map(c=>c.center)).size,n);
   }
 }
-console.log('75 array layouts and 11 high-noise array scans passed');
+console.log('75 array layouts and 14 high-noise array scans passed');
 
 for(const shape of ['Grid','Checker','Border'])for(let cols=1;cols<=5;cols++){
   for(const seed of [42,43]){

@@ -81,7 +81,10 @@ Run **`npm test`** with Node 24 to check the app syntax and all four simulation,
 
 ## Build an array
 
-Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed, RGB, RGBW, RGBWA, Wheel or Wheel + dimmer for the array. The stage previews each change immediately. Press **Scan rig** to discover the new patch. Shuffle changes the simulated addresses and channel assignments while retaining the selected layout.
+Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed or a dedicated RGB, RGBW, RGBWA or Wheel profile.
+Each dedicated profile also has a **+ dimmer** variant. Use it to check
+that discovery separates the master channel from the colour channels.
+Mixed retains its original fixture sequence for saved rigs. The stage previews each change immediately. Press **Scan rig** to discover the new patch. Shuffle changes the simulated addresses and channel assignments while retaining the selected layout.
 
 Fixture IDs run down each column from left to right. In Rhythmic mode, Horizontal cues a whole column per beat and Vertical cues a whole row. A 5 × 5 grid plays in five beats either way. Spatial mode follows the measured camera coordinates. The exported JSON includes the custom layout settings.
 

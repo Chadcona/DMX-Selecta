@@ -75,7 +75,7 @@ const keys=[];
 function addKeys(group,key,choices){
   for(const value of choices){
     const button=document.createElement('button');
-    button.textContent=({M:'Wheel',MD:'Wheel + dimmer'})[value]||value;
+    button.textContent=({M:'Wheel',MD:'Wheel + dimmer',RGBD:'RGB + dimmer',RGBWD:'RGBW + dimmer',RGBWAD:'RGBWA + dimmer'})[value]||value;
     button.onclick=()=>{
       if(custom() && array[key]===value)return;
       array[key]=value;
@@ -89,7 +89,7 @@ function addKeys(group,key,choices){
 addKeys('rowKeys','rows',[1,2,3,4,5]);
 addKeys('colKeys','cols',[1,2,3,4,5]);
 addKeys('shapeKeys','shape',['Grid','Border','Checker']);
-addKeys('typeKeys','type',['Mixed','RGB','RGBW','RGBWA','M','MD']);
+addKeys('typeKeys','type',Lab.arrayTypes);
 $('mirror').onclick=()=>{
   array.mirror=!custom()||!array.mirror;
   $('scenario').value='array';

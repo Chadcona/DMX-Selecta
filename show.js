@@ -2,7 +2,8 @@
 // Import only settings. Recreate the simulated hardware and re-scan its pixels.
 // The untrusted patch table never controls playback or supplies HTML.
 const Show=(()=>{
-  const paletteNames=Object.keys((typeof module!=='undefined'?require('./engine.js'):Lab).palettes);
+  const engine=typeof module!=='undefined'?require('./engine.js'):Lab;
+  const paletteNames=Object.keys(engine.palettes);
   const effects=['Horizontal','Vertical','Centre out','Outside in','Diagonal right','Diagonal left','Ripple','All on'];
   const defaults={effect:'Horizontal',timing:'Rhythmic',policy:'Cut',palette:'Cool',bpm:174};
   function choice(value,allowed){
@@ -41,7 +42,7 @@ const Show=(()=>{
       const a=data.array;
       if(!a)throw new Error('Missing array settings');
       show.array={rows:integer(a.rows,1,5),cols:integer(a.cols,1,5),
-        type:choice(a.type,['Mixed','RGB','RGBW','RGBWA','M','MD']),
+        type:choice(a.type,engine.arrayTypes),
         shape:choice(a.shape,['Grid','Border','Checker']),
         mirror:choice(a.mirror===undefined?false:a.mirror,[true,false])};
     }
