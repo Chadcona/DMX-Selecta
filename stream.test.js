@@ -47,6 +47,30 @@ for(const rate of [11025,44100,48000]){
   assert(!a.read().held);
   assert(Math.abs(a.read().beat-Math.round(a.read().beat))<.05);
 }
+// A sustained bass note keeps the gain open but supplies no fresh beats.
+// The old grid used to report tracking for four seconds into this break.
+for(const rate of [11025,44100,48000]){
+  const follow=make(rate);
+  const tone=Int16Array.from({length:rate},(_,i)=>9000*Math.sin(2*Math.PI*100*i/rate));
+  const intro=clicks(rate,172,8);
+  follow.push(intro.map((v,i)=>v+tone[i%rate]));
+  const locked=follow.read();
+  assert(!locked.held);
+  assert.equal(locked.bpm,172);
+  follow.push(tone);follow.push(tone);
+  const coast=follow.read();
+  assert(coast.held);
+  assert.equal(coast.confidence,0);
+  assert.equal(coast.bpm,locked.bpm);
+  assert(coast.gain>0&&coast.beat>locked.beat);
+  const restart=clicks(rate,180,7);
+  follow.push(restart.subarray(0,rate));
+  assert(follow.read().held);
+  follow.push(restart.subarray(rate));
+  assert(!follow.read().held);
+  assert.equal(follow.read().bpm,180);
+}
+console.log('Sustained bass releases stale tracking within two seconds and fresh beats restore tempo');
 const stereo=make(11025,2);
 assert.throws(()=>stereo.push(new Int16Array(3)),/complete PCM16/);
 const mono=clicks(11025,174,8);

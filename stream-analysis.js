@@ -36,6 +36,12 @@ const createStreamClock=(()=>{
       flux.push(attack);
       if(flux.length>800)flux.shift();
       if(hop%100===0){
+        // The eight-second grid can still look confident several seconds
+        // into a sustained note. Drop stale evidence after a quiet attack
+        // window, without silencing the wash or stopping the beat clock.
+        const recent=flux.slice(-150).reduce((sum,x)=>sum+x,0);
+        const expected=flux.reduce((sum,x)=>sum+x,0)*150/flux.length;
+        if(flux.length>=150&&recent<Math.max(.1,expected*.08))flux.length=0;
         const fit=estimate(flux,0,flux.length);
         confidence=fit.strength;
         held=confidence<.08;
