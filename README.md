@@ -12,6 +12,11 @@ mix rehearsal. Hover over a control or use Tab to focus it. Press Escape
 to dismiss a tip, or click **Help on** to turn tips off. Controls still
 work normally while Help is on. Each page starts with tips off.
 
+Try the [colour mood preview](mood.html) to hold a palette while changing
+patterns, or rehearse a five-minute transition at 10× speed. This standalone
+[design study](COLOUR_DESIGN.md) uses simulated RGB lights and leaves the
+existing desk and saved shows untouched.
+
 ## Try a complete show
 
 Open the [printable rehearsal checklist](rehearsal.html) beside the desk

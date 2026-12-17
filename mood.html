@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMX Selecta · Colour study</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#9cead5;--muted:#a2adbb;--line:#30353f;--panel:#171a21}
+body{margin:0;background:#0c0e13;color:#f3f5f9;font:15px/1.45 system-ui,sans-serif}
+main,header{width:min(1120px,92%);margin:auto}
+header,.row,.between{display:flex;align-items:center;gap:10px}
+header,.between{justify-content:space-between}
+header{height:72px;border-bottom:1px solid var(--line)}
+header strong{letter-spacing:-.5px;font-size:18px}
+header b,.active{color:var(--a)}
+small,output,#counts{font:12px/1.5 ui-monospace,monospace;letter-spacing:.03em;color:var(--muted)}
+small{text-transform:uppercase;letter-spacing:.1em}
+a{color:var(--a);text-decoration:none}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3.1vw,38px);letter-spacing:-.05em;font-weight:600}
+h2{font-size:17px;font-weight:550}
+p{color:var(--muted);font-size:14px}
+.title{padding:26px 0 20px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+article{border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
+.pad{padding:22px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#232833;border:1px solid #363d49;border-radius:9px;padding:10px 14px}
+button:hover,select:hover{border-color:var(--a)}
+button[aria-pressed=true]{border-color:var(--a);background:#1c3434;color:var(--a)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+#stage{background:#07090d;position:relative;min-height:290px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);place-items:center;padding:23px 8%;overflow:hidden}
+.lamp{width:clamp(16px,2.3vw,26px);aspect-ratio:1;border-radius:50%;position:relative;background:currentColor;box-shadow:0 0 14px currentColor,0 0 48px currentColor}
+.lamp:after{content:'';position:absolute;inset:15%;background:radial-gradient(#fff9,transparent 72%);border-radius:50%}
+.stagehead{padding:15px 22px}
+#counts{white-space:pre-wrap;text-align:right}
+#patterns,#styles{display:flex;gap:6px}
+#patterns button,#styles button{flex:1;padding:10px 5px;font-size:14px}
+#patterns,.top{margin-top:12px}
+#now{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:clamp(17px,1.77vw,22px);font-weight:550;letter-spacing:-.04em}
+#now span,.swatch{display:inline-flex;align-items:center;gap:8px}
+#now i,.dots i{display:inline-block;width:15px;height:15px;background:var(--c);border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff38}
+#now b{font-size:17px;color:var(--muted)}
+#boost{font-size:13px;padding:7px 10px}#hold{min-width:126px;font-weight:600}
+#hold[aria-pressed=true]{background:var(--a);color:#112620}
+#scrub{appearance:none;width:100%;cursor:pointer;height:9px;margin:24px 0 12px;border-radius:12px}
+#scrub::-webkit-slider-thumb{appearance:none;width:17px;height:22px;border-radius:7px;background:white;box-shadow:0 1px 6px #000b}
+#scrub:disabled{opacity:.5}
+#clock{margin:18px 0 10px}
+#rate{font-size:13px;padding:6px 9px}
+details{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
+summary{cursor:pointer;color:var(--a)}
+.edit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}
+.edit label{color:var(--muted);font-size:13px}
+.edit select{width:100%;margin-top:6px;padding:8px}
+#dwell{width:100%;accent-color:var(--a)}
+.library{margin:18px 0}
+#tabs{display:flex;gap:6px}
+#tabs button{font-size:13px;padding:6px 12px}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+#choices button{padding:12px 14px;text-align:left;font-size:14px}
+.dots{display:flex;gap:4px;margin-bottom:9px}
+.dots i{flex:1;border-radius:5px;height:13px}
+footer{padding:0 0 24px;color:var(--muted);font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}#choices{grid-template-columns:repeat(2,1fr)}#stage{min-height:230px}.pad{padding:16px}header small{display:none}.title{padding:18px 0}.title p{margin-top:6px}}
+@media(max-width:480px){.library .between{align-items:start;flex-direction:column}#patterns button,#styles button,#rate,#hold{font-size:12px}#hold{min-width:0}#clock{flex-wrap:wrap}.stagehead{padding:12px}.edit{grid-template-columns:1fr}#now{font-size:17px}}
+</style>
+<header><strong><b>▰</b> DMX Selecta</strong><small>Design preview · 25 RGB lights</small><a href="index.html">Open desk ↗</a></header>
+<main>
+<div class="title"><h1>Colour mood</h1><p>Keep the room in one colour while the rhythm changes underneath.</p></div>
+<div class="grid">
+<article>
+<div class="between stagehead"><small>Stage preview</small><span id="counts"></span></div>
+<div id="stage" aria-hidden="true"></div>
+<div class="pad"><div class="between"><h2>Pattern</h2><small>Simulated rhythm</small></div>
+<div id="patterns" role="group" aria-label="Brightness pattern"></div></div>
+</article>
+<article class="pad">
+<div class="between"><small id="state" class="active"></small><button id="hold" aria-pressed="false">Hold colour</button></div>
+<div class="between" style="flex-wrap:wrap;margin:12px 0 20px"><div id="now"></div><button id="boost" aria-pressed="false">Trio boost</button></div>
+<div id="styles" role="group" aria-label="Colour behaviour"></div>
+<p id="why" class="top"></p>
+<input type="range" id="scrub" min="0" max="10000" aria-label="Preview colour progress">
+<div class="between"><output id="time"></output><button id="rate" aria-pressed="false">Preview 10×</button></div>
+<div class="between" id="clock"><label for="duration">Total time</label><select id="duration"><option value="30">30 seconds</option><option value="120">2 minutes</option><option value="300" selected>5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option></select>
+<button id="restart">Restart</button></div>
+<details><summary>Fine tune</summary>
+<div class="edit" id="edit"></div>
+<label class="between top" for="dwell">Stay on each starting colour <output id="dwellValue">25%</output></label>
+<input type="range" id="dwell" min="0" max="70" value="25" step="5">
+<p>Adjust the share of each transition spent entirely in the first colour. Drag the timeline to rehearse a moment.</p>
+</details>
+</article>
+</div>
+<article class="pad library">
+<div class="between"><h2>Palette</h2><div id="tabs" role="group" aria-label="Browse palettes"></div></div>
+<div id="choices"></div>
+</article>
+<footer>Preview only · Opens 90 seconds into a five-minute change. Restart to see the red opening. Nothing here changes a saved show.</footer>
+</main>
+<script src="mood.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const colours={Red:'#ff2239',Blue:'#2765ff',Green:'#0cd78a',Purple:'#973bff',Amber:'#ff9c18',Cyan:'#27e6f8',Pink:'#ff3998',White:'#e4ecff'};
+const decks={Solo:['Red','Blue','Purple','Green','Amber','Cyan','Pink','White'],
+  Duo:['Red Blue','Green Blue','Red Green','Purple Amber','Pink Cyan'],
+  Trio:['Red Purple Blue','Red Green Amber','Blue Cyan White','Purple Pink Amber','Red Blue White']};
+const hints={Travel:'Mirrored pairs change first. The centre keeps the starting colour longest.',
+  Split:'Keep all chosen colours on stage together in a fixed, mirrored pattern.',
+  Blend:'All lights fade together, passing through the colours in between.'};
+const rgb=name=>colours[name].slice(1).match(/../g).map(v=>parseInt(v,16));
+const dot=name=>'<i style="--c:'+colours[name]+'"></i>';
+let saved=null;
+let names=['Red','Blue'],stops=names.map(rgb),style='Travel',pattern='Pulse',progress=.30,held=false,fast=false,tab='Duo';
+const lamps=Array.from({length:25},()=>{const lamp=document.createElement('div');lamp.className='lamp';$('stage').append(lamp);return lamp});
+function buttons(id,choices,action){
+  $(id).replaceChildren();
+  for(const text of choices){
+    const button=document.createElement('button');
+    button.textContent=text;
+    button.onclick=()=>action(text);
+    $(id).append(button);
+  }
+}
+function mark(id,choice){
+  for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.textContent===choice));
+}
+function browse(value){
+  tab=value;
+  mark('tabs',tab);
+  buttons('choices',decks[tab],key=>choose(key.split(' ')));
+  for(const button of $('choices').children){
+    const key=button.textContent,parts=key.split(' ');
+    button.innerHTML='<span class="dots">'+parts.map(dot).join('')+'</span>'+parts.join(' / ');
+  }
+  mark('choices',names.join(' / '));
+}
+function choose(value){
+  last=performance.now();saved=null;names=value;stops=names.map(rgb);progress=0;held=false;refresh();
+}
+buttons('tabs',Object.keys(decks),browse);
+buttons('patterns',['Wash','Pulse','Chase','Centre out'],value=>{pattern=value;mark('patterns',value)});
+buttons('styles',Object.keys(hints),value=>{style=value;refresh()});
+const inputs=['First','Second','Third'].map((label,i)=>{
+  const field=document.createElement('label'),select=document.createElement('select');
+  field.textContent=label;
+  for(const name of [...(i?['None']:[]),...Object.keys(colours)])select.add(new Option(name,name));
+  select.onchange=()=>{
+    const next=inputs.map(s=>s.value).filter(v=>v!=='None');
+    choose(next.filter((v,j)=>next.indexOf(v)===j));
+    browse(['Solo','Duo','Trio'][names.length-1]);
+  };
+  field.append(select);$('edit').append(field);return select;
+});
+const duration=()=>Number($('duration').value);
+const dwell=()=>Number($('dwell').value)/100;
+const stamp=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const stationary=()=>names.length===1||style==='Split';
+function refresh(){
+  const fixed=stationary();
+  $('boost').textContent=saved?'Return to mood':'Trio boost';
+  $('boost').setAttribute('aria-pressed',String(!!saved));
+  $('edit').parentElement.hidden=!!saved;
+  mark('styles',style);mark('patterns',pattern);mark('choices',names.join(' / '));
+  $('state').textContent=names.length===1?'Single colour':fixed?'Fixed palette':progress===1?'Complete':held?'Colour held':'Changing colour';
+  $('now').innerHTML=names.map(n=>'<span>'+dot(n)+n+'</span>').join(style==='Split'?'<b>+</b>':'<b>→</b>');
+  $('why').textContent=saved?'Three colours for the peak. Return to mood restores the previous colours and timing.':names.length===1?'One colour across every pattern. Choose a Duo or Trio to add more.':hints[style];
+  $('scrub').style.background=names.length===1?colours[names[0]]:'linear-gradient(90deg,'+names.map(n=>colours[n]).join(',')+')';
+  $('hold').textContent=held&&!fixed&&progress<1?'Resume colour':'Hold colour';
+  $('hold').setAttribute('aria-pressed',String(held&&!fixed&&progress<1));
+  $('rate').setAttribute('aria-pressed',String(fast));
+  for(const id of ['duration','scrub','restart','hold','rate','dwell'])$(id).disabled=fixed;
+  if(progress===1)$('hold').disabled=true;
+  for(const b of $('styles').children)b.disabled=names.length===1||!!saved;
+  inputs.forEach((el,i)=>el.value=names[i]||'None');
+  $('dwellValue').textContent=$('dwell').value+'%';
+}
+$('boost').onclick=()=>{
+  if(saved){
+    ({names,style,progress,held}=saved);saved=null;
+  }else{
+    saved={names,style,progress,held};
+    names=[...new Set([...names,'Purple','Cyan','Amber'])].slice(0,3);
+    style='Split';held=false;
+  }
+  last=performance.now();stops=names.map(rgb);refresh();
+};
+$('hold').onclick=()=>{held=!held;last=performance.now();refresh()};
+$('rate').onclick=()=>{fast=!fast;refresh()};
+$('restart').onclick=()=>{progress=0;held=false;refresh()};
+$('scrub').oninput=()=>{progress=+$('scrub').value/10000;held=true;refresh()};
+$('dwell').oninput=refresh;
+let last=performance.now();
+function draw(now){
+  const delta=Math.max(0,now-last)/1000;last=now;
+  const before=progress;
+  progress=Mood.advance(progress,delta*(fast?10:1),duration(),held||stationary());
+  if(before<1&&progress===1)refresh();
+  const counts=names.map(()=>0);
+  let changing=0;
+  lamps.forEach((lamp,i)=>{
+    const c=Mood.colour(i,stops,progress,style,dwell());
+    const index=stops.findIndex(stop=>stop.every((v,k)=>v===c[k]));
+    if(index<0)changing++;else counts[index]++;
+    lamp.style.color='rgb('+c.join(',')+')';
+    const x=i%5;
+    const offset=pattern==='Chase'?x/5:pattern==='Centre out'?Math.abs(x-2)/3:0;
+    lamp.style.opacity=pattern==='Wash'?1:.68+.32*Math.cos(now*.0036-offset*2*Math.PI);
+  });
+  $('counts').textContent=counts.map((n,i)=>n+' '+names[i]).concat(changing?[changing+' fading']:[]).join(' · ');
+  $('scrub').value=Math.round(progress*10000);
+  $('time').textContent=stationary()?'Fixed':stamp(progress*duration())+' / '+stamp(duration());
+  requestAnimationFrame(draw);
+}
+browse('Duo');refresh();requestAnimationFrame(draw);
+</script>
+</html>

@@ -122,6 +122,10 @@ In weeks 7–8, if a camera and isolated test rig are available, validate one kn
 | AI classifies six sections in under 35 ms | Inference runtime excludes the listening history needed to recognize a section. No model, labeled corpus or target-machine benchmark was supplied. Begin with energy, onset density, persistence and manual cues. Compare a causal model on held-out sets before enabling it. |
 | 30 fps crowd tracking drives lights within 50 ms | Waiting for a camera frame and a 40 Hz output tick alone can approach 33.3 + 25 = 58.3 ms before inference, transport or fixture response. Use crowd energy only for slow, bounded changes. Exclude automatic strobes, blinders and audience targeting. |
 
+## Colour direction and Live interface
+
+Try the [colour study](mood.html) and see the [design proposal](COLOUR_DESIGN.md) for the next Live interaction review. It separates slow colour changes from musical patterns and preserves a simple default view. Integration with saved shows and mixed fixtures follows the standalone study.
+
 ## Stepped colour policy
 
 Classify colour mixing and intensity control separately. Never interpolate a stepped selector. During a wash fade, let RGB fixtures carry the gradient while wheels hold a complementary accent. For a new scene, queue a discrete colour and change it during darkness. On a fixture with a verified dimmer or shutter, close it before moving, allow the measured travel and settling time, then restore intensity on the next suitable cue. Skip rapid changes that cannot fit this window. Without independent intensity, default to a fixed colour. Allow deliberate hard cuts only with a verified off function. Flag fixtures without blackout capability for operator review.
