@@ -188,6 +188,11 @@ Press **↔ Symmetry** to enable left–right mirroring on a custom array. From 
 
 After scanning, play a horizontal or vertical chase for a full pass. The virtual camera samples each detected spot and estimates the centre of its brightness pulse around the repeating cycle. The patch lists signed differences from scheduled cue centres. Positive means late. Offsets beyond ±50 ms are highlighted. Held lights or weak signals can show as steady or unclear.
 
+After a scan, toggle **DMX labels** above the Setup stage to see each
+fixture’s detected starting address, such as `@507`. Click the label or
+light to inspect its channels. Live keeps the stage IDs used by the chase
+and timing displays. Returning to Setup restores your label choice.
+
 **Detected patch** lists each fixture’s observed DMX slots, counts shared
 slots once and shows the largest contiguous gap in a complete simulated
 patch. Incomplete scans hide the gap because unseen fixtures may occupy it.

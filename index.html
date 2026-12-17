@@ -30,7 +30,7 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 #builder .row{gap:5px;flex-wrap:wrap;justify-content:flex-start}
 #builder small{margin-right:5px}
 #builder button{padding:7px 10px;min-width:32px}
-#builder button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
+#addressLabels[aria-pressed=true],#builder button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
 #builder button:disabled{opacity:.55}
 #layout{margin-left:auto}
 #schedule{margin:12px 18px}
@@ -155,7 +155,7 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 </article>
 <div class="grid" id="workspace">
 <article id="monitor">
-<nav><h2>Stage view</h2><small id="seed"></small><span class="mono" id="count"></span></nav>
+<nav><h2>Stage view</h2><button class="setupOnly" id="addressLabels" aria-pressed="false" disabled>DMX labels</button><small id="seed"></small><span class="mono" id="count"></span></nav>
 <canvas id="stage" width="1280" height="660"></canvas><progress max="1" value="0" id="meter"></progress>
 <nav class="setupOnly"><select id="effect" aria-label="Spatial effect"><option>Horizontal</option><option>Vertical</option><option>Centre out</option><option>Outside in</option><option>Diagonal right</option><option>Diagonal left</option><option>Ripple</option><option>All on</option></select>
 <span class="mono">Preview a look before storing it</span></nav>

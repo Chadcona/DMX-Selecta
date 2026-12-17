@@ -47,7 +47,7 @@ const context=vm.createContext({
   Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
-const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,currentPlan,phase:()=>phase,beat:()=>beat,patch:()=>found,meters:()=>channelMeters})',context);
+const driver=vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8')+'\n;draw=()=>{};showBeat=()=>{};({tickBeat,loop,currentPlan,stageLabel,phase:()=>phase,beat:()=>beat,patch:()=>found,meters:()=>channelMeters})',context);
 const key=(key,target=elements.stage)=>events.keydown({key,target});
 async function run(){
   const {store,presets,effect,bpm,palette,count,file}=elements;
@@ -584,6 +584,21 @@ async function run(){
   assert.equal(shifted.array.firstAddress,481);
   assert.match(elements.patchUsage.text,/32 \/ 512 slots detected · Largest gap · 1–480/);
   assert.match(rows.children[1].html,/<td>507–512<\/td>/);
+  const {stage,addressLabels}=elements;
+  const fixture=driver.patch()[1];
+  const label=()=>driver.stageLabel(fixture,1);
+  assert.equal(label().text,'02');
+  addressLabels.click();
+  assert.equal(label().text,'@507');
+  stage.getBoundingClientRect=()=>({left:12,top:20,width:640,height:330});
+  stage.onclick({target:stage,clientX:12+label().x/2,clientY:20+label().y/2});
+  assert.equal(rows.children[1]['aria-current'],'true');
+  assert.deepEqual(Array.from(driver.meters(),m=>m.channel),fixture.channels);
+  liveMode.click();
+  assert.equal(label().text,'02');
+  setupMode.click();
+  assert.equal(label().text,'@507');
+  addressLabels.click();
   assert.equal(shifted.array.addressOrder,'Snake rows');
   assert.deepEqual(driver.patch().map(f=>f.start),[481,507,483,501,485,495,487,489]);
   address.value=482;address.onchange();

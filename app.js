@@ -640,6 +640,7 @@ function controls(){
     button.setAttribute('aria-pressed',String(custom() && array[key]===value));
   }
   for(const id of ['play','save','effect','palette','policy']) $(id).disabled=!frames;
+  if(addressLabels)addressLabels.disabled=!frames||live;
   const chase=$('effect').value!=='All on';
   reverseButton.disabled=!frames||!chase;
   reverseButton.textContent=reversed?'Reverse on':'Reverse';
@@ -865,6 +866,17 @@ function scan(restore=false){
 function circle(x,y,r,color){
   ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
 }
+const addressLabels=$('addressLabels');
+let showAddresses=false;
+if(addressLabels)addressLabels.onclick=()=>{
+  showAddresses=!showAddresses;
+  addressLabels.setAttribute('aria-pressed',String(showAddresses));
+};
+function stageLabel(f,id){
+  const address=showAddresses&&!live;
+  const text=address?(f.start?'@'+String(f.start).padStart(3,'0'):'@—'):num(id+1);
+  return {text,x:f.x*8+(custom()?(address?80:64):0),y:f.y*7+(custom()?7:-69)};
+}
 function draw(dmx,plan,delta,monitor){
   const units=rig.view(dmx,last);
   const img=rig.camera(dmx,+$('noise').value,last);
@@ -893,7 +905,9 @@ function draw(dmx,plan,delta,monitor){
       if(!live&&id===chosen){
         ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();ctx.arc(x,y,44,0,Math.PI*2);ctx.stroke();
       }
-      ctx.textAlign='center';ctx.font='bold 21px monospace';ctx.fillStyle=color;ctx.fillText(num(id+1),x+64,y+7);
+      ctx.textAlign='center';ctx.font='bold 21px monospace';ctx.fillStyle=color;
+      const label=stageLabel(found[id],id);
+      ctx.fillText(label.text,label.x,label.y);
     }
     return;
   }
@@ -922,7 +936,9 @@ function draw(dmx,plan,delta,monitor){
     const x=f.x*8,y=f.y*7;
     const color=f.shared?'#ffc276':!live&&i===chosen?'#80f2cd':'#ecf0fa';
     ctx.strokeStyle=color;ctx.lineWidth=!live&&i===chosen?5:1;ctx.beginPath();ctx.arc(x,y,36,0,7);ctx.stroke();
-    ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillStyle=color;ctx.fillText(num(i+1),x,y-69);
+    ctx.textAlign='center';ctx.font='bold 22px monospace';ctx.fillStyle=color;
+    const label=stageLabel(f,i);
+    ctx.fillText(label.text,label.x,label.y);
   });
 }
 // Keep target timing separate from measured drift and per-light correction.
@@ -1081,7 +1097,12 @@ function loop(t){
 $('stage').onclick=e=>{
   if(live)return;
   const r=e.target.getBoundingClientRect();
-  const i=found.findIndex(f=>Math.hypot((e.clientX-r.left)*1280/r.width-f.x*8,(e.clientY-r.top)*660/r.height-f.y*7)<48);
+  const x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*660/r.height;
+  const i=found.findIndex((f,id)=>{
+    if(Math.hypot(x-f.x*8,y-f.y*7)<48)return true;
+    const label=stageLabel(f,id);
+    return Math.abs(x-label.x)<=label.text.length*7+6&&Math.abs(y-label.y+7)<=17;
+  });
   if(i>=0)select(i);
 };
 $('policy').onchange=$('palette').onchange=$('effect').onchange=$('timing').onchange=()=>{stopRehearsal();controls()};
