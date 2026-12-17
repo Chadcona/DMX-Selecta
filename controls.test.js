@@ -100,12 +100,16 @@ async function run(){
   assert.equal(bpm.value,128);
   assert.equal(count.text,'Blackout');
   elements.launch.value='Next bar';
+  const peakPad=elements.mixAssignments.children[5];
+  peakPad.value='8';peakPad.onchange();
   elements.showName.value='  Main room / Saturday  ';
   elements.showName.oninput();
   key('b',elements.showName);
   elements.save.click();
   elements.launch.value='Now';
   const data=Show.parse(await saved.text());
+  assert.deepEqual(data.mixPads,[1,2,8,4]);
+  peakPad.value='3';peakPad.onchange();
   assert.equal(data.name,'Main room / Saturday');
   elements.showName.value='Temporary';
   elements.showName.oninput();
@@ -118,6 +122,7 @@ async function run(){
   assert(undoStore.disabled);
   assert.equal(elements.launch.value,'Next bar');
   assert.match(elements.fileStatus.text,/Live recall · Next bar/);
+  assert.equal(peakPad.value,'8');
   assert.equal(elements.showName.value,data.name);
   assert(elements.seed.text.startsWith(data.name));
   const back=elements.previousShow;
@@ -516,7 +521,8 @@ async function testMixPlayer(show){
   const savedTime=audio.currentTime;
   const custom={...show,name:'Small rig',recall:'Next beat',array:{...show.array,rows:2,cols:3},
     levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
-  custom.presets[2]=show.presets[5];
+  custom.mixPads=[1,2,6,4];
+  custom.presets[5]=show.presets[5];
   // Let an old read finish during a new blackout and a different import.
   let finishOld,finishNew;
   mixFile.files=[{size:50,text:()=>new Promise(resolve=>{finishOld=resolve})}];

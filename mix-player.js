@@ -235,9 +235,10 @@
     if(previous!==frame.index){
       previous=frame.index;
       if(automatic){
-        const slot=presets[frame.slot];
+        const pad=mixPads[frame.slot]-1;
+        const slot=presets[pad];
         for(const [key,value] of Object.entries(slot))$(key).value=value;
-        currentSlot=frame.slot;
+        currentSlot=pad;
         controls();
       }
     }

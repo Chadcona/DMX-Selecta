@@ -159,3 +159,7 @@ console.log('Show display names and safe export filenames passed');
 for(const type of ['RGBD','RGBWD','RGBWAD','MFX','MDFX']){
   assert.equal(read({...show,array:{...show.array,type}}).array.type,type);
 }
+assert.deepEqual(Show.mixPads(),[1,2,3,4]);
+assert.deepEqual(read({...show,mixPads:[8,8,2,4]}).mixPads,[8,8,2,4]);
+for(const mixPads of [null,[],[1,2,3,9],[0,2,3,4],[1,2,'3',4]])
+  assert.throws(()=>read({...show,mixPads}));

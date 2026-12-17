@@ -68,6 +68,14 @@ launch is saved. During rhythmic chase playback the 4/4 counter follows the manu
 
 The amber pad indicates the pending look. Press it again to cancel or choose another to replace it. Switching workspaces, changing launch mode, resetting Beat 1, pausing, blackout or a direct effect or palette choice cancels the queue. Recall is immediate in Setup, during blackout or pause, and while a spatial chase or All on is active. Blackout remains latched. Queued actions are temporary. This simulation uses the browser playback clock, with no external beat synchronization. During playback a delayed screen update skips to the current beat and discards interrupted camera measurements. Pause before leaving the desk if you want to freeze the transport.
 
+### Assign looks to mix scenes
+
+In Setup, expand **Auto looks for mix rehearsals** under the pads. Assign
+Roll, Rise, Peak and Break to any of the eight pads, then save the show
+and load it into the mix rehearsal. Multiple scenes may share a pad.
+Empty pads use the corresponding demo pad. Older shows default to pads
+1–4. These assignments leave the standard desk’s scripted loop unchanged.
+
 ## Recall a show
 
 In Setup, enter an optional **Show name** of up to 48 characters before
@@ -211,7 +219,7 @@ To try a custom rig, build and scan it in Setup, then use **Save JSON**.
 In the mix page, press **Blackout**, expand **Rehearsal rig** and choose
 **Load show JSON**. The simulator rescans the rig and stays in blackout at
 the same mix position. Press **Play** when ready. Pressing Play while a
-file is still being read cancels that import and keeps the current rig. Auto looks use the saved
+file is still being read cancels that import and keeps the current rig. By default Auto looks use the saved
 pads 1–4 for Roll, Rise, Peak and Break respectively. Empty pads borrow
 the corresponding demo looks. The mix supplies the tempo. **Restore demo
 rig** brings back the original array and bank. Reloading also resets the rig.

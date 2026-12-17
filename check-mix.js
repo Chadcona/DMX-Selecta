@@ -10,6 +10,7 @@ const Lab=require('./engine');
 
 function checkMix(data){
   const show=Show.parse(JSON.stringify(data.show));
+  const pads=Show.mixPads(show.mixPads);
   const rig=Lab.createRig(show.seed,show.scenario,show.array);
   const detector=Lab.detect((dmx,t)=>rig.camera(dmx,show.noise,t));
   let step;
@@ -27,7 +28,7 @@ function checkMix(data){
     const current=frame(data,t);
     assert(current.beat>beat&&current.gain>=0&&current.gain<=1);
     beat=current.beat;
-    const look=show.presets[current.slot];
+    const look=show.presets[pads[current.slot]-1];
     if(previous?.slot!==current.slot||previous.bpm!==current.bpm){
       plan=Lab.chasePlan(found,look.effect,look.timing,current.bpm,show.scenario==='array');
     }

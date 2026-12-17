@@ -136,6 +136,24 @@ $('adjust').onclick=()=>{
   clearTiming();
 };
 let presets=Array(8).fill(null),storing=false,currentSlot=-1;
+let mixPads=Show.mixPads();
+const assignments=[];
+if($('mixAssignments')){
+  for(const [i,scene] of ['Roll','Rise','Peak','Break'].entries()){
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.textContent=scene;
+    label.htmlFor=select.id='assignment'+scene;
+    for(let n=1;n<=8;n++){
+      const option=document.createElement('option');
+      option.value=String(n);
+      select.append(option);
+    }
+    select.onchange=()=>{mixPads[i]=Number(select.value)};
+    $('mixAssignments').append(label);
+    $('mixAssignments').append(select);
+    assignments.push(select);
+  }
+}
 // The manual 4/4 clock runs independently of asymmetric chase lengths.
 // Beat zero coincides with the first group peak on a fresh rhythmic scan.
 let beat=-.5,queued=null;
@@ -221,6 +239,12 @@ if(undoStore)undoStore.onclick=()=>{
   paintPresets();
 };
 function paintPresets(){
+  assignments.forEach((select,i)=>{
+    presets.forEach((look,n)=>{
+      select.children[n].textContent=(n+1)+' · '+(look?look.effect+' / '+look.palette:'Demo');
+    });
+    select.value=String(mixPads[i]);
+  });
   if(undoStore){
     undoStore.disabled=!lastStore||live||!frames||storing||loading;
     undoStore.textContent=lastStore?'Undo store '+(lastStore.i+1):'Undo store';
@@ -718,7 +742,7 @@ $('off').onclick=()=>{
 };
 function showSettings(){
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  return {version:1,name:showName||undefined,playback,presets,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
+  return {version:1,name:showName||undefined,playback,presets,mixPads,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
 }
 $('save').onclick=()=>{
   const a=document.createElement('a');
@@ -755,6 +779,7 @@ if($('previousShow'))$('previousShow').onclick=()=>{
 function loadShow(show){
     lastStore=null;
     presets=show.presets||Array(8).fill(null);
+    mixPads=Show.mixPads(show.mixPads);
     $('launch').value=show.recall??'Now';
     $('master').value=show.levels?.master??100;
     muteSteps=show.levels?.muteSteps??false;

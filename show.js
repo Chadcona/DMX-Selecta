@@ -32,6 +32,10 @@ const Show=(()=>{
     const slug=name(title).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
     return 'selecta-sim-'+(slug?slug+'-':'')+seed+'.json';
   }
+  function mixPads(pads=[1,2,3,4]){
+    if(!Array.isArray(pads)||pads.length!==4)throw Error('Expected four mix pad assignments');
+    return pads.map(pad=>integer(pad,1,8));
+  }
   function parse(text){
     if(typeof text!=='string'||text.length>1_000_000)throw new Error('Invalid show size');
     const data=JSON.parse(text);
@@ -52,6 +56,7 @@ const Show=(()=>{
       show.levels={master:integer(data.levels?.master,0,100),muteSteps:choice(data.levels?.muteSteps,[true,false])};
     }
     if(data.name!==undefined)show.name=name(data.name);
+    if(data.mixPads!==undefined)show.mixPads=mixPads(data.mixPads);
     if(data.recall!==undefined)show.recall=choice(data.recall,['Now','Next beat','Next bar']);
     if(data.presets!==undefined)show.presets=bank(data.presets);
     return show;
@@ -80,6 +85,6 @@ const Show=(()=>{
     const section=rehearsal[Math.floor((bar-1)/4)];
     return {...section,bar,at:Math.floor(position/16)*16,remaining:16-position%16};
   }
-  return {parse,name,filename,summarize,look,bank,effects,rehearsalCue};
+  return {parse,name,filename,mixPads,summarize,look,bank,effects,rehearsalCue};
 })();
 if(typeof module!=='undefined')module.exports=Show;
