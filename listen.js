@@ -4,9 +4,10 @@ const track=el('track'),boundary=el('boundary');
 const keys={b:'beats',d:'downbeats',u:'builds',k:'breaks',p:'drops'};
 const buttons={beat:'beats',bar:'downbeats',build:'builds',break:'breaks',drop:'drops'};
 const taps=[],passages=[],completedHere=[];
+const skipDrops=el('skipDrops'),timingOnly=new WeakSet();
 let start=null,limit=null,firstTap=0,loading=false;
 // Keep the comparison in memory. No private marks go into browser storage.
-const snapshot=()=>JSON.stringify([passages,taps]);
+const snapshot=()=>JSON.stringify([passages,passages.map(range=>timingOnly.has(range)),taps]);
 let checkpoint=snapshot();
 function warnBeforeLeaving(event){
   event.preventDefault();
@@ -21,11 +22,13 @@ function refresh(message){
   el('unsaved').textContent=open?'Passage open. End it before saving.':'Unsaved review. Save all markers before leaving.';
   boundary.disabled=loading||!!track.error||!Number.isFinite(track.duration);
   el('resume').disabled=boundary.disabled||open||passages.length>0;
+  skipDrops.disabled=open||loading;
   boundary.textContent=open?'End passage':'Start passage';
   el('range').textContent=open?'From '+start.toFixed(3)+' s · end by '+limit.toFixed(3)+' s':
     passages.length+' completed';
-  el('reviewed').textContent=passages.map(([a,b])=>a.toFixed(3)+' – '+b.toFixed(3)+' s').join(' · ');
+  el('reviewed').textContent=passages.map(range=>range[0].toFixed(3)+' – '+range[1].toFixed(3)+' s'+(timingOnly.has(range)?' (drops skipped)':'')).join(' · ');
   for(const id of Object.keys(buttons))el(id).disabled=!open;
+  el('drop').disabled=!open||skipDrops.checked;
   el('undo').disabled=!open||taps.length<=firstTap;
   el('reopen').disabled=boundary.disabled||open||!completedHere.length;
   el('cancel').hidden=!open;
@@ -39,9 +42,16 @@ function readReview(text,duration){
   const data=JSON.parse(text);
   if(data?.duration!==undefined&&(!Number.isFinite(data.duration)||Math.abs(data.duration-duration)>.1))
     throw Error('Recording length differs. Choose markers for this mix.');
-  const ranges=data?.dropReview;
-  if(!Array.isArray(ranges)||!ranges.length||!Array.isArray(data.drops))
-    throw Error('Choose a listening export with completed passages and a drops list.');
+  const scored=data?.dropReview,skipped=data?.timingReview;
+  if(scored===undefined&&skipped===undefined)throw Error('Choose a listening export with completed passages.');
+  if((scored===undefined)!==(data.drops===undefined)||scored!==undefined&&!Array.isArray(data.drops))
+    throw Error('Drop review passages require a drops list.');
+  for(const list of [scored,skipped]){
+    if(list===undefined)continue;
+    if(!Array.isArray(list)||!list.length||list.some((pair,i)=>!Array.isArray(pair)||i&&pair[0]<list[i-1][0]))
+      throw Error('Check passage order.');
+  }
+  const ranges=[...(scored||[]),...(skipped||[])].sort((a,b)=>a[0]-b[0]);
   let end=0;
   for(const pair of ranges){
     if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isFinite)||
@@ -49,7 +59,7 @@ function readReview(text,duration){
       throw Error('Check passage order, overlap and recording length.');
     end=pair[1];
   }
-  const marks=[];
+  const marks=[],markedRanges=new Set(),skipSet=new Set(skipped);
   for(const kind of Object.values(keys)){
     const times=data[kind];
     if(times===undefined)continue;
@@ -59,9 +69,15 @@ function readReview(text,duration){
       while(i<ranges.length&&Number.isFinite(time)&&time>=ranges[i][1])i++;
       if(!Number.isFinite(time)||time<=previous||i===ranges.length||time<ranges[i][0])
         throw Error('Markers must increase within reviewed passages.');
+      if(kind==='drops'&&skipSet.has(ranges[i]))throw Error('Drop outside a drop review passage.');
+      markedRanges.add(ranges[i]);
       marks.push({kind,time});
       previous=time;
     }
+  }
+  for(const pair of skipped||[]){
+    if(!markedRanges.has(pair))throw Error('Empty timing passage.');
+    timingOnly.add(pair);
   }
   return {ranges,marks};
 }
@@ -90,7 +106,7 @@ el('markerFile').onchange=async()=>{
 };
 function mark(kind){
   const time=track.currentTime;
-  if(start===null||track.seeking)return;
+  if(start===null||track.seeking||kind==='drops'&&skipDrops.checked)return;
   if(time<start||time>=limit)return refresh('Choose a point inside the passage.');
   if(taps.some(t=>t.kind===kind&&t.time===time))return refresh('Already marked at this time.');
   taps.push({kind,time});
@@ -113,7 +129,9 @@ boundary.onclick=()=>{
   }else{
     if(time>limit)return refresh('This overlaps a completed passage. Seek back to the end limit.');
     if(time<=start||taps.slice(firstTap).some(t=>t.time>=time))return refresh('End after the start and all marks.');
+    if(skipDrops.checked&&firstTap===taps.length)return refresh('Add a mark or cancel the empty passage.');
     const range=[start,time];
+    if(skipDrops.checked)timingOnly.add(range);
     completedHere.push({range,firstTap});
     passages.push(range);
     passages.sort((a,b)=>a[0]-b[0]);
@@ -128,6 +146,7 @@ el('reopen').onclick=()=>{
   const last=completedHere.pop();
   passages.splice(passages.indexOf(last.range),1);
   firstTap=last.firstTap;
+  skipDrops.checked=timingOnly.has(last.range);
   start=last.range[0];
   limit=passages.find(([a])=>a>start)?.[0]??track.duration;
   track.pause();
@@ -146,7 +165,12 @@ el('undo').onclick=()=>{
 };
 el('save').onclick=()=>{
   if(el('save').disabled)return;
-  const result={duration:track.duration,dropReview:passages,drops:[]};
+  const result={duration:track.duration};
+  for(const range of passages){
+    const key=timingOnly.has(range)?'timingReview':'dropReview';
+    (result[key]??=[]).push(range);
+  }
+  if(result.dropReview)result.drops=[];
   for(const {kind,time} of taps)(result[kind]??=[]).push(time);
   for(const kind of Object.values(keys))result[kind]?.sort((a,b)=>a-b);
   const a=document.createElement('a');

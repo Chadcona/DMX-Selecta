@@ -486,7 +486,13 @@ Rise and Break respectively. The marker lists are `builds` and `breaks`.
 These checks measure the scene at that moment. Unmarked builds and breaks
 do not count against the score or affect drop matching.
 
-Listen to the entire passage and mark every drop. Choose **End passage**
+For beat practice alone, select **Skip drop scoring for this passage**
+before starting. This disables Drop and the P shortcut. Add at least one
+other mark. The export keeps these intervals under `timingReview` and
+excludes them from drop precision and recall. You can mix both kinds of
+passage in one review. Reopening a passage restores its original setting.
+
+With drop scoring enabled, listen to the entire passage and mark every drop. Choose **End passage**
 after the final marker, then **Save all markers**. Move the downloaded
 `markers.json` into `.local-mix/`. Back up any existing markers first.
 To review multiple passages, repeat Start and End before saving. You can

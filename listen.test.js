@@ -124,6 +124,36 @@ Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
   ui.save.onclick();
   assert(!next.warns());
   assert.deepEqual(JSON.parse(await next.output().text()),review);
+  const practice=openReview();
+  const p=practice.elements;
+  p.skipDrops.checked=true;p.boundary.onclick();
+  assert(p.skipDrops.disabled&&p.drop.disabled);
+  practice.key({key:'p'});p.track.currentTime=3;p.boundary.onclick();
+  assert.match(p.status.textContent,/Add a mark/);
+  practice.key({key:'b'});p.track.currentTime=5;p.boundary.onclick();
+  p.save.onclick();
+  const timing={duration:20,timingReview:[[2,5]],beats:[3]};
+  assert.deepEqual(JSON.parse(await practice.output().text()),timing);
+  p.skipDrops.checked=false;
+  p.reopen.onclick();
+  assert(p.skipDrops.checked&&p.drop.disabled);
+  p.track.currentTime=5;p.boundary.onclick();
+  p.skipDrops.checked=false;
+  p.track.currentTime=0;p.boundary.onclick();
+  p.track.currentTime=2;p.boundary.onclick();p.save.onclick();
+  const mixed={...timing,dropReview:[[0,2]],drops:[]};
+  assert.deepEqual(JSON.parse(await practice.output().text()),mixed);
+  const restore=openReview();
+  const r=restore.elements;
+  for(const bad of [{...mixed,drops:[3]},{...mixed,dropReview:[[0,3]]},{...timing,beats:[]}]){
+    r.markerFile.files=[new Blob([JSON.stringify(bad)])];
+    await r.markerFile.onchange();
+    assert(r.save.disabled&&!r.resume.disabled);
+  }
+  r.markerFile.files=[practice.output()];await r.markerFile.onchange();
+  assert.match(r.reviewed.textContent,/drops skipped/);
+  r.save.onclick();
+  assert.deepEqual(JSON.parse(await restore.output().text()),mixed);
   const legacy=openReview().elements;
   legacy.markerFile.files=[new Blob(['{"dropReview":[[1,4]],"drops":[]}'])];
   await legacy.markerFile.onchange();

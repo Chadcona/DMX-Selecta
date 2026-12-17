@@ -21,6 +21,8 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <p>Choose a starting point, then press Start passage. Mark what you hear without seeing the lighting predictions. Press End passage when finished.</p>
 <article>
 <audio id="track" src=".local-mix/preview.m4a" controls preload="metadata"></audio>
+<p><label><input type="checkbox" id="skipDrops"> Skip drop scoring for this passage</label><br>
+<small>Use this for timing practice or spot checks. Mark at least one beat, downbeat, build or break.</small></p>
 <header><button id="boundary" disabled>Start passage</button><button id="reopen" disabled>Reopen last passage</button><small id="range">No passage selected</small></header>
 <p><button id="resume" disabled>Resume from markers</button>
 <input id="markerFile" hidden type="file" accept=".json,application/json">
@@ -38,7 +40,7 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <p id="unsaved" hidden></p>
 <footer><button id="undo" disabled>Undo last mark</button><button id="cancel" hidden>Cancel empty passage</button><button id="save" disabled>Save all markers</button></footer>
 </article>
-<p>Review the entire selected passage. An unmarked drop counts as absent. Optionally mark a point inside a build or breakdown to check the look at that instant. Undo removes the latest tap in the open passage. Reopen last passage returns to its start with marks intact. End it again before saving. Imported passages stay locked. Start another passage anywhere outside completed intervals, or save all markers before leaving.</p>
+<p>Review the entire selected passage. With drop scoring enabled, an unmarked drop counts as absent. Optionally mark a point inside a build or breakdown to check the look at that instant. Undo removes the latest tap in the open passage. Reopen last passage returns to its start with marks intact. End it again before saving. Imported passages stay locked. Start another passage anywhere outside completed intervals, or save all markers before leaving.</p>
 <small>Keep the downloaded markers.json private. Place it in the project’s .local-mix folder to run npm run score:beats.</small>
 </main>
 <script src="listen.js"></script>
