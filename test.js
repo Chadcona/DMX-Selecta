@@ -151,8 +151,17 @@ for(const [rows,cols,shape,type] of [
 ]){
   const rig=checkArray(rows,cols,shape,type);
   const it=lab.detect((d,t)=>rig.camera(d,22,t));
-  let step; do step=it.next();while(!step.done);
+  let step,channelsDone;
+  do{
+    step=it.next();
+    if(step.value.stage==='Find channels')channelsDone=step.value.frames;
+  }while(!step.done);
   const {found}=step.value;
+  if(type==='RGBWAD'||type==='RGB'){
+    const expectedFrames=type==='RGBWAD'?11:6;
+    assert.equal(step.value.frames-channelsDone,expectedFrames);
+    assert.ok(new Set(found.map(f=>f.map)).size>1);
+  }
   const count=rig.view(lab.slots()).length;
   assert.deepEqual(rig.audit(found),{exact:count,total:count,extra:0},[rows,cols,shape,type].join(' '));
   const expected=type.replace(/FX$/,'');

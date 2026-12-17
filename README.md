@@ -209,6 +209,13 @@ The detector in engine.js receives a capture function, without access to fixture
 at a fixed setting, including cycles that return to their starting colour
 after exactly 750 ms. Dynamic ranges export as dynamic=true with rgb=null. Playback picks the nearest static preset and sends its midpoint value. The validator compares results against the hidden rig only after discovery.
 
+Once channels are located, one virtual camera exposure can sample a
+different emitter on each independent spot. Overlapping address sets
+are tested separately. On a 5 × 5 RGBWA + dimmer array at seed 42 with
+high noise, this reduced emitter identification from 275 to 11 frames
+and the whole scan from 1,014 to 750 frames. Both scans mapped all 25
+fixtures exactly. These are simulated probe counts, not elapsed times.
+
 Run **node test.js** using Node 24. The default suite checks 75 array layouts, 18 high-noise array scans and 50 seeded demo scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
 
 ## Limits

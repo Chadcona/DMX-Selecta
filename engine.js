@@ -215,21 +215,50 @@ const Lab = (() => {
       f.start=f.channels[0]; f.map=''; f.ranges=[];
       if(f.channels.length===1 || (f.channels.length===2 && f.master)){
         f.selector=f.channels.find(ch=>ch!==f.master);
-        continue;
       }
-      for(const ch of f.channels){
-        if(ch===f.master){
-          dmx.fill(255,1);dmx[ch]=128;
-          const mid=read(capture(),bg,f);
-          f.map+=distance(mid,[128,128,128])<40?'D':'?';
-          continue;
-        }
-        const rgb=read(shot(ch,ch,255),bg,f);
-        const half=read(shot(ch,ch,128),bg,f);
-        const key=Object.keys(primaries).find(k=>distance(rgb,primaries[k])<45 && distance(half,primaries[k].map(v=>v/2))<40);
-        f.map+=key||'?';
+    }
+    // Each independent spot can identify one emitter in the same exposure.
+    // Keep overlapping addresses isolated so a second channel cannot tint a sample.
+    const groups=[];
+    for(const f of found.filter(f=>!f.selector)){
+      let group=groups.find(g=>f.channels.every(ch=>!g.used.has(ch)));
+      if(!group){
+        group={used:new Set(),spots:[]};
+        groups.push(group);
+      }
+      for(const ch of f.channels)group.used.add(ch);
+      group.spots.push({f,emitters:f.channels.filter(ch=>ch!==f.master),roles:new Map()});
+    }
+    for(const {spots} of groups){
+      const gated=spots.filter(({f})=>f.master);
+      if(gated.length){
+        dmx.fill(255,1);
+        for(const {f} of gated)dmx[f.master]=128;
+        const mid=capture();
+        for(const {f,roles} of gated)
+          roles.set(f.master,distance(read(mid,bg,f),[128,128,128])<40?'D':'?');
+      }
+      for(let i=0;;i++){
+        const batch=spots.filter(s=>i<s.emitters.length);
+        if(!batch.length)break;
+        const probe=value=>{
+          dmx.fill(0);
+          for(const {f,emitters} of batch){
+            if(f.master)dmx[f.master]=255;
+            dmx[emitters[i]]=value;
+          }
+          const img=capture();
+          return batch.map(({f})=>read(img,bg,f));
+        };
+        const full=probe(255),half=probe(128);
+        batch.forEach(({emitters,roles},j)=>{
+          const key=Object.keys(primaries).find(k=>distance(full[j],primaries[k])<45 &&
+            distance(half[j],primaries[k].map(v=>v/2))<40);
+          roles.set(emitters[i],key||'?');
+        });
         yield {stage:'Identify emitters',frames,found};
       }
+      for(const {f,roles} of spots)f.map=f.channels.map(ch=>roles.get(ch)).join('');
     }
     // Sample inside the existing hold as well as at its end. A programme
     // can cycle back to the same colour during the 750 ms interval.
