@@ -40,6 +40,31 @@ for(const mode of ['wheel','advanced','mixed','shared','hidden']) for(let seed=1
         assert.equal(wash(1050,'Warm',0,true,noOff)[f.selector],cool);
         assert(washStates.get(f.selector).pending);
       }
+      // At a quarter-pass offset the chase sends a raw dimmer of 16.
+      // 3.125% rounds up to byte 1. Just below it, the output is dark.
+      const lowStates=new Map();
+      const low=(now,outputPercent,palette='Warm')=>{
+        const raw=lab.render([f],(f.x/lab.W+.25)%1,'Horizontal',
+          {states:lowStates,now,palette,outputPercent});
+        return lab.applyMaster([f],raw,outputPercent);
+      };
+      const before=low(0,100,'Cool')[f.selector];
+      low(40,3.125);
+      const faint=low(80,3.125);
+      assert.equal(faint[f.selector],before);
+      if(f.master)assert.equal(faint[f.master],1);
+      const firstDark=low(120,3.12);
+      assert.equal(firstDark[f.selector],before);
+      const secondDark=low(160,3.12);
+      if(f.master){
+        assert.equal(firstDark[f.master],0);
+        assert.notEqual(secondDark[f.selector],before);
+        assert.equal(low(459,100)[f.master],0);
+        assert.equal(low(460,100)[f.master],16);
+      }else{
+        assert.equal(secondDark[f.selector],before);
+        assert(lowStates.get(f.selector).pending);
+      }
       const states=new Map();
       const cue=(offset,now,palette='Warm',policy='Hold')=>lab.render([f],(f.x/lab.W+offset)%1,'Horizontal',{states,now,palette,policy});
       const initial=cue(0,0,'Cool')[f.selector];

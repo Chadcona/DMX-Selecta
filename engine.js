@@ -458,11 +458,15 @@ const Lab = (() => {
       B:b-white,W:white,A:amber,D:Math.round(255*level)};
     f.channels.forEach((ch,i)=>{dmx[ch]=channels[f.map[i]]});
   }
+  function masterGain(percent){
+    return Number.isFinite(percent)?Math.max(0,Math.min(100,percent))/100:0;
+  }
   // Pass a persistent Map for live cues. Keep the current slot until a
   // dark interval, then allow travel time before reopening the dimmer.
   function render(found,phase,effect,options={}){
     const {policy='Hold',palette='Cool',states=new Map(),now=0,settleMs=300}=options;
     const dmx=slots();
+    const gain=masterGain(options.outputPercent===undefined?100:options.outputPercent);
     const plan=options.plan||chasePlan(found,effect,options.timing,options.bpm);
     for(const {f,u,center} of plan.cues){
       const advance=options.advance?.get(f)||0;
@@ -478,9 +482,11 @@ const Lab = (() => {
         const cut=!f.master && policy==='Cut' && f.off!==null && effect!=='All on' && offset>=plan.cutRadius;
         // A continuous wash can still have a dark interval at the desk.
         // Only count step mute when the fixture has a verified off slot.
-        const zero=options.outputPercent===0;
-        const closed=f.master?zero||Math.round(level*255)===0:
-          cut||((zero||options.muteSteps===true)&&Number.isInteger(f.off));
+        // Match the final byte rounding in applyMaster. Even a low positive
+        // gain can produce a zero dimmer, but it never scales a selector.
+        const dimmer=Math.round(level*255);
+        const closed=f.master?Math.round(dimmer*gain)===0:
+          cut||((gain===0||options.muteSteps===true)&&Number.isInteger(f.off));
         if(closed && state.closed && state.slot!==wanted && now>=state.until){
           state.slot=wanted;
           state.until=now+settleMs;
@@ -489,7 +495,7 @@ const Lab = (() => {
         state.pending=state.slot!==wanted;
         states.set(f.selector,state);
         dmx[f.selector]=cut?f.off:state.slot;
-        if(f.master)dmx[f.master]=now<state.until?0:Math.round(level*255);
+        if(f.master)dmx[f.master]=now<state.until?0:dimmer;
       }else additiveFrame(f,target,level,dmx);
     }
     return dmx;
@@ -498,7 +504,7 @@ const Lab = (() => {
   // colour selector numerically or scale both an emitter and its dimmer.
   function applyMaster(found,frame,percent,muteSteps=false){
     const result=frame.slice();
-    const gain=Number.isFinite(percent)?Math.max(0,Math.min(100,percent))/100:0;
+    const gain=masterGain(percent);
     for(const f of found){
       if(!f.ready)continue;
       if(f.master)result[f.master]=Math.round(frame[f.master]*gain);
