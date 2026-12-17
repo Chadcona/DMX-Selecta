@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMX Selecta · Listening review</title>
+<style>
+*{box-sizing:border-box}body{color:#edf3ff;background:#0a0d12;font:16px/1.5 system-ui;margin:0}
+main{margin:6vh auto;padding:0 5vw;max-width:880px}
+header,footer,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}strong{color:#81efc6}small,p{color:#bac7da}
+article{background:#121720;border:1px solid #334052;border-radius:16px;padding:20px}
+h1{font-size:clamp(26px,5vw,38px);margin-bottom:0}audio{width:100%;margin:10px 0}
+button{font:inherit;padding:10px 16px;color:inherit;background:#212d40;border:1px solid #44526b;border-radius:9px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:enabled:hover{border-color:#81efc6}
+section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
+#drop{background:#54263e}#save{background:#81efc6;color:#091925}
+#status{min-height:1.5em;color:#ffdb9f}#counts{font-variant-numeric:tabular-nums}
+</style>
+<main>
+<header><strong>DMX Selecta</strong><small>Offline · audio only</small></header>
+<h1>Listening review</h1>
+<p>Choose a starting point, then press Start passage. Mark what you hear without seeing the lighting predictions. Press End passage when finished.</p>
+<article>
+<audio id="track" src=".local-mix/preview.m4a" controls preload="metadata"></audio>
+<header><button id="boundary" disabled>Start passage</button><small id="range">No passage selected</small></header>
+<p id="status" role="status">Loading local audio…</p>
+<section>
+<button id="beat" disabled>Beat · B</button>
+<button id="bar" disabled>Downbeat · D</button>
+<button id="drop" disabled>Drop · P</button>
+</section>
+<p id="counts">0 beats · 0 downbeats · 0 drops</p>
+<footer><button id="undo" disabled>Undo last mark</button><button id="save" disabled>Save markers</button></footer>
+</article>
+<p>Review the entire selected passage. An unmarked drop counts as absent. Undo removes the most recent tap. Save before leaving this page.</p>
+<small>Keep the downloaded markers.json private. Place it in the project’s .local-mix folder to run npm run score:beats.</small>
+</main>
+<script src="listen.js"></script>
+</html>

@@ -1,3 +1,5 @@
 
 .local-mix/
 *.local.html
+
+markers.json

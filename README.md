@@ -233,7 +233,17 @@ data and requires no private recording.
 
 ### Compare the clock with independent markers
 
-Mark beats by ear before viewing the predicted timeline. Put the times in
+Open [listen.html](listen.html) after generating the local preview. This
+audio-only page hides all predictions. Seek to a starting point, choose
+**Start passage** and use the audio controls to play. Tap **B** for a beat,
+**D** for a bar start and **P** for a drop. You can also mark while paused.
+Listen to the entire passage and mark every drop. Choose **End passage**
+after the final marker, then **Save markers**. Move the downloaded
+`markers.json` into `.local-mix/`. Back up any existing markers first.
+The page covers one passage per session. Reload to start another.
+Keystroke and playback latency can affect your measurements.
+
+You can also mark beats by ear before viewing the predicted timeline. Put the times in
 seconds in `.local-mix/markers.json`. Use increasing times measured from the
 start of the recording. Include any combination of the three lists. Example format
 
