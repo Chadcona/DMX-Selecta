@@ -489,7 +489,10 @@ muted gain stage. This prototype has no physical MIDI or DMX connection.
 
 The analyser combines left and right band powers every 10 ms and checks
 the last eight seconds of attacks once per second for 165–185 BPM. It
-starts at 174 BPM and holds the last tempo during weak evidence. If the
+starts at 174 BPM and holds the last tempo during weak evidence. When
+the eight-second history spans two tempos, a stronger four-second estimate
+can take over after two consistent checks. The beat counter keeps moving
+while phase catches up. If the
 latest 1.5 seconds contain very little attack energy, the next tempo check
 discards the old grid. A sustained note can keep the lights on while the
 clock coasts until fresh attacks establish a tempo. Phase

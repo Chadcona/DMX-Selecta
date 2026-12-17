@@ -47,6 +47,27 @@ for(const rate of [11025,44100,48000]){
   assert(!a.read().held);
   assert(Math.abs(a.read().beat-Math.round(a.read().beat))<.05);
 }
+// No silence between decks. The old eight-second estimate took up to
+// eight seconds to settle and could drift back towards the outgoing tempo.
+for(const [from,to] of [[168,180],[180,168],[170,174]]){
+  const rate=11025,clock=make(rate);
+  clock.push(clicks(rate,from,10));
+  const next=clicks(rate,to,10);
+  let previous=clock.read().beat;
+  for(let second=1;second<=10;second++){
+    const end=rate*second;
+    for(let i=end-rate;i<end;i+=128)clock.push(next.subarray(i,Math.min(i+128,end)));
+    const frame=clock.read();
+    assert(frame.beat>previous);
+    previous=frame.beat;
+    if(second>=5){
+      assert(!frame.held);
+      assert.equal(frame.bpm,to);
+    }
+  }
+  assert(Math.abs(previous-Math.round(previous))<.05);
+}
+console.log('Consecutive short-grid wins recover uninterrupted tempo changes within five seconds');
 // A sustained bass note keeps the gain open but supplies no fresh beats.
 // The old grid used to report tracking for four seconds into this break.
 for(const rate of [11025,44100,48000]){

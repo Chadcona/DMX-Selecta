@@ -12,7 +12,7 @@ const createStreamClock=(()=>{
     const low=[0,0],mid=[0,0];
     let l=0,m=0,h=0,previous=[0,0,0],quiet=0;
     const flux=[],levels=[];
-    let bpm=174,beat=0,slew=0,held=true,confidence=0;
+    let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
     const scenes=['Roll','Rise','Peak','Break'];
     function tick(){
@@ -27,7 +27,7 @@ const createStreamClock=(()=>{
       drums.tick(hop/100,quiet>=50);
       if(quiet>=50){
         if(quiet===50){
-          flux.length=levels.length=0;
+          flux.length=levels.length=0;candidate=null;
           held=true;confidence=slew=gain=energy=0;
           slot=3;lastSection=-1;peak=.01;
         }
@@ -42,7 +42,18 @@ const createStreamClock=(()=>{
         const recent=flux.slice(-150).reduce((sum,x)=>sum+x,0);
         const expected=flux.reduce((sum,x)=>sum+x,0)*150/flux.length;
         if(flux.length>=150&&recent<Math.max(.1,expected*.08))flux.length=0;
-        const fit=estimate(flux,0,flux.length);
+        let fit=estimate(flux,0,flux.length);
+        // A tempo change can leave the long grid between two real tempos.
+        // Require two consistent wins from the latest four seconds before
+        // dropping old attacks. A lone fill cannot force this handoff.
+        const short=flux.length===800?estimate(flux,400,800):null;
+        if(short&&short.strength>=.8&&short.strength>=fit.strength+.12&&Math.abs(short.bpm-fit.bpm)>=2){
+          if(candidate!==null&&Math.abs(candidate-short.bpm)<=1){
+            flux.splice(0,400);
+            fit=short;
+            candidate=null;
+          }else candidate=short.bpm;
+        }else candidate=null;
         confidence=fit.strength;
         held=confidence<.08;
         slew=0;
