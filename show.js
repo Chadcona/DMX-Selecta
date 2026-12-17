@@ -54,6 +54,7 @@ const Show=(()=>{
         type:choice(a.type,engine.arrayTypes),
         shape:choice(a.shape,['Grid','Border','Checker']),
         mirror:choice(a.mirror===undefined?false:a.mirror,[true,false])};
+      if(a.packed!==undefined)show.array.packed=choice(a.packed,[true,false]);
     }
     const c=data.version===undefined?defaults:data.playback;
     show.playback={...look(c),bpm:integer(c.bpm,60,200)};

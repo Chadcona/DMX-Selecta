@@ -51,6 +51,14 @@ const Lab = (() => {
         Object.assign(f,{type:pair.type,map:pair.map,wheel:pair.wheel});
       }
     }
+    if(grid&&array.packed){
+      // Use the same shuffled address order, after symmetry finalizes each footprint.
+      let next=1;
+      for(const unit of [...units].sort((a,b)=>a.start-b.start)){
+        unit.start=next;
+        next+=unit.map.length;
+      }
+    }
     if(scenario==='advanced'){
       for(const f of units){
         if(f.wheel){

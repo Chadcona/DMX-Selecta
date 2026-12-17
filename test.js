@@ -253,6 +253,26 @@ for(const shape of ['Grid','Checker','Border'])for(let cols=1;cols<=5;cols++){
 }
 console.log('Mirroring, camera delay measurement and correction passed');
 
+// Packing must change only addresses. Compare visible output by stage position.
+for(const type of ['Mixed','RGBWAD','MDFX']){
+  const fixtures=[false,true].map(packed=>{
+    const rig=lab.createRig(83,'array',{rows:5,cols:5,mirror:true,type,packed});
+    const scan=lab.detect((d,t)=>rig.camera(d,22,t));
+    let step;do step=scan.next();while(!step.done);
+    const {found}=step.value;
+    assert.deepEqual(rig.audit(found),{exact:25,total:25,extra:0});
+    assert(found.every(f=>f.ready));
+    const channels=found.flatMap(f=>f.channels).sort((a,b)=>a-b);
+    if(packed)assert(channels.every((ch,i)=>ch===i+1));
+    else assert(found.some(f=>f.start===481));
+    const plan=lab.chasePlan(found,'Centre out','Rhythmic',174,true);
+    return [0,.25,.5,.75].map(phase=>rig.view(lab.render(found,phase,'Centre out',
+      {plan,palette:'Sunset',policy:'Cut'})));
+  });
+  assert.deepEqual(fixtures[0],fixtures[1]);
+}
+console.log('Packed mixed, six-channel and cycling arrays match spaced rig output');
+
 // Compare the rendered light, not just channel values, across shuffled maps.
 for(const mode of ['mixed','advanced']){
   const rig=lab.createRig(42,mode);

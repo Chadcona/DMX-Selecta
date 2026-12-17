@@ -106,8 +106,8 @@ addKeys('rowKeys','rows',[1,2,3,4,5]);
 addKeys('colKeys','cols',[1,2,3,4,5]);
 addKeys('shapeKeys','shape',['Grid','Border','Checker']);
 addKeys('typeKeys','type',Lab.arrayTypes);
-$('mirror').onclick=()=>{
-  array.mirror=!custom()||!array.mirror;
+for(const key of ['mirror','packed'])if($(key))$(key).onclick=()=>{
+  array[key]=!custom()||!array[key];
   $('scenario').value='array';
   reset();
 };
@@ -476,8 +476,10 @@ function controls(){
     back.disabled=!previousShow||$('load').disabled;
     if(previousShow)back.textContent='Switch back · '+(previousShow.name||'Rig '+previousShow.seed);
   }
-  $('mirror').disabled=scanning;
-  $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
+  for(const key of ['mirror','packed'])if($(key)){
+    $(key).disabled=scanning;
+    $(key).setAttribute('aria-pressed',String(custom()&&!!array[key]));
+  }
   for(const {button,key,value} of keys){
     button.disabled=scanning;
     button.setAttribute('aria-pressed',String(custom() && array[key]===value));
@@ -918,7 +920,7 @@ function loadShow(show){
     seed=show.seed;
     $('scenario').value=show.scenario;
     $('noise').value=show.noise;
-    if(show.array)Object.assign(array,show.array);
+    if(show.array)Object.assign(array,{packed:undefined},show.array);
     for(const [key,value] of Object.entries(show.playback))$(key).value=value;
     scan(true);
 }

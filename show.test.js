@@ -7,7 +7,7 @@ const read=obj=>Show.parse(JSON.stringify(obj));
 assert.deepEqual(read({...show,found:[{map:'invalid'}]}),show);
 assert.equal(read({...show,version:undefined}).playback.bpm,174);
 for(const changes of [{version:2},{simulationOnly:false},{seed:-1},{scenario:'bad'},
-  {noise:33},{array:null},{array:{...show.array,rows:6}},{array:{...show.array,mirror:1}},
+  {noise:33},{array:null},{array:{...show.array,rows:6}},{array:{...show.array,mirror:1}},{array:{...show.array,packed:1}},
   {playback:{...show.playback,bpm:999}},{playback:{...show.playback,effect:'other'}}])
   assert.throws(()=>read({...show,...changes}));
 for(const recall of ['Now','Next beat','Next bar'])assert.equal(read({...show,recall}).recall,recall);

@@ -137,6 +137,12 @@ Scan either array and select **Auto cycle** in the inspector to see how
 the colour changes while the selector stays fixed. Automatic looks skip
 that range. Mixed retains its original fixture sequence for saved rigs. The stage previews each change immediately. Press **Scan rig** to discover the new patch. Shuffle changes the simulated addresses and channel assignments while retaining the selected layout.
 
+Enable **Pack addresses** to test neighbouring fixtures with no unused DMX
+slots between them. Scan again. The first address is 1 and each next
+address follows the previous fixture’s channel count. The stage order and
+fixture types stay the same. Toggle it off to restore the original 20-slot
+spacing. Saved shows remember this setting. Older arrays use spaced addresses.
+
 Fixture IDs run down each column from left to right. In Rhythmic mode, Horizontal cues a whole column per beat and Vertical cues a whole row. A 5 × 5 grid plays in five beats either way. Spatial mode follows the measured camera coordinates. The exported JSON includes the custom layout settings.
 
 ### Symmetry

@@ -433,7 +433,16 @@ async function run(){
   elements.save.click();
   assert.deepEqual(Show.parse(await saved.text()),original);
   console.log('Look bank transfer, empty donor rejection and show recovery passed');
+  elements.packed.click();
+  assert.equal(elements.packed['aria-pressed'],'true');
+  elements.scan.click();elements.save.click();
+  const compact=Show.parse(await saved.text());
+  assert.equal(compact.array.packed,true);
+  const packedChannels=driver.patch().flatMap(f=>f.channels).sort((a,b)=>a-b);
+  assert(packedChannels.every((ch,i)=>ch===i+1));
   file.files=[new Blob([example])];await file.onchange();
+  assert.equal(elements.packed['aria-pressed'],'false');
+  assert.ok(driver.patch().some(f=>f.start===481));
   assert.equal(elements.showName.value,'');
   assert(elements.seed.text.startsWith('Rig '));
   assert.equal(elements.launch.value,'Now');
