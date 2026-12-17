@@ -157,6 +157,26 @@ for(const [rows,cols,shape,type] of [
   assert.deepEqual(rig.audit(found),{exact:count,total:count,extra:0},[rows,cols,shape,type].join(' '));
   const expected=type.replace(/FX$/,'');
   assert.ok(found.every(f=>f.ready && (type==='Mixed'||f.type===expected)));
+  if(type==='RGBA'||type==='RGBAD'){
+    // Same footprint as RGBW or RGBWD. Verify the measured emitter, then
+    // compare visible output to the target with shuffled channel ordering.
+    const plan=lab.chasePlan(found,'Horizontal','Rhythmic',120,true);
+    for(const palette of ['Sunset','Red / Blue']){
+      const frame=lab.render(found,0,'All on',{plan,palette});
+      for(const percent of [100,50,0]){
+        const output=lab.applyMaster(found,frame,percent);
+        const stage=rig.view(output);
+        for(const {f,u} of plan.cues){
+          assert.ok(f.map.includes('A')&&!f.map.includes('W'));
+          const amber=frame[f.channels[f.map.indexOf('A')]];
+          assert.equal(amber>0,palette==='Sunset'&&u<1);
+          const rgb=stage.find(p=>p.x===f.x&&p.y===f.y).rgb;
+          const target=lab.targetRGB(palette,u);
+          assert.ok(rgb.every((v,k)=>Math.abs(v-Math.round(target[k]*percent/100))<=1));
+        }
+      }
+    }
+  }
   if(type.endsWith('FX')){
     for(const f of found){
       const cycles=f.ranges.filter(r=>r.dynamic);
@@ -176,7 +196,7 @@ for(const [rows,cols,shape,type] of [
       }
     }
   }
-  if(['RGBD','RGBWD','RGBWAD'].includes(type)){
+  if(['RGBD','RGBWD','RGBAD','RGBWAD'].includes(type)){
     const wash=lab.render(found,0,'All on',{palette:'Warm'});
     const half=lab.applyMaster(found,wash,50);
     for(const f of found){
@@ -192,7 +212,7 @@ for(const [rows,cols,shape,type] of [
     assert.equal(new Set(plan.cues.map(c=>c.center)).size,n);
   }
 }
-console.log('75 array layouts and 16 high-noise array scans passed');
+console.log('75 array layouts and '+(lab.arrayTypes.length+5)+' high-noise array scans passed');
 
 for(const shape of ['Grid','Checker','Border'])for(let cols=1;cols<=5;cols++){
   for(const seed of [42,43]){

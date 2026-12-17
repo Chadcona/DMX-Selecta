@@ -3,7 +3,7 @@ const Lab = (() => {
   const W=160,H=90, slots=()=>new Uint8Array(513);
   // Preserve the original Mixed sequence so saved seeds reproduce their rig.
   const mixedProfiles=['RGB','RGBW','RGBWA','M','MD'];
-  const channelMaps=[...mixedProfiles,'RGBD','RGBWD','RGBWAD'];
+  const channelMaps=[...mixedProfiles,'RGBA','RGBD','RGBWD','RGBAD','RGBWAD'];
   const arrayTypes=Object.freeze(['Mixed',...channelMaps,'MFX','MDFX']);
   const primaries={R:[255,0,0],G:[0,255,0],B:[0,0,255],W:[255,255,255],A:[255,115,0]};
   const steps=[[0,[0,0,0]],[13,[255,0,0]],[43,[0,255,0]],[82,[0,0,255]],[110,[255,90,0]],[132,[190,0,255]],[175,[0,230,255]],[210,[255,35,105]],[238,[255,255,255]]];

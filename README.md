@@ -102,7 +102,10 @@ Run **`npm test`** with Node 24 to check the app syntax and all four simulation,
 
 ## Build an array
 
-Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed or a dedicated RGB, RGBW, RGBWA or Wheel profile.
+Click any **Build array** button to switch from a demo to a custom layout. Choose 1–5 rows and columns, then Grid, Border or Checker. Pick Mixed or a dedicated RGB, RGBW, RGB + amber, RGBWA or Wheel profile.
+**RGB + amber** (RGBA) has the same channel count as RGBW. Scan both
+and try Sunset to see how the camera identifies the fourth emitter.
+The patch uses A for amber and W for white.
 Each dedicated profile also has a **+ dimmer** variant. Use it to check
 that discovery separates the master channel from the colour channels.
 **Wheel + cycle** has one colour selector with a built-in automatic
@@ -150,8 +153,8 @@ In Cut mode the on-window for a fixture without a dimmer is centred on its cue. 
 ## Colour palettes
 
 Choose **Cool**, **Warm**, **Neon**, **Sunset**, **Forest** or **Red / Blue** in Setup or on the Live desk. Each pad shows a swatch of the saved palette. Colours follow the effect’s spatial order, so mirrored groups share a colour target. Red / Blue uses a hard split to avoid purple between the two colours. A centre position of exactly 50% takes blue. The other palettes interpolate between RGB targets across the rig. Swatches represent requested colours. RGBW and RGBWA lights use their
-detected white channel for the common RGB component. RGBWA lights then use
-amber for part of the remaining red and green. This matches the simulator’s
+detected white channel for the common RGB component. RGBA and RGBWA lights use
+amber for part of the available red and green. This matches the simulator’s
 fixed emitter model. Real fixtures would need measured colour data. Stepped selectors use the closest measured static colour and may wait for a dark interval.
 
 ## Colour wheel playback
@@ -177,7 +180,7 @@ The detector in engine.js receives a capture function, without access to fixture
 at a fixed setting, including cycles that return to their starting colour
 after exactly 750 ms. Dynamic ranges export as dynamic=true with rgb=null. Playback picks the nearest static preset and sends its midpoint value. The validator compares results against the hidden rig only after discovery.
 
-Run **node test.js** using Node 24. The default suite checks 75 array layouts, 11 high-noise array scans and 50 seeded demo scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
+Run **node test.js** using Node 24. The default suite checks 75 array layouts, 18 high-noise array scans and 50 seeded demo scans at two noise settings. It checks position, starting address, emitter order, macro boundaries and colors, shared addresses, a probe budget and chase output. An exact map requires a position error under two pixels and macro RGB errors under 28 per component. A hidden fixture counts as missing. These tests measure simulator consistency, not field accuracy.
 
 ## Limits
 
