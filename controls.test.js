@@ -84,6 +84,17 @@ async function run(){
   assert.match(modeHint.text,/Ready for Live/);
   assert.doesNotMatch(modeHint.text,/missing|excluded/);
   assert.ok(!liveMode.disabled);
+  const {halfTempo,doubleTempo,tap}=elements;
+  assert.ok(doubleTempo.disabled);
+  tap.click();assert.equal(tap.text,'Tap 1/3');
+  halfTempo.click();
+  assert.equal(Number(bpm.value),87);
+  assert.equal(tap.text,'Tap tempo');
+  assert.ok(halfTempo.disabled);
+  doubleTempo.click();assert.equal(Number(bpm.value),174);
+  bpm.value=110;bpm.oninput();assert(halfTempo.disabled&&doubleTempo.disabled);
+  bpm.value=175;bpm.onchange();halfTempo.click();assert.equal(Number(bpm.value),88);
+  bpm.value=174;bpm.onchange();
   const {policy,lagNote,muteSteps,master,rows}=elements;
   const steps=driver.patch().findIndex(f=>f.selector&&!f.master);
   const dimmer=driver.patch().findIndex(f=>f.selector&&f.master);
@@ -100,6 +111,7 @@ async function run(){
   lag.click();assert.ok(liveMode.disabled);
   effect.value='All on';effect.onchange();
   assert.match(lagNote.text,/simulated.*Choose a chase/);
+  assert(halfTempo.disabled&&doubleTempo.disabled);
   assert.ok(!lag.disabled);lag.click();assert.ok(lag.disabled);
   effect.value='Horizontal';effect.onchange();
   assert.ok(!lag.disabled);assert.equal(lagNote.text,'');
@@ -293,7 +305,14 @@ async function run(){
   assert.equal(presets.children[1]['data-queued'],'true');
   assert.equal(pads[7]['data-queued'],'false');
   assert.equal(pads[1].text,'Look 2 · Queued');
-  assert.equal(driver.tickBeat(1999,120),false);
+  const queuedPhase=driver.phase();
+  halfTempo.click();
+  assert.equal(Number(bpm.value),60);
+  assert.equal(driver.phase(),queuedPhase);
+  assert.equal(driver.tickBeat(1000,Number(bpm.value)),false);
+  doubleTempo.click();
+  assert.equal(Number(bpm.value),120);
+  assert.equal(driver.tickBeat(1499,120),false);
   assert.equal(effect.value,'Horizontal');
   assert.equal(driver.tickBeat(2,120),true);
   assert.equal(pads[1].text,'Look 2 · Selected');
@@ -634,6 +653,7 @@ async function testMixPlayer(show){
   assert.equal(effect.value,show.presets[3].effect);
   // At 180 BPM the next bar starts at 4/3 s, off the 5-column cycle.
   assert.ok(elements.midiPads.children[8].disabled);
+  assert(elements.halfTempo.hidden&&elements.doubleTempo.hidden);
   assert.equal(elements.midiPads.children[8].text,'Tap · Mix clock');
   elements.launch.value='Next bar';
   midiPress(0);

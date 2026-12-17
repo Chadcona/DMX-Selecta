@@ -486,6 +486,7 @@ function controls(){
   const chase=$('effect').value!=='All on';
   $('timing').disabled=!frames||!chase;
   $('bpm').disabled=!!mixDriver||$('timing').disabled||$('timing').value!=='Rhythmic';
+  updateTempoButtons();
   $('tap').disabled=$('bpm').disabled;
   const tapPad=$('midiPads').children[8];
   tapPad.disabled=$('tap').disabled;
@@ -804,9 +805,32 @@ $('stage').onclick=e=>{
   if(i>=0)select(i);
 };
 $('policy').onchange=$('palette').onchange=$('effect').onchange=$('timing').onchange=()=>{stopRehearsal();controls()};
+// Manual tempo corrections keep the current phase and queued beat number.
+// Generated mix pages use their own clock and may predate these buttons.
+const tempoButtons=[[$('halfTempo'),.5],[$('doubleTempo'),2]];
+function updateTempoButtons(){
+  const input=$('bpm');
+  for(const [button,factor] of tempoButtons){
+    if(!button)continue;
+    const bpm=input.valueAsNumber;
+    const target=Math.round(bpm*factor);
+    button.hidden=!!mixDriver;
+    button.disabled=input.disabled||!Number.isFinite(bpm)||bpm<60||bpm>200||target<60||target>200;
+    const action=factor===2?'Double BPM':'Halve BPM';
+    button.title=button.disabled?action+' · Requires a result from 60 to 200 BPM':action+' to '+target;
+    button.setAttribute('aria-label',button.title);
+  }
+}
+for(const [button,factor] of tempoButtons){
+  if(button)button.onclick=()=>{
+    $('bpm').value=Math.round($('bpm').valueAsNumber*factor);
+    $('bpm').onchange();
+  };
+}
+$('bpm').oninput=updateTempoButtons;
 $('tap').onclick=()=>{
   const tempo=Lab.tapTempo(taps,performance.now());
-  if(tempo)$('bpm').value=tempo;
+  if(tempo){$('bpm').value=tempo;updateTempoButtons()}
   $('tap').textContent=tempo?'Tap tempo':'Tap '+taps.length+'/3';
 };
 $('first').onclick=()=>{
@@ -816,7 +840,11 @@ $('first').onclick=()=>{
   last=performance.now();
   clearTiming();
 };
-$('bpm').onchange=()=>{taps.length=0;$('tap').textContent='Tap tempo';$('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
+$('bpm').onchange=()=>{
+  taps.length=0;$('tap').textContent='Tap tempo';
+  $('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)));
+  updateTempoButtons();
+};
 $('scan').onclick=()=>scan();
 $('shuffle').onclick=()=>{seed=(seed+1)>>>0;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
