@@ -150,7 +150,7 @@ console.log('Abrupt tempo changes and silent lead-ins avoid early switches');
 
 const checkMix=require('./check-mix');
 const result=checkMix({...changing,show:require('./examples/mirrored-dnb.json')});
-assert.deepEqual(result,{frames:600,changes:2,fixtures:25,darkFrames:0,activeDarkFrames:0,longestActiveDark:null,longestDarkMs:0,unlitIds:[]});
+assert.deepEqual(result,{wheelChanges:10,frames:600,changes:2,fixtures:25,darkFrames:0,activeDarkFrames:0,longestActiveDark:null,longestDarkMs:0,unlitIds:[]});
 console.log('Silent full-rig rehearsal with synthetic audio features passed');
 
 const score=require('./score-beats');
@@ -268,3 +268,25 @@ assert.deepEqual(gaps.longestActiveDark,{
 const muted={...small,array:{...small.array,type:'M'},levels:{master:80,muteSteps:true}};
 assert.deepEqual(checkMix(rehearsal,JSON.stringify(muted)).unlitIds,[1,2]);
 console.log('Silent rehearsal reports closed dimmers and muted wheel fixtures');
+
+// Feed deliberately faulty output directly into the independent monitor.
+const selector={ready:true,selector:1,off:0,ranges:[{lo:0,hi:199},{lo:200,hi:255,dynamic:true}]};
+const monitor=master=>checkMix.wheelMonitor([{...selector,master}]);
+const travel=monitor(2);
+travel([0,10,255],0);
+travel([0,10,0],40);
+assert.equal(travel([0,80,0],80),1);
+assert.throws(()=>travel([0,80,1],379),/Fixture 1 at 0:00.379.*before wheel settled/);
+assert.throws(()=>travel([0,10,0],379),/moved again/);
+assert.equal(travel([0,80,255],380),1);
+const exposed=monitor(2);
+exposed([0,10,1],0);
+assert.throws(()=>exposed([0,80,0],40),/two dark samples/);
+const cut=monitor();
+cut([0,10],0);
+cut([0,0],40);
+assert.throws(()=>cut([0,80],80),/two off samples/);
+cut([0,0],80);
+assert.equal(cut([0,80],120),1);
+assert.throws(()=>cut([0,200],160),/cycling/);
+console.log('Final wheel output checked for exposed changes and premature dimmer openings');

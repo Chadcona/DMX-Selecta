@@ -9,6 +9,38 @@ const Show=require('./show');
 const Lab=require('./engine');
 const {timestamp}=frame;
 
+// Inspect final bytes independently of the renderer’s internal wheel state.
+function wheelMonitor(found){
+  const wheels=found.flatMap((f,i)=>f.ready&&f.selector?
+    [{f,id:i+1,colour:null,darkFrames:0,until:0}]:[]);
+  let changes=0;
+  return (output,now)=>{
+    for(const w of wheels){
+      const {f}=w;
+      const value=output[f.selector];
+      const closed=f.master?output[f.master]===0:value===f.off;
+      const fail=reason=>{throw Error('Fixture '+w.id+' at '+timestamp(now/1000)+' · '+reason)};
+      if(!f.ranges.some(r=>!r.dynamic&&r.lo<=value&&value<=r.hi))
+        fail('Unverified or cycling selector value');
+      // An off pulse on a one-slot lamp hides the colour until it relights.
+      if(f.master||!closed){
+        if(w.colour!==null&&value!==w.colour){
+          if(f.master){
+            if(!closed||!w.darkFrames)fail('Wheel moved without two dark samples');
+            if(now<w.until)fail('Wheel moved again before settling');
+            w.until=now+300;
+          }else if(w.darkFrames<2)fail('Colour changed without two off samples');
+          changes++;
+        }
+        w.colour=value;
+      }
+      if(!closed&&now<w.until)fail('Dimmer opened before wheel settled');
+      w.darkFrames=closed?w.darkFrames+1:0;
+    }
+    return changes;
+  };
+}
+
 function checkMix(data,customText){
   const demo=Show.parse(JSON.stringify(data.show));
   const show=customText===undefined?demo:Show.rehearsalRig(Show.parse(customText),demo);
@@ -22,7 +54,8 @@ function checkMix(data,customText){
   assert.equal(audit.exact,audit.total,'Incomplete patch. Check visibility and detected channel maps.');
   assert(found.every(f=>f.ready),'Shared or unverified fixture. Review the patch in Setup.');
   assert.equal(audit.extra,0);
-  const wheels=found.filter(f=>f.ready&&f.selector);
+  const observeWheels=wheelMonitor(found);
+  let wheelChanges=0;
   // Match the stage numbering even when fixture creation order differs.
   const ids=rig.view(Lab.slots()).map(unit=>
     found.findIndex(f=>Math.hypot(unit.x-f.x,unit.y-f.y)<2)+1);
@@ -52,10 +85,7 @@ function checkMix(data,customText){
     const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,
       outputPercent,muteSteps:show.levels.muteSteps,now:t*1000});
     const output=Lab.applyMaster(found,raw,outputPercent,show.levels.muteSteps);
-    for(const f of wheels){
-      const value=output[f.selector];
-      assert(f.ranges.some(r=>!r.dynamic&&r.lo<=value&&value<=r.hi));
-    }
+    wheelChanges=observeWheels(output,t*1000);
     // Selector and emitter bytes may be nonzero behind a closed dimmer.
     const stage=rig.view(output,t*1000);
     let lit=false;
@@ -99,7 +129,7 @@ function checkMix(data,customText){
     start:timestamp(longest.index/30),end:timestamp((longest.index+longest.length)/30),
     durationMs:Math.round(longest.length*1000/30),startScene:longest.scene,startPad:longest.pad
   };
-  return {frames,changes,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
+  return {frames,changes,wheelChanges,fixtures:found.length,darkFrames,activeDarkFrames,longestActiveDark,
     longestDarkMs:Math.round(longestDarkRun*1000/30),unlitIds:[...unlit].sort((a,b)=>a-b)};
 }
 
@@ -135,4 +165,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(checkMix,{readMix});
+module.exports=Object.assign(checkMix,{readMix,wheelMonitor});

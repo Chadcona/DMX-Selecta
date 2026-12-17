@@ -407,7 +407,12 @@ scenarios deliberately fail. It leaves the saved show and demo untouched.
 
 The command compares the embedded analysis with the local WAV, rescans the
 selected rig, renders the recording in memory at 30 frames per second and checks
-beat progression, scene changes and static wheel ranges. It also checks
+beat progression, scene changes and static wheel ranges. An independent
+check reads the final DMX bytes and counts colour changes in `wheelChanges`.
+It excludes initial colours and cuts back to the same colour. A change
+requires two dark samples. Wheels with dimmers must also stay closed for
+300 ms after a selector change. Failures identify the stage ID and mix
+time. This checks the simulated timing policy only. It also checks
 scene jumps and replay lead-ins at −250, 0 and +250 ms. The report counts fully dark frames, the longest continuous dark interval
 in milliseconds and stage IDs that never lit. It measures simulated RGB
 output after dimming. A nonzero colour selector behind a closed dimmer still
