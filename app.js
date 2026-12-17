@@ -79,7 +79,7 @@ function switchMode(next){
   stopRehearsal();cancelLaunch();
   live=next;
   if(!live)paletteLocked=false;
-  storing=false;
+  bankEdit=null;
   $('desk').setAttribute('data-mode',live?'live':'setup');
   $('desk').scrollIntoView?.({block:'start'});
   $('presetStatus').textContent=live?
@@ -284,7 +284,7 @@ $('adjust').onclick=()=>{
   else for(const {f,ms,adjustable} of measurements)if(adjustable)advance.set(f,ms);
   clearTiming();
 };
-let presets=Array(8).fill(null),storing=false,currentSlot=-1;
+let presets=Array(8).fill(null),bankEdit=null,currentSlot=-1;
 let mixPads=Show.mixPads();
 const assignments=[];
 if($('mixAssignments')){
@@ -375,9 +375,9 @@ function currentLook(){
     policy:$('policy').value,palette:$('palette').value});
 }
 let lastStore=null;
-const undoStore=$('undoStore');
+const undoStore=$('undoStore'),clearLook=$('clearLook');
 if(undoStore)undoStore.onclick=()=>{
-  if(!lastStore||live||!frames||storing||loading)return;
+  if(!lastStore||live||!frames||bankEdit||loading)return;
   const {i,previous}=lastStore;
   presets[i]=previous;
   lastStore=null;
@@ -393,18 +393,24 @@ function paintPresets(){
     select.value=String(mixPads[i]);
   });
   if(undoStore){
-    undoStore.disabled=!lastStore||live||!frames||storing||loading;
-    undoStore.textContent=lastStore?'Undo store '+(lastStore.i+1):'Undo store';
+    undoStore.disabled=!lastStore||live||!frames||!!bankEdit||loading;
+    undoStore.textContent=lastStore?'Undo '+lastStore.action+' '+(lastStore.i+1):'Undo store';
   }
-  $('store').disabled=!frames||live;
-  if($('importLooks'))$('importLooks').disabled=!frames||live||scanning||loading||storing;
-  $('store').textContent=storing?'Cancel store':'Store look';
-  $('store').setAttribute('aria-pressed',String(storing));
+  const clearing=bankEdit==='clear';
+  if(clearLook){
+    clearLook.disabled=!frames||live||(loading&&!clearing)||bankEdit==='store'||!presets.some(Boolean);
+    clearLook.textContent=clearing?'Cancel clear':'Clear look';
+    clearLook.setAttribute('aria-pressed',String(clearing));
+  }
+  $('store').disabled=!frames||live||clearing;
+  if($('importLooks'))$('importLooks').disabled=!frames||live||scanning||loading||!!bankEdit;
+  $('store').textContent=bankEdit==='store'?'Cancel store':'Store look';
+  $('store').setAttribute('aria-pressed',String(bankEdit==='store'));
   const current=currentLook();
   for(const [i,button] of [...$('presets').children].entries()){
     const slot=presets[i];
     button.setAttribute('data-queued',String(queued?.i===i));
-    button.disabled=!frames || (!storing && (!slot || !!solo));
+    button.disabled=!frames || (clearing?!slot:!bankEdit&&(!slot||!!solo));
     const selected=i===currentSlot && !!slot && !!slot.reverse===reversed && Object.keys(slot).every(k=>
       (paletteLocked&&k==='palette')||slot[k]===current[k]);
     button.setAttribute('aria-pressed',String(selected));
@@ -417,16 +423,24 @@ function paintPresets(){
     const colour=paletteLocked?current.palette:slot?.palette;
     if(slot)button.prepend(paletteBar(colour));
     const detail=document.createElement('span');
-    detail.textContent=slot?[colour,slot.timing,slot.policy].join(' / '):storing?'Store here':'—';
+    detail.textContent=slot?(clearing?'Clear · ':'')+[colour,slot.timing,slot.policy].join(' / '):bankEdit==='store'?'Store here':'—';
     button.append(detail);
   }
 }
 function presetAction(i,scheduled=false){
   if(!frames)return;
-  if(storing){
-    lastStore={i,previous:presets[i]};
+  if(bankEdit==='clear'){
+    if(!presets[i]||live||loading)return;
+    lastStore={i,previous:presets[i],action:'clear'};
+    presets[i]=null;
+    if(currentSlot===i)currentSlot=-1;
+    bankEdit=null;
+    $('presetStatus').textContent='Cleared look '+(i+1)+'. Current output unchanged.'+
+      (mixPads.includes(i+1)?' Mix assignments to this pad will use the demo look.':'');
+  }else if(bankEdit==='store'){
+    lastStore={i,previous:presets[i],action:'store'};
     presets[i]=currentLook();
-    currentSlot=i;storing=false;
+    currentSlot=i;bankEdit=null;
     $('presetStatus').textContent='Stored look '+(i+1)+'. Save JSON to keep the bank after closing.';
   }else{
     const slot=presets[i];
@@ -452,8 +466,13 @@ for(let i=0;i<8;i++){
   $('presets').append(button);
 }
 $('store').onclick=()=>{
-  storing=!storing;
-  $('presetStatus').textContent=storing?'Choose a slot to store or replace. Tempo stays global.':'Store cancelled.';
+  bankEdit=bankEdit?null:'store';
+  $('presetStatus').textContent=bankEdit?'Choose a slot to store or replace. Tempo stays global.':'Store cancelled.';
+  paintPresets();
+};
+if(clearLook)clearLook.onclick=()=>{
+  bankEdit=bankEdit?null:'clear';
+  $('presetStatus').textContent=bankEdit?'Choose a filled pad to clear. Escape cancels.':'Clear cancelled.';
   paintPresets();
 };
 function deskShortcut(event){
@@ -469,8 +488,8 @@ document.addEventListener('keydown',event=>{
   if(event.key==='b'||event.key==='B'){$('off').click();return}
   if(!frames)return;
   if(event.key==='Escape' && queued){cancelLaunch();return}
-  if(event.key==='Escape' && storing){$('store').click();return}
-  if(!storing && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
+  if(event.key==='Escape' && bankEdit){(bankEdit==='clear'?clearLook:$('store')).click();return}
+  if(!bankEdit && /^[1-8]$/.test(event.key))presetAction(Number(event.key)-1);
 });
 // Older generated mix pages put the controller inside the hidden Setup sidebar.
 if($('midiTest').parentElement!==$('bank'))$('bank').append($('midiTest'));
@@ -486,8 +505,8 @@ function receiveMidi(bytes){
   }
   if(!frames)return;
   if(event.action==='recall'){
-    if(storing||solo||!presets[event.index]){
-      status.textContent='Recall unavailable. Check solo, store mode and saved looks.';
+    if(bankEdit||solo||!presets[event.index]){
+      status.textContent='Recall unavailable. Check solo, pad editing and saved looks.';
       return;
     }
     presetAction(event.index);
@@ -636,7 +655,7 @@ function reset(){
   midi.reset();
   $('midiStatus').textContent='Simulation only. No connected devices.';
   beat=-.5;queued=null;
-  storing=false;currentSlot=-1;
+  bankEdit=null;currentSlot=-1;
   $('presetStatus').textContent='Store a look, then recall with keys 1–8. Save JSON before loading another show.';
   $('fileStatus').textContent='';
   solo=null;
@@ -1110,7 +1129,7 @@ $('scenario').onchange=$('noise').onchange=reset;
 $('play').onclick=()=>{stopRehearsal();clearSolo();dark=false;playing=!playing;last=performance.now();controls()};
 $('off').onclick=()=>{
   stopRehearsal();states.clear();previewWheels.clear();clearSolo();dark=true;playing=false;
-  if(storing){storing=false;$('presetStatus').textContent='Store cancelled by blackout.'}
+  if(bankEdit){bankEdit=null;$('presetStatus').textContent='Pad edit cancelled by blackout.'}
   controls();
 };
 function showSettings(){
@@ -1141,7 +1160,7 @@ async function readShowFile(input,looksOnly){
     if(patch!==found)return;
     const show=Show.parse(contents);
     if(looksOnly){
-      if(!frames||storing)throw Error('Finish rig setup and try importing looks again.');
+      if(!frames||bankEdit)throw Error('Finish rig setup and try importing looks again.');
       if(!show.presets?.some(Boolean))throw Error('No saved looks in this show. Current bank unchanged.');
       previousShow=Show.parse(JSON.stringify(showSettings()));
       presets=show.presets;

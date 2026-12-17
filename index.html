@@ -46,7 +46,7 @@ button.range:hover,button.range.solo{background:#193138;color:#81efc6}
 #presets button{font-size:13px;text-align:left;padding:9px;min-height:66px}
 #presets button span{display:block;font-size:11px;margin-top:5px;color:#a2afc6}
 #presets button[aria-pressed=true],#midiPads button[aria-pressed=true]{background:#193d39;border-color:#67cfad;color:#96ffdb}
-#store[aria-pressed=true]{color:#ffc276;border-color:#ffc276}
+:is(#store,#clearLook)[aria-pressed=true]{color:#ffc276;border-color:#ffc276}
 @media(max-width:600px){#presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 header{position:sticky;top:0;background:#0a0d12f7;z-index:5;flex-wrap:wrap;min-height:72px;height:auto;padding-block:10px}
 #modes{display:flex;background:#151d29;padding:4px;border-radius:10px}
@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid #8eb8ff;outline-offset:2px}
 <div class="row"><h2>16-bar rehearsal</h2><button id="demo" aria-pressed="false">Start loop</button></div>
 <p id="sectionInfo">Scripted cues at the current BPM. No audio input.</p>
 </section>
-<nav><h2>Show presets</h2><small class="liveOnly">Keys 1–8</small><button class="setupOnly" id="undoStore" disabled>Undo store</button><button id="store" aria-pressed="false">Store look</button></nav>
+<nav><h2>Show presets</h2><small class="liveOnly">Keys 1–8</small><button class="setupOnly" id="clearLook" aria-pressed="false" disabled>Clear look</button><button class="setupOnly" id="undoStore" disabled>Undo store</button><button id="store" aria-pressed="false">Store look</button></nav>
 <div id="launchBar" class="row liveOnly">
 <label for="launch">Recall</label>
 <select id="launch"><option>Now</option><option>Next beat</option><option>Next bar</option></select>
