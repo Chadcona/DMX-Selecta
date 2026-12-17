@@ -62,6 +62,13 @@
   for(const id of ['rehearsalPanel','modes','tap','first'])$(id).style.setProperty('display','none','important');
   const demoShow=Show.parse(JSON.stringify(mixData.show));
   let importing=null,rigMessage='Demo rig';
+  let borrowedPads=new Set();
+  function describePad(slot,current=false){
+    const number=mixPads[slot],look=presets[number-1];
+    const label=look.label||look.effect;
+    const colour=paletteLocked?$('palette').value+' locked':current?$('palette').value:look.palette;
+    return 'Pad '+number+' · '+label+' / '+colour+(borrowedPads.has(number)?' (demo fallback)':'');
+  }
   function rigControls(){
     const blocked=!!importing||scanning||!dark;
     $('mixLoad').disabled=$('mixRestore').disabled=blocked;
@@ -71,6 +78,7 @@
   }
   function replaceRig(show,label){
     rigMessage=label;
+    borrowedPads=new Set(demoShow.presets.flatMap((_,i)=>show.presets?.[i]?[]:[i+1]));
     follow(true);
     // Keep the imported settings isolated from the bundled rehearsal.
     loadShow(Show.rehearsalRig(show,demoShow));
@@ -317,13 +325,15 @@
         controls();
       }
     }
-    const info=frame.scene+' · ~'+frame.bpm+' BPM'+(frame.held?' · Tempo held':'');
+    const info=frame.scene+' · ~'+frame.bpm+' BPM'+(frame.held?' · Tempo held':'')+
+      (automatic?' · '+describePad(frame.slot,true):' · Manual');
     if($('mixInfo').textContent!==info)$('mixInfo').textContent=info;
     const next=frame.next;
     // Avoid showing five beats for a four-beat seek after clock inversion.
     const remaining=next?Math.max(1,Math.ceil(next.beat-frame.beat-1e-8)):0;
-    const ahead=next?'Next · '+next.scene+' at '+clock(next.time)+' · '+remaining+
-      (remaining===1?' beat':' beats'):'Final scene';
+    const action=automatic?'Next':returnBeat!==null?'Auto return':'Suggestion';
+    const ahead=next?action+' · '+next.scene+' at '+clock(next.time)+' · '+remaining+
+      (remaining===1?' beat':' beats')+' · '+describePad(next.slot):'Final scene';
     if($('mixAhead').textContent!==ahead)$('mixAhead').textContent=ahead;
     for(const {button,starts} of sceneButtons){
       const disabled=!(starts.at(-1)>audio.currentTime);

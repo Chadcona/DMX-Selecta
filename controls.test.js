@@ -836,7 +836,8 @@ async function testMixPlayer(show){
   assert.equal(seekMix.value,10);
   audio.currentTime=0;step();
   assert.equal(count.text,'Blackout');
-  assert.match(mixAhead.text,/Peak.*16 beats/);
+  assert.match(mixAhead.text,/Peak.*16 beats.*Pad 3 · Centre out \/ Neon/);
+  assert.match(elements.mixInfo.text,/Pad 4 · Ripple \/ Forest/);
   const originalBar=seekMix.style.backgroundImage;
   assert.match(originalBar,/linear-gradient.*0% 53\.33.*53\.33.*100%/);
   assert.match(seekMix['aria-valuetext'],/0:00:00 · Break/);
@@ -870,11 +871,14 @@ async function testMixPlayer(show){
   elements.paletteLock.click();
   elements.quickPalette.clickListener({target:elements.quickPalette.children[1]});
   elements.quickPalette.children[1].click();
+  step();
+  assert.match(mixAhead.text,/Warm locked/);
   nextPeak.click();step();
   assert.equal(elements.palette.value,'Warm');
   assert.equal(effect.value,show.presets[2].effect);
   assert.equal(followMix['aria-pressed'],'true');
-  elements.paletteLock.click();
+  elements.paletteLock.click();step();
+  assert.match(elements.mixInfo.text,/Centre out \/ Warm$/);
   assert(nextPeak.disabled);
   assert.equal(count.text,'Blackout');
   assert(audio.paused && jumpMix.disabled);
@@ -938,7 +942,10 @@ async function testMixPlayer(show){
   seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[4].effect);
   const {autoNext}=elements;
-  autoNext.click();
+  assert.match(elements.mixInfo.text,/Manual/);
+  assert.match(mixAhead.text,/^Suggestion · Peak/);
+  autoNext.click();step();
+  assert.match(mixAhead.text,/^Auto return · Peak/);
   assert.equal(autoNext['aria-pressed'],'true');
   nextPeak.click();step();
   assert.equal(autoNext['aria-pressed'],'false');
@@ -1040,7 +1047,7 @@ async function testMixPlayer(show){
   const custom={...show,name:'Small rig',wheelTravelMs:500,recall:'Next beat',array:{...show.array,rows:2,cols:3},
     levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
   custom.mixPads=[1,2,6,4];
-  custom.presets[5]=show.presets[5];
+  custom.presets[5]={...show.presets[5],label:'Drop left'};
   // Let an old read finish during a new blackout and a different import.
   let finishOld,finishNew;
   mixFile.files=[{size:50,text:()=>new Promise(resolve=>{finishOld=resolve})}];
@@ -1079,6 +1086,9 @@ async function testMixPlayer(show){
   assert(audio.paused);
   seekMix.value=0;seekMix.oninput();step();
   assert.equal(effect.value,show.presets[3].effect);
+  assert.match(elements.mixInfo.text,/Pad 4 .*demo fallback/);
+  assert.match(mixAhead.text,/Next · Peak.*Pad 6 · Drop left/);
+  assert.doesNotMatch(mixAhead.text,/demo fallback/);
   mixFile.files=[new Blob(['{}'])];
   await mixFile.onchange();step();
   assert.match(mixRigStatus.text,/Load failed/);
@@ -1088,6 +1098,8 @@ async function testMixPlayer(show){
   key('b',elements.midiFader);step();
   assert(audio.paused);
   mixRestore.click();step();
+  assert.doesNotMatch(elements.mixInfo.text,/demo fallback/);
+  assert.match(mixAhead.text,/Pad 3 · Centre out/);
   assert.match(elements.result.text,/25 \/ 25 exact maps/);
   assert.equal(count.text,'Blackout');
   assert.equal(elements.masterValue.text,'75%');

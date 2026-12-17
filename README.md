@@ -348,7 +348,12 @@ and pink marks Peak. The bands track the analysis even during manual control.
 Select a colour label under **Skip to next** to jump directly to the next
 scene of that type. For example, **Peak** skips intervening rolls and rises.
 A disabled label means there are no more scenes of that type ahead.
-The countdown follows the next distinct estimated scene. **Next scene**
+The countdown previews the next distinct scene, assigned pad, look label
+or effect and palette. A locked palette replaces the saved colour in this
+preview. **Demo fallback** identifies an empty pad filled by the demo.
+During manual playback, **Suggestion** means the look will stay under your
+control. **Auto return** means the displayed pad will take over at the cue.
+**Next scene**
 jumps there. **Replay transition** seeks four estimated beats before the
 current scene began, so you can check how the lights come in. It becomes
 available after the first scene change. Both buttons preserve pause,

@@ -51,7 +51,7 @@ function sectionsFor(data){
   for(let i=looks.length-1;i>=0;i--){
     const [scene,slot]=looks[i];
     looks[i]={scene,slot,next};
-    if(i>0&&looks[i-1][0]!==scene)next={scene,beat:i*16,time:timeAtBeat(data,i*16)};
+    if(i>0&&looks[i-1][0]!==scene)next={scene,slot,beat:i*16,time:timeAtBeat(data,i*16)};
   }
   // Rehearse the entry to the current scene, even several sections in.
   // Invert the clock at the lead-in beat to account for tempo changes.
