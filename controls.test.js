@@ -1178,6 +1178,25 @@ async function testMixPlayer(show){
   play.click();step();
   assert(lit&&!audio.paused);
   elements.off.click();expectDark();
+  // Two consecutive four-bar sections share a Break look. Unlocking the
+  // palette should keep the chosen colour until the advertised Peak cue.
+  context.mixData={...context.mixData,cues:[{beat:12,bpm:180}],
+    levels:Array.from({length:100},(_,i)=>i<67?[10,10]:[85,85])};
+  seekMix.value=0;seekMix.oninput();
+  if(followMix['aria-pressed']!=='true')followMix.click();
+  play.click();step();
+  assert.match(mixAhead.text,/Peak.*20 beats/);
+  elements.paletteLock.click();
+  elements.quickPalette.children[1].click();
+  elements.paletteLock.click();step();
+  assert.equal(elements.palette.value,'Warm');
+  audio.currentTime=2;step();
+  assert.equal(elements.palette.value,'Warm');
+  assert.match(elements.mixInfo.text,/Break.*Warm/);
+  audio.currentTime=7;step();
+  assert.equal(elements.palette.value,'Neon');
+  assert.match(elements.mixInfo.text,/Peak.*Neon/);
+  elements.off.click();expectDark();
   console.log('100 simulated blackout trials passed across automatic, manual, queued and paused playback');
   console.log('Saved mix rig, sparse preset bank, failed import and demo restore passed');
   console.log('Silent mix transport, seek, manual takeover, errors and end blackout passed');

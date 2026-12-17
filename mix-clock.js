@@ -55,9 +55,13 @@ function sectionsFor(data){
   }
   // Rehearse the entry to the current scene, even several sections in.
   // Invert the clock at the lead-in beat to account for tempo changes.
-  let leadIn=null;
+  let leadIn=null,sceneStartBeat=0;
   for(let i=0;i<looks.length;i++){
-    if(i && looks[i].scene!==looks[i-1].scene)leadIn=timeAtBeat(data,i*16-4);
+    if(i && looks[i].scene!==looks[i-1].scene){
+      sceneStartBeat=i*16;
+      leadIn=timeAtBeat(data,sceneStartBeat-4);
+    }
+    looks[i].sceneStartBeat=sceneStartBeat;
     looks[i].leadIn=leadIn;
   }
   mixSections.set(data,looks);
@@ -86,11 +90,11 @@ function mixFrame(data,mediaTime,delayMs=0,mediaEnd=Infinity){
   const {beat,bpm,held}=mixPosition(data,time);
   const looks=sectionsFor(data);
   const index=Math.min(looks.length-1,Math.max(0,Math.floor(beat/16)));
-  const {scene,slot,next:target,leadIn}=looks[index];
+  const {scene,slot,next:target,leadIn,sceneStartBeat}=looks[index];
   const replayTime=leadIn===null?null:Math.max(0,leadIn+delay);
   const next=target && target.time+delay<Math.min(duration,mediaEnd)?
     {...target,time:target.time+delay}:null;
-  return {time,index,beat,bpm,held,scene,slot,next,replayTime,gain:mixGain(data.levels,time)};
+  return {time,index,beat,bpm,held,scene,sceneStartBeat,slot,next,replayTime,gain:mixGain(data.levels,time)};
 }
 function timestamp(seconds){
   if(seconds===null)return '—';

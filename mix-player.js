@@ -110,7 +110,7 @@
       }
     }
   };
-  let automatic=true,previous=-1;
+  let automatic=true,previousSceneStart=-1;
   let returnBeat=null;
   function scheduleReturn(target){
     returnBeat=target?.beat??null;
@@ -127,7 +127,7 @@
     $('autoNext').hidden=enabled;
     automatic=enabled;
     if(enabled)mixOrigin=null;
-    previous=-1;
+    previousSceneStart=-1;
     $('followMix').setAttribute('aria-pressed',String(enabled));
     $('followMix').textContent=enabled?'Auto looks on':'Auto looks off';
   }
@@ -315,8 +315,10 @@
     if(returnBeat!==null&&playing&&!dark&&frame.beat>=returnBeat)follow(true);
     if(returnBeat!==null&&!frame.next)scheduleReturn(null);
     $('autoNext').disabled=automatic||!playing||dark||!!queued||!frame.next;
-    if(previous!==frame.index){
-      previous=frame.index;
+    // Repeated four-bar estimates belong to one cue. Recalling the same
+    // pad mid-scene would discard a palette the operator just unlocked.
+    if(previousSceneStart!==frame.sceneStartBeat){
+      previousSceneStart=frame.sceneStartBeat;
       if(automatic){
         const pad=mixPads[frame.slot]-1;
         const slot=presets[pad];
