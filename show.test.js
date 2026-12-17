@@ -11,6 +11,8 @@ for(const changes of [{version:2},{simulationOnly:false},{seed:-1},{scenario:'ba
   {playback:{...show.playback,bpm:999}},{playback:{...show.playback,effect:'other'}}])
   assert.throws(()=>read({...show,...changes}));
 assert.throws(()=>read({...show,array:{...show.array,addressOrder:'Diagonal'}}));
+for(const wheelTravelMs of [0,299,301,'750',null,1001])
+  assert.throws(()=>read({...show,wheelTravelMs}));
 for(const firstAddress of [0,1.5,512,513,'10',null])
   assert.throws(()=>read({...show,array:{...show.array,firstAddress}}));
 for(const rowTypes of [null,[],['M'],['Mixed',null,null,null],['RGB',1,null,null]])

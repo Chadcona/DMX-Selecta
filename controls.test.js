@@ -659,6 +659,11 @@ async function run(){
   }),75);
   assert.deepEqual([...values()],additive.channels.map(ch=>warm[ch]));
   assert(values().some(v=>v>0));
+  const travel=elements.wheelTravel;
+  assert(!travel.disabled);
+  travel.value='750';travel.onchange();
+  elements.save.click();
+  assert.equal(Show.parse(await saved.text()).wheelTravelMs,750);
   palette.value='Cool';tick();
   const gatedIds=patch.flatMap((f,i)=>f.selector&&f.master?[String(i+1).padStart(2,'0')]:[]);
   assert(gatedIds.length);
@@ -672,8 +677,15 @@ async function run(){
   assert.equal(values()[stepped.map.indexOf('D')],0);
   assert.match(elements.cue.text,/Dimmer closed for colour change/);
   assert.doesNotMatch(elements.cue.text,/Colour queued/);
-  for(let i=0;i<6;i++)tick();
+  // Changing the next travel time cannot shorten a move already underway.
+  travel.value='300';travel.onchange();
+  elements.master.value=75;elements.master.oninput();
+  clock+=700;driver.loop(clock);
+  assert.match(elements.cue.text,/Dimmer closed/);
+  assert.equal(values()[stepped.map.indexOf('D')],0);
+  clock+=50;driver.loop(clock);
   assert.doesNotMatch(elements.cue.text,/Dimmer closed/);
+  assert(values()[stepped.map.indexOf('D')]>0);
   elements.off.click();clock+=50;driver.loop(clock);
   assert.deepEqual([...values()],[0,0]);
   assert.equal(elements.cue.text,'');
@@ -936,7 +948,7 @@ async function testMixPlayer(show){
   const {mixFile,mixRestore,mixLoad,mixRigStatus}=elements;
   const priorPlan=driver.currentPlan('Horizontal','Rhythmic',180);
   const savedTime=audio.currentTime;
-  const custom={...show,name:'Small rig',recall:'Next beat',array:{...show.array,rows:2,cols:3},
+  const custom={...show,name:'Small rig',wheelTravelMs:500,recall:'Next beat',array:{...show.array,rows:2,cols:3},
     levels:{master:43,muteSteps:true},presets:Array(8).fill(null)};
   custom.mixPads=[1,2,6,4];
   custom.presets[5]=show.presets[5];
@@ -963,6 +975,7 @@ async function testMixPlayer(show){
   await mixFile.onchange();step();
   assert.match(elements.result.text,/6 \/ 6 exact maps/);
   assert.equal(elements.launch.value,'Next beat');
+  assert.equal(elements.wheelTravel.value,'500');
   assert(elements.seed.text.startsWith('Small rig'));
   const newPlan=driver.currentPlan('Horizontal','Rhythmic',180);
   assert.notEqual(priorPlan,newPlan);

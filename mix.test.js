@@ -272,6 +272,11 @@ console.log('Silent rehearsal reports closed dimmers and muted wheel fixtures');
 // Feed deliberately faulty output directly into the independent monitor.
 const selector={ready:true,selector:1,off:0,ranges:[{lo:0,hi:199},{lo:200,hi:255,dynamic:true}]};
 const monitor=master=>checkMix.wheelMonitor([{...selector,master}]);
+const slow=checkMix.wheelMonitor([{...selector,master:2}],750);
+slow([0,10,0],0);
+slow([0,80,0],40);
+assert.throws(()=>slow([0,80,255],789),/before wheel settled/);
+assert.equal(slow([0,80,255],790),1);
 const travel=monitor(2);
 travel([0,10,255],0);
 travel([0,10,0],40);

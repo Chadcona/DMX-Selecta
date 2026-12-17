@@ -10,7 +10,7 @@ const Lab=require('./engine');
 const {timestamp}=frame;
 
 // Inspect final bytes independently of the renderer’s internal wheel state.
-function wheelMonitor(found){
+function wheelMonitor(found,settleMs=300){
   const wheels=found.flatMap((f,i)=>f.ready&&f.selector?
     [{f,id:i+1,colour:null,darkFrames:0,until:0}]:[]);
   let changes=0;
@@ -28,7 +28,7 @@ function wheelMonitor(found){
           if(f.master){
             if(!closed||!w.darkFrames)fail('Wheel moved without two dark samples');
             if(now<w.until)fail('Wheel moved again before settling');
-            w.until=now+300;
+            w.until=now+settleMs;
           }else if(w.darkFrames<2)fail('Colour changed without two off samples');
           changes++;
         }
@@ -54,7 +54,8 @@ function checkMix(data,customText){
   assert.equal(audit.exact,audit.total,'Incomplete patch. Check visibility and detected channel maps.');
   assert(found.every(f=>f.ready),'Shared or unverified fixture. Review the patch in Setup.');
   assert.equal(audit.extra,0);
-  const observeWheels=wheelMonitor(found);
+  const settleMs=show.wheelTravelMs??300;
+  const observeWheels=wheelMonitor(found,settleMs);
   let wheelChanges=0;
   // Match the stage numbering even when fixture creation order differs.
   const ids=rig.view(Lab.slots()).map(unit=>
@@ -82,7 +83,7 @@ function checkMix(data,customText){
     }
     const phase=look.timing==='Rhythmic'?(beat+.5)/plan.count:t*1000/plan.duration;
     const outputPercent=show.levels.master*current.gain;
-    const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,
+    const raw=Lab.render(found,((phase%1)+1)%1,look.effect,{...look,states,plan,settleMs,
       outputPercent,muteSteps:show.levels.muteSteps,now:t*1000});
     const output=Lab.applyMaster(found,raw,outputPercent,show.levels.muteSteps);
     wheelChanges=observeWheels(output,t*1000);

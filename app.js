@@ -14,6 +14,13 @@ function paletteBar(name){
   bar.style.background='linear-gradient(90deg, '+fill+')';
   return bar;
 }
+let wheelTravelMs=300;
+const travelControl=$('wheelTravel');
+if(travelControl)travelControl.onchange=()=>{
+  wheelTravelMs=Number(travelControl.value);
+  clearTiming();
+  controls();
+};
 let paletteLocked=false;
 const paletteLock=document.createElement('button');
 paletteLock.id='paletteLock';
@@ -533,7 +540,13 @@ function controls(){
   blackoutPad.textContent=MidiDesk.notes[9]+(dark?' · Latched':'');
   paletteLock.setAttribute('aria-pressed',String(paletteLocked));
   paletteLock.textContent=paletteLocked?'Unlock palette · '+$('palette').value:'Lock palette';
-  $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour');
+  const hasWheelDimmer=found.some(f=>f.ready&&f.selector&&f.master);
+  if(travelControl){
+    travelControl.value=String(wheelTravelMs);
+    travelControl.disabled=!hasWheelDimmer;
+  }
+  $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour')+
+    (hasWheelDimmer?' · Wheel travel '+wheelTravelMs+' ms':'');
   for(const {button,setting,value} of shortcuts)button.setAttribute('aria-pressed',String($(setting).value===value));
   $('load').disabled=scanning||loading||live;
   const back=$('previousShow');
@@ -952,7 +965,7 @@ function loop(t){
     showBeat(plan,frames && !solo && !dark && effect!=='All on' && timing==='Rhythmic');
     last=t;
     const outputPercent=level*(mix?.gain??1);
-    const options={plan,advance,states,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
+    const options={plan,advance,states,settleMs:wheelTravelMs,outputPercent,muteSteps,now:t,policy:$('policy').value,palette:$('palette').value};
     const dmx=solo|| (frames?Lab.render(found,phase,effect,options):Lab.slots().fill(138,1));
     if(dark){dmx.fill(0);states.clear();}
     const message=wheelStatus(t);
@@ -1036,7 +1049,7 @@ $('off').onclick=()=>{
 };
 function showSettings(){
   const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  return {version:1,name:showName||undefined,playback,presets,mixPads,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
+  return {version:1,wheelTravelMs,name:showName||undefined,playback,presets,mixPads,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
 }
 $('save').onclick=()=>{
   const a=document.createElement('a');
@@ -1095,6 +1108,7 @@ function loadShow(show){
     $('launch').value=show.recall??'Now';
     $('master').value=show.levels?.master??100;
     muteSteps=show.levels?.muteSteps??false;
+    wheelTravelMs=show.wheelTravelMs??300;
     showName=show.name??'';
     if($('showName'))$('showName').value=showName;
     seed=show.seed;

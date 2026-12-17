@@ -75,6 +75,7 @@ const Show=(()=>{
     if(data.levels!==undefined){
       show.levels={master:integer(data.levels?.master,0,100),muteSteps:choice(data.levels?.muteSteps,[true,false])};
     }
+    if(data.wheelTravelMs!==undefined)show.wheelTravelMs=choice(data.wheelTravelMs,[300,500,750,1000]);
     if(data.name!==undefined)show.name=name(data.name);
     if(data.mixPads!==undefined)show.mixPads=mixPads(data.mixPads);
     if(data.recall!==undefined)show.recall=choice(data.recall,['Now','Next beat','Next bar']);

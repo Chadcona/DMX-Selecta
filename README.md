@@ -255,7 +255,7 @@ are waiting.
 
 Scan **Colour wheels**, select **All on** and change **Cool** to **Warm**. Both stepped selectors stay fixed while lit. Choose **Horizontal** and **Cut on / off** to let both changes take effect in the next dark gaps. The simulator infers steps from responses. It cannot identify the mechanical design from pixels.
 
-- **Steps + D** uses a separate intensity channel for the chase. The selector jumps directly between static range midpoints after two dark samples. Darkness uses the final dimmer byte after master brightness and mix gain. A value of 1 still counts as lit. Intensity stays at zero for at least 300 ms after the change in normal chase playback. This is a simulation assumption. Manual solo and blackout reset bypass cue timing.
+- **Steps + D** uses a separate intensity channel for the chase. The selector jumps directly between static range midpoints after two dark samples. Darkness uses the final dimmer byte after master brightness and mix gain. A value of 1 still counts as lit. In Setup, choose **Wheel travel** to hold these dimmers closed for 300, 500, 750 or 1000 ms after a change. The setting applies to future moves across the rig. A move in progress keeps its original deadline. Saved shows and silent rehearsals use this setting. Older shows default to 300 ms. These times are simulation assumptions. Manual solo and blackout reset bypass cue timing.
 - **Steps** without intensity defaults to **Cut on / off**. Select **Hold colour** for a steady accent. A pending colour waits for blackout, a cut or a supported mute. Cuts use the detected dark range only. Without a known off value the chase holds instead.
 - During **All on**, bring master brightness to zero for two rendered frames
   to let queued colours change without stopping the music. **Mute steps**
@@ -411,7 +411,7 @@ beat progression, scene changes and static wheel ranges. An independent
 check reads the final DMX bytes and counts colour changes in `wheelChanges`.
 It excludes initial colours and cuts back to the same colour. A change
 requires two dark samples. Wheels with dimmers must also stay closed for
-300 ms after a selector change. Failures identify the stage ID and mix
+for the configured wheel travel time after a selector change. Failures identify the stage ID and mix
 time. This checks the simulated timing policy only. It also checks
 scene jumps and replay lead-ins at −250, 0 and +250 ms. The report counts fully dark frames, the longest continuous dark interval
 in milliseconds and stage IDs that never lit. It measures simulated RGB
