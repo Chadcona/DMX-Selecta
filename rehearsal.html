@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMX Selecta · Rehearsal checklist</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px;max-width:810px;background:#0a0d12;color:#ecf0fa;font:16px/1.4 system-ui,sans-serif}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+a,h2{color:#81efc6}
+h1{font-size:1.65em;margin:.4em 0}h2{font-size:1.05em;margin:1em 0 .3em}
+p{border-left:4px solid #ff7887;padding:.5em .8em;background:#261922}
+label{display:flex;gap:.7em;padding:.4em 0;cursor:pointer;break-inside:avoid}
+input{width:1.2em;height:1.2em;flex:none;accent-color:#81efc6;margin:.25em 0 0}
+label:has(input:checked){color:#a6b2c4}
+footer{margin-top:1em;border-top:1px solid #44526b;padding-top:.8em}
+button{font:inherit;background:#212d40;color:inherit;border:1px solid #44526b;padding:8px 12px;border-radius:6px}
+@page{margin:14mm}
+@media print{
+ body{background:white;color:black;font:10pt/1.28 sans-serif;max-width:none;padding:0}
+ h2,label:has(input:checked){color:black}p{background:none;border-color:black}
+ a,footer{display:none}label{padding:.28em 0}
+}
+</style>
+<header><strong>DMX Selecta · Simulation only</strong><a href="index.html" target="_blank" rel="noopener">Open desk in new tab</a></header>
+<h1>Rehearsal checklist</h1>
+<p><strong>To go dark, click Blackout.</strong> B also works outside text fields and menus. Pause freezes the look. Only Play releases blackout. This desk controls virtual lights only.</p>
+<form autocomplete="off">
+<h2>1 · Start from a saved show</h2>
+<label><input type="checkbox"><span>Open <b>index.html</b> in Setup. Choose <b>Load JSON</b> and select your backup or <b>examples/mirrored-dnb.json</b>. Wait for the scan to finish in blackout.</span></label>
+<label><input type="checkbox"><span>Check the rig name, mapped count and any amber warnings. The example should show <b>25 / 25 exact maps</b>, 174 BPM and 75% master.</span></label>
+<label><input type="checkbox"><span>Press <b>Play</b>. Check chase order and the channel inspector. Exit solo with <b>Return to chase</b> and remove any test delay before switching to Live.</span></label>
+<h2>2 · Exercise live controls</h2>
+<label><input type="checkbox"><span>With the example in <b>Live / Busking</b>, choose <b>Next bar</b>. Tap 2, then 3 before the boundary. Confirm only 3 launches. Tap a queued pad again to cancel.</span></label>
+<label><input type="checkbox"><span>Try <b>Lock palette</b> and recall another look. Check that movement changes while your palette stays selected. Unlock before the next recall.</span></label>
+<label><input type="checkbox"><span>If a wheel holds its colour, try a chase with dark gaps. Check <b>Mute steps</b> and master brightness if lights appear missing.</span></label>
+<label><input type="checkbox"><span>Queue a look and press <b>Blackout</b>. Check that the queue clears and the stage stays dark when you recall another look. Press <b>Play</b> to resume.</span></label>
+<h2>3 · Optional local mix</h2>
+<label><input type="checkbox"><span>Open your generated <b>Mix.local.html</b>. For silent rehearsal, choose <b>Mute audio</b> before Play. Recall a pad, then try <b>Auto next scene</b> before the final scene.</span></label>
+<label><input type="checkbox"><span>Press <b>Blackout</b> and verify playback stops. For a fallback rig, open <b>Rehearsal rig</b> and select <b>Restore demo rig</b>. Wait for the scan before Play.</span></label>
+<h2>4 · Save and verify recovery</h2>
+<label><input type="checkbox"><span>Return to the desk in blackout. In Setup, name the show and choose <b>Save JSON</b>. Keep the previous file. Load the new copy in a fresh desk tab and check the rig and pads.</span></label>
+<label><input type="checkbox"><span>To recover, load the backup in Setup. <b>Switch back</b> recalls only the last in-memory snapshot. Confirm blackout before closing each desk.</span></label>
+<footer><small>Check marks stay in this tab. Use browser Print for a paper copy.</small><button type="reset">Clear checks</button></footer>
+</form>
+</html>

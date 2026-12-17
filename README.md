@@ -8,6 +8,10 @@ explains how to check beat and scene accuracy independently.
 
 ## Try a complete show
 
+Open the [printable rehearsal checklist](rehearsal.html) beside the desk
+for a cold start, a blackout drill and a saved-show recovery check.
+Setup also links to it under **Show file**.
+
 Open **index.html** and choose **Load JSON** in Setup. Select [examples/mirrored-dnb.json](examples/mirrored-dnb.json). The simulator scans a mirrored 5 × 5 mixed array and starts in blackout at 174 BPM with a 75% master. Switch to **Live / Busking** and press **Play**.
 
 Use keys **1–4** to perform the intro, build, drop and breakdown from the scripted rehearsal. Try **Next bar** recall for transitions. Keys **5–6** reverse the direction of a red and blue diagonal. **7** plays a warm vertical sweep and **8** holds a warm wash. Stepped wheels can retain their previous colour under a continuous wash. Use a chase to give them a dark interval. Save your current show before loading the example.
