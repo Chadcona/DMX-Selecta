@@ -14,6 +14,7 @@
     <button id="inputConnect" hidden>Connect input</button>
     <button id="streamAuto" aria-pressed="true">Auto looks on</button>
     <label id="listenLevel">Audio <span id="streamLevel">0%</span> <input id="streamVolume" type="range" min="0" max="100" value="0"></label>
+    <a href="timing.html" target="_blank" rel="noopener" style="color:#80f2cd">Timing lab ↗</a>
     <a href="index.html" style="color:#80f2cd">Full desk</a>
     </div><p id="streamMessage" role="status">Choose a recording, then press Play. Audio starts muted. Analysis uses only incoming audio.</p>
     <span id="streamInfo" class="mono"></span>

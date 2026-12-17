@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMX Selecta · Timing lab</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1017;color:#eef5ff;margin:5vh auto;width:min(94%,960px);font:16px/1.5 system-ui;color-scheme:dark}
+b,small{color:#83ebca}h1{letter-spacing:-.04em;margin:18px 0 0}p{color:#acbbcf}form,section{background:#161f2a;border:1px solid #334052;padding:20px;border-radius:14px;margin:16px 0}
+form{display:flex;flex-wrap:wrap;align-items:center;gap:16px}select,button{padding:10px;border:0;border-radius:6px;font:inherit}button{background:#83ebca;color:#121d20;font-weight:600;cursor:pointer}button:disabled{opacity:.55}
+section{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #334052}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#acbbcf}
+</style>
+<small>DMX SELECTA　 /　 SIMULATION ONLY</small>
+<h1>Audio-to-light timing</h1>
+<p>Three virtual lamps respond to a synthetic kick. Twelve irregular pulses calibrate the camera, then a separate 173 BPM rhythm tests prediction. No hardware access or changes to your show.</p>
+<form>
+<label>Audio delay <select id="input"><option>0</option><option selected>15</option><option>50</option><option>100</option></select> ms</label>
+<label>Camera <select id="fps"><option>30</option><option selected>60</option><option>120</option></select> fps</label>
+<label>Delivery <select id="delivery"><option>0</option><option selected>50</option><option>100</option></select> ms</label>
+<label><input type="checkbox" id="gap"> Skip a kick</label>
+<button>Run test</button>
+</form>
+<p id="status" role="status">Run the test to compare response times.</p>
+<section hidden>
+<table><thead><tr><th>Lamp delay</th><th>Frame arrival</th><th>Reactive</th><th>Predicted</th><th>Jitter</th><th>P95</th><th>Missed</th><th>Extra</th></tr></thead><tbody></tbody></table>
+<p>Timing values in ms. Reactive and Predicted show median lag at the first bright exposure. Negative values mean early. Frame arrival includes camera delivery on the reactive pass.</p>
+<p>Jitter is median absolute deviation from predicted median lag. P95 covers 95% of absolute predicted errors, including the five warm-up hits. Missed and extra pulses count separately.</p>
+</section>
+<script src="engine.js"></script><script src="tempo-grid.js"></script><script src="reactive.js"></script><script src="stream-analysis.js"></script><script src="timing-lab.js"></script>
+<script>
+const form=document.querySelector('form'),note=document.querySelector('#status'),panel=document.querySelector('section');
+form.onchange=()=>{panel.hidden=true;note.textContent='Settings changed. Run again to update results.'};
+form.onsubmit=e=>{
+  e.preventDefault();
+  const options={inputMs:+form.elements.input.value,cameraMs:+form.elements.delivery.value,fps:+form.elements.fps.value,gap:form.elements.gap.checked};
+  for(const el of form.elements)el.disabled=true;
+  panel.hidden=true;note.textContent='Scanning virtual lamps and checking exposures…';
+  setTimeout(()=>{
+    try{
+      const data=TimingLab.run(options),body=document.querySelector('tbody');
+      body.replaceChildren();
+      for(const {delay,arrival,before,after} of data){
+        const row=body.insertRow();
+        for(const v of [delay,arrival,before.lag,after.lag,after.jitter,after.p95,after.missed,after.extra])
+          row.insertCell().textContent=v===null?'—':Math.round(v);
+      }
+      panel.hidden=false;
+      note.textContent=data.some(f=>f.after.extra)?'Prediction fired on the missing beat. The next forecast waited for a fresh series of regular hits.':'Prediction starts after five regular hits. Switch on Skip a kick to test a break.';
+    }catch(error){note.textContent=error.message}
+    finally{for(const el of form.elements)el.disabled=false}
+  },60);
+};
+</script>
+</html>

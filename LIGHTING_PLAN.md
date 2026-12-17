@@ -52,6 +52,20 @@ camera exposure above a brightness threshold and the later frame arrival.
 Changing delivery delay alone must leave the measured exposure times intact.
 This is a simulation with known timestamps and no real device jitter.
 
+**Three-lamp timing experiment.** The [timing lab](timing.html) learns
+command-to-exposure times from 12 irregular probes and checks a separate
+18-kick sequence. Five stable detections permit one forecast at a time.
+With the default settings the middle lamp's median exposure lag fell from
+88 ms to 7 ms, but its 95th percentile absolute error remained 104 ms.
+One omitted kick produced an extra flash on each lamp. Keep prediction
+in the simulator while testing transitions, silence and real device clocks.
+
+**Isolated camera and Art-Net bench.** The [test guide](BENCH.md) covers
+the localhost sender, verified direct-slot discovery and known maps. This
+is a separate physical output path for supervised LED tests. Validate
+the actual node, loss of signal, camera exposure and manual blackout
+before extending it to live music. It has no exposure timestamp calibration.
+
 **Physical calibration milestone.**
 
 1. Define the reference at the listening position. Record an electrical

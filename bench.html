@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DMX Selecta · Camera patch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a0f16;color:#edf4fa;font:15px/1.45 system-ui;color-scheme:dark}
+header,main{max-width:1160px;margin:auto;padding:16px}
+header,section,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header{position:sticky;top:0;background:#0a0f16;z-index:2;border-bottom:1px solid #273343}
+header strong{font-size:19px;letter-spacing:-.04em;margin-right:auto}
+main{display:grid;grid-template-columns:minmax(280px,2fr) minmax(360px,3fr);gap:16px}
+article{background:#131c27;border:1px solid #2a3847;padding:16px;border-radius:14px;margin-bottom:14px}
+h2,p{margin:0 0 12px}h2{font-size:17px}p,small{color:#b1bfce}small{display:block;margin:8px 0}
+button,select,input,textarea{border:1px solid #3b4d61;border-radius:7px;background:#202d3c;color:inherit;padding:9px;font:inherit;max-width:100%}
+button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}
+.primary{background:#82ebc7;color:#091c17}#dark{background:#662332;color:#ffe0e3;border-color:#c05868}
+input[type=number]{width:80px}textarea,canvas,select{width:100%}textarea{font:15px monospace}
+canvas{background:#05090d;display:block;border-radius:9px;margin-bottom:12px}
+#state,b{color:#82ebc7}#message{margin:8px 0 0;min-height:44px;color:#dce9fd}
+#results{white-space:pre-wrap;font:14px/1.6 monospace;overflow-wrap:anywhere}
+#physical{border-left:3px solid #f0b76c;padding-left:10px;margin:14px 0}
+#camera,#effect,#colour{width:auto;max-width:100%}#device{margin:8px 0}
+label{display:block;margin:7px 0}#host{width:158px}
+@media(max-width:730px){main{display:block}header{padding:10px}header strong{font-size:15px}main{padding:10px}}
+</style>
+<header><strong>DMX Selecta　/　Camera patch</strong><span id="state">Demo · dark</span><button id="dark">Blackout · Esc</button></header>
+<main><div>
+<article>
+<h2>1　Test rig</h2>
+<select id="mode" aria-label="Test mode"><option value="demo">Demo · simulated lamps</option><option value="real">DMXking · Art-Net unicast</option></select>
+<div id="physical" hidden>
+<p>Isolated LED test rig only. Check that zero on every slot is safe and dark. Disconnect unrelated equipment and other controllers. Test an independent blackout first. A lost link may hold the last look.</p>
+<label>Node IP <input id="host" placeholder="192.168.0.112"></label>
+<label>DMXking universe <input type="number" id="universe" min="1" max="32768" value="1"></label>
+<small>Universe 1 sends to Art-Net 0. Verify DMX OUT and channel offset 0.</small>
+</div>
+</article>
+<article>
+<h2>2　Discovery</h2>
+<select id="method" aria-label="Discovery mode"><option value="auto">Find direct colour channels</option><option value="known">Locate known fixtures</option></select>
+<div id="range">
+<div class="row"><label>First slot <input id="first" type="number" value="1" min="1" max="512"></label><label>Last <input id="last" type="number" value="9" min="1" max="512"></label></div>
+<small>Up to 25 verified direct slots per pass. Scan only plain RGB, RGBW or white dimmer channels. No macros, wheels, strobes, master gates, motors or reset controls.</small>
+</div>
+<div id="manual" hidden>
+<label>Start and channel order<textarea id="patch" rows="4" placeholder="1 RGB&#10;4 DRGBW"></textarea></label>
+<small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
+</div>
+<div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
+<div class="row"><button id="arm">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
+<small id="hint">The demo simulates a scrambled three-light rig.</small>
+</article>
+</div><div>
+<article>
+<h2>Camera view</h2>
+<video id="video" playsinline muted hidden></video><canvas id="view" width="640" height="360"></canvas>
+<div id="cameraPanel" hidden>
+<select id="device" aria-label="Video input"><option value="">Default camera</option></select>
+<div class="row"><button id="camera">Start camera</button><button id="refresh">Refresh devices</button></div>
+<small>Use a webcam or iPhone via Continuity Camera. Keep the camera still and show separate, unsaturated spots on a wall. Video stays in this browser.</small>
+</div>
+<p id="message" role="status">Arm the demo, then scan to identify the lamps.</p>
+<div id="results"></div>
+</article>
+<article>
+<h2>3　Review and play</h2>
+<div class="row"><select id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option></select>
+<select id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option></select>
+<button id="play" class="primary" disabled>Play mapped lights</button></div>
+<small>Confirm the labels match the camera view first. A slow five-second effect follows position. Blackout disarms output. Press Esc at any time.</small>
+</article>
+</div></main>
+<script src="bench-core.js"></script><script src="bench.js"></script>
+</html>

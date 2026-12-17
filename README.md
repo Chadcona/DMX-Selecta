@@ -2,6 +2,8 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
+For a **real, isolated DMXking test** see the [camera bench guide](BENCH.md). The bench is the only page with physical output.
+
 For a microphone, mixer feed or local track, try the [streaming rehearsal](#streaming-rehearsal).
 For a recording-driven show, see [Rehearse with a local drum and bass mix](#rehearse-with-a-local-drum-and-bass-mix).
 The [next rehearsal milestone](LIGHTING_PLAN.md#next-rehearsal-milestone)
@@ -380,7 +382,7 @@ Run **node test.js** using Node 24. The default suite checks 75 array layouts, 1
 
 This lab infers visible channel behavior, not manufacturer or model. It assumes isolated stationary spots, a fixed background and camera, additive independent emitters, and stepped single-slot palettes with zero off. The advanced scenario adds one linear master to each RGBW and RGBWA unit and one three-second cycling range to each preset fixture. The three-frame test can still miss slow or synchronized cycles and does not estimate their speed. Virtual time is accelerated. The 256 held comparisons alone would take over three minutes at the modeled cadence. Unsupported cases include shutters, wheels without a dark zero slot during discovery, overlaps, optical reflections, lens distortion or 3D depth. Unsupported modes may be misclassified. The camera preview shows playback or the standby scene, not a live webcam.
 
-There is no physical output. Never route these arbitrary channel sweeps to real equipment. Any hardware trial needs a separate, restricted test procedure using confirmed profiles. See the V1 camera experiment in the plan.
+The main simulator has no physical output. Never route these arbitrary channel sweeps to real equipment. Any hardware trial needs a separate, restricted test procedure using confirmed profiles. See the V1 camera experiment in the plan.
 
 ## Streaming rehearsal
 
@@ -469,6 +471,14 @@ specific pattern. The reported hit counts are estimates. The 11,025 Hz test reco
 has less treble than a typical stereo file in the browser. Run
 `npm run check:sync` for a synthetic kick-to-camera timing experiment.
 See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
+
+### Timing lab
+
+Open the standalone [timing lab](timing.html) or follow the link from the
+streaming rehearsal. Select the audio delay, camera frame rate and
+delivery time, then run the synthetic test. Compare steady rhythm against
+**Skip a kick**. A missing beat can cause an extra flash despite a small
+median timing error. No prediction is applied to live or bench output.
 
 ### Streaming analysis
 

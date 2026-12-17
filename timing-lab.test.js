@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {score,predictor,run}=require('./timing-lab');
+assert.deepEqual(score([0,600,1200],[15,1195,1500]),{matched:2,missed:1,extra:1,lag:5,jitter:10,p95:15});
+assert.equal(score([0],[]).lag,null);
+assert.equal(score([0],[47,10]).lag,10);
+assert.throws(()=>run({fps:0}),RangeError);
+const predict=predictor(0,50);
+for(let i=0;i<5;i++)assert.equal(predict(700*i,700*i),true);
+assert.equal(predict(3400,null),false);
+assert.equal(predict(3450,null),true);
+for(let time=3500;time<=7000;time+=20)assert.equal(predict(time,null),false);
+assert.equal(predict(7100,7100),true);
+assert.equal(predict(7750,null),false);
+const irregular=predictor(0,50);
+for(const t of [0,700,1400,1990,2800])assert(irregular(t,t));
+assert.equal(irregular(3450,null),false);
+const stable=run(),late=run({cameraMs:100}),gap=run({gap:true});
+for(const [i,lamp] of stable.entries()){
+  assert.equal(lamp.after.matched,18);
+  assert.equal(lamp.after.missed+lamp.after.extra,0);
+  assert(Math.abs(lamp.after.lag)<15);
+  assert(lamp.before.lag>lamp.after.lag);
+  assert(lamp.after.p95>lamp.after.lag);
+  assert(Math.abs(late[i].arrival-lamp.arrival-50)<1e-6);
+  assert.deepEqual(late[i].after,lamp.after);
+  assert.equal(late[i].lead,lamp.lead);
+  assert.equal(gap[i].after.extra,1);
+  assert.equal(gap[i].before.extra,0);
+  assert.equal(gap[i].after.matched,17);
+}
+console.log('Independent camera calibration, irregular pulses, prediction warm-up, omitted kicks and delivery lag passed');

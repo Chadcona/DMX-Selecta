@@ -1,0 +1,80 @@
+'use strict';
+const assert=require('node:assert/strict');
+const udp=require('node:dgram');
+const {once}=require('node:events');
+const Bench=require('./bench-core');
+const {sender,packet,localAddress}=require('./bench-server');
+
+for(const invalid of ['', '0 D','512 RGB','1 D\n1 D','1 RGB\n3 D','3 RRG','1 RESET','1 -','-3 W']){
+  assert.throws(()=>Bench.patch(invalid),invalid);
+}
+const patch='1 GRB\n5 DRGBW--\n512 D';
+const lamps=Bench.patch(patch);
+const frame=Bench.frame(lamps,[1,1,4],[1,0,0]);
+assert.deepEqual([...frame.slice(0,11)],[0,38,0,0,255,38,0,0,0,0,0]);
+assert.equal(frame[511],38);
+assert(!Bench.frame(lamps,[0,0,0]).some(Boolean));
+assert.equal(Bench.frame(lamps,[NaN])[0],0);
+const dmx=packet(frame,258,255);
+assert.equal(dmx.length,530);
+assert.deepEqual([...dmx.slice(0,18)],[65,114,116,45,78,101,116,0,0,80,0,14,255,0,1,1,2,0]);
+assert.equal(dmx[529],38);
+assert.throws(()=>packet(frame,0,1));
+const nic=[{family:'IPv4',address:'192.168.1.85',netmask:'255.255.255.0'}];
+assert.equal(localAddress('192.168.1.112',nic),nic[0].address);
+for(const ip of ['192.168.1.0','192.168.1.85','192.168.1.255','192.168.0.112','127.0.0.1','8.8.8.8','foo'])
+  assert.throws(()=>localAddress(ip,nic));
+const blank=new Uint8Array(160*90*4);
+function spot(x,colour){
+  const image=blank.slice();
+  for(let j=10;j<14;j++)for(let i=x;i<x+4;i++)image.set(colour,4*(j*160+i));
+  return image;
+}
+const first=spot(10,[120,20,10]),second=spot(80,[0,125,20]);
+assert.equal(Bench.locate(blank,first).tone,'R');
+assert.equal(Bench.locate(blank,second).tone,'G');
+assert.equal(Bench.locate(blank,blank),null);
+assert.equal(Bench.locate(blank,first.map((v,i)=>v+second[i])),null);
+assert.throws(()=>Bench.confirm({x:10,y:12},{x:21,y:12},[]));
+const responses=[...'GBRWRRGB'].map((tone,i)=>({start:i+1,x:i<4?80:15,y:12,tone}));
+const {valid,rejected}=Bench.discover(responses);
+assert.equal(valid[0].map,'GBRW');
+assert.equal(rejected.length,1);
+const levels=Bench.look([{x:85},{x:30}],0,'Horizontal');
+assert(levels[0]<levels[1]);
+let now=0;
+const log=[],engine=sender(data=>log.push(data),()=>now);
+const settings={universe:1,patch,approved:true,ip:'127.0.0.1'};
+assert.throws(()=>engine.arm({...settings,approved:false}));
+const key=engine.arm(settings);
+const command={key,levels:[1,1,1],colour:[1,0,0]};
+assert(!log[0].slice(18).some(Boolean));
+assert.throws(()=>engine.arm(settings));
+engine.update(command);engine.tick();
+assert.deepEqual([...log.at(-1).slice(18)],[...frame]);
+now=401;engine.tick();
+assert(!log.at(-1).slice(18).some(Boolean));
+assert.throws(()=>engine.update(command));
+for(let i=0;i<8;i++)engine.tick();
+const other=engine.arm(settings);
+assert.throws(()=>engine.update(command));
+assert.throws(()=>engine.update({...command,key:other,levels:[1,1,100]}));
+assert.throws(()=>engine.update({...command,key:other}));
+console.log('Camera grouping, restricted patch, ArtDmx encoding, latched timeout and stale command checks passed');
+
+(async()=>{
+  const rx=udp.createSocket('udp4'),tx=udp.createSocket('udp4');
+  try{
+    rx.bind(0,'127.0.0.1');await once(rx,'listening');
+    const output=sender((bytes,ip)=>tx.send(bytes,rx.address().port,ip));
+    const read=()=>Promise.race([once(rx,'message').then(([msg])=>msg),
+      new Promise((_,reject)=>setTimeout(()=>reject(Error('UDP timeout')),1500).unref())]);
+    const armed=output.arm(settings);
+    assert(!(await read()).slice(18).some(Boolean));
+    output.update({...command,key:armed});output.tick();
+    assert.deepEqual(await read(),packet(frame,1,2));
+    output.dark();
+    assert(!(await read()).slice(18).some(Boolean));
+    console.log('Loopback UDP received dark, approved output and blackout');
+  }finally{rx.close();tx.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

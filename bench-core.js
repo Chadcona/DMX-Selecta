@@ -1,0 +1,125 @@
+'use strict';
+const Bench=(()=>{
+  const width=160,height=90,cap=38;
+  function patch(text){
+    const used=new Set();
+    const lamps=text.trim().split(/\n/).map(line=>{
+      const [address,map,...rest]=line.trim().toUpperCase().split(/\s+/);
+      const start=Number(address);
+      if(!/^\d{1,3}$/.test(address)||start<1||!map||rest.length||start+map.length>513)
+        throw Error('Use one starting address and channel map per line, within slots 1–512.');
+      const active=map.replaceAll('-','');
+      if(!/^[DRGBWA]+$/.test(active)||new Set(active).size!==active.length||
+        !(['D','W','DW','WD'].includes(active)||[...'RGB'].every(c=>active.includes(c))))
+        throw Error('Use a dimmer, white or RGB map. Add D for master, W for white, A for amber and - for verified zero slots.');
+      for(let i=0;i<map.length;i++){
+        if(used.has(start+i))throw Error('Overlapping fixture at slot '+(start+i));
+        used.add(start+i);
+      }
+      return {start,map};
+    });
+    if(!lamps.length||lamps.length>25)throw Error('Use 1–25 lamps.');
+    return lamps;
+  }
+  // A frame is always rebuilt from a dark universe. No raw slot writes from UI.
+  function frame(lamps,levels,colour=[1,1,1]){
+    const slots=new Uint8Array(512);
+    const scale=n=>Number.isFinite(n)?Math.max(0,Math.min(n,1)):0;
+    lamps.forEach(({map,start},i)=>{
+      const value=Math.round(cap*scale(levels[i]));
+      if(!value)return;
+      const rgb=map.includes('R');
+      const master=rgb||map.includes('W');
+      for(const [j,k] of [...map].entries()){
+        const index='RGB'.indexOf(k);
+        slots[start-1+j]=index>=0?Math.round(value*scale(colour[index])):
+          k==='D'?(master?255:value):k==='W'&&!rgb?value:0;
+      }
+    });
+    return slots;
+  }
+  // Locate a dominant connected region in a pair of RGBA camera exposures.
+  function locate(off,on){
+    const n=width*height;
+    if(off.length!==n*4||on.length!==n*4)throw Error('Unexpected camera resolution');
+    const mask=new Uint8Array(n),regions=[];
+    for(let i=0;i<n;i++){
+      const j=i*4;
+      const gain=Math.max(on[j]-off[j],on[j+1]-off[j+1],on[j+2]-off[j+2]);
+      if(gain>=24)mask[i]=gain;
+    }
+    for(let i=0;i<n;i++){
+      if(!mask[i])continue;
+      let sum=0,x=0,y=0,size=0;
+      const todo=[i];
+      while(todo.length){
+        const p=todo.pop(),w=mask[p];
+        if(!w)continue;
+        mask[p]=0;
+        const u=p%width,v=Math.floor(p/width);
+        sum+=w;x+=u*w;y+=v*w;size++;
+        if(u)todo.push(p-1);
+        if(u<width-1)todo.push(p+1);
+        if(v)todo.push(p-width);
+        if(v<height-1)todo.push(p+width);
+      }
+      if(size>=3)regions.push({x:x/sum,y:y/sum,sum,size});
+    }
+    regions.sort((a,b)=>b.sum-a.sum);
+    const [a,b]=regions;
+    if(!a||a.size>n*.18||a.sum<140||b&&b.sum>.4*a.sum)return null;
+    const rgb=[0,0,0];
+    for(let y=Math.max(0,Math.round(a.y)-3);y<=Math.min(height-1,Math.round(a.y)+3);y++){
+      for(let x=Math.max(0,Math.round(a.x)-3);x<=Math.min(width-1,Math.round(a.x)+3);x++){
+        for(let c=0;c<3;c++){
+          const j=4*(y*width+x)+c;
+          rgb[c]+=Math.max(0,on[j]-off[j]);
+        }
+      }
+    }
+    const order=[0,1,2].sort((i,j)=>rgb[j]-rgb[i]);
+    const tone=rgb[order[2]]>=rgb[order[0]]*.64?'W':
+      rgb[order[1]]<=rgb[order[0]]*.58?'RGB'[order[0]]:'?';
+    return {x:a.x,y:a.y,tone};
+  }
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function confirm(first,second,others){
+    if(!first||!second||distance(first,second)>5)throw Error('Weak or ambiguous response. Check the map, exposure and reflections.');
+    const point={x:(first.x+second.x)/2,y:(first.y+second.y)/2};
+    if(others.some(p=>distance(p,point)<5))throw Error('Two lamps appear in the same place. Separate their spots and check addressing.');
+    return point;
+  }
+  function discover(readings){
+    const groups=[];
+    for(const r of readings){
+      const candidates=groups.filter(g=>distance(g,r)<5);
+      if(candidates.length>1)throw Error('Ambiguous spot. Separate the lamps.');
+      let g=candidates[0];
+      if(!g){g={x:r.x,y:r.y,channels:[]};groups.push(g)}
+      g.channels.push(r);
+    }
+    const valid=[],rejected=[];
+    for(const g of groups){
+      const tones=g.channels.map(r=>r.tone);
+      const signature=tones.slice().sort().join('');
+      if(!['BGR','BGRW','W'].includes(signature)||
+        g.channels.some((r,i)=>r.start!==g.channels[0].start+i)){
+        rejected.push(g);continue;
+      }
+      valid.push({...g,start:g.channels[0].start,map:tones.join('')});
+    }
+    return {valid,rejected};
+  }
+  function look(points,ms,style){
+    const axis=style==='Vertical'?'y':'x',positions=points.map(p=>p[axis]);
+    const left=Math.min(...positions),span=Math.max(...positions)-left;
+    return positions.map(v=>{
+      const u=span?(v-left)/span:0;
+      if(style==='Wash')return .7;
+      const shift=style==='Pairs'?Math.abs(2*u-1):u;
+      return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
+    });
+  }
+  return {width,height,cap,patch,frame,locate,confirm,discover,look};
+})();
+if(typeof module!=='undefined')module.exports=Bench;

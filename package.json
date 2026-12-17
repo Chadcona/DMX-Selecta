@@ -5,9 +5,10 @@
     "score:beats": "node score-beats.js",
     "compare:tempo": "node compare-tempo.js",
     "build:stream": "node build-stream.js",
+    "bench": "node bench-server.js",
     "check:sync": "node check-sync.js",
     "check:stream": "node check-stream.js",
     "check:mix": "node check-mix.js",
-    "test": "node --check app.js && node --check mood-desk.js && node --check mix-player.js && node --check stream-player.js && node stream.test.js && node live-input.test.js && node reactive.test.js && node mood.test.js && node help.test.js && node listen.test.js && node mix.test.js && node midi.test.js && node show.test.js && node controls.test.js && node test.js"
+    "test": "node --check app.js && node --check bench.js && node bench.test.js && node --check mood-desk.js && node --check mix-player.js && node --check stream-player.js && node stream.test.js && node live-input.test.js && node reactive.test.js && node timing-lab.test.js && node mood.test.js && node help.test.js && node listen.test.js && node mix.test.js && node midi.test.js && node show.test.js && node controls.test.js && node test.js"
   }
 }

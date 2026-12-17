@@ -1,0 +1,126 @@
+'use strict';
+// All input, lighting and exposure clocks share a simulated time origin.
+const TimingLab=(()=>{
+  const engine=typeof module==='undefined'?Lab:require('./engine');
+  const clockFor=typeof module==='undefined'?createStreamClock:require('./stream-analysis');
+  const tick=1000/30;
+  function median(values){
+    if(!values.length)return null;
+    const a=values.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2);
+    return (a[i]+a[a.length-1-i])/2;
+  }
+  // Windows are shorter than half the closest possible pulse spacing.
+  // A missing exposure must never shift every subsequent match by one.
+  function score(starts,observations){
+    const unused=new Set(observations.keys()),errors=[];
+    for(const start of starts){
+      let best=null;
+      for(const i of unused){
+        const error=observations[i]-start;
+        if(Math.abs(error)<=250&&(best===null||Math.abs(error)<Math.abs(observations[best]-start)))best=i;
+      }
+      if(best===null)continue;
+      unused.delete(best);
+      errors.push(observations[best]-start);
+    }
+    const mid=median(errors),abs=errors.map(Math.abs).sort((a,b)=>a-b);
+    return {matched:errors.length,missed:starts.length-errors.length,extra:unused.size,
+      lag:mid,jitter:median(errors.map(v=>Math.abs(v-mid))),p95:abs[Math.ceil(abs.length*.95)-1]??null};
+  }
+  // A forecast consumes exactly one future pulse. Never free-run on silence.
+  // These times come from the detector and the calibration, not the test score.
+  function predictor(bias,lead){
+    const history=[];
+    let due=null,forecast=null;
+    return (now,detected)=>{
+      if(detected!==null){
+        const onset=detected-bias;
+        const confirmed=due===null&&forecast!==null&&Math.abs(onset-forecast)<=45;
+        if(forecast!==null&&!confirmed)history.length=0;
+        history.push(onset);
+        if(history.length>5)history.shift();
+        forecast=due=null;
+        if(history.length===5){
+          const period=(onset-history[0])/4;
+          if(period>=550&&period<=900&&history.every((v,i)=>Math.abs(v-history[0]-i*period)<=15)){
+            forecast=onset+period;
+            due=forecast-lead;
+          }
+        }
+        return !confirmed;
+      }
+      if(due!==null&&now>=due-tick/2){
+        due=null;
+        return true;
+      }
+      return false;
+    };
+  }
+  function run({inputMs=15,cameraMs=50,fps=60,gap=false}={}){
+    if(![30,60,120].includes(fps)||![inputMs,cameraMs].every(n=>Number.isFinite(n)&&n>=0&&n<=100))
+      throw RangeError('Invalid timing model');
+    const rig=engine.createRig(42,'array',{rows:1,cols:3,type:'W',shape:'Grid'});
+    const scan=engine.detect((dmx,t)=>rig.camera(dmx,6,t));
+    let step;
+    do step=scan.next();while(!step.done);
+    const plan=engine.chasePlan(step.value.found,'All on');
+    const fixtures=plan.cues.map(c=>c.f);
+    if(fixtures.length!==3)throw Error('Incomplete simulated patch');
+    const delays=[10,40,85];
+    function pass(starts,calibration){
+      const clock=clockFor(48000),pcm=new Int16Array((starts.at(-1)+550)*48);
+      for(const t of starts)for(let i=0;i<4800;i++)
+        pcm[t*48+i]=20000*Math.sin(2*Math.PI*70*i/48000)*Math.exp(-35*i/48000);
+      const lamps=fixtures.map((f,i)=>({ch:f.channels[0],lit:false,until:0,queue:[],seen:[],sent:[],
+        predict:calibration&&predictor(calibration.bias,calibration.leads[i])}));
+      const output=engine.slots(),detected=[];
+      let cursor=0,count=0;
+      for(let n=0;n*1000/fps<pcm.length/48;n++){
+        const now=n*1000/fps;
+        if(n%(fps/30)===0){
+          const end=Math.max(0,Math.floor((now-inputMs)*48));
+          clock.push(pcm.subarray(cursor,end));cursor=end;
+          const frame=clock.read(),hit=frame.hits[0];
+          const onset=hit.count!==count?(frame.time-hit.age)*1000:null;
+          count=hit.count;
+          if(onset!==null)detected.push(onset);
+          for(const lamp of lamps){
+            if(lamp.predict?lamp.predict(now,onset):onset!==null){
+              lamp.sent.push(now);
+              lamp.until=now+100;
+            }
+          }
+          const dmx=engine.render(fixtures,0,'All on',{plan,layer:f=>Number(now<lamps[fixtures.indexOf(f)].until)});
+          lamps.forEach((lamp,i)=>lamp.queue.push({at:now+delays[i],value:dmx[lamp.ch]}));
+        }
+        for(const {ch,queue} of lamps)
+          while(queue.length&&queue[0].at<=now)output[ch]=queue.shift().value;
+        const levels=engine.cameraSample(plan,rig.camera(output,6,now),0).levels;
+        lamps.forEach((lamp,i)=>{
+          if(!lamp.lit&&levels[i]>50){lamp.seen.push(now);lamp.lit=true}
+          else if(levels[i]<25)lamp.lit=false;
+        });
+      }
+      return {lamps,detected};
+    }
+    const probes=[507,1160,2043,2634,3419,4094,4867,5476,6336,6971,7705,8533];
+    const training=pass(probes);
+    function measured(a,b){
+      const result=score(a,b);
+      if(result.missed||result.extra)throw Error('Unreliable calibration. No correction applied.');
+      return result.lag;
+    }
+    const bias=measured(probes,training.detected);
+    const leads=training.lamps.map(lamp=>measured(lamp.sent,lamp.seen));
+    const starts=Array.from({length:18},(_,i)=>Math.round(579+i*120000/173)).filter((_,i)=>!gap||i!==10);
+    const before=pass(starts),after=pass(starts,{bias,leads});
+    // Keep the first five hits in the score, including prediction warm-up.
+    return fixtures.map((_,i)=>{
+      const raw=before.lamps[i].seen;
+      return {delay:delays[i],lead:leads[i],arrival:score(starts,raw).lag+cameraMs,
+        before:score(starts,raw),after:score(starts,after.lamps[i].seen)};
+    });
+  }
+  return {run,score,predictor};
+})();
+if(typeof module!=='undefined')module.exports=TimingLab;

@@ -1,0 +1,30 @@
+# First camera and DMXking test
+
+This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench has its own slow effects and no connection to automatic music triggers.
+
+## Before connecting lights
+
+1. Double-click **Start Camera Bench.command** on the Mac or run `npm run bench` from this folder with Node 24. Keep the Terminal open. Use [the local bench](http://127.0.0.1:8794) in Chrome. A file URL cannot arm network output.
+2. Stay in **Demo**, choose **Arm in dark → Scan** and check that three lamps appear. Slot 4 should be on the left, 7 near the middle and 1 on the right. Choose **Play mapped lights** and press **Esc** to disarm.
+3. Confirm the hardware model. For the [DMXking eDMX2 PRO](https://dmxking.com/downloads/eDMX2%20PRO%20User%20Manual%20%28EN%29.pdf), use Ethernet on an isolated local network. Confirm the node IP, subnet and output settings in the DMXking utility. The factory IP is 192.168.0.112/24. Use the actual address. A Mac on 192.168.1.x/24 alone cannot reach that default directly. Put the node and Mac on the same subnet with distinct addresses. The bench does not reconfigure devices.
+4. Verify Port A is **DMX OUT**, offset 0, and enter the same DMXking universe number in the bench. Universe 1 maps to Art-Net 0. Use a single source. Close other lighting apps and configuration tools that occupy UDP 6454. The sender assumes a manually verified subscription and sends unicast ArtDmx. It has no node discovery or delivery confirmation. See the [Art-Net specification](https://art-net.org.uk/downloads/art-net.pdf).
+5. **Check an independent way to extinguish the lamps.** The eDMX2 PRO manual lists Hold Last by default. Confirm timeout and failsafe behaviour on the actual unit, including Timeout All Sources if using a different failsafe. A crashed sender or broken network cannot deliver blackout. Keep the test separate from emergency lighting, audience areas, moving heads, lasers, strobes, foggers and other devices. Use only an isolated line of fixed LED lights confirmed safe and dark with all 512 channels zero. Test one fixture first.
+
+## Camera setup
+
+Choose **DMXking · Art-Net unicast**. Click **Start camera** and grant access. To change the camera, stop it, refresh devices and select the desired input. The bench requests video only. Frames are processed in the browser. No camera images are uploaded to the sender.
+
+For an iPhone, follow [Apple's Continuity Camera instructions](https://support.apple.com/en-gb/guide/mac-help/mchl77879b8a/mac). Use the same Apple Account, Wi-Fi and Bluetooth on both devices, and a stable landscape mount near the Mac. Enable Continuity Camera on the iPhone. Choose it in the camera list if offered by Chrome. A USB cable or external webcam is a fallback. There is no separate phone streaming app.
+
+Aim at separate spots on a matte wall. Keep the camera still, avoid saturated white centres and reflections, and disable automatic framing. Space the spots apart. The detector uses two dark-to-lit comparisons at 160 × 90 resolution per test. It finds a dominant bright region, checks position consistency and rejects ambiguous or weak changes. It measures two-dimensional spot positions, not fixture bodies or physical depth.
+
+## Choose how to patch
+
+- **Find direct colour channels** needs a verified interval of 1–25 slots. Every connected channel in that interval must be a zero-off direct RGB, RGBW or white intensity channel. Gaps are fine when unpatched. No per-lamp start address or channel order is needed. The bench tests one slot at a time at 38/255, groups adjacent slots whose responses land in the same place and estimates the RGB order and white channel. It skips incomplete or unclear groups. It cannot tell a master from a white dimmer, identify the model, or prove that an unknown slot is safe. If the mode includes control functions, do not scan the unknown range.
+- **Locate known fixtures** takes one starting address and channel map per line, such as `1 RGB` and `4 DRGBW`. D means dimmer, W white, A amber and a dash means a channel verified to stay at zero. Each letter occupies one slot. A separate master opens to **255** during a test or look. RGB emitters or a single intensity channel stay at or below 38. In an RGB fixture, W and A stay at zero. The camera finds positions using the supplied channel map. No shutter, colour selector, motion, program or reset control is supported.
+
+## Run the test
+
+Confirm the patch and select **Arm in dark**. Confirm that the lamps are actually dark. **Test first · 2 s** briefly drives the first slot or first known fixture. If the response differs from the manual, disarm. **Scan** takes about 3.6 seconds per tested slot or known fixture. Keep the tab visible. Inspect each proposed label and position before choosing **Play mapped lights**. Try Horizontal, Vertical, Pairs or Wash. The camera coordinates determine the order.
+
+Press **Esc** or **Blackout** and verify darkness before closing the tab or stopping the server. The bench disarms on a hidden tab or stale video. The local sender requests dark output after 400 ms without browser updates and rejects expired control keys. It normally sends at 25 Hz. These are software checks, not guarantees on wire timing or optical blackout. Restart the sender after a UDP fault. To stop the server, use Control-C in its Terminal after blackout.

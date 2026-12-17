@@ -43,5 +43,15 @@ function checkSync({inputMs=15,fixtureMs=40,cameraMs=50}={}){
   return {pulses:observed.length,medianCaptureMs:median(delays),medianArrivalMs:median(delivery),
     minCaptureMs:Math.round(delays[0]),maxCaptureMs:Math.round(delays.at(-1))};
 }
-if(require.main===module)console.log('Synthetic audio to virtual light timing',checkSync());
+if(require.main===module){
+  console.log('Synthetic audio to virtual light timing',checkSync());
+  const {run}=require('./timing-lab');
+  for(const gap of [false,true]){
+    console.log(gap?'One omitted kick':'Steady rhythm','· camera timing in milliseconds');
+    console.table(run({gap}).map(({delay,lead,before,after})=>({
+      fixture:delay,lead:Math.round(lead),reactive:Math.round(before.lag),forecast:Math.round(after.lag),
+      p95:Math.round(after.p95),missed:after.missed,extra:after.extra
+    })));
+  }
+}
 module.exports=checkSync;
