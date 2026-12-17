@@ -560,6 +560,8 @@ function controls(){
   $('count').textContent=scanning?'Scanning…':dark?'Blackout':solo?'Solo · '+num(chosen+1):frames?found.filter(f=>f.ready).length+' independently mapped':'Preview';
 }
 function reset(){
+  // Replacing found invalidates file reads started on the previous rig.
+  loading=false;
   paletteLocked=false;
   stopRehearsal();
   midi.reset();
@@ -971,10 +973,11 @@ async function readShowFile(input,looksOnly){
   loading=true;controls();
   try{
     if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
-    const show=Show.parse(await file.text());
-    if(scanning)throw new Error('Wait for the current scan');
+    const contents=await file.text();
+    if(patch!==found)return;
+    const show=Show.parse(contents);
     if(looksOnly){
-      if(!frames||patch!==found||storing)throw Error('Finish rig setup and try importing looks again.');
+      if(!frames||storing)throw Error('Finish rig setup and try importing looks again.');
       if(!show.presets?.some(Boolean))throw Error('No saved looks in this show. Current bank unchanged.');
       previousShow=Show.parse(JSON.stringify(showSettings()));
       presets=show.presets;
@@ -985,9 +988,10 @@ async function readShowFile(input,looksOnly){
       $('fileStatus').textContent=presets.filter(Boolean).length+' looks imported. Switch back restores the prior show in blackout.';
     }else switchShow(show);
   }catch(err){
+    if(patch!==found)return;
     $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
   }finally{
-    loading=false;controls();
+    if(patch===found){loading=false;controls()}
   }
 }
 // Keep one prior settings snapshot in memory. Never restore output bytes,
