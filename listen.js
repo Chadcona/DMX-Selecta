@@ -5,8 +5,20 @@ const keys={b:'beats',d:'downbeats',u:'builds',k:'breaks',p:'drops'};
 const buttons={beat:'beats',bar:'downbeats',build:'builds',break:'breaks',drop:'drops'};
 const taps=[],passages=[],completedHere=[];
 let start=null,limit=null,firstTap=0,loading=false;
+// Keep the comparison in memory. No private marks go into browser storage.
+const snapshot=()=>JSON.stringify([passages,taps]);
+let checkpoint=snapshot();
+function warnBeforeLeaving(event){
+  event.preventDefault();
+  event.returnValue=true;
+}
 function refresh(message){
   const open=start!==null;
+  const dirty=open||(passages.length>0&&checkpoint!==snapshot());
+  if(dirty)window.addEventListener('beforeunload',warnBeforeLeaving);
+  else window.removeEventListener('beforeunload',warnBeforeLeaving);
+  el('unsaved').hidden=!dirty;
+  el('unsaved').textContent=open?'Passage open. End it before saving.':'Unsaved review. Save all markers before leaving.';
   boundary.disabled=loading||!!track.error||!Number.isFinite(track.duration);
   el('resume').disabled=boundary.disabled||open||passages.length>0;
   boundary.textContent=open?'End passage':'Start passage';
@@ -67,6 +79,7 @@ el('markerFile').onchange=async()=>{
     if(track.error||!Number.isFinite(track.duration))throw Error('Audio unavailable.');
     for(const pair of ranges)passages.push(pair);
     for(const mark of marks)taps.push(mark);
+    checkpoint=snapshot();
     message='Review restored. Seek outside completed passages to continue.';
   }catch(error){
     message=error instanceof SyntaxError?'Invalid marker JSON.':error.message;
@@ -140,6 +153,8 @@ el('save').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
   a.download='markers.json';
   a.click();
+  checkpoint=snapshot();
+  refresh('Download requested. Check that markers.json was saved before closing.');
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 function ready(){

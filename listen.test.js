@@ -4,18 +4,34 @@ const html=fs.readFileSync(__dirname+'/listen.html','utf8');
 function openReview(){
   const elements=Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(([,id])=>[id,{}]));
   let key,download;
+  const handlers=new Set();
+  const window={
+    addEventListener(type,fn){assert.equal(type,'beforeunload');handlers.add(fn)},
+    removeEventListener(type,fn){assert.equal(type,'beforeunload');handlers.delete(fn)}
+  };
+  function warns(){
+    let blocked=false;
+    const event={preventDefault(){blocked=true}};
+    for(const handler of handlers)handler(event);
+    assert.equal(!elements.unsaved.hidden,blocked);
+    return blocked;
+  }
   const document={getElementById:id=>elements[id],addEventListener:(_,fn)=>key=fn,
     createElement:()=>({click(){assert.equal(this.download,'markers.json')}})};
   const {track}=elements;
   Object.assign(track,{duration:20,currentTime:2,muted:true,pause(){this.paused=true}});
   vm.runInNewContext(fs.readFileSync(__dirname+'/listen.js','utf8'),{
-    document,Blob,setTimeout(){},URL:{createObjectURL:blob=>{download=blob;return 'blob:test'}}
+    document,window,Blob,setTimeout(){},URL:{createObjectURL:blob=>{download=blob;return 'blob:test'}}
   });
-  return {elements,key,output:()=>download};
+  return {elements,key,warns,output:()=>download};
 }
-const {elements,key,output}=openReview();
+const {elements,key,warns,output}=openReview();
 const {track,boundary,undo,save}=elements;
-assert(save.disabled);
+assert(save.disabled&&!warns());
+boundary.onclick();
+assert(warns());
+elements.cancel.onclick();
+assert(!warns());
 boundary.onclick();
 track.currentTime=6;key({key:'b'});key({key:'b'});
 track.currentTime=3;key({key:'b'});key({key:'d'});
@@ -23,8 +39,13 @@ track.currentTime=5;elements.drop.onclick();undo.onclick();
 track.currentTime=4;elements.drop.onclick();boundary.onclick();
 assert(save.disabled);
 track.currentTime=8;boundary.onclick();
-assert(track.paused&&!save.disabled);
+assert(track.paused&&!save.disabled&&warns());
 save.onclick();
+assert(!warns());
+elements.reopen.onclick();
+assert(warns());
+track.currentTime=8;boundary.onclick();
+assert(!warns());
 const single=output();
 track.currentTime=5;boundary.onclick();
 assert.match(elements.status.textContent,/Already reviewed/);
@@ -70,6 +91,7 @@ Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
   const restoring=load(review);
   assert(ui.boundary.disabled);
   await restoring;
+  assert(!next.warns());
   assert(ui.undo.disabled&&ui.resume.disabled);
   ui.track.currentTime=5;ui.boundary.onclick();
   assert.match(ui.status.textContent,/Already reviewed/);
@@ -86,6 +108,7 @@ Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
   assert.deepEqual(JSON.parse(await resumed.output().text()),JSON.parse(await next.output().text()));
   assert(ui.undo.disabled&&resumed.elements.reopen.disabled);
   ui.reopen.onclick();
+  assert(next.warns());
   assert.equal(ui.track.currentTime,9);
   assert(ui.save.disabled&&ui.track.paused);
   ui.track.currentTime=13;ui.boundary.onclick();
@@ -96,8 +119,10 @@ Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
   }
   assert(ui.undo.disabled);
   ui.cancel.onclick();
+  assert(next.warns());
   assert(ui.reopen.disabled&&!ui.save.disabled);
   ui.save.onclick();
+  assert(!next.warns());
   assert.deepEqual(JSON.parse(await next.output().text()),review);
   const legacy=openReview().elements;
   legacy.markerFile.files=[new Blob(['{"dropReview":[[1,4]],"drops":[]}'])];

@@ -462,6 +462,11 @@ most recently on this page. It keeps your marks so you can undo a tap or
 add a missed drop. Choose **End passage** again before saving. Imported
 passages stay locked. Saving exports all completed passages in chronological order.
 
+The listening page requests a browser warning when leaving an open passage
+or unexported review. Browsers can skip this prompt. The warning clears
+when a download is requested, so check that the file arrived. The page
+keeps your edits in memory only.
+
 To continue another day, open a fresh listening page and choose **Resume
 from markers** before starting a passage. Select your previous export from
 the same mix. Undo applies only to new taps. Save again to download a combined
