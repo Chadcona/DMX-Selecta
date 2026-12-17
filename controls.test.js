@@ -43,7 +43,18 @@ const document={
     events[name]=prev&&capture?event=>{fn(event);prev(event)}:fn;
   }
 };
+const unloadHandlers=new Set();
+function bankWarning(){
+  let warned=false;
+  for(const handler of unloadHandlers)handler({preventDefault(){warned=true}});
+  assert.equal(elements.bankWarning.hidden,!warned);
+  return warned;
+}
 const context=vm.createContext({
+  window:{
+    addEventListener(type,handler){assert.equal(type,'beforeunload');unloadHandlers.add(handler)},
+    removeEventListener(type,handler){assert.equal(type,'beforeunload');unloadHandlers.delete(handler)}
+  },
   Lab,Show,MidiDesk:require('./midi'),document,performance:{now:()=>clock+=increment},requestAnimationFrame(fn){if(fn.name==='batch')queue.push(fn)},Blob,setTimeout(){},
   URL:{createObjectURL:blob=>{saved=blob;return 'blob:test'}}
 });
@@ -251,7 +262,9 @@ async function run(){
   assert(undoStore.disabled);
   store.click();presets.children[6].click();
   assert.equal(undoStore.text,'Undo store 7');
+  assert(bankWarning());
   undoStore.click();
+  assert(!bankWarning());
   assert(presets.children[6].disabled&&undoStore.disabled);
   effect.value='Centre out';palette.value='Warm';
   const {lookLabel,labelEditor}=elements;
@@ -306,7 +319,9 @@ async function run(){
   assert.equal(undoStore.text,'Undo clear 8');
   elements.save.click();
   assert.equal(Show.parse(await saved.text()).presets[7],null);
+  assert(!bankWarning());
   undoStore.click();
+  assert(bankWarning());
   assert(!presets.children[7].disabled);
   assert.match(peakPad.children[7].text,/First drop .*Centre out/);
   assert.equal(count.text,'Blackout');
@@ -317,7 +332,9 @@ async function run(){
   elements.launch.value='Now';
   const data=Show.parse(await saved.text());
   assert.deepEqual(data.mixPads,[1,2,8,4]);
+  assert(!bankWarning());
   peakPad.value='3';peakPad.onchange();
+  assert(bankWarning());
   assert.equal(data.name,'Main room / Saturday');
   elements.showName.value='Temporary';
   elements.showName.oninput();
@@ -335,6 +352,8 @@ async function run(){
   assert.equal(elements.showName.value,data.name);
   assert(elements.seed.text.startsWith(data.name));
   const back=elements.previousShow;
+  assert(bankWarning());
+  assert.match(elements.bankWarning.text,/Switch back/);
   assert.match(back.text,/Temporary/);
   file.files=[new Blob(['invalid'])];await file.onchange();
   assert.match(back.text,/Temporary/);
@@ -346,7 +365,11 @@ async function run(){
   assert.equal(effect.value,'All on');
   assert.match(presets.children[7].text,/All on/);
   assert.match(back.text,/Main room/);
+  assert.match(elements.bankWarning.text,/Unsaved looks/);
+  elements.save.click();
+  assert(!bankWarning());
   back.click();
+  assert(!bankWarning());
   assert.equal(elements.showName.value,data.name);
   assert.equal(count.text,'Blackout');
   assert.equal(elements.launch.value,'Next bar');
@@ -566,6 +589,7 @@ async function run(){
   assert.equal(driver.patch(),destinationPatch);
   assert.equal(play.text,transport);
   assert.match(elements.fileStatus.text,/7 looks imported/);
+  assert(bankWarning());
   assert.match(presets.children[1].text,/Empty/);
   assert.ok(undoStore.disabled);
   elements.save.click();
@@ -580,6 +604,7 @@ async function run(){
   undoImport.click();
   assert.equal(driver.patch(),destinationPatch);
   assert.equal(driver.phase(),phaseBeforeUndo);
+  assert(bankWarning()); // The donor was exported before undo.
   assert.equal(play.text,transport);
   assert(undoImport.hidden&&undoImport.disabled);
   elements.save.click();

@@ -306,6 +306,31 @@ $('adjust').onclick=()=>{
 };
 let presets=Array(8).fill(null),bankEdit=null,currentSlot=-1;
 let mixPads=Show.mixPads(),priorBank=null;
+// Monitor edits to reusable looks independently of live playback changes.
+function bankKey(slots=presets,pads=mixPads){
+  return JSON.stringify([Show.bank(slots),pads]);
+}
+let savedBank=bankKey(),previousSavedBank=null;
+function warnBankLoss(event){
+  event.preventDefault();
+  event.returnValue=true;
+}
+function updateBankWarning(){
+  const notice=$('bankWarning');
+  if(!notice)return;
+  const current=bankKey();
+  const previous=previousShow&&bankKey(previousShow.presets,previousShow.mixPads);
+  const messages=[];
+  if(current!==savedBank)messages.push('Unsaved looks or mix assignments. Use Save JSON before closing.');
+  if(previous&&previous!==previousSavedBank&&previous!==current)
+    messages.push('Switch back to save the previous bank before another load or import.');
+  const message=messages.join(' ');
+  if(notice.textContent===message&&notice.hidden===!messages.length)return;
+  notice.hidden=!messages.length;
+  notice.textContent=message;
+  if(messages.length)window.addEventListener('beforeunload',warnBankLoss);
+  else window.removeEventListener('beforeunload',warnBankLoss);
+}
 const undoImport=$('undoImport');
 if(undoImport)undoImport.onclick=()=>{
   if(!priorBank||live||!frames||scanning||loading||bankEdit)return;
@@ -436,6 +461,7 @@ if(lookLabel)lookLabel.onkeydown=e=>{
   if(e.key==='Escape'&&!e.isComposing&&bankEdit==='store')$('store').click();
 };
 function paintPresets(){
+  updateBankWarning();
   showRecallClock();
   if(lookLabel){
     $('labelEditor').hidden=bankEdit!=='store';
@@ -1235,6 +1261,10 @@ $('save').onclick=()=>{
   const data={...showSettings(),width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download=Show.filename(showName,seed);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  savedBank=bankKey();
+  if(previousShow&&bankKey(previousShow.presets,previousShow.mixPads)===savedBank)previousSavedBank=savedBank;
+  updateBankWarning();
+  $('fileStatus').textContent='Download requested. Check that '+a.download+' was saved.';
 };
 $('load').onclick=()=>$('file').click();
 $('file').onchange=()=>readShowFile($('file'),false);
@@ -1257,6 +1287,7 @@ async function readShowFile(input,looksOnly){
       if(!frames||bankEdit)throw Error('Finish rig setup and try importing looks again.');
       if(!show.presets?.some(Boolean))throw Error('No saved looks in this show. Current bank unchanged.');
       previousShow=Show.parse(JSON.stringify(showSettings()));
+      previousSavedBank=savedBank;
       // Both arrays are replaced below. Keep their original references for
       // a bank-only undo without rescanning or touching the running chase.
       priorBank={presets,mixPads,lastStore};
@@ -1277,17 +1308,20 @@ async function readShowFile(input,looksOnly){
 // Keep one prior settings snapshot in memory. Never restore output bytes,
 // the running transport, or a patch without a new virtual scan.
 function switchShow(show){
+  const checkpoint=show===previousShow?previousSavedBank:null;
   previousShow=Show.parse(JSON.stringify(showSettings()));
-  loadShow(show);
+  previousSavedBank=savedBank;
+  loadShow(show,checkpoint);
 }
 if($('previousShow'))$('previousShow').onclick=()=>{
   if(previousShow&&!loading&&!scanning&&!live)switchShow(previousShow);
 };
-function loadShow(show){
+function loadShow(show,checkpoint=null){
     priorBank=null;
     lastStore=null;
     presets=show.presets||Array(8).fill(null);
     mixPads=Show.mixPads(show.mixPads);
+    savedBank=checkpoint??bankKey();
     $('launch').value=show.recall??'Now';
     $('master').value=show.levels?.master??100;
     muteSteps=show.levels?.muteSteps??false;

@@ -104,6 +104,13 @@ and load it into the mix rehearsal. Multiple scenes may share a pad.
 Empty pads use the corresponding demo pad. Older shows default to pads
 1–4. These assignments leave the standard desk’s scripted loop unchanged.
 
+Setup warns about unsaved pad edits and mix assignments in the current
+bank and the one available through **Switch back**. The browser may ask
+before closing or reloading. Rig, level and playback changes alone do
+not trigger this warning. **Save JSON** clears the current bank warning
+when the download is requested. Check that the file was saved. Loading
+or importing again replaces the previous snapshot.
+
 ## Recall a show
 
 In Setup, enter an optional **Show name** of up to 48 characters before
