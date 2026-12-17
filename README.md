@@ -77,6 +77,12 @@ the rig number. Unnamed shows keep the original filename format.
 
 Choose **Load JSON** and select a saved simulation file. The app checks the settings before replacing the current rig, reconstructs its seed and layout, rescans the virtual camera and waits in blackout for Play. The patch table is informational. Older unversioned simulator exports use the default chase settings. Test delays, solo, current phase and timing corrections are deliberately temporary.
 
+After a successful load in Setup, **Switch back** restores the previous
+rig, preset bank and settings, including unsaved changes. It rescans in
+blackout. Switching again returns to the show you just left. Only one
+previous show stays in memory. Another load replaces it and closing the
+page clears it. Save JSON to keep either show.
+
 Run **`npm test`** with Node 24 to check the app syntax and all four simulation, MIDI, show and controller suites. No dependency installation is needed. The controller test uses a lightweight DOM substitute without drawing the canvas.
 
 ## Build an array

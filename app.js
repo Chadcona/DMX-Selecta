@@ -50,7 +50,7 @@ $('liveMode').onclick=()=>switchMode(true);
 let seed=42,rig,found=[],chosen=0,frames=0,playing=false,dark=false,scanning=false,phase=0,last=0;
 const array={rows:2,cols:4,type:'Mixed',shape:'Grid',mirror:false};
 const custom=()=>$('scenario').value==='array';
-let showName='';
+let showName='',previousShow=null;
 function labelRig(){
   $('seed').textContent=(showName?showName+' · ':'')+'Rig '+seed+'  /  Universe 01';
 }
@@ -376,6 +376,12 @@ function controls(){
   $('wheelPolicy').textContent='No dimmer · '+($('policy').value==='Cut'?'Cut on / off':'Hold colour');
   for(const {button,setting,value} of shortcuts)button.setAttribute('aria-pressed',String($(setting).value===value));
   $('load').disabled=scanning||loading||live;
+  const back=$('previousShow');
+  if(back){
+    back.hidden=!previousShow;
+    back.disabled=!previousShow||$('load').disabled;
+    if(previousShow)back.textContent='Switch back · '+(previousShow.name||'Rig '+previousShow.seed);
+  }
   $('mirror').disabled=scanning;
   $('mirror').setAttribute('aria-pressed',String(custom()&&array.mirror));
   $('lag').disabled=!frames || (!delayed && !found[chosen]?.ready);
@@ -702,7 +708,7 @@ $('first').onclick=()=>{
 };
 $('bpm').onchange=()=>{taps.length=0;$('tap').textContent='Tap tempo';$('bpm').value=Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
 $('scan').onclick=()=>scan();
-$('shuffle').onclick=()=>{seed++;reset()};
+$('shuffle').onclick=()=>{seed=(seed+1)>>>0;reset()};
 $('scenario').onchange=$('noise').onchange=reset;
 $('play').onclick=()=>{stopRehearsal();clearSolo();dark=false;playing=!playing;last=performance.now();controls()};
 $('off').onclick=()=>{
@@ -710,10 +716,13 @@ $('off').onclick=()=>{
   if(storing){storing=false;$('presetStatus').textContent='Store cancelled by blackout.'}
   controls();
 };
+function showSettings(){
+  const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
+  return {version:1,name:showName||undefined,playback,presets,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value};
+}
 $('save').onclick=()=>{
   const a=document.createElement('a');
-  const playback={...currentLook(),bpm:Math.max(60,Math.min(200,Math.round($('bpm').valueAsNumber||174)))};
-  const data={version:1,name:showName||undefined,playback,presets,recall:$('launch').value,levels:{master:+$('master').value,muteSteps},simulationOnly:true,seed,array:custom()?array:undefined,scenario:$('scenario').value,noise:+$('noise').value,width:160,height:90,frames,found};
+  const data={...showSettings(),width:160,height:90,frames,found};
   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   a.download=Show.filename(showName,seed);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -727,12 +736,21 @@ $('file').onchange=async()=>{
     if(file.size>1_000_000)throw new Error('Show file exceeds 1 MB');
     const show=Show.parse(await file.text());
     if(scanning)throw new Error('Wait for the current scan');
-    loadShow(show);
+    switchShow(show);
   }catch(err){
     $('fileStatus').textContent=err instanceof SyntaxError?'Invalid JSON. Select a saved show.':err.message;
   }finally{
     loading=false;controls();
   }
+};
+// Keep one prior settings snapshot in memory. Never restore output bytes,
+// the running transport, or a patch without a new virtual scan.
+function switchShow(show){
+  previousShow=Show.parse(JSON.stringify(showSettings()));
+  loadShow(show);
+}
+if($('previousShow'))$('previousShow').onclick=()=>{
+  if(previousShow&&!loading&&!scanning&&!live)switchShow(previousShow);
 };
 function loadShow(show){
     lastStore=null;
