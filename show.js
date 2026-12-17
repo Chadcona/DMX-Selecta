@@ -107,11 +107,17 @@ const Show=(()=>{
     if(!passes.length)return [];
     return passes.at(-1).map(({f,ms},i)=>{
       const values=passes.slice(-3).map(p=>p[i]?.f===f?p[i].ms:null);
-      if(values.length<3 || !values.every(Number.isFinite))return {f,ms,stable:false};
+      if(values.length<3)return {f,ms,stable:false};
+      if(!values.every(Number.isFinite))return {f,ms,stable:false,reason:'unclear pulse'};
       values.sort((a,b)=>a-b);
       const stable=values[2]-values[0]<=40;
       const aligned=stable&&values[0]>=-50&&values[2]<=50;
-      return {f,ms:values[1],stable,aligned,adjustable:stable && values[0]>50 && values[2]<=200};
+      const adjustable=stable&&values[0]>50&&values[2]<=200;
+      const reason=aligned||adjustable?'':!stable?'spread exceeds 40 ms':
+        values[2]>200?'delay exceeds 200 ms limit':
+        values[2]<-50?'early pulse, advance would worsen timing':
+        'readings cross the ±50 ms threshold';
+      return {f,ms:values[1],stable,aligned,adjustable,reason};
     });
   }
   // Deterministic rehearsal cues. Each section starts on a 4/4 downbeat.

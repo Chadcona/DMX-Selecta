@@ -214,8 +214,13 @@ function reportCorrection(){
   for(const [i,f] of found.entries()){
     const reading=measurements.find(row=>row.f===f);
     const id='Fixture '+num(i+1);
+    const offsets=passes.map(pass=>pass.find(row=>row.f===f)?.ms??'—');
     if(!advance.has(f)){
-      if(!advance.size&&reading?.adjustable)lines.push(id+' · proposed advance '+reading.ms+' ms');
+      if(reading?.adjustable){
+        lines.push(id+(advance.size?' · clear correction to retest · late by ':' · proposed advance ')+reading.ms+' ms');
+      }else if(reading?.reason&&(delays.has(f)||offsets.some(ms=>Math.abs(ms)>50))){
+        lines.push(id+' · no advance · '+reading.reason+' · last three offsets (ms) '+offsets.join(' / '));
+      }
       continue;
     }
     const prefix=id+' · advanced '+advance.get(f)+' ms · ';
@@ -224,11 +229,10 @@ function reportCorrection(){
       continue;
     }
     const status=reading.aligned?'within ±50 ms':reading.stable?'outside ±50 ms':'unstable or unclear';
-    const offsets=passes.map(pass=>pass.find(row=>row.f===f)?.ms??'—');
     lines.push(prefix+status+' · last three offsets (ms) '+offsets.join(' / '));
   }
   report.hidden=!lines.length;
-  report.textContent=lines.join(' · ');
+  report.textContent=lines.join('\n');
 }
 function clearTiming(){
   recovering=false;

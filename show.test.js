@@ -28,6 +28,12 @@ assert.ok(check(91,101,112).adjustable);
 for(const vals of [[99],[99,98],[100,40,98],[120,null,105],[201,205,204],[-100,-101,-102],[49,52,54]])
   assert.ok(!check(...vals).adjustable);
 assert.ok(!check(98,175,100).stable);
+assert.equal(check(180,190,200).reason,'');
+assert.match(check(180,190,201).reason,/200 ms limit/);
+assert.match(check(45,51,52).reason,/threshold/);
+assert.match(check(-80,-70,-60).reason,/early pulse/);
+assert.match(check(98,175,100).reason,/spread/);
+assert.match(check(98,null,100).reason,/unclear/);
 assert(check(-50,-40,-10).aligned);
 assert(check(10,35,50).aligned);
 for(const values of [[20,30],[10,null,20],[-25,0,25],[35,45,51],[-51,-49,-47]])
