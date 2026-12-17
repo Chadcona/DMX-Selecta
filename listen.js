@@ -4,16 +4,17 @@ const track=el('track'),boundary=el('boundary');
 const keys={b:'beats',d:'downbeats',p:'drops'};
 const buttons={beat:'beats',bar:'downbeats',drop:'drops'};
 const taps=[],passages=[];
-let start=null,limit=null,firstTap=0;
+let start=null,limit=null,firstTap=0,protectedTaps=0,loading=false;
 function refresh(message){
   const open=start!==null;
-  boundary.disabled=!!track.error||!Number.isFinite(track.duration);
+  boundary.disabled=loading||!!track.error||!Number.isFinite(track.duration);
+  el('resume').disabled=boundary.disabled||open||passages.length>0;
   boundary.textContent=open?'End passage':'Start passage';
   el('range').textContent=open?'From '+start.toFixed(3)+' s · end by '+limit.toFixed(3)+' s':
     passages.length+' completed';
   el('reviewed').textContent=passages.map(([a,b])=>a.toFixed(3)+' – '+b.toFixed(3)+' s').join(' · ');
   for(const id of Object.keys(buttons))el(id).disabled=!open;
-  el('undo').disabled=taps.length<=(open?firstTap:0);
+  el('undo').disabled=taps.length<=(open?firstTap:protectedTaps);
   el('cancel').hidden=!open;
   el('cancel').disabled=taps.length!==firstTap;
   el('save').disabled=open||!passages.length;
@@ -21,6 +22,59 @@ function refresh(message){
     taps.filter(t=>t.kind===kind).length+' '+kind).join(' · ');
   el('status').textContent=message;
 }
+function readReview(text,duration){
+  const data=JSON.parse(text);
+  if(data?.duration!==undefined&&(!Number.isFinite(data.duration)||Math.abs(data.duration-duration)>.1))
+    throw Error('Recording length differs. Choose markers for this mix.');
+  const ranges=data?.dropReview;
+  if(!Array.isArray(ranges)||!ranges.length||!Array.isArray(data.drops))
+    throw Error('Choose a listening export with completed passages and a drops list.');
+  let end=0;
+  for(const pair of ranges){
+    if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isFinite)||
+       pair[0]<end||pair[0]>=pair[1]||pair[1]>duration)
+      throw Error('Check passage order, overlap and recording length.');
+    end=pair[1];
+  }
+  const marks=[];
+  for(const kind of Object.values(keys)){
+    const times=data[kind];
+    if(times===undefined)continue;
+    if(!Array.isArray(times))throw Error('Invalid marker list.');
+    let i=0,previous=-1;
+    for(const time of times){
+      while(i<ranges.length&&Number.isFinite(time)&&time>=ranges[i][1])i++;
+      if(!Number.isFinite(time)||time<=previous||i===ranges.length||time<ranges[i][0])
+        throw Error('Markers must increase within reviewed passages.');
+      marks.push({kind,time});
+      previous=time;
+    }
+  }
+  return {ranges,marks};
+}
+el('resume').onclick=()=>el('markerFile').click();
+el('markerFile').onchange=async()=>{
+  const file=el('markerFile').files[0];
+  el('markerFile').value='';
+  if(!file||el('resume').disabled)return;
+  loading=true;
+  refresh('Reading markers…');
+  let message;
+  try{
+    if(file.size>1000000)throw Error('Marker file exceeds 1 MB.');
+    const {ranges,marks}=readReview(await file.text(),track.duration);
+    if(track.error||!Number.isFinite(track.duration))throw Error('Audio unavailable.');
+    for(const pair of ranges)passages.push(pair);
+    for(const mark of marks)taps.push(mark);
+    protectedTaps=taps.length;
+    message='Review restored. Seek outside completed passages to continue.';
+  }catch(error){
+    message=error instanceof SyntaxError?'Invalid marker JSON.':error.message;
+  }finally{
+    loading=false;
+    refresh(message);
+  }
+};
 function mark(kind){
   const time=track.currentTime;
   if(start===null||track.seeking)return;
@@ -65,7 +119,7 @@ el('undo').onclick=()=>{
 };
 el('save').onclick=()=>{
   if(el('save').disabled)return;
-  const result={dropReview:passages,drops:[]};
+  const result={duration:track.duration,dropReview:passages,drops:[]};
   for(const {kind,time} of taps)(result[kind]??=[]).push(time);
   for(const kind of Object.values(keys))result[kind]?.sort((a,b)=>a-b);
   const a=document.createElement('a');

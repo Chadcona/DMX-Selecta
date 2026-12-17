@@ -3,3 +3,5 @@
 *.local.html
 
 markers.json
+markers ([0-9]*).json
+markers [0-9]*.json

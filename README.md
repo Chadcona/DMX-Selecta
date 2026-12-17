@@ -306,6 +306,13 @@ To review multiple passages, repeat Start and End before saving. You can
 review them in any order. Completed intervals cannot overlap. Undo all taps
 in an unfinished passage to cancel it without losing completed work.
 Saving exports all completed passages in chronological order.
+
+To continue another day, open a fresh listening page and choose **Resume
+from markers** before starting a passage. Select your previous export from
+the same mix. Undo applies only to new taps. Save again to download a combined
+copy. The page checks passage boundaries and marker order. New exports also
+record the preview duration to help catch a wrong recording. Older exports
+lack this check and equal lengths cannot establish track identity.
 Keystroke and playback latency can affect your measurements.
 
 You can also mark beats by ear before viewing the predicted timeline. Put the times in

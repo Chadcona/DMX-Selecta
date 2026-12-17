@@ -1,15 +1,20 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync(__dirname+'/listen.html','utf8');
-const elements=Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(([,id])=>[id,{}]));
-let key,download;
-const document={getElementById:id=>elements[id],addEventListener:(_,fn)=>key=fn,
-  createElement:()=>({click(){assert.equal(this.download,'markers.json')}})};
+function openReview(){
+  const elements=Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(([,id])=>[id,{}]));
+  let key,download;
+  const document={getElementById:id=>elements[id],addEventListener:(_,fn)=>key=fn,
+    createElement:()=>({click(){assert.equal(this.download,'markers.json')}})};
+  const {track}=elements;
+  Object.assign(track,{duration:20,currentTime:2,muted:true,pause(){this.paused=true}});
+  vm.runInNewContext(fs.readFileSync(__dirname+'/listen.js','utf8'),{
+    document,Blob,setTimeout(){},URL:{createObjectURL:blob=>{download=blob;return 'blob:test'}}
+  });
+  return {elements,key,output:()=>download};
+}
+const {elements,key,output}=openReview();
 const {track,boundary,undo,save}=elements;
-Object.assign(track,{duration:20,currentTime:2,muted:true,pause(){this.paused=true}});
-vm.runInNewContext(fs.readFileSync(__dirname+'/listen.js','utf8'),{
-  document,Blob,setTimeout(){},URL:{createObjectURL:blob=>{download=blob;return 'blob:test'}}
-});
 assert(save.disabled);
 boundary.onclick();
 track.currentTime=6;key({key:'b'});key({key:'b'});
@@ -20,7 +25,7 @@ assert(save.disabled);
 track.currentTime=8;boundary.onclick();
 assert(track.paused&&!save.disabled);
 save.onclick();
-const single=download;
+const single=output();
 track.currentTime=5;boundary.onclick();
 assert.match(elements.status.textContent,/Already reviewed/);
 track.currentTime=0;boundary.onclick();
@@ -38,8 +43,35 @@ assert(!save.disabled);
 track.currentTime=12;boundary.onclick();
 track.currentTime=15;boundary.onclick();
 save.onclick();
-Promise.all([single.text(),download.text()]).then(([text,multi])=>{
-  assert.deepEqual(JSON.parse(multi),{dropReview:[[0,2],[2,8],[12,15]],beats:[3,6],downbeats:[3],drops:[1,4]});
-  assert.deepEqual(JSON.parse(text),{dropReview:[[2,8]],beats:[3,6],downbeats:[3],drops:[4]});
-  console.log('Independent listening review export passed');
+Promise.all([single.text(),output().text()]).then(async ([text,multi])=>{
+  assert.deepEqual(JSON.parse(multi),{duration:20,dropReview:[[0,2],[2,8],[12,15]],beats:[3,6],downbeats:[3],drops:[1,4]});
+  assert.deepEqual(JSON.parse(text),{duration:20,dropReview:[[2,8]],beats:[3,6],downbeats:[3],drops:[4]});
+  const next=openReview();
+  const ui=next.elements;
+  async function load(data){
+    ui.markerFile.files=[new Blob([JSON.stringify(data)])];
+    await ui.markerFile.onchange();
+  }
+  const review=JSON.parse(multi);
+  for(const change of [{duration:21},{dropReview:[[0,8],[7,10]]},{beats:[3,3]},{drops:[9]},{drops:null}]){
+    await load({...review,...change});
+    assert(!ui.resume.disabled&&ui.save.disabled);
+    assert.equal(ui.range.textContent,'0 completed');
+  }
+  const restoring=load(review);
+  assert(ui.boundary.disabled);
+  await restoring;
+  assert(ui.undo.disabled&&ui.resume.disabled);
+  ui.track.currentTime=5;ui.boundary.onclick();
+  assert.match(ui.status.textContent,/Already reviewed/);
+  ui.track.currentTime=9;ui.boundary.onclick();next.key({key:'p'});
+  ui.track.currentTime=12;ui.boundary.onclick();ui.save.onclick();
+  assert.deepEqual(JSON.parse(await next.output().text()),{...review,
+    dropReview:[[0,2],[2,8],[9,12],[12,15]],drops:[1,4,9]});
+  ui.undo.onclick();assert(ui.undo.disabled);
+  const legacy=openReview().elements;
+  legacy.markerFile.files=[new Blob(['{"dropReview":[[1,4]],"drops":[]}'])];
+  await legacy.markerFile.onchange();
+  assert(!legacy.save.disabled);
+  console.log('Independent review export, validated resume and protected marks passed');
 }).catch(err=>{console.error(err);process.exitCode=1});

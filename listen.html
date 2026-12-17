@@ -22,6 +22,9 @@ section button{flex:1;min-width:120px;padding:20px 8px;font-weight:600}
 <article>
 <audio id="track" src=".local-mix/preview.m4a" controls preload="metadata"></audio>
 <header><button id="boundary" disabled>Start passage</button><small id="range">No passage selected</small></header>
+<p><button id="resume" disabled>Resume from markers</button>
+<input id="markerFile" hidden type="file" accept=".json,application/json">
+<small>Load a previous export for this mix before starting a passage.</small></p>
 <p id="reviewed"></p>
 <p id="status" role="status">Loading local audio…</p>
 <section>
