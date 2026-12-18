@@ -2,7 +2,7 @@
 
 A 2D virtual stage for testing camera-assisted fixture discovery and spatial lighting effects. The [lighting plan](LIGHTING_PLAN.md) covers the wider project.
 
-For a **real, isolated DMXking test** see the [camera bench guide](BENCH.md). The bench is the only page with physical output.
+For the **Setup / Rig / Live desk** with camera mapping, palette fades, optional beat sync and isolated DMXking testing, see the [camera bench guide](BENCH.md). The bench is the only page with physical output.
 
 For a microphone, mixer feed or local track, try the [streaming rehearsal](#streaming-rehearsal).
 For a recording-driven show, see [Rehearse with a local drum and bass mix](#rehearse-with-a-local-drum-and-bass-mix).

@@ -105,16 +105,32 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
   .point{font-size:11px}
   #results:not(:empty){padding:10px}
 }
+
+nav{width:min(1360px,95%);margin:12px auto 0;display:flex;gap:6px}
+nav button{flex:1;max-width:170px}
+nav [aria-pressed=true],#hold[aria-pressed=true]{color:var(--mint);border-color:#418278;background:#18332f}
+#rail section{order:0}
+#rail button:not(#actions *, .files *){margin-top:10px}
+#rail small{display:block;margin-top:10px}
+#rail select{width:100%}
+#rail details{margin-top:16px}
+summary{cursor:pointer;color:var(--mint)}
+#ribbon{height:6px;border-radius:6px;margin:14px 0;background:#5792ff}
+#master{width:100%;accent-color:var(--mint)}
+#guide{color:var(--mint)}
+#audioStatus{font:12px var(--mono)}
+@media(max-width:740px){#rail{display:flex;flex-direction:column;gap:10px;background:none;border:0}#rail section:last-child{order:0}}
 </style>
 <header><div class="bar">
-<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Camera patch</span></div>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Lighting desk</span></div>
 <span id="state">Demo · disarmed</span>
 <button id="help" aria-pressed="false">? Help</button>
 <button id="dark"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1" fill="currentColor"/></svg>Blackout <kbd>Esc</kbd></button>
 </div></header>
 <div id="tip" role="tooltip" hidden></div>
-<main><article>
-<section><div class="title"><h2>Test rig</h2><span class="eyebrow">01 / Setup</span></div>
+<nav aria-label="Workspace"><button data-page="setup">Setup</button><button data-page="rig">Rig</button><button data-page="live">Live</button></nav>
+<main><article id="rail">
+<section data-panel="setup"><div class="title"><h2>Test rig</h2><span class="eyebrow">01 / Setup</span></div>
 <select id="mode" aria-label="Test mode"><option value="demo">Demo · simulated lamps</option><option value="real">DMXking · Art-Net unicast</option></select>
 <div id="physical" hidden>
 <p>Isolated LED test rig only. Check that zero on every slot is safe and dark. Disconnect unrelated equipment and other controllers. Test an independent blackout first. A lost link may hold the last look.</p>
@@ -123,7 +139,7 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 <small>Universe 1 sends to Art-Net 0. Verify DMX OUT and channel offset 0.</small>
 </div>
 <small id="hint">Three simulated lamps with shuffled channels.</small></section>
-<section><div class="title"><h2>Discovery</h2><span class="eyebrow">02 / Map</span></div>
+<section data-panel="rig" hidden><div class="title"><h2>Discovery</h2><span class="eyebrow">02 / Map</span></div>
 <select id="method" aria-label="Discovery mode"><option value="auto">Find direct colour channels</option><option value="known">Locate known fixtures</option></select>
 <div id="range">
 <div class="row"><label>First slot <input id="first" type="number" value="1" min="1" max="512"></label><label>Last slot <input id="last" type="number" value="9" min="1" max="512"></label></div>
@@ -134,29 +150,59 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 <small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
 </div>
 <div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
-<div id="actions"><button class="primary" id="arm">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
-</section><section><div class="title"><h2>Patch files</h2></div><div class="files"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
+<small id="guide" aria-live="polite"></small><div id="actions"><button class="primary" id="arm">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
+</section><section data-panel="rig" hidden><div class="title"><h2>Patch files</h2></div><div class="files"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
 <input type="file" id="patchFile" accept=".json,application/json" hidden></div>
 <small id="mapInfo">Save confirmed fixtures after a scan. Load while disarmed.</small>
-</section></article>
+</section>
+<section data-panel="setup">
+<div class="title"><h2>Saved rig</h2></div>
+<small id="savedInfo"></small>
+<div class="files"><button id="recall">Restore rig</button><button id="forget">Forget</button></div>
+<button class="primary" data-go="rig">Continue to Rig →</button>
+</section>
+<section data-panel="setup">
+<div class="title"><h2>Music input</h2><span class="tag">Optional</span></div>
+<select id="audioDevice" aria-label="Audio input"><option value="">Default mic / line</option></select>
+<select id="tempo" aria-label="Tempo range"><option value="165">Drum &amp; bass · 165–185</option><option value="115">House · 115–135</option></select>
+<button id="listen">Connect audio</button><small>Local analysis only. Enable beat sync in Live.</small>
+</section>
+<section data-panel="rig" hidden><button data-go="live" class="primary">Open Live →</button></section>
+<section data-panel="live" hidden>
+<div class="title"><h2>Palette</h2><span class="tag" id="phase">Solid</span></div>
+<select id="journey" aria-label="Palette"><option value="">Solid colour</option></select>
+<div id="ribbon"></div>
+<button id="hold" aria-pressed="false" disabled>Lock colour</button>
+<small>Lock freezes the blend while the chase continues. A swatch returns to solid colour.</small>
+<details><summary>Fine tune</summary>
+<label>Time per colour<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
+<label>Brightness <output id="percent">100%</output> of test limit<input type="range" id="master" min="0" max="100" value="100"></label>
+</details>
+</section>
+<section data-panel="live" hidden><div class="title"><h2>Timing</h2></div>
+<select id="sync" aria-label="Chase timing"><option value="free">Free · 5 seconds</option><option value="music">Beat sync · 16 beats</option></select>
+<small id="syncHint">Connect audio in Setup to sync.</small>
+<button data-go="rig">Back to Rig</button></section>
+<div id="audioStatus" role="status" style="padding:14px" hidden></div>
+</article>
 <div><article class="monitor">
 <div class="title"><h2>Camera view</h2><span class="tag" id="sourceTag">Simulation</span></div>
 <video id="video" playsinline muted hidden></video><canvas id="view" width="1280" height="720" aria-label="Camera preview and detected fixture labels"></canvas>
-<div id="cameraPanel" hidden>
+<div data-panel="setup"><div id="cameraPanel" hidden>
 <select id="device" aria-label="Video input"><option value="">Default camera</option></select>
 <div class="row"><button id="camera">Start camera</button><button id="refresh">Refresh devices</button></div>
 <small>Use a webcam or iPhone via Continuity Camera. Keep the camera still and show separate, unsaturated spots on a wall. Video stays in this browser.</small>
-</div>
+</div></div>
 <progress id="progress" max="1" value="0" hidden aria-label="Scan progress"></progress><div class="notice"><p id="message" role="status">Arm the demo, then scan to identify the lamps.</p></div>
 <div id="results"></div>
 </article>
-<article class="deck">
+<article class="deck" data-panel="live" hidden>
 <div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
 <div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><div id="swatches" role="group" aria-label="Colour"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
-<small>Confirm the labels match the camera view first. A slow five-second effect follows position. Blackout disarms output. Press Esc at any time.</small>
+<small id="playHint"></small>
 </article>
 </div></main>
-<script src="bench-core.js"></script><script src="bench.js"></script>
+<script src="bench-core.js"></script><script src="mood.js"></script><script src="tempo-grid.js"></script><script src="reactive.js"></script><script src="stream-analysis.js"></script><script src="live-input.js"></script><script src="desk-live.js"></script><script src="bench.js"></script>
 </html>

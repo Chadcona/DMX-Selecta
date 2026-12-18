@@ -141,3 +141,16 @@ console.log('Camera grouping, restricted patch, ArtDmx encoding, latched timeout
     console.log('Loopback UDP received dark, approved output and blackout');
   }finally{rx.close();tx.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+const desk=require('./desk-live');
+const duo=[[1,0,0],[0,0,1]];
+assert.deepEqual(desk.blend(duo,0),duo[0]);
+assert.deepEqual(desk.blend(duo,.5),[.5,0,.5]);
+assert.deepEqual(desk.blend(duo,1),duo[1]);
+assert.deepEqual(desk.blend(duo,2),duo[0]);
+const tracked={gain:.6,held:false,aligning:false,beat:8};
+assert(desk.timing(tracked,10));
+for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
+  assert(!desk.timing({...tracked,...change},10));
+assert(!desk.timing(tracked,350));
+assert(!desk.timing(null,0));

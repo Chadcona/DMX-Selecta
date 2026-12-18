@@ -1,6 +1,15 @@
 # First camera and DMXking test
 
-This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench has its own slow effects and no connection to automatic music triggers.
+This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench combines Setup, Rig and Live. Live can optionally time the mapped chase to microphone or line audio. Full show banks and drum routing remain in the simulator.
+
+## One desk, three tabs
+
+1. **Setup** selects Demo or Art-Net, camera and optional audio. Restore rig recalls the last locally saved controller, universe and patch for review. First-time users with an older JSON file should select the matching mode, enter the verified controller details and use Load patch in Rig.
+2. **Rig** arms, scans and checks positions. Save patch downloads a JSON file and stores the latest setup locally in this browser. Forget clears that local copy. A restored patch always needs a fresh position check before playing.
+3. **Live** shares the mapped rig. Start with Horizontal and Red → Blue. Under Fine tune choose 10 seconds per colour for a quick test. Lock colour pauses the blend while the chase continues. Resume colour continues from that point. Selecting a solid swatch exits the blend. Brightness scales playback within the existing test limit.
+4. **Optional audio** — in Setup, select a tempo range and connect a microphone or line input. In Live choose Beat sync for one cycle every 16 beats. Playback is dark without a recent aligned tempo, including during silence or input loss. Free runs independently of the audio. Switching back to Free during playback can immediately relight the rig. Wash stays steady while the beat is available. Disconnect audio explicitly when finished.
+
+Internal tabs keep the show running. Hiding the browser tab disarms output. Escape and Blackout disarm from any workspace. Never restart a sender until all fixtures are dark.
 
 For a separate mixer and music timing check, use the [first mixer rehearsal](AUDIO_CHECK.md).
 

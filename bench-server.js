@@ -81,7 +81,7 @@ function start(){
   const output=sender((data,ip)=>{if(!fault)socket.send(data,6454,ip,err=>{if(err)lost(err)})});
   socket.on('error',lost);
   const timer=setInterval(output.tick,40);
-  const files=['bench.html','bench-core.js','bench.js'];
+  const files=['bench.html', 'bench-core.js', 'mood.js', 'tempo-grid.js', 'reactive.js', 'stream-analysis.js', 'live-input.js', 'desk-live.js', 'bench.js', 'desk-capture.js'];
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");

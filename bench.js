@@ -18,6 +18,12 @@
     return data;
   }
   const tips={
+    journey:'Choose a repeating two or three colour blend. Use Fine tune to change the duration.',
+    hold:'Pause just the palette. The chase keeps moving.',
+    sync:'Beat sync waits in darkness for a measured beat. Free runs independently of audio.',
+    master:'Adjust playback within the test limit. Scan levels stay fixed.',
+    listen:'Use your mixer or microphone locally without playing the sound back.',
+    recall:'Restore the last saved rig in blackout. Review and check its positions before playback.',
     help:'With Help on, hover over a control or focus it with Tab. Click Help again to hide tips.',
     dark:'Disarm the bench and request dark frames. If the network fails, use the independent blackout.',
     mode:'Demo uses simulated lamps. Art-Net can send real output after you arm the bench.',
@@ -103,7 +109,61 @@
     }
     field.onchange=sync;sync();
   }
+  if(typeof DeskLive==='undefined'||typeof Mood==='undefined'){
+    message('Older sender detected. Disarm any other open desk and confirm darkness before restarting the server.');
+    for(const button of document.querySelectorAll('button'))button.disabled=true;
+    return;
+  }
+  const live=DeskLive.create(el);
+  function page(name){
+    dismiss();
+    for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;
+    for(const tab of document.querySelectorAll('[data-page]'))tab.setAttribute('aria-pressed',String(tab.dataset.page===name));
+    window.scrollTo(0,0);
+  }
+  for(const b of document.querySelectorAll('[data-page],[data-go]'))b.onclick=()=>page(b.dataset.page||b.dataset.go);
+  page('setup');
+  const storageKey='selecta.bench.lastRig.v1';
+  function readRig(){
+    try{
+      const data=JSON.parse(localStorage.getItem(storageKey));
+      if(!['demo','real'].includes(data?.map?.mode))return null;
+      const fixtures=Bench.restore(JSON.stringify(data.map),data.map.mode);
+      return {...data,fixtures};
+    }catch{return null}
+  }
+  function recallInfo(){
+    const rig=readRig(),busy=!!session||pending||loading;
+    el('savedInfo').textContent=rig?(rig.map.mode==='real'?rig.host+' · Universe '+rig.universe:'Demo')+' · '+rig.fixtures.length+' lights. Restore replaces the current patch.':'Save a patch in Rig to remember this setup locally.';
+    el('recall').disabled=el('forget').disabled=busy||!rig;
+  }
+  function applyReference(saved){
+    clearMap();reference=saved;el('method').value='known';
+    el('patch').value=saved.map(p=>p.start+' '+p.map).join('\n');
+    controls();
+    message('Review the saved map in Rig. Arm in dark and check positions before playback.');
+  }
+  el('recall').onclick=()=>{
+    const rig=readRig();
+    if(!rig||session||pending||loading)return;
+    if(el('mode').value!==rig.map.mode){el('mode').value=rig.map.mode;el('mode').onchange()}
+    el('host').value=rig.host;el('universe').value=rig.universe;
+    applyReference(rig.fixtures);
+    if(!real()||cameraOK())page('rig');
+    else message('Rig restored disarmed. Verify the controller and start the camera.');
+  };
+  el('forget').onclick=()=>{
+    try{localStorage.removeItem(storageKey);recallInfo()}catch{message('Local storage unavailable.')}
+  };
+  function guidance(){
+    el('guide').textContent=playing?'Blackout to edit the rig.':scanning?'Working · Escape stops output.':
+      session?'Check darkness by eye, then '+el('scan').textContent+'.':
+      real()&&!stream?'Start the camera in Setup.':real()&&!el('approved').checked?'Verify the rig and tick the box, then arm in dark.':'Arm in dark to enable Scan.';
+    el('playHint').textContent=playing?'Playing · Escape disarms output.':!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
+  }
+  el('approved').onchange=guidance;
   function controls(){
+    recallInfo();
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
     el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
@@ -122,6 +182,7 @@
     el('camera').disabled=locked;
     el('arm').disabled=locked;
     el('probe').disabled=el('scan').disabled=!session||scanning||playing;
+    guidance();
     el('play').disabled=!session||scanning||playing||!points.length;
     el('physical').hidden=el('consent').hidden=el('cameraPanel').hidden=!real();
     el('manual').hidden=auto();el('range').hidden=!auto();
@@ -130,7 +191,7 @@
   function dark(reason='Disarmed. Check the lamps are dark.'){
     dismiss();epoch++;
     const old=session;
-    session=null;playing=scanning=false;
+    session=null;playing=scanning=false;el('approved').checked=false;
     if(old?.key||pending&&real())post('/dark',{},true).catch(()=>message('Cannot reach sender. Use independent blackout.'));
     message(reason);controls();
   }
@@ -191,7 +252,7 @@
   }
   for(const id of ['patch','first','last','method'])el(id).oninput=clearMap;
   for(const id of ['host','universe'])el(id).oninput=()=>{
-    if(reference)el('approved').checked=false;
+    if(reference){el('approved').checked=false;guidance()}
     else clearMap();
   };
   el('mode').onchange=()=>{
@@ -210,6 +271,10 @@
       link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
       link.download='selecta-camera-'+data.mode+'.json';
       link.click();
+      try{
+        localStorage.setItem(storageKey,JSON.stringify({map:data,host:real()?el('host').value.trim():'',universe:el('universe').value}));
+        recallInfo();message('Saved locally. Use Restore rig in Setup next time.');
+      }catch{message('Patch download requested. Local recall unavailable.')}
       setTimeout(()=>URL.revokeObjectURL(link.href),1000);
     }catch(error){message(error.message)}
   };
@@ -224,11 +289,7 @@
       if(file.size>16384)throw Error('Patch exceeds 16 KB.');
       const saved=Bench.restore(await file.text(),el('mode').value);
       if(epoch!==id)return;
-      clearMap();
-      reference=saved;
-      el('method').value='known';
-      el('patch').value=saved.map(p=>p.start+' '+p.map).join('\n');
-      message('Patch loaded in blackout. Review the channel map, arm and check positions before playing.');
+      applyReference(saved);
     }catch(error){if(epoch===id)message(error.message)}
     finally{loading=false;controls()}
   };
@@ -411,11 +472,11 @@
   };
   el('play').onclick=()=>{
     if(!session||scanning||!points.length)return;
-    playing=true;session.start=performance.now();controls();message('Playing mapped lamps. Esc disarms output.');
+    live.start();playing=true;session.start=performance.now();controls();message('Playing mapped lamps. Esc disarms output.');
   };
   function render(s){
-    const levels=Bench.look(points,performance.now()-s.start,el('effect').value);
-    const colour=palette[el('colour').value];
+    const {colour,ms,level}=live.frame(performance.now(),s.start,palette[el('colour').value]);
+    const levels=Bench.look(points,ms,el('effect').value).map(x=>x*level);
     if(auto()){
       const slots=Bench.frame(points,levels,colour);
       s.levels=s.lamps.map(f=>slots[f.start-1]/Bench.cap);
