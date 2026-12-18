@@ -408,7 +408,9 @@ The main simulator has no physical output. Never route these arbitrary channel s
    or speaker monitoring. If access is denied, check your browser and OS
    microphone permissions. The local track option still works without access.
 3. Try **Audio layer → Drums → Pulse & chase**, then press **Play**.
-   **Pause** freezes the lighting while the live input keeps running.
+   **Pause** freezes the lighting and its clock. The live spectrum and
+   drum meters keep moving. While paused, check the current input tempo
+   or tracking status beside **Live spectrum** before resuming.
    Press **Play** to rejoin the current audio. The tempo tracker currently
    focuses on 165–185 BPM. Drum and spectrum responses work independently
    of tempo lock.

@@ -303,6 +303,39 @@ assert.deepEqual(leftLane(null,true),['scaleX(0)','−∞ FULL','true']);
 assert.deepEqual(rightLane(-6),['scaleX(0.9)','-6','false']);
 assert.deepEqual(leftLane(null),['scaleX(0)','−∞','false']);
 console.log('Stereo meter floor, rounded zero, full-scale hold and release passed');
+// Drive the actual desk render function with distinct lighting and input
+// frames. Pausing must not leak new tempo or hits into the lighting layer.
+{
+  const frozen={...make().read(),time:5,bpm:168};
+  const incoming={...make().read(),time:10,bpm:180,held:false};
+  incoming.spectrum[0]=.75;
+  incoming.hits[0].pulse=.5;
+  const session={liveInput:true,ready:true,frozen,clock:{read:()=>incoming,inputLevels:()=>[]}};
+  const elements={bpm:{},streamInfo:{},monitorTempo:{}};
+  const bar={style:{}},fill={style:{}};
+  const desk={session,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
+    routes:[{fill,select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
+    Reactive:{layer:(_,frame)=>frame.hits[0].pulse}};
+  vm.runInNewContext(script.match(/mixDriver=\(\)=>\{[\s\S]*?\n  };/)[0],desk);
+  assert.equal(desk.mixDriver().layer,0);
+  assert.equal(elements.bpm.value,168);
+  assert.equal(elements.monitorTempo.textContent,'180 BPM');
+  assert.equal(bar.style.transform,'scaleY(0.75)');
+  assert.equal(fill.style.transform,'scaleX(0.5)');
+  incoming.held=true;
+  incoming.tempoState='Quiet input';
+  assert.equal(desk.mixDriver(),frozen);
+  assert.equal(elements.monitorTempo.textContent,'Quiet input');
+  session.frozen=null;
+  assert.equal(desk.mixDriver().layer,.5);
+  assert.equal(elements.monitorTempo.hidden,true);
+  session.liveInput=false;
+  desk.playing=false;
+  desk.mixDriver();
+  assert.equal(bar.style.transform,'scaleY(0)');
+  assert.equal(fill.style.transform,'scaleX(0)');
+}
+console.log('Live meters follow incoming audio independently of paused lights and local transport');
 const source=script.match(/const source=`([^`]+)`;/)[1];
 let Capture;
 vm.runInNewContext(source,{

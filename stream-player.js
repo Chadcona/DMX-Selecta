@@ -71,7 +71,9 @@
           <button id="drumEdit" aria-controls="drumTune" aria-expanded="false">Fine tune drums ＋</button>
         </div>
         <p id="reactHint"></p></div>
-      <div><small>Live spectrum</small><div id="spectrum" aria-hidden="true"></div>
+      <div><div class="row" style="flex-wrap:wrap"><small>Live spectrum</small>
+        <span id="monitorTempo" class="mono" style="color:#83e9cd" hidden></span></div>
+        <div id="spectrum" aria-hidden="true"></div>
         <div class="row"><small>Bass</small><small>Treble</small></div></div>
       <div id="drumRoutes"></div>
       <div id="drumTune" hidden></div>
@@ -413,15 +415,22 @@
   const idle=createStreamClock().read();
   mixDriver=()=>{
     if(!live)switchMode(true);
-    const frame=session?.frozen??session?.clock?.read()??idle;
-    // During Live pause, lighting freezes but the incoming audio continues.
+    // Read once per render. Only the lighting transport uses the snapshot.
+    const input=session?.clock?.read()??idle;
+    const frame=session?.frozen??input;
+    const monitor=$('monitorTempo');
+    monitor.hidden=!session?.frozen;
+    if(!monitor.hidden){
+      const label=input.held?input.tempoState:input.bpm+' BPM';
+      if(monitor.textContent!==label)monitor.textContent=label;
+    }
     peaks.hidden=!session?.ready;
     if(!peaks.hidden)session.clock.inputLevels().forEach((level,i)=>paintPeak(lanes[i],level));
     $('bpm').value=frame.bpm;
     layout??=Reactive.layout(found);
-    const meters=session?.liveInput?session.ready&&!session.frozen:playing&&!dark;
-    bars.forEach((bar,i)=>bar.style.transform='scaleY('+(meters?frame.spectrum[i]:0)+')');
-    routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(meters?frame.hits[i].pulse:0)+')');
+    const meters=session?.liveInput?session.ready:playing&&!dark;
+    bars.forEach((bar,i)=>bar.style.transform='scaleY('+(meters?input.spectrum[i]:0)+')');
+    routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(meters?input.hits[i].pulse:0)+')');
     frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
@@ -432,7 +441,7 @@
     const seconds=Math.floor(frame.time);
     const tempo=frame.heldSeconds>=1?frame.tempoState+' · '+Math.floor(frame.heldSeconds)+' s since tracking':frame.tempoState;
     const speed=frame.bpm+' BPM'+(frame.held?' fallback':'');
-    const info=Math.floor(seconds/60)+':'+num(seconds%60)+' · '+tempo+' · '+speed+' · '+frame.scene+(automatic?'':' · Manual');
+    const info=(session?.frozen?'Lights paused · ':'')+Math.floor(seconds/60)+':'+num(seconds%60)+' · '+tempo+' · '+speed+' · '+frame.scene+(automatic?'':' · Manual');
     if($('streamInfo').textContent!==info)$('streamInfo').textContent=info;
     return frame;
   };
