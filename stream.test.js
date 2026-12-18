@@ -169,6 +169,32 @@ for(const rate of [11025,44100,48000]){
   assert.deepEqual(meter.inputLevels(),[{db:null,full:false},{db:0,full:true}]);
 }
 console.log('Separate stereo peaks, full-scale warning duration and partial audio blocks passed');
+// Silence on one side needs sustained evidence. The raw peak threshold
+// tolerates a little converter noise and clears as soon as signal returns.
+for(const rate of [11025,44100,48000]){
+  const clock=make(rate,2);
+  const pair=(left,right,seconds)=>Int16Array.from({length:2*Math.round(rate*seconds)},
+    (_,i)=>(i%2?right:left)*Math.cos(Math.PI*200*Math.floor(i/2)/rate));
+  clock.push(pair(0,0,2));
+  assert.equal(clock.read().quietSide,null);
+  const leftOnly=pair(4000,32,2);
+  clock.push(leftOnly.subarray(0,-2));
+  assert.equal(clock.read().quietSide,null);
+  clock.push(leftOnly.subarray(-2));
+  assert.equal(clock.read().quietSide,'Right');
+  assert(clock.read().gain>0);
+  clock.push(pair(4000,4000,.01));
+  assert.equal(clock.read().quietSide,null);
+  clock.push(pair(0,0,.24));
+  clock.push(pair(0,4000,2));
+  assert.equal(clock.read().quietSide,'Left');
+  // Round cumulative hop boundaries, including the fractional 11,025 Hz quarter.
+  clock.push(new Int16Array(2*(Math.round(rate*.5)-Math.round(rate*.25))));
+  assert.equal(clock.read().quietSide,null);
+  clock.push(pair(0,300,2));
+  assert.equal(clock.read().quietSide,null);
+}
+console.log('Sustained one-sided audio, recovery, silence and low noise passed');
 const stereo=make(11025,2);
 assert.throws(()=>stereo.push(new Int16Array(3)),/complete PCM16/);
 const mono=clicks(11025,174,8);
@@ -373,7 +399,7 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   incoming.spectrum[0]=.75;
   incoming.hits[0].pulse=.5;
   const session={liveInput:true,ready:true,frozen,clock:{read:()=>incoming,inputLevels:()=>[]}};
-  const elements={bpm:{},streamInfo:{},monitorTempo:{}};
+  const elements={bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
   const bar={style:{}},fill={style:{}};
   const desk={session,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
     routes:[{fill,select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
@@ -384,9 +410,14 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   assert.equal(elements.monitorTempo.textContent,'180 BPM');
   assert.equal(bar.style.transform,'scaleY(0.75)');
   assert.equal(fill.style.transform,'scaleX(0.5)');
+  incoming.quietSide='Left';
+  desk.mixDriver();
+  assert.match(elements.balanceHint.textContent,/Left channel/);
+  incoming.quietSide=null;
   incoming.aligning=true;
   desk.mixDriver();
   assert.equal(elements.monitorTempo.textContent,'180 BPM · Aligning beat');
+  assert.equal(elements.balanceHint.textContent,'');
   incoming.aligning=false;
   incoming.held=true;
   incoming.tempoState='Quiet input';

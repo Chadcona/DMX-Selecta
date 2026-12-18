@@ -33,6 +33,18 @@ const createStreamClock=(()=>{
     // 10 ms peak per channel for the most recent quarter second.
     const peaks=Array.from({length:channels},()=>new Uint16Array(25));
     const highest=[0,0],lastFull=[-Infinity,-Infinity];
+    // Count consecutive quarter seconds with a clear signal on just one
+    // side. Ignore brief pans and breaks. Never change gain or routing.
+    let oneSided=0;
+    function checkBalance(){
+      if(channels!==2)return;
+      if((oneSided>0&&highest[1]>32)||(oneSided<0&&highest[0]>32))oneSided=0;
+      if((hop+1)%25)return;
+      const left=Math.max(...peaks[0]),right=Math.max(...peaks[1]);
+      if(left>=328&&right<=32)oneSided=Math.min(8,Math.max(0,oneSided)+1);
+      else if(right>=328&&left<=32)oneSided=Math.max(-8,Math.min(0,oneSided)-1);
+      else oneSided=0;
+    }
     function inputLevels(){
       return peaks.map((window,c)=>{
         const value=Math.max(...window);
@@ -48,8 +60,9 @@ const createStreamClock=(()=>{
       for(let c=0;c<channels;c++){
         peaks[c][hop%25]=highest[c];
         if(highest[c]>=32767)lastFull[c]=hop+1;
-        highest[c]=0;
       }
+      checkBalance();
+      highest[0]=highest[1]=0;
       const slice=slices[Math.floor(hop/10)%slices.length];
       if(hop%10===0)slice.fill(0);
       slice[0]+=l;slice[1]+=m;slice[2]+=h;
@@ -165,7 +178,8 @@ const createStreamClock=(()=>{
       const tempoState=!hop?'Waiting for audio':quiet>=50?'Quiet input':
         aligning?'Aligning beat':!held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
       const heldSeconds=held&&lastTracked?(hop-lastTracked)/100:0;
-      return {time:hop/100,beat,bpm,held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
+      const quietSide=oneSided===8?'Right':oneSided===-8?'Left':null;
+      return {quietSide,time:hop/100,beat,bpm,held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
     return {push,read,inputLevels};
   };

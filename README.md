@@ -444,6 +444,11 @@ gain. A single warning does not establish audible distortion. Mono input
 appears on both sides. With live input connected the readings keep updating
 while the lights are paused.
 
+A **channel very quiet** hint appears after eight consecutive quarter-second
+windows with one side peaking at roughly −60 dBFS or below and the other
+at −40 dBFS or higher. Check mixer routing if you expect stereo. Intentional
+panning can also produce this hint. It leaves the lighting and gain alone.
+
 ### Route drum hits and spectrum bands
 
 **Audio layer** starts at **Off**. Play a track to watch the ten-band

@@ -27,6 +27,7 @@
         </div>
       </div>
     </div>
+    <div id="balanceHint" role="status" style="color:#ffba76;font-size:13px"></div>
     <style>
       #inputPeaks:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
         flex:0 1 370px;gap:14px;font-size:12px;color:#b6c4da;line-height:1.6}
@@ -436,6 +437,10 @@
     }
     peaks.hidden=!session?.ready;
     if(!peaks.hidden)session.clock.inputLevels().forEach((level,i)=>paintPeak(lanes[i],level));
+    const hint=$('balanceHint');
+    const warning=session?.ready&&input.quietSide?
+      input.quietSide+' channel very quiet. Check stereo routing if you expect both sides.':'';
+    if(hint.textContent!==warning)hint.textContent=warning;
     $('bpm').value=frame.bpm;
     layout??=Reactive.layout(found);
     const meters=session?.liveInput?session.ready:playing&&!dark;
