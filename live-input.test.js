@@ -21,11 +21,12 @@ function setup(){
       createGain(){return log.mute={connect,gain:{value:1}}}
     },
     AudioWorkletNode:class{
-      port={};
+      port={postMessage:value=>log.frames=value};
       connect=connect;
       constructor(ctx,name,options){
         assert.equal(name,'stream-capture');
         assert.equal(options.processorOptions.silent,true);
+        log.initialFrames=options.processorOptions.frames;
         log.node=this;
       }
     }
@@ -41,6 +42,17 @@ function setup(){
   await pending.session.ready;
   assert.equal(pending.log.stopped,1);
   assert.equal(pending.log.node,undefined);
+  const changed=setup();
+  changed.session.setFrames(256);
+  changed.allow();
+  await changed.session.ready;
+  assert.equal(changed.log.initialFrames,256);
+  changed.session.setFrames(512);
+  changed.session.setFrames(12);
+  assert.equal(changed.log.frames,512);
+  changed.session.close();
+  changed.session.setFrames(256);
+  assert.equal(changed.log.frames,512);
   const denied=setup();
   denied.deny();
   await assert.rejects(denied.session.ready,/Denied/);

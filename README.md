@@ -538,8 +538,7 @@ one 30 Hz render interval. The report counts which hits reach the desk
 earlier, on the same render or later with smaller packets. Both P95
 columns measure milliseconds from the reference attack to the first
 render that sees the hit. Smaller packets double the message rate. This
-simulation excludes browser scheduling costs and leaves the live desk
-at 512 frames.
+simulation excludes browser scheduling costs. The desk defaults to 512 frames.
 
 Run `npm run check:stream -- Both` for a silent replay with the default
 routes, or `npm run check:stream -- Drums "Pulse & chase"` to check a
@@ -565,7 +564,11 @@ including mistakes. The predictor needs five regular hits to restart. No predict
 ### Streaming analysis
 
 The page uses the mirrored 25-fixture demo. A Web Audio worklet sends 512
-stereo sample frames per packet to the analyser. The listening gain comes
+stereo sample frames per packet to the analyser by default. Expand
+**Input timing** and try **256 frames** to shorten the wait for a complete
+packet. This doubles message traffic. Switch back to 512 if playback or
+the display stutters. Switching finishes the current packet and keeps
+the beat clock running. The listening gain comes
 after capture for local files. Live input uses a silent worklet output and a
 muted gain stage. This prototype has no physical MIDI or DMX connection.
 

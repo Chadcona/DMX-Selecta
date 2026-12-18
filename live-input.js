@@ -1,7 +1,7 @@
 'use strict';
 // One explicit capture request. The caller can cancel even while a browser
 // permission prompt is open. A late result must release every track.
-function openLiveInput({deviceId,moduleURL,onData,onLoss},host=window){
+function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512},host=window){
   const ctx=new host.AudioContext();
   let stream,node,timer,closed=false;
   function close(){
@@ -33,7 +33,7 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss},host=window){
     await Promise.all([capture,ctx.resume(),ctx.audioWorklet.addModule(moduleURL)]);
     if(closed)return;
     const track=stream.getAudioTracks()[0];
-    node=new host.AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2],processorOptions:{silent:true}});
+    node=new host.AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2],processorOptions:{silent:true,frames}});
     node.onprocessorerror=()=>lose('Audio processor stopped.');
     // A queued message can run before the watchdog after a main-thread
     // stall. Check the old deadline before letting any packet renew it.
@@ -57,6 +57,11 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss},host=window){
     return track.label||'Live input';
   }
   const ready=start().catch(error=>{close();throw error});
-  return {ready,close,rate:ctx.sampleRate};
+  function setFrames(value){
+    if(closed||(value!==256&&value!==512))return;
+    frames=value;
+    node?.port.postMessage(value);
+  }
+  return {ready,close,setFrames,rate:ctx.sampleRate};
 }
 if(typeof module!=='undefined')module.exports=openLiveInput;

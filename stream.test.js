@@ -480,7 +480,7 @@ console.log('Live meters follow incoming audio independently of paused lights an
 const source=script.match(/const source=`([^`]+)`;/)[1];
 let Capture;
 vm.runInNewContext(source,{
-  AudioWorkletProcessor:class {},
+  AudioWorkletProcessor:class {port={}},
   registerProcessor(name,processor){assert.equal(name,'stream-capture');Capture=processor}
 });
 const capture=new Capture(),packets=[];
@@ -508,3 +508,23 @@ for(let block=0;block<4;block++){
 }
 assert.deepEqual([...livePacket.slice(0,4)],[16384,-16384,16384,-16384]);
 console.log('Live worklet analyses both channels with silent speaker output');
+
+// Switch in the middle of both packet sizes and preserve the exact
+// interleaved stream, even when a control message is invalid.
+for(const silent of [false,true]){
+  const worklet=new Capture({processorOptions:{silent,frames:256}});
+  const received=[];
+  worklet.port.postMessage=(data,transfer)=>received.push(structuredClone(data,{transfer}));
+  for(let block=0;block<8;block++){
+    if(block===1)worklet.port.onmessage({data:512});
+    if(block===3)worklet.port.onmessage({data:256});
+    if(block===4)worklet.port.onmessage({data:0});
+    const input=Float32Array.from({length:128},(_,i)=>(128*block+i)/32768);
+    const output=[new Float32Array(128),new Float32Array(128)];
+    worklet.process([[input]],[output]);
+    for(const channel of output)assert.deepEqual(channel,silent?new Float32Array(128):input);
+  }
+  assert.deepEqual(received.map(packet=>packet.length/2),[256,512,256]);
+  assert.deepEqual(received.flatMap(packet=>Array.from(packet)),Array.from({length:2048},(_,i)=>i>>1));
+}
+console.log('Packet changes retain every stereo sample and preserve silent monitoring');

@@ -69,6 +69,7 @@
     streamFile:'Choose a local recording for real-time analysis. Press Blackout to switch tracks.',
     layerBypass:'Compare the base look with your drum or spectrum layer. Click again to rejoin the current rhythm. Meters, Auto looks and playback keep running.',
     audioDetails:'Switch between compact meters and full audio controls. The current pattern, blend and fine tuning stay active.',
+    packetFrames:'Choose the analysis packet size. A smaller packet can deliver an attack sooner but increases browser work. The change takes effect after the current packet.',
     reactMode:'Drums routes hits to fixture groups. Spectrum builds columns of light by frequency. Both takes the brighter response. Off leaves the normal look intact.',
     bassPosition:'Place the lowest frequencies on the left, right, centre or edges of the stage. Centre and Edges mirror the columns. The input meter always reads low to high.',
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',

@@ -91,7 +91,11 @@
           <label>Pattern <select id="drumPattern"></select></label>
           <button id="drumEdit" aria-controls="drumTune" aria-expanded="false">Fine tune drums ＋</button>
         </div>
-        <p id="reactHint"></p></div></div>
+        <p id="reactHint"></p>
+        <details><summary style="cursor:pointer;color:#b6c4da">Input timing</summary>
+          <label>Packets <select id="packetFrames"><option value="512">512 frames</option><option value="256">256 frames</option></select></label>
+          <p>256 sends twice as many updates. Use 512 if playback stutters.</p>
+        </details></div></div>
       <div><div class="row" style="flex-wrap:wrap"><small>Live spectrum</small>
         <span id="monitorTempo" class="mono" style="color:#83e9cd" hidden></span></div>
         <div id="spectrum" aria-hidden="true"></div>
@@ -230,7 +234,11 @@
       constructor(options){
         super();
         this.silent=options?.processorOptions?.silent;
-        this.data=new Int16Array(1024);
+        this.frames=options?.processorOptions?.frames===256?256:512;
+        this.data=new Int16Array(2*this.frames);
+        this.port.onmessage=({data})=>{
+          if(data===256||data===512)this.frames=data;
+        };
         this.used=0;
       }
       process([input],[output]){
@@ -246,7 +254,8 @@
           }
           if(this.used===this.data.length){
             this.port.postMessage(this.data,[this.data.buffer]);
-            this.data=new Int16Array(1024);
+            // Finish the old packet before switching to preserve every sample.
+            this.data=new Int16Array(2*this.frames);
             this.used=0;
           }
         }
@@ -254,6 +263,12 @@
       }
     }
     registerProcessor('stream-capture',Capture);`;
+  const packetFrames=$('packetFrames');
+  packetFrames.onchange=()=>{
+    const frames=Number(packetFrames.value);
+    if(session?.liveInput)session.capture?.setFrames(frames);
+    else session?.node?.port.postMessage(frames);
+  };
   let session=null,automatic=true,previous=-1,request=0;
   const blackout=$('off').onclick,toggle=$('play').onclick;
   function setAuto(value){
@@ -340,7 +355,7 @@
     connect.textContent='Cancel input';
     message.textContent='Waiting for audio access…';
     try{
-      s.capture=openLiveInput({deviceId:device.value,moduleURL,
+      s.capture=openLiveInput({deviceId:device.value,moduleURL,frames:Number(packetFrames.value),
         onData:data=>{
           if(session!==s)return;
           s.clock.push(data);
@@ -420,7 +435,9 @@
     // application code, independent of the chosen track and its metadata.
     ctx.audioWorklet.addModule(moduleURL).then(()=>{
       if(session!==s)return;
-      const node=new AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2]});
+      const node=s.node=new AudioWorkletNode(ctx,'stream-capture',{
+        outputChannelCount:[2],processorOptions:{frames:Number(packetFrames.value)}
+      });
       node.onprocessorerror=()=>{s.ready=false;fail(s)};
       node.port.onmessage=({data})=>{
         if(session===s&&playing&&!dark)s.clock.push(data);
