@@ -58,18 +58,26 @@ const createStreamClock=(()=>{
     }
     let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
-    let lastTracked=0,phaseError=0,manual=false;
+    let lastTracked=0,phaseError=0,manual=false,tempoLocked=false;
+    function lockTempo(){
+      // Preserve the current fractional beat. A lock click can arrive
+      // anywhere in the bar and must never be interpreted as an onset.
+      if(manual||held||Math.abs(phaseError)>.1)return false;
+      manual=tempoLocked=true;
+      phaseError=slew=0;
+      return true;
+    }
     function tapRate(value){
       if(value===null){
         if(!manual)return;
-        manual=false;
+        manual=tempoLocked=false;
         held=true;
         lastTracked=0;
         phaseError=slew=confidence=0;
         return;
       }
       if(!Number.isFinite(value)||value<60||value>200)throw RangeError('Invalid tap tempo');
-      manual=true;
+      manual=true;tempoLocked=false;
       bpm=value;
       phaseError=Math.round(beat)-beat;
       slew=0;
@@ -209,13 +217,13 @@ const createStreamClock=(()=>{
       // Tempo can be known several seconds before the beat lines up.
       // This is distance to our estimated grid, not physical latency.
       const aligning=(manual||!held)&&Math.abs(phaseError)>.1;
-      const tempoState=manual?(aligning?'Tap · Aligning beat':'Tap tempo'):!hop?'Waiting for audio':quiet>=50&&held?'Quiet input':
+      const tempoState=tempoLocked?'Tempo locked':manual?(aligning?'Tap · Aligning beat':'Tap tempo'):!hop?'Waiting for audio':quiet>=50&&held?'Quiet input':
         aligning?'Aligning beat':!held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
       const heldSeconds=!manual&&held&&lastTracked?(hop-lastTracked)/100:0;
       const quietSide=oneSided===8?'Right':oneSided===-8?'Left':null;
-      return {quietSide,time:hop/100,beat,bpm,manual,held:!manual&&held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
+      return {quietSide,time:hop/100,beat,bpm,manual,tempoLocked,held:!manual&&held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
-    return {push,read,inputLevels,tapRate};
+    return {push,read,inputLevels,tapRate,lockTempo};
   };
 })();
 if(typeof module!=='undefined')module.exports=createStreamClock;

@@ -607,6 +607,12 @@ including mistakes. The predictor needs five regular hits to restart. No predict
 
 ### Tap tempo during streaming
 
+When the desk shows **Tracking**, press **L** or select **Input timing →
+Lock BPM** to keep the current tempo through a breakdown. The clock keeps
+its place even if you click between beats. Silence still fades the lights.
+A locked clock can drift when the music changes speed. Press **A** to
+resume automatic tracking, or tap a replacement tempo.
+
 During playback open **Input timing** and click **Tap tempo** on at least
 three successive beats. You can also press **T** per beat and **A** to
 resume automatic tempo, even in Compact view. Watch the status line for

@@ -96,9 +96,10 @@
         <details><summary style="cursor:pointer;color:#b6c4da">Input timing</summary>
           <div class="row" style="flex-wrap:wrap;margin:8px 0">
             <button id="streamTap" aria-keyshortcuts="T" disabled>Tap tempo</button>
+            <button id="tempoLock" aria-keyshortcuts="L" disabled>Lock BPM</button>
             <button id="tempoAuto" aria-keyshortcuts="A" disabled>Auto tempo</button>
           </div>
-          <p>Tap at least three beats during playback. Press T to tap or A for Auto tempo, even in Compact view.</p>
+          <p>Tap at least three beats during playback. Press T to tap, L to lock a tracked BPM or A for Auto tempo. These keys work in Compact view.</p>
           <label>Packets <select id="packetFrames"><option value="512">512 frames</option><option value="256">256 frames</option></select></label>
           <p>256 sends twice as many updates. Use 512 if playback stutters.</p>
         </details></div></div>
@@ -530,10 +531,11 @@
   }
   const peaks=$('inputPeaks'),lanes=peaks.querySelectorAll('.peakLane');
   const idle=createStreamClock().read();
-  const tapButton=$('streamTap'),autoTempo=$('tempoAuto');
+  const tapButton=$('streamTap'),autoTempo=$('tempoAuto'),lockTempo=$('tempoLock');
   function paintTap(input){
     const active=session?.ready&&playing&&!dark;
     tapButton.disabled=!active;
+    lockTempo.disabled=!active||input.manual||input.held||input.aligning;
     autoTempo.disabled=!active||!input.manual;
     const taps=session?.taps;
     if(taps&&(!active||performance.now()-taps.at(-1)>Lab.tapTimeoutMs))taps.length=0;
@@ -547,6 +549,10 @@
     const bpm=Lab.tapTempo(session.taps??=[],performance.now());
     if(bpm)session.clock.tapRate(bpm);
   };
+  lockTempo.onclick=()=>{
+    if(!session?.ready||!playing||dark)return;
+    if(session.clock.lockTempo())session.taps=[];
+  };
   autoTempo.onclick=()=>{
     if(!session?.ready||!playing||dark)return;
     session.taps=[];
@@ -557,6 +563,7 @@
   document.addEventListener('keydown',event=>{
     if(!deskShortcut(event))return;
     if(event.key==='t'||event.key==='T')tapButton.click();
+    if(event.key==='l'||event.key==='L')lockTempo.click();
     if(event.key==='a'||event.key==='A')autoTempo.click();
   });
   // Keep a display baseline separate from the attack count driving
@@ -574,7 +581,7 @@
     const monitor=$('monitorTempo');
     monitor.hidden=!session?.frozen;
     if(!monitor.hidden){
-      const label=input.held?input.tempoState:(input.manual?'Tap · ':'')+input.bpm+' BPM'+(input.aligning?' · Aligning beat':'');
+      const label=input.held?input.tempoState:(input.tempoLocked?'Locked · ':input.manual?'Tap · ':'')+input.bpm+' BPM'+(input.aligning?' · Aligning beat':'');
       if(monitor.textContent!==label)monitor.textContent=label;
     }
     peaks.hidden=!session?.ready;

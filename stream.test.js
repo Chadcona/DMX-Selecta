@@ -109,6 +109,29 @@ for(const rate of [11025,44100,48000]){
   assert.equal(c.read().bpm,174);
   assert(!c.read().manual&&!c.read().held);
 }
+// An off-beat lock click must preserve phase through a silent break
+// and a new tempo. Automatic tracking can then rejoin the incoming deck.
+for(const rate of [11025,44100,48000]){
+  const c=make(rate);
+  assert.equal(c.lockTempo(),false);
+  c.push(clicks(rate,174,8));
+  const start=c.read();
+  assert(Math.abs(start.beat-Math.round(start.beat))>.15);
+  assert(c.lockTempo());
+  assert.equal(c.read().beat,start.beat);
+  c.push(new Int16Array(rate*2));
+  assert.equal(c.read().gain,0);
+  const next=clicks(rate,180,10);
+  c.push(next.subarray(0,rate*9));
+  const locked=c.read();
+  assert.equal(locked.tempoState,'Tempo locked');
+  assert(Math.abs(locked.beat-start.beat-11*174/60)<1e-7);
+  assert.equal(locked.bpm,174);
+  c.tapRate(null);
+  c.push(next.subarray(rate*9));
+  assert.equal(c.read().bpm,180);
+  assert(!c.read().manual);
+}
 // A near half-beat start can leave the fallback clock ~170 ms away
 // even after it has found the correct tempo. Report that catch-up.
 for(const rate of [11025,44100,48000]){
@@ -119,6 +142,7 @@ for(const rate of [11025,44100,48000]){
   assert.equal(early.bpm,174);
   assert.equal(early.held,false);
   assert.equal(early.tempoState,'Aligning beat');
+  assert.equal(clock.lockTempo(),false);
   clock.push(pcm.subarray(4*rate));
   const settled=clock.read();
   assert.equal(settled.tempoState,'Tracking');
@@ -541,7 +565,7 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   const clock=make(),session={ready:true,clock};
   let now=0,key;
   const button=()=>({click(){if(!this.disabled)this.onclick()}});
-  const nodes={streamTap:button(),tempoAuto:button()};
+  const nodes={streamTap:button(),tempoAuto:button(),tempoLock:button()};
   const desk={session,Lab:require('./engine'),playing:true,dark:false,$:id=>nodes[id],
     performance:{now:()=>now},document:{addEventListener(type,fn){assert.equal(type,'keydown');key=fn}}};
   vm.runInNewContext(app.match(/function deskShortcut[\s\S]*?\n}/)[0],desk);
@@ -552,6 +576,12 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   for(const props of [{repeat:true},{ctrlKey:true},{metaKey:true},{shiftKey:true},{isComposing:true},
     {target:{tagName:'SELECT'}},{target:{tagName:'INPUT',type:'text'}}])press('t',props);
   assert.equal(render(),'');
+  press('l');assert.equal(clock.read().manual,false);
+  clock.push(clicks(11025,174,10));
+  render();press('L');
+  assert(clock.read().tempoLocked);
+  render();press('a');render();
+  assert(!clock.read().manual);
   press('t');assert.equal(render(),'Tap 1/3');
   now+=1100;assert.equal(render(),'');
   for(let i=0;i<3;i++){press('T',{target:{tagName:'INPUT',type:'range'}});now+=500;render()}
