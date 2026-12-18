@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {checkDrums,detect,example}=require('./check-drums');
+const {checkDrums,detect,example,comparePackets}=require('./check-drums');
 const {score}=require('./timing-lab');
 assert.throws(()=>checkDrums(8000,'Fill'),RangeError);
 assert.throws(()=>checkDrums(48000,'Unknown'),RangeError);
@@ -16,6 +16,16 @@ for(const rate of [44100,48000]){
       assert(row.p95AbsMs<=20);
       assert(row.maxRenderWaitMs>=0&&row.maxRenderWaitMs<1000/30+512000/rate);
     }
+  }
+  assert.throws(()=>detect(new Int16Array(8),rate,0),RangeError);
+  const comparison=comparePackets(rate,'Together');
+  assert.equal(comparison.length,3);
+  for(const row of comparison){
+    assert.equal(row.hits,8*34);
+    assert.equal(row.missed+row.extra+row.later,0);
+    assert.equal(row.earlier+row.unchanged,row.hits);
+    assert(row.earlier>0&&row.unchanged>0);
+    assert(row.p95Ms256<=row.p95Ms512);
   }
   const bass=checkDrums(rate,'Bass only');
   assert(bass[0].extra<=1);

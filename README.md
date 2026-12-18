@@ -532,6 +532,15 @@ update, including unmatched hits. These results exclude physical latency.
 The initial attack of the sustained bass tone can trigger one false kick.
 Real drum accuracy still needs independent listening checks.
 
+Run `npm run check:drums -- --compare-packets` to compare 512 and 256
+frames per packet. Each synthetic pattern starts at 34 offsets across
+one 30 Hz render interval. The report counts which hits reach the desk
+earlier, on the same render or later with smaller packets. Both P95
+columns measure milliseconds from the reference attack to the first
+render that sees the hit. Smaller packets double the message rate. This
+simulation excludes browser scheduling costs and leaves the live desk
+at 512 frames.
+
 Run `npm run check:stream -- Both` for a silent replay with the default
 routes, or `npm run check:stream -- Drums "Pulse & chase"` to check a
 specific pattern. The reported hit counts are estimates. The 11,025 Hz test recording
