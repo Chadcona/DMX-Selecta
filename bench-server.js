@@ -70,17 +70,41 @@ function sender(send,now=()=>performance.now()){
   }
   return {arm,update,dark,tick,busy:()=>!!active};
 }
+// Keep the socket only for the armed session and its blackout tail.
+// A wildcard socket left idle before the first send hit EPIPE on macOS.
+function transport(fail,resolve=localAddress,create=()=>udp.createSocket('udp4')){
+  let socket;
+  function send(data,ip){
+    try{
+      if(!socket){
+        const address=resolve(ip);
+        const next=socket=create();
+        next.on('error',err=>{if(next===socket)fail(err)});
+        next.bind(6454,address);
+      }
+      const current=socket;
+      current.send(data,6454,ip,err=>{if(err&&current===socket)fail(err)});
+    }catch(err){fail(err)}
+  }
+  function close(){
+    const old=socket;socket=null;
+    try{old?.close()}catch(err){if(err.code!=='ERR_SOCKET_DGRAM_NOT_RUNNING')fail(err)}
+  }
+  return {send,close};
+}
 function start(){
-  const socket=udp.createSocket('udp4');
-  let bound=false,fault=false;
+  let fault=false;
   function lost(error){
     if(fault)return;
     fault=true;console.error('UDP error. Verify physical blackout.',error.message);
     output.dark();
   }
-  const output=sender((data,ip)=>{if(!fault)socket.send(data,6454,ip,err=>{if(err)lost(err)})});
-  socket.on('error',lost);
-  const timer=setInterval(output.tick,40);
+  const link=transport(lost);
+  const output=sender((data,ip)=>{if(!fault)link.send(data,ip)});
+  const timer=setInterval(()=>{
+    output.tick();
+    if(!output.busy())link.close();
+  },40);
   const files=['bench.html', 'bench-core.js', 'mood.js', 'tempo-grid.js', 'reactive.js', 'stream-analysis.js', 'live-input.js', 'desk-live.js', 'bench.js', 'desk-capture.js'];
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
@@ -103,7 +127,6 @@ function start(){
       let result={};
       if(req.url==='/arm'){
         const local=localAddress(data.ip);
-        if(!bound)throw Error('UDP 6454 unavailable. Close other Art-Net controllers.');
         result={key:output.arm(data),local};
       }else if(req.url==='/frame')output.update(data);
       else if(req.url!=='/dark')throw Error('Unknown action');
@@ -112,7 +135,6 @@ function start(){
   });
   server.listen(8794,'127.0.0.1',()=>{
     console.log('Open '+origin+' · simulation by default. No output until armed.');
-    socket.bind(6454,()=>{bound=true});
   });
   function stop(){
     server.close();output.dark();
@@ -121,4 +143,4 @@ function start(){
   process.once('SIGINT',stop);process.once('SIGTERM',stop);
 }
 if(require.main===module)start();
-module.exports={packet,localAddress,sender};
+module.exports={packet,localAddress,sender,transport};

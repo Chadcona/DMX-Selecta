@@ -154,3 +154,27 @@ for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
   assert(!desk.timing({...tracked,...change},10));
 assert(!desk.timing(tracked,350));
 assert(!desk.timing(null,0));
+
+// A fresh interface-specific socket per session, retained through blackout.
+{
+  const events=[],errors=[],callbacks=[];
+  const link=require('./bench-server').transport(e=>errors.push(e),()=>nic[0].address,()=>({
+    on(){},bind(port,ip){events.push([port,ip])},
+    send(data,port,ip,cb){callbacks.push(cb);events.push(data[18])},
+    close(){events.push('closed')}
+  }));
+  const out=sender(link.send,()=>0);
+  assert.deepEqual(events,[]);
+  for(let i=0;i<2;i++){
+    out.arm({ip:'192.168.1.3',universe:2,patch:'1 RGB',approved:true});
+    out.dark();
+    for(let n=0;n<7;n++)out.tick();
+    assert(!out.busy());link.close();
+    assert.deepEqual(events.splice(0),[[6454,nic[0].address],...Array(8).fill(0),'closed']);
+  }
+  callbacks[0](Error('late'));
+  assert.equal(errors.length,0);
+  link.send(Buffer.alloc(530),'192.168.1.3');
+  callbacks.at(-1)(Error('broken pipe'));
+  assert.equal(errors.length,1);link.close();
+}
