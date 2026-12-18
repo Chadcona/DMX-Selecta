@@ -516,8 +516,10 @@ blocks at 48 or 44.1 kHz. A render only sees complete blocks. Select
 sample available. The simulation uses synthetic mono audio, with no browser
 scheduling jitter. Select the additional audio delay, camera frame rate and
 delivery time, then run the synthetic test. Compare steady rhythm against
-**Skip a kick**. A missing beat can cause an extra flash despite a small
-median timing error. No prediction is applied to live or bench output.
+**Skip a kick** and **Slow to 140 BPM**. The slowdown starts after kick
+ten. A forecast at the old tempo can cause an extra flash before the
+detector hears the longer interval. **Forecasts** counts advance triggers,
+including mistakes. The predictor needs five regular hits to restart. No prediction is applied to live or bench output.
 
 ### Streaming analysis
 

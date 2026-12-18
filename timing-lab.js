@@ -56,7 +56,8 @@ const TimingLab=(()=>{
       return false;
     };
   }
-  function run({inputMs=15,cameraMs=50,fps=60,gap=false,packetRate=48000}={}){
+  function run({inputMs=15,cameraMs=50,fps=60,gap=false,slowdown=false,packetRate=48000}={}){
+    if(gap&&slowdown)throw RangeError('Choose one rhythm change');
     // Zero selects the idealised comparison with no packet wait.
     if(![0,44100,48000].includes(packetRate))throw RangeError('Invalid packet rate');
     const rate=packetRate||48000;
@@ -78,7 +79,7 @@ const TimingLab=(()=>{
         for(let i=0;i<rate/10;i++)
           pcm[first+i]=20000*Math.sin(2*Math.PI*70*i/rate)*Math.exp(-35*i/rate);
       }
-      const lamps=fixtures.map((f,i)=>({ch:f.channels[0],lit:false,until:0,queue:[],seen:[],sent:[],
+      const lamps=fixtures.map((f,i)=>({ch:f.channels[0],lit:false,until:0,queue:[],seen:[],sent:[],forecasts:0,
         predict:calibration&&predictor(calibration.bias,calibration.leads[i])}));
       const output=engine.slots(),detected=[];
       let cursor=0,count=0;
@@ -99,6 +100,7 @@ const TimingLab=(()=>{
           if(onset!==null)detected.push(onset);
           for(const lamp of lamps){
             if(lamp.predict?lamp.predict(now,onset):onset!==null){
+              if(onset===null)lamp.forecasts++;
               lamp.sent.push(now);
               lamp.until=now+100;
             }
@@ -125,12 +127,17 @@ const TimingLab=(()=>{
     }
     const bias=measured(probes,training.detected);
     const leads=training.lamps.map(lamp=>measured(lamp.sent,lamp.seen));
-    const starts=Array.from({length:18},(_,i)=>Math.round(579+i*120000/173)).filter((_,i)=>!gap||i!==10);
+    // Only the synthetic source knows the change. The predictor must
+    // discover the longer interval from arriving attacks after kick ten.
+    const starts=Array.from({length:18},(_,i)=>{
+      const slow=slowdown?Math.max(0,i-9):0;
+      return Math.round(579+(i-slow)*120000/173+slow*120000/140);
+    }).filter((_,i)=>!gap||i!==10);
     const before=pass(starts),after=pass(starts,{bias,leads});
     // Keep the first five hits in the score, including prediction warm-up.
     return fixtures.map((_,i)=>{
       const raw=before.lamps[i].seen;
-      return {delay:delays[i],lead:leads[i],arrival:score(starts,raw).lag+cameraMs,
+      return {delay:delays[i],forecasts:after.lamps[i].forecasts,lead:leads[i],arrival:score(starts,raw).lag+cameraMs,
         before:score(starts,raw),after:score(starts,after.lamps[i].seen)};
     });
   }

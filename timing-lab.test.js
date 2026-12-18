@@ -17,6 +17,8 @@ const irregular=predictor(0,50);
 for(const t of [0,700,1400,1990,2800])assert(irregular(t,t));
 assert.equal(irregular(3450,null),false);
 const stable=run(),late=run({cameraMs:100}),gap=run({gap:true});
+assert.throws(()=>run({gap:true,slowdown:true}),RangeError);
+const slower=run({slowdown:true});
 const ideal=run({packetRate:0}),cd=run({packetRate:44100});
 for(const [i,lamp] of stable.entries()){
   // With these particular kicks some onsets miss the next render when
@@ -29,6 +31,14 @@ for(const [i,lamp] of stable.entries()){
     assert.equal(test.after.extra,0);
   }
   assert.notEqual(lamp.before.lag,cd[i].before.lag);
+  assert.equal(lamp.forecasts,13);
+  // Five correct forecasts, one early flash, then three forecasts after
+  // the predictor has observed five hits at the new tempo.
+  assert.equal(slower[i].forecasts,9);
+  assert.equal(slower[i].before.extra,0);
+  assert.equal(slower[i].after.extra,1);
+  assert.equal(slower[i].after.matched,18);
+  assert.equal(slower[i].lead,lamp.lead);
   assert.equal(lamp.after.matched,18);
   assert.equal(lamp.after.missed+lamp.after.extra,0);
   assert(Math.abs(lamp.after.lag)<15);
