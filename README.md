@@ -479,7 +479,10 @@ pulse brightness before Blend and Master. Zero removes that drum from
 the layer. **Decay** sets how long the pulse takes to fall to about 37%
 of its peak. Try 55 ms for tight hats or 360 ms for a lingering kick.
 The meters still show incoming hits. Editing a route or slider marks the
-pattern **Custom**. Choosing a preset replaces those edits.
+pattern **Custom**. Try other presets, then select **Custom** again to
+restore your last combination of routes, peaks and decays. Editing any
+preset replaces that one custom slot. Reloading clears it. Blend remains
+independent so you can compare patterns at the same level.
 
 The layer works with Auto looks and manual controls. Colours, master,
 blackout and wheel travel rules still apply. Wheels without dimmers keep

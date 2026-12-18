@@ -69,7 +69,7 @@
     streamFile:'Choose a local recording for real-time analysis. Press Blackout to switch tracks.',
     reactMode:'Drums routes hits to fixture groups. Spectrum builds columns from bass to treble. Both takes the brighter response. Off leaves the normal look intact.',
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',
-    drumPattern:'Apply routes, peak levels and decay times together. Editing a route or slider switches the label to Custom.',
+    drumPattern:'Try a preset, then choose Custom to recall your last edited routes, peaks and decays. A new edit replaces Custom until you reload the page.',
     drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
     kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre. Inward wave starts at both edges and meets in the middle.',
     snareRoute:'Choose where midrange attacks pulse. Edges lights the outside columns. Other sounds can also trigger this estimate.',

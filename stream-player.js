@@ -105,6 +105,13 @@
   custom.disabled=true;
   pattern.add(custom);
   const shape={peak:[],decay:[]};
+  // Keep one session-local snapshot separate from the mutable live sliders.
+  let lastCustom;
+  function rememberCustom(){
+    lastCustom={targets:routes.map(r=>r.select.value),peak:shape.peak.slice(),decay:shape.decay.slice()};
+    custom.disabled=false;
+    pattern.value='';
+  }
   const sliders=routes.map(({select,fill},i)=>{
     const group=document.createElement('div');
     const title=document.createElement('strong');
@@ -125,14 +132,17 @@
         output.textContent=value+unit;
         shape[key][i]=value;
       }
-      input.oninput=()=>{pattern.value='';set(+input.value)};
+      input.oninput=()=>{set(+input.value);rememberCustom()};
       return set;
     }
     const peak=slider('peak','Peak',0,100,'%'),decay=slider('decay','Decay',30,500,' ms');
-    select.onchange=()=>{pattern.value=''};
+    select.onchange=rememberCustom;
     return preset=>{select.value=preset.targets[i];peak(preset.peak[i]);decay(preset.decay[i])};
   });
-  pattern.onchange=()=>sliders.forEach(set=>set(Reactive.patterns[pattern.value]));
+  pattern.onchange=()=>{
+    const preset=pattern.value?Reactive.patterns[pattern.value]:lastCustom;
+    if(preset)sliders.forEach(set=>set(preset));
+  };
   pattern.onchange();
   function expand(value){
     $('drumTune').hidden=!value;

@@ -284,6 +284,47 @@ console.log('Causal stream prefix, chunk independence, silence and tempo recover
 // The listening path stays stereo and only completed packets go to analysis.
 const fs=require('node:fs'),vm=require('node:vm');
 const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
+// A preset audition must leave the last custom routes and pulse settings
+// available for recall. Exercise the same event handlers as the desk.
+{
+  const nodes={};
+  function element(){
+    return {style:{},setAttribute(k,v){this[k]=v},append(){},
+      set id(id){this.key=id;nodes[id]=this},get id(){return this.key}};
+  }
+  const options=[];
+  const pattern=nodes.drumPattern={add(option){options.push(option);this.value??=option.value}};
+  const routes=['kick','snare','hat'].map(name=>{
+    const select=element();
+    select.id=name+'Route';
+    return {select,fill:element()};
+  });
+  const desk={routes,Reactive:require('./reactive'),$:id=>nodes[id]??=element(),
+    document:{createElement:element},Option:class{constructor(text,value=text){this.value=value}}};
+  vm.runInNewContext(script.slice(script.indexOf("const pattern=$('drumPattern')"),script.indexOf('function expand(value)')),desk);
+  const custom=options.find(option=>option.value==='');
+  assert(custom.disabled);
+  nodes.snareRoute.value='Bounce';
+  nodes.snareRoute.onchange();
+  assert.equal(pattern.value,'');
+  assert.equal(custom.disabled,false);
+  nodes.kickPeak.value='65';nodes.kickPeak.oninput();
+  nodes.hatDecay.value='230';nodes.hatDecay.oninput();
+  for(const name of ['Slow glow','Inward wave','']){
+    pattern.value=name;
+    pattern.onchange();
+  }
+  assert.equal(nodes.snareRoute.value,'Bounce');
+  assert.equal(nodes.kickPeak['aria-valuetext'],'65%');
+  assert.equal(nodes.hatDecay['aria-valuetext'],'230 ms');
+  pattern.value='Slow glow';pattern.onchange();
+  nodes.kickRoute.value='Centre';nodes.kickRoute.onchange();
+  pattern.value='Outward wave';pattern.onchange();
+  pattern.value='';pattern.onchange();
+  assert.equal(nodes.kickRoute.value,'Centre');
+  assert.equal(nodes.kickDecay['aria-valuetext'],'360 ms');
+}
+console.log('Custom drum routes and pulse settings survive preset auditions');
 // Exercise the desk renderer without a browser or an audio device.
 const paintPeak=vm.runInNewContext('('+script.match(/function paintPeak[\s\S]*?\n  }/)[0]+')');
 function lane(){
