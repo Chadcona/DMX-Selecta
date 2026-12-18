@@ -39,6 +39,27 @@ for(const rate of [11025,44100,48000]){
   }
 }
 console.log('Kick and snare retrigger boundaries remain stable across sample rates');
+// A sustained sub note used to advance the kick chase up to five times.
+for(const rate of [11025,44100,48000]){
+  for(const hz of [20,25,30,35]){
+    const clock=make(rate);
+    const signal=Int16Array.from({length:rate*2},(_,i)=>{
+      const t=i/rate;
+      const tone=6000*Math.sin(2*Math.PI*t*hz);
+      const kick=20000*Math.sin(2*Math.PI*72*t)*Math.exp(-35*(t%.25));
+      return t<1?tone:tone+kick;
+    });
+    for(let i=0;i<rate;i+=128)clock.push(signal.subarray(i,Math.min(rate,i+128)));
+    assert.equal(clock.read().hits[0].count,1);
+    assert(clock.read().gain>.5);
+    for(let n=1;n<=4;n++){
+      const end=Math.round(rate*(1+n/4));
+      clock.push(signal.subarray(Math.round(rate*(1+(n-1)/4)),end));
+      assert.equal(clock.read().hits[0].count,n+1);
+    }
+  }
+}
+console.log('Sustained sub-bass holds one kick while distinct attacks advance the chase');
 const bass=make(48000);
 bass.push(Int16Array.from({length:48000},(_,i)=>15000*Math.sin(i*140*Math.PI/24000)));
 assert.deepEqual(bass.read().hits.map(h=>h.count),[1,0,0]);

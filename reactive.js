@@ -33,6 +33,11 @@ const Reactive=(()=>{
     const spectrum=hz.map(()=>0);
     let reference=.02;
     const history=names.map(()=>({time:null,count:0,mean:0,prev:0,prior:[]}));
+    // A sustained 20–35 Hz note can have large RMS swings between
+    // adjacent 10 ms hops. Keep the previous 100 ms of bass peaks so
+    // the next crest of that same note does not retrigger the chase.
+    const bassPeaks=Array(10).fill(0);
+    let bassIndex=0;
     let samples=0;
     function add(pcm,start,end){
       samples+=end-start;
@@ -64,6 +69,11 @@ const Reactive=(()=>{
       const low=Math.max(rms[0],rms[1]);
       const mid=Math.max(...rms.slice(2,7)),high=Math.max(...rms.slice(7));
       const strongest=Math.max(low,mid,high);
+      // Keep attacks with upper-band energy, a new high or a quiet gap.
+      const freshBass=Math.max(rms[1],mid,high)>low*.75||
+        low>Math.max(...bassPeaks)*1.1||Math.min(...bassPeaks)<low*.3;
+      bassPeaks[bassIndex]=quiet?0:low;
+      bassIndex=(bassIndex+1)%bassPeaks.length;
       for(const [i,value] of [low,mid,high].entries()){
         const state=history[i];
         if(quiet){state.mean=state.prev=0;state.time=null;state.prior.length=0;continue}
@@ -74,7 +84,7 @@ const Reactive=(()=>{
         // Subtracting two hop timestamps can round an exact 130 or
         // 110 ms interval just below its threshold. Allow 1 ns of error.
         const ready=state.time===null||time-state.time+1e-9>=[.13,.11,.065][i];
-        if(ready&&isolated&&value>.004&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
+        if(ready&&(i!==0||freshBass)&&isolated&&value>.004&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
           // Even the fastest route accepts hits at least 65 ms apart.
           // Three previous hits cover the 160 ms trip and its fading tail.
           if(state.time!==null){

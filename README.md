@@ -497,7 +497,9 @@ The layer works with Auto looks and manual controls. Colours, master,
 blackout and wheel travel rules still apply. Wheels without dimmers keep
 their normal chase behaviour. These settings last for this page session.
 The meters estimate attacks by comparing short changes in band energy
-with recent levels. They can confuse bass lines, voices and other percussion
+with recent levels. A 100 ms bass history helps prevent a single sustained
+sub-bass note from advancing a kick chase repeatedly. Soft kicks underneath
+strong bass can still be missed. The meters can confuse bass lines, voices and other percussion
 with drums. No individual drum stems are extracted.
 
 Run `npm run check:stream -- Both` for a silent replay with the default
