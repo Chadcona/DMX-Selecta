@@ -130,6 +130,40 @@ The 2D discovery lab in [index.html](index.html) is included in V1 as a separate
 
 In weeks 7–8, if a camera and isolated test rig are available, validate one known wash under fixed exposure. Use only a reviewed intensity channel, correlate timestamped frames with commanded changes, then repeat with two fixtures. Compare camera centroids with operator labels and measure settling time and false detections. Keep this experiment off the show output path. Never replay the simulator’s arbitrary probes on equipment. Defer general physical discovery and calibrated 3D to later trials.
 
+## Unified desk and room mapping
+
+**Field test baseline.** The operator reported repeatable wall-spot detection and successful Horizontal, Pairs and Wash playback on three six-channel lights. Vertical still needs a staggered layout. The earlier UDP send fault remains unexplained. Verify recovery and independent blackout before relying on live output.
+
+### One launcher and three tabs
+
+- [ ] Keep browser testing simple with one local address and one shared rig. Setup connects the controller, camera and audio. Rig contains Camera Patch and Room Map. Live opens the same rig with a preview, pattern, palette, direction and brightness. Put diagnostics and rehearsal tools under More.
+- [ ] Keep Blackout and output status visible throughout. Switching internal tabs preserves playback and beat phase. Require disarm before changing the patch. Preserve existing loss-of-control protections and distinguish simulation from physical output.
+- [ ] Place Fine tune beside each control. Open a contextual side drawer for details such as chase speed, spacing and fade. Keep the preview visible and retain edits when the drawer closes. Keep hover and keyboard Help optional.
+- [ ] Explain disabled actions beside the button. For Scan, show the next missing step. Distinguish examples from filled values and physical checks from clickable confirmations.
+
+### Camera Bench setup recall
+
+
+- [ ] Detect the controller and prefill its address and reported universe. Restore the last local fixture map for that controller and port. Show a plain-language summary with Edit and Forget controls.
+- [ ] On reconnect, flag mismatches and explain what still blocks Scan. Keep output disarmed and require fresh safety confirmation. Verify reopening the same rig needs no retyping and switching rigs never applies the previous patch automatically.
+
+### Map the room once
+
+- [ ] Store each fixture's mounting position in three dimensions, separately from observed beam spots. Define left and right from the audience facing the stage, depth from stage to rear and height from floor. Re-aiming a beam must leave the mount unchanged.
+- [ ] Prototype Find fixture faces for a rear camera viewing crowd-facing fixtures before doors open. Use low individual pulses and an off-axis view. Test glare, reflections and repeatability against known positions. Keep Find beam spots for projected patterns.
+- [ ] Calibrate a known plane using four corners and dimensions. Estimate positions only on that plane. Assign depth by truss or group and flag uncertain matches for review. A single camera view cannot establish arbitrary depth.
+- [ ] Let users drag off-camera fixtures onto a floor plan and set height. Add a row by count and spacing, then duplicate it at another height for rear walls. Preserve manual placements when rescanning the stage.
+
+### Live acceptance tests
+
+- [ ] Bring player palettes and sequences to the verified physical output. Reopen the saved three-light rig, confirm the patch and test a slow red-to-blue transition over a horizontal chase. Check palette lock, resume and blackout before adding live music sync.
+- [ ] Give patterns a Direction control for left to right, stage to rear and floor to ceiling, plus Reverse. Preserve beat and palette when switching. Group fixtures at equal positions on the chosen axis and time the wave by physical distance regardless of DMX order.
+- [ ] Test a wave from stage to rear, up the rear rows and back along the sides. Include manually placed lights behind the camera. Verify wider gaps take longer to cross and equal-depth lights peak together.
+
+### Later engineering review
+
+- [ ] After usability testing, measure output cadence, jitter and audio-to-light delay under load against the 44 Hz target. Compare the current 25 Hz Node sender with a dedicated Rust engine if measurements justify it. Evaluate standalone desktop packaging with the same interface and one-click startup. Keep the browser workflow available through testing.
+
 ## Technical findings
 
 | Brief assumption | Feasibility and design decision |
