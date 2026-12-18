@@ -681,6 +681,15 @@ recoveries. `unresolvedMs` shows time since a loss still unconfirmed at the
 end of the recording. These values measure detector confidence. Checking
 actual beat alignment still requires independently marked beats.
 
+Use `gridRecovery` to check when a timed chase can follow the estimated
+beat again. It applies the same two-second rule but counts both tempo holds
+and **Aligning beat** as unsettled. A transition at unchanged BPM can
+require a phase correction even when tempo tracking stays confident.
+The two reports measure separate stretches, so their counts can differ.
+The packet comparison includes completed grid recoveries, their P95
+duration and any unfinished stretch. A null P95 means no completed
+recovery was observed.
+
 ## Rehearse with a local drum and bass mix
 
 On macOS, run these commands from the project folder with Node installed.

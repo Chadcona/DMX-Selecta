@@ -318,6 +318,22 @@ assert.equal(recovery.recovered,1);
 assert.equal(recovery.unresolvedMs,null);
 assert(recovery.medianMs>=4000&&recovery.medianMs<=7000);
 console.log('Tempo recovery excludes startup, merges interrupted returns and reports unfinished holds');
+// Same BPM, nearly half a beat out of phase. A BPM-only report misses
+// this realignment entirely. Only confirm it once two stable seconds arrive.
+const shifted=new Int16Array(11025*26);
+shifted.set(clicks(11025,174,10));
+shifted.set(clicks(11025,174,16,.49),11025*10);
+for(const size of [64,128]){
+  const result=replay(shifted,11025,'Off',undefined,size);
+  assert.equal(result.tempoRecovery.recovered,0);
+  assert.equal(result.tempoRecovery.unresolvedMs,null);
+  assert.equal(result.gridRecovery.recovered,1);
+  assert(result.gridRecovery.medianMs>2500&&result.gridRecovery.medianMs<4000);
+  assert.equal(result.gridRecovery.unresolvedMs,null);
+  const partial=replay(shifted.subarray(0,11025*16),11025,'Off',undefined,size);
+  assert.equal(partial.gridRecovery.recovered,0);
+  assert(partial.gridRecovery.unresolvedMs>0);
+}
 const report=replay(clicks(11025,174,8));
 assert.equal(report.frames,240);
 assert.equal(report.fixtures,25);

@@ -52,7 +52,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
   if(length<rate)throw Error('Expected at least one second of PCM16');
   let cursor=0,firstLock=null,longest=0,overBudget=0;
   let rig,firstVisible=null,firstSettled=null;
-  const waits=[],ages=[],recovery=recoveryTracker();
+  const waits=[],ages=[],recovery=recoveryTracker(),gridRecovery=recoveryTracker();
   function feed(end){
     while(cursor<end){
       const next=packetFrames?cursor+packetFrames:end;
@@ -71,6 +71,9 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
     longest=Math.max(longest,elapsed);
     if(elapsed>1000/30)overBudget++;
     recovery.observe(frame.held);
+    // A confident BPM can still leave a chase noticeably out of phase.
+    // Count phase corrections even when tempo tracking never drops.
+    gridRecovery.observe(frame.held||frame.aligning);
     if(!frame.held){firstLock??=frame.time;firstVisible??=time}
     if(!frame.held&&!frame.aligning)firstSettled??=time;
     if(packetFrames){
@@ -93,7 +96,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
     firstVisibleTempoSeconds:firstVisible===null?null:+firstVisible.toFixed(3),
     firstSettledGridSeconds:firstSettled===null?null:+firstSettled.toFixed(3)}:undefined;
   const estimates=Object.fromEntries(clock.read().hits.map((hit,i)=>[Reactive.names[i],hit.count]));
-  return {...result,tempoRecovery:recovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
+  return {...result,tempoRecovery:recovery.report(),gridRecovery:gridRecovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
 }
 // At 11,025 Hz the mono rehearsal uses one quarter of the desk's
 // 44.1 kHz frame count. Each pass gets a fresh clock and virtual rig.
@@ -118,11 +121,12 @@ if(require.main===module){
     if(args.includes('--compare-packets')){
       const runs=comparePackets(pcm,rate,mode,pattern,channels);
       console.log('Silent packet comparison',rate,'Hz',channels,'channel(s)',runs[0].mode,runs[0].pattern);
-      console.table(runs.map(({deskFrames,delivery:d,tempoRecovery:r,tempoHolds,activeDarkFrames})=>({
+      console.table(runs.map(({deskFrames,delivery:d,tempoRecovery:r,gridRecovery:g,tempoHolds,activeDarkFrames})=>({
         deskFrames,packetFrames:d.packetFrames,tailFrames:d.unpostedFrames,
         waitP95Ms:d.packetWaitMs.p95,ageP95Ms:d.analysisAgeMs.p95,
         settledSec:d.firstSettledGridSeconds,holdPct:tempoHolds.percent,
-        recovered:r.recovered,recoveryP95Ms:r.p95Ms,unresolvedMs:r.unresolvedMs,activeDarkFrames
+        recovered:r.recovered,recoveryP95Ms:r.p95Ms,unresolvedMs:r.unresolvedMs,
+        gridRecovered:g.recovered,gridP95Ms:g.p95Ms,gridUnresolvedMs:g.unresolvedMs,activeDarkFrames
       })));
     }else console.log('Silent streaming rehearsal',replay(pcm,rate,mode,pattern,size,channels));
   }catch(error){
