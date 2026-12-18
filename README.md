@@ -572,6 +572,10 @@ late. `p95AbsMs` measures absolute onset error. `maxRenderWaitMs` is the
 longest additional wait from a detector timestamp to the first desk
 update, including unmatched hits. These results exclude physical latency.
 The initial attack of the sustained bass tone can trigger one false kick.
+For snare and hi-hat detection the desk also checks for repeating
+level changes 20–60 ms apart. This reduces repeated triggers from some
+sustained pairs of notes. Their first attacks can still register, and
+very regular fast sounds can be missed.
 Real drum accuracy still needs independent listening checks.
 
 Run `npm run check:drums -- --compare-packets` to compare 512 and 256

@@ -39,6 +39,23 @@ const Reactive=(()=>{
     // the next crest of that same note does not retrigger the chase.
     const bassPeaks=Array(10).fill(0);
     let bassIndex=0;
+    // Closely spaced sustained tones can beat against one another much
+    // faster than any accepted roll. Compare the current rise and recent
+    // envelope against repetitions 20–60 ms back, before retriggering.
+    const envelopes=[null,[],[]];
+    function repeating(values){
+      const end=values.length-1;
+      if(end<10)return false;
+      const tolerance=values[end]*.04;
+      for(let lag=2;lag<=6;lag++){
+        let same=true;
+        for(let j=end;j>end-5;j--){
+          if(Math.abs(values[j]-values[j-lag])>tolerance){same=false;break}
+        }
+        if(same)return true;
+      }
+      return false;
+    }
     let samples=0;
     function add(pcm,start,end){
       samples+=end-start;
@@ -76,7 +93,14 @@ const Reactive=(()=>{
       bassPeaks[bassIndex]=quiet?0:low;
       bassIndex=(bassIndex+1)%bassPeaks.length;
       for(const [i,value] of [low,mid,high].entries()){
-        const state=history[i];
+        const state=history[i],envelope=envelopes[i];
+        if(envelope){
+          if(quiet)envelope.length=0;
+          else{
+            envelope.push(value);
+            if(envelope.length>11)envelope.shift();
+          }
+        }
         if(quiet){state.blockedAt=-Infinity;state.mean=state.prev=0;state.time=null;state.prior.length=0;continue}
         const rise=value-state.prev;
         // Bass energy spills into the lower midrange. Require a stronger
@@ -92,7 +116,7 @@ const Reactive=(()=>{
         // threshold, leaving the rolling history and existing tails intact.
         const threshold=gateDb[i] ? .004*10**(gateDb[i]/20) : .004;
         const candidate=ready&&(i!==0||freshBass)&&isolated&&value>.004&&
-          value>state.mean*1.45&&rise>Math.max(.002,value*.22);
+          value>state.mean*1.45&&rise>Math.max(.002,value*.22)&&(!envelope||!repeating(envelope));
         if(candidate&&value<=threshold){
           state.blockedAt=time;
           state.blockedDb=gateDb[i];

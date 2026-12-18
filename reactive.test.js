@@ -84,6 +84,29 @@ for(const rate of [11025,44100,48000]){
   }
 }
 console.log('Independent live drum gates, strong attacks and sensitivity restoration passed');
+// Two simultaneous tones 20 Hz apart produce a steady 50 ms ripple.
+// It must stop stepping the chase after startup. A louder attack over
+// those same tones must still register, including on packet boundaries.
+for(const rate of [11025,44100,48000]){
+  for(const [index,hz] of [[1,880],[2,rate===11025?3500:5500]]){
+    const c=make(rate);
+    const second=attack=>Int16Array.from({length:rate},(_,i)=>{
+      const t=i/rate;
+      const a=Math.sin(2*Math.PI*hz*t),b=Math.sin(2*Math.PI*(hz+20)*t);
+      return 4000*(a+b)+(attack?18000*a*Math.exp(-80*(t%.25)):0);
+    });
+    const tone=second(false);
+    c.push(tone);
+    const start=c.read().hits[index].count;
+    assert(start>=1&&start<=2);
+    for(let i=0;i<tone.length;i+=256)c.push(tone.subarray(i,i+256));
+    assert.equal(c.read().hits[index].count,start);
+    assert(c.read().gain>0);
+    c.push(second(true));
+    assert.equal(c.read().hits[index].count,start+4);
+  }
+}
+console.log('Sustained tone pairs stop advancing snare and hat chases while new hits pass');
 // A sustained sub note used to advance the kick chase up to five times.
 for(const rate of [11025,44100,48000]){
   for(const hz of [20,25,30,35]){
