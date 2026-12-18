@@ -3,10 +3,10 @@
 // or precomputed cues enter the analyser. All timing comes from sample count.
 const createStreamClock=(()=>{
   const estimate=typeof module!=='undefined'?require('./tempo-grid'):grid;
-  return function createStreamClock(rate=11025,channels=1,{highBandOnly=false}={}){
+  return function createStreamClock(rate=11025,channels=1,{highBandOnly=false,gateDb}={}){
     if(channels!==1&&channels!==2)throw RangeError('Expected one or two channels');
     if(!Number.isInteger(rate)||rate<8000||rate>192000)throw RangeError('Invalid sample rate');
-    const drums=(typeof module!=='undefined'?require('./reactive'):Reactive).detector(rate,channels);
+    const drums=(typeof module!=='undefined'?require('./reactive'):Reactive).detector(rate,channels,gateDb);
     const lowAlpha=1-.905**(11025/rate),midAlpha=1-.27**(11025/rate);
     let count=0,hop=0,end=Math.round(rate/100);
     // Buffer only the current 10 ms hop. Seed the DC estimate from the

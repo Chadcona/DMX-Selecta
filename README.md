@@ -487,7 +487,13 @@ the current mood, chase timing and overall Blend in place.
 pulse brightness before Blend and Master. Zero removes that drum from
 the layer. **Decay** sets how long the pulse takes to fall to about 37%
 of its peak. Try 55 ms for tight hats or 360 ms for a lingering kick.
-The meters still show incoming hits. Editing a route or slider marks the
+**Gate** raises the minimum detected level for one drum. Try 5 or 10 dB
+if quieter sounds advance a chase. Watch the hit meter while adjusting.
+Higher values can miss soft hits. Return to 0 dB for normal sensitivity.
+Gates affect future triggers and stay set across patterns and input changes
+until reload. The spectrum and beat tracker keep using the original signal.
+
+Editing a route, Peak or Decay marks the
 pattern **Custom**. Try other presets, then select **Custom** again to
 restore your last combination of routes, peaks and decays. Editing any
 preset replaces that one custom slot. Reloading clears it. Blend remains

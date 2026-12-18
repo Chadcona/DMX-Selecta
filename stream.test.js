@@ -358,6 +358,10 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
   vm.runInNewContext(script.slice(script.indexOf("const pattern=$('drumPattern')"),script.indexOf('function expand(value)')),desk);
   const custom=options.find(option=>option.value==='');
   assert(custom.disabled);
+  nodes.hatGate.value='15';
+  nodes.hatGate.oninput();
+  assert.equal(pattern.value,'Outward wave');
+  assert(custom.disabled);
   nodes.snareRoute.value='Bounce';
   nodes.snareRoute.onchange();
   assert.equal(pattern.value,'');
@@ -368,6 +372,7 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
     pattern.value=name;
     pattern.onchange();
   }
+  assert.equal(nodes.hatGate['aria-valuetext'],'15 dB');
   assert.equal(nodes.snareRoute.value,'Bounce');
   assert.equal(nodes.kickPeak['aria-valuetext'],'65%');
   assert.equal(nodes.hatDecay['aria-valuetext'],'230 ms');

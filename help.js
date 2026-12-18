@@ -106,6 +106,8 @@
   };
   function explain(control){
     if(Object.hasOwn(descriptions,control.id))return descriptions[control.id];
+    if(control.closest('#drumTune')&&control.id.endsWith('Gate'))
+      return 'Raise the minimum attack level for this drum to ignore quieter hits. Zero dB restores normal sensitivity. Gates stay set when you change patterns.';
     if(control.closest('#drumTune'))return control.id.endsWith('Peak')?
       'Set the peak brightness of this pulse before Blend and Master. Zero removes this drum from the layer.':
       'Time for this pulse to fade to about 37% of its peak. Shorten for crisp attacks or lengthen for a softer glow.';

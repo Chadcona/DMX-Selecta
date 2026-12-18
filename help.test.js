@@ -50,6 +50,10 @@ for(const file of ['index.html','mix-player.js','stream-player.js','mood-desk.js
     assert(!tip.hidden&&tip.textContent.length>10,id);
   }
 }
+const gate=element('hatGate');
+gate.group='drumTune';
+events.pointerover({target:gate});
+assert.match(tip.textContent,/sensitivity/);
 const pad=element('pad');
 pad.group='presets';
 pad.setAttribute('data-queued','true');

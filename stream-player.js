@@ -118,7 +118,7 @@
   const custom=new Option('Custom','');
   custom.disabled=true;
   pattern.add(custom);
-  const shape={peak:[],decay:[]};
+  const shape={peak:[],decay:[],gateDb:[]};
   // Keep one session-local snapshot separate from the mutable live sliders.
   let lastCustom;
   function rememberCustom(){
@@ -146,10 +146,15 @@
         output.textContent=value+unit;
         shape[key][i]=value;
       }
-      input.oninput=()=>{set(+input.value);rememberCustom()};
+      input.oninput=()=>{
+        set(+input.value);
+        if(key!=='gateDb')rememberCustom();
+      };
       return set;
     }
     const peak=slider('peak','Peak',0,100,'%'),decay=slider('decay','Decay',30,500,' ms');
+    // Input sensitivity stays independent of lighting preset changes.
+    slider('gateDb','Gate',0,30,' dB')(0);
     select.onchange=rememberCustom;
     return preset=>{select.value=preset.targets[i];peak(preset.peak[i]);decay(preset.decay[i])};
   });
@@ -319,7 +324,7 @@
         },
         onLoss:reason=>{if(session===s)inputStopped(reason)}
       });
-      s.clock=createStreamClock(s.capture.rate,2);
+      s.clock=createStreamClock(s.capture.rate,2,{gateDb:shape.gateDb});
       s.label=await s.capture.ready;
       if(session!==s)return;
       connect.textContent='Disconnect';
@@ -371,7 +376,7 @@
       return;
     }
     const audio=new Audio(),gain=ctx.createGain();
-    const s=session={ctx,audio,gain,url:URL.createObjectURL(track),clock:createStreamClock(ctx.sampleRate,2)};
+    const s=session={ctx,audio,gain,url:URL.createObjectURL(track),clock:createStreamClock(ctx.sampleRate,2,{gateDb:shape.gateDb})};
     gain.gain.value=0;
     gain.connect(ctx.destination);
     audio.onerror=()=>fail(s);
@@ -426,7 +431,7 @@
       return;
     }
     if(s.audio.ended){
-      s.clock=createStreamClock(s.ctx.sampleRate,2);
+      s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb});
       s.audio.currentTime=0;
       previous=-1;mixOrigin=null;
     }

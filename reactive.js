@@ -20,7 +20,7 @@ const Reactive=(()=>{
     const edge=cols-1;
     return edge-Math.abs(step%(2*edge)-edge);
   }
-  function detector(rate,channels){
+  function detector(rate,channels,gateDb=[0,0,0]){
     // Constant-peak bandpass filters. Low-rate replay has less treble
     // available than the browser, so compress the upper bands below Nyquist.
     const upper=Math.min(10000,rate*.45);
@@ -84,7 +84,10 @@ const Reactive=(()=>{
         // Subtracting two hop timestamps can round an exact 130 or
         // 110 ms interval just below its threshold. Allow 1 ns of error.
         const ready=state.time===null||time-state.time+1e-9>=[.13,.11,.065][i];
-        if(ready&&(i!==0||freshBass)&&isolated&&value>.004&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
+        // Gate offsets are live controls. Only new triggers use the
+        // threshold, leaving the rolling history and existing tails intact.
+        const threshold=gateDb[i] ? .004*10**(gateDb[i]/20) : .004;
+        if(ready&&(i!==0||freshBass)&&isolated&&value>threshold&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
           // Even the fastest route accepts hits at least 65 ms apart.
           // Three previous hits cover the 160 ms trip and its fading tail.
           if(state.time!==null){

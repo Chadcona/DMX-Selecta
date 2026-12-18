@@ -39,6 +39,25 @@ for(const rate of [11025,44100,48000]){
   }
 }
 console.log('Kick and snare retrigger boundaries remain stable across sample rates');
+// Change one gate on a running clock. Weak attacks should stop advancing
+// that chase without changing other instruments, spectrum, gain or time.
+for(const rate of [11025,44100,48000]){
+  for(const [index,hz] of [70,900,rate===11025?3500:8000].entries()){
+    const gateDb=[0,0,0],gated=make(rate,1,{gateDb}),normal=make(rate);
+    for(const [db,peak,count] of [[0,1200,1],[25,1200,1],[25,20000,2],[0,1200,3]]){
+      gateDb[index]=db;
+      const pulse=Int16Array.from({length:rate},(_,i)=>
+        peak*Math.sin(2*Math.PI*hz*i/rate)*Math.exp(-35*i/rate));
+      gated.push(pulse);
+      normal.push(pulse);
+      const a=gated.read(),b=normal.read();
+      assert.equal(a.hits[index].count,count);
+      a.hits[index]=b.hits[index];
+      assert.deepEqual(a,b);
+    }
+  }
+}
+console.log('Independent live drum gates, strong attacks and sensitivity restoration passed');
 // A sustained sub note used to advance the kick chase up to five times.
 for(const rate of [11025,44100,48000]){
   for(const hz of [20,25,30,35]){
