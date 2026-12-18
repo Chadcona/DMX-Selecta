@@ -71,7 +71,7 @@
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',
     drumPattern:'Apply routes, peak levels and decay times together. Editing a route or slider switches the label to Custom.',
     drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
-    kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre and moves to the sides.',
+    kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre. Inward wave starts at both edges and meets in the middle.',
     snareRoute:'Choose where midrange attacks pulse. Edges lights the outside columns. Other sounds can also trigger this estimate.',
     hatRoute:'Choose where treble attacks pulse. Column chase advances one column per hit. Bounce reverses direction at the edges.',
     streamAuto:'Use the incoming audio to choose looks. Select a pad or effect to take manual control.',

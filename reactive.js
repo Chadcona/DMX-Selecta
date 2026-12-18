@@ -2,10 +2,11 @@
 // Frequency-selective onset estimates, independent of tempo or scene labels.
 const Reactive=(()=>{
   const names=['Kick','Snare','Hi-hat'];
-  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave','Column chase','Bounce'];
+  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave','Inward wave','Column chase','Bounce'];
   const defaults=['Outward wave','Edges','Top row'];
   const patterns={
     'Outward wave':{targets:defaults,peak:[100,100,100],decay:[140,110,75]},
+    'Inward wave':{targets:['Inward wave','Centre','Off'],peak:[100,85,60],decay:[140,110,75]},
     'Pulse & chase':{targets:['All','Edges','Column chase'],peak:[90,100,65],decay:[160,110,55]},
     'Side to side':{targets:['Alternate sides','Centre','Bounce'],peak:[100,85,60],decay:[180,120,70]},
     'Slow glow':{targets:['All','Top row','Off'],peak:[85,65,60],decay:[360,240,75]}
@@ -139,12 +140,14 @@ const Reactive=(()=>{
             case 'Bounce':
               if(col!==chase(hit.count,cols,targets[i]==='Bounce'))continue;
               break;
-            case 'Outward wave':{
-              // Both middle columns start immediately on even-width rigs.
+            case 'Outward wave':
+            case 'Inward wave':{
+              // On even rigs the middle pair shares one arrival time.
               const radius=Math.floor((cols-1)/2);
-              const distance=radius-Math.min(col,cols-1-col);
+              const edge=Math.min(col,cols-1-col);
+              const distance=targets[i]==='Inward wave'?edge:radius-edge;
               const delay=radius ? .16*distance/radius : 0;
-              // A new centre pulse must not erase one still travelling.
+              // A new pulse must not erase one still travelling.
               // Use the most recent hit that has reached this column.
               let age=hit.age;
               if(age+1e-9<delay)age=hit.prior?.find(a=>a+1e-9>=delay)??Infinity;

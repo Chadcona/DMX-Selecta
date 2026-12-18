@@ -452,7 +452,10 @@ spectrum and kick, snare and hi-hat meters before changing the stage.
 - **Drums** lets each estimated hit drive a separate lighting pattern.
   Try Kick → All for a pulse across the rig, Snare → Edges and Hi-hat →
   Alternate sides. Outward wave starts at the centre and reaches the
-  edges 160 ms later. Choose Off on a route to ignore that instrument.
+  edges 160 ms later. Inward wave reverses the direction. On four columns
+  the two middle lights arrive together. With only one or two columns,
+  both wave directions pulse the whole row immediately. Choose Off on a
+  route to ignore that instrument.
 - **Spectrum** groups the ten frequency bands into five columns from bass
   on the left to treble on the right. Each column rises from the bottom.
 - **Both** uses the brighter response at each fixture. **Blend** sets
@@ -466,6 +469,7 @@ the current mood, chase timing and overall Blend in place.
 | Pattern | Kick | Snare | Hi-hat |
 | --- | --- | --- | --- |
 | Outward wave | Centre to edges | Edges | Top row |
+| Inward wave | Edges to centre | Centre | Off |
 | Pulse & chase | Whole rig | Edges | One column per hit, left to right |
 | Side to side | Alternating sides | Centre | Bounce back at each edge |
 | Slow glow | Long whole-rig pulse | Soft top row | Off |

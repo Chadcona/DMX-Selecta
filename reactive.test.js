@@ -118,6 +118,16 @@ for(const cols of [2,3,4,5]){
   assert.equal(first(lamps[Math.floor((cols-1)/2)],0),.6);
   assert.equal(first(lamps[Math.floor(cols/2)],0),.6);
   if(cols>2)assert.equal(response('Outward wave',1,.16,small)(lamps[0],0),.6);
+  const inward=response('Inward wave',1,0,small);
+  for(const lamp of lamps){
+    const edge=Math.min(lamp.x,cols-1-lamp.x);
+    assert.equal(inward(lamp,0),edge===0 ? .6 : 0);
+    if(edge){
+      const delay=.16*edge/Math.floor((cols-1)/2);
+      assert.equal(response('Inward wave',1,delay-.001,small)(lamp,0),0);
+      assert.equal(response('Inward wave',1,delay,small)(lamp,0),.6);
+    }
+  }
   for(const route of ['Centre','Edges','Alternate sides','Column chase','Bounce']){
     const on=response(route,1,0,small);
     assert(lamps.some(lamp=>on(lamp,0)===.6),route);
@@ -141,7 +151,11 @@ for(let j=0;j<50;j++){
     return 20000*Math.sin(440*t)*Math.exp(-45*t);
   }));
   const current=roll.read();
+  const inward=Reactive.layer(rig,current,'Drums',['Inward wave'],1);
   const travel=Reactive.layer(rig,current,'Drums',['Outward wave'],1);
+  for(let col=0;col<5;col++){
+    assert.equal(inward(fixtures[col],0),travel(fixtures[Math.abs(col-2)],0));
+  }
   if(j<16)assert.equal(travel(fixtures[14],0),0);
   if(j%15===0)assert.equal(travel(fixtures[12],0),1);
   if(j>=16&&j%15===1)assert(travel(fixtures[14],0)>.999);
@@ -150,4 +164,5 @@ assert.equal(roll.read().hits[0].prior.length,3);
 roll.push(new Int16Array(48000));
 assert.equal(roll.read().hits[0].prior.length,0);
 assert.equal(Reactive.layer(rig,roll.read(),'Drums',['Outward wave'],1)(fixtures[14],0),0);
+assert.equal(Reactive.layer(rig,roll.read(),'Drums',['Inward wave'],1)(fixtures[12],0),0);
 console.log('Overlapping waves reach the edges and silence clears pending pulses');
