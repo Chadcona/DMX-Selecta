@@ -11,13 +11,13 @@ const TimingLab=(()=>{
   }
   // Windows are shorter than half the closest possible pulse spacing.
   // A missing exposure must never shift every subsequent match by one.
-  function score(starts,observations){
+  function score(starts,observations,tolerance=250){
     const unused=new Set(observations.keys()),errors=[];
     for(const start of starts){
       let best=null;
       for(const i of unused){
         const error=observations[i]-start;
-        if(Math.abs(error)<=250&&(best===null||Math.abs(error)<Math.abs(observations[best]-start)))best=i;
+        if(Math.abs(error)<=tolerance&&(best===null||Math.abs(error)<Math.abs(observations[best]-start)))best=i;
       }
       if(best===null)continue;
       unused.delete(best);

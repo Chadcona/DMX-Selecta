@@ -522,6 +522,16 @@ sub-bass note from advancing a kick chase repeatedly. Soft kicks underneath
 strong bass can still be missed. The meters can confuse bass lines, voices and other percussion
 with drums. No individual drum stems are extracted.
 
+Run `npm run check:drums` for a silent detector check using stereo test
+tones at 44.1 and 48 kHz. The detector receives 512-frame packets and
+the simulated desk checks for hits 30 times per second. Each reference
+attack can match one detection within ±40 ms. Positive `medianMs` means
+late. `p95AbsMs` measures absolute onset error. `maxRenderWaitMs` is the
+longest additional wait from a detector timestamp to the first desk
+update, including unmatched hits. These results exclude physical latency.
+The initial attack of the sustained bass tone can trigger one false kick.
+Real drum accuracy still needs independent listening checks.
+
 Run `npm run check:stream -- Both` for a silent replay with the default
 routes, or `npm run check:stream -- Drums "Pulse & chase"` to check a
 specific pattern. The reported hit counts are estimates. The 11,025 Hz test recording

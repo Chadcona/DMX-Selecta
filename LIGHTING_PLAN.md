@@ -37,12 +37,13 @@ Check both a named device and the system default for unexpected rerouting.
 ### Audio-to-light timing
 
 The streaming prototype now estimates kick, snare and hi-hat attacks and
-routes them to dimmable groups. Four [drum patterns](README.md#route-drum-hits-and-spectrum-bands)
+routes them to dimmable groups. Five [drum patterns](README.md#route-drum-hits-and-spectrum-bands)
 combine hit-driven chases, mirrored waves and pulses with per-instrument
 peak and decay. A ten-band spectrum can also drive the rig.
-Check detection against separate labelled drum examples, including fills,
-bass-only sections and simultaneous hits. Count missed and extra detections
-per instrument and measure signed onset error before tuning thresholds.
+Run `npm run check:drums` to measure signed onset errors and missed and
+extra triggers for synthetic attacks, fills, simultaneous hits and sustained
+bass. Repeat with independently labelled music before judging real drum
+accuracy. The initial attack of the bass-only test still registers as a kick.
 
 **First experiment.** Run `npm run check:sync`. Sixteen synthetic kick pulses
 drive one virtual white dimmer through the streaming detector at 30 lighting
