@@ -430,7 +430,10 @@ depend on device and browser support.
 **Input peak** shows the loudest digital sample in each channel over the
 last 250 ms, before listening volume and lighting gain. Compare the two bars
 to spot an uneven feed. Each division spans 6 dB from −60 to 0 dBFS.
-Quieter signals still have a numeric reading. A silent channel
+Quieter signals still have a numeric reading. The music analyser removes
+steady DC offsets independently on each channel with a 2 Hz high-pass
+filter. A constant offset can register on these raw meters while the
+simulated rig stays dark. A silent channel
 reads −∞. **FULL** stays visible for one second of audio after a sample
 reaches the digital limit. Repeated warnings are a reason to check source
 gain. A single warning does not establish audible distortion. Mono input

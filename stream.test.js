@@ -134,6 +134,30 @@ mono.forEach((sample,i)=>{inverted[2*i]=sample;inverted[2*i+1]=-sample});
 stereo.push(inverted);
 assert(!stereo.read().held&&stereo.read().gain>0);
 assert.equal(stereo.read().bpm,174);
+// Constant positive and negative offsets once selected Peak and counted
+// a kick on connection. Preserve raw metering and subsequent sub-bass.
+for(const rate of [11025,44100,48000]){
+  const clock=make(rate,2);
+  const biased=Int16Array.from({length:rate*2},(_,i)=>i%2?-1500:500);
+  const original=biased.slice();
+  for(let start=0;start<biased.length;start+=256){
+    clock.push(biased.subarray(start,start+256));
+    const frame=clock.read();
+    assert.equal(frame.gain,0);
+    assert(frame.hits.every(hit=>hit.count===0));
+    assert(frame.spectrum.every(value=>value===0));
+  }
+  assert.deepEqual(biased,original);
+  assert.equal(clock.read().tempoState,'Quiet input');
+  assert.deepEqual(clock.inputLevels().map(level=>level.db),[-36,-27]);
+  const music=biased.map((v,i)=>v+(i%2?-1:1)*5000*Math.sin(2*Math.PI*30*Math.floor(i/2)/rate));
+  clock.push(music);
+  assert(clock.read().gain>.8);
+  clock.push(biased);
+  assert.equal(clock.read().gain,0);
+  assert.equal(clock.read().scene,'Break');
+}
+console.log('Biased stereo inputs stay dark at startup, pass sub-bass and recover to quiet');
 // Low-level line hum used to raise gain to about 25% for the first
 // half-second. The raw meter should show it without lighting the stage.
 for(const rate of [11025,44100,48000]){

@@ -9,6 +9,12 @@ const createStreamClock=(()=>{
     const drums=(typeof module!=='undefined'?require('./reactive'):Reactive).detector(rate,channels);
     const lowAlpha=1-.905**(11025/rate),midAlpha=1-.27**(11025/rate);
     let count=0,hop=0,end=Math.round(rate/100);
+    // Buffer only the current 10 ms hop. Seed the DC estimate from the
+    // first complete hop so a biased input cannot look like a kick at
+    // connect time. The 2 Hz high-pass state then persists across packets.
+    const block=new Float64Array(Math.ceil(rate/100)*channels);
+    const bias=[0,0],alpha=1-Math.exp(-2*Math.PI*2/rate);
+    let used=0;
     const low=[0,0],mid=[0,0];
     let l=0,m=0,h=0,previous=[0,0,0],quiet=0;
     const flux=[],levels=[];
@@ -109,23 +115,32 @@ const createStreamClock=(()=>{
     }
     function push(pcm){
       if(!(pcm instanceof Int16Array)||pcm.length%channels)throw TypeError('Expected complete PCM16 frames');
-      let first=0;
       for(let i=0;i<pcm.length;){
-        // Combine powers after filtering so opposite stereo phases cannot
-        // cancel a pulse before it reaches the detector.
         for(let c=0;c<channels;c++){
-          const sample=pcm[i++],x=sample/32768;
+          const sample=pcm[i++];
           highest[c]=Math.max(highest[c],Math.abs(sample));
-          low[c]+=lowAlpha*(x-low[c]);mid[c]+=midAlpha*(x-mid[c]);
-          l+=low[c]*low[c];m+=(mid[c]-low[c])**2;h+=(x-mid[c])**2;
+          block[used++]=sample;
+          if(!hop)bias[c]+=sample;
         }
-        if(++count===end){
-          drums.add(pcm,first,i);first=i;
-          tick();
-          end=Math.round((hop+1)*rate/100);
+        if(++count!==end)continue;
+        if(!hop)for(let c=0;c<channels;c++)bias[c]/=count;
+        // Keep raw meter values above. Both musical paths use the same
+        // centred samples, without requantising or mutating the input.
+        for(let j=0;j<used;){
+          for(let c=0;c<channels;c++){
+            const centred=block[j]-bias[c];
+            bias[c]+=alpha*centred;
+            block[j++]=centred;
+            const x=centred/32768;
+            low[c]+=lowAlpha*(x-low[c]);mid[c]+=midAlpha*(x-mid[c]);
+            l+=low[c]*low[c];m+=(mid[c]-low[c])**2;h+=(x-mid[c])**2;
+          }
         }
+        drums.add(block,0,used);
+        used=0;
+        tick();
+        end=Math.round((hop+1)*rate/100);
       }
-      if(first<pcm.length)drums.add(pcm,first,pcm.length);
     }
     function read(){
       // Keep the fallback clock running without presenting it as a measured tempo.
