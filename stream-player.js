@@ -53,6 +53,7 @@
       #drumTune .gateFlag{float:right;color:#ffba76;font:12px ui-monospace,monospace;margin-top:5px}
       #drumTune output{min-width:58px;text-align:right}
       #drumTune input{min-width:0}
+      #drumTune #fastSnare{width:18px;height:18px;flex:none}
       #drumEdit{font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px 10px;margin-top:8px}
       #drumRoutes{display:grid;gap:6px}
       #drumRoutes select{min-width:138px}
@@ -129,6 +130,7 @@
   const custom=new Option('Custom','');
   custom.disabled=true;
   pattern.add(custom);
+  const drumTiming={fastSnare:false};
   const shape={peak:[],decay:[],gateDb:[],bass:'Left'};
   const bass=$('bassPosition');
   bass.onchange=()=>{shape.bass=bass.value};
@@ -173,6 +175,13 @@
     const peak=slider('peak','Peak',0,100,'%'),decay=slider('decay','Decay',30,500,' ms');
     // Input sensitivity stays independent of lighting preset changes.
     slider('gateDb','Gate',0,30,' dB')(0);
+    if(i===1){
+      const label=document.createElement('label'),roll=document.createElement('input');
+      roll.type='checkbox';roll.id='fastSnare';
+      roll.onchange=()=>{drumTiming.fastSnare=roll.checked};
+      label.append('Fast snare rolls',roll);
+      group.append(label);
+    }
     select.onchange=rememberCustom;
     return preset=>{select.value=preset.targets[i];peak(preset.peak[i]);decay(preset.decay[i])};
   });
@@ -366,7 +375,7 @@
         },
         onLoss:reason=>{if(session===s)inputStopped(reason)}
       });
-      s.clock=createStreamClock(s.capture.rate,2,{gateDb:shape.gateDb});
+      s.clock=createStreamClock(s.capture.rate,2,{gateDb:shape.gateDb,timing:drumTiming});
       s.label=await s.capture.ready;
       if(session!==s)return;
       connect.textContent='Disconnect';
@@ -418,7 +427,7 @@
       return;
     }
     const audio=new Audio(),gain=ctx.createGain();
-    const s=session={ctx,audio,gain,url:URL.createObjectURL(track),clock:createStreamClock(ctx.sampleRate,2,{gateDb:shape.gateDb})};
+    const s=session={ctx,audio,gain,url:URL.createObjectURL(track),clock:createStreamClock(ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming})};
     gain.gain.value=0;
     gain.connect(ctx.destination);
     audio.onerror=()=>fail(s);
@@ -475,7 +484,7 @@
       return;
     }
     if(s.audio.ended){
-      s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb});
+      s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming});
       s.audio.currentTime=0;
       previous=-1;mixOrigin=null;
     }

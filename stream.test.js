@@ -405,6 +405,8 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
   const desk={mode,depth,routes,Reactive:require('./reactive'),$:id=>nodes[id]??=element(),
     document:{createElement:element},Option:class{constructor(text,value=text){this.value=value}}};
   vm.runInNewContext(script.slice(script.indexOf("const pattern=$('drumPattern')"),script.indexOf('function expand(value)')),desk);
+  nodes.fastSnare.checked=true;
+  nodes.fastSnare.onchange();
   const custom=options.find(option=>option.value==='');
   assert(custom.disabled);
   nodes.bassPosition.value='Edges';nodes.bassPosition.onchange();
@@ -422,6 +424,7 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
     pattern.value=name;
     pattern.onchange();
   }
+  assert(vm.runInNewContext('drumTiming.fastSnare',desk));
   assert.equal(nodes.hatGate['aria-valuetext'],'15 dB');
   assert.equal(nodes.snareRoute.value,'Bounce');
   assert.equal(nodes.kickPeak['aria-valuetext'],'65%');

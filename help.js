@@ -74,6 +74,7 @@
     bassPosition:'Place the lowest frequencies on the left, right, centre or edges of the stage. Centre and Edges mirror the columns. The input meter always reads low to high.',
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',
     drumPattern:'Try a preset, then choose Custom to recall your last edited routes, peaks and decays. A new edit replaces Custom until you reload the page.',
+    fastSnare:'Let closely spaced snare hits advance the lights during fast rolls. Disable if one sound triggers twice.',
     drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
     kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre. Inward wave starts at both edges and meets in the middle.',
     snareRoute:'Choose where midrange attacks pulse. Edges lights the outside columns. Other sounds can also trigger this estimate.',

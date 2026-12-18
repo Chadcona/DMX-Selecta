@@ -511,6 +511,12 @@ Higher values can miss soft hits. Return to 0 dB for normal sensitivity.
 Gates affect future triggers and stay set across patterns and input changes
 until reload. The spectrum and beat tracker keep using the original signal.
 
+Under **Fine tune drums**, try **Fast snare rolls** for sixteenth notes
+at 165–185 BPM. This shortens the minimum interval between estimated snare
+hits from 110 to 70 ms. Turn it off if a single sound advances a chase
+twice. The setting follows you across patterns and sources until reload.
+It starts off and leaves kick, hi-hat and tempo detection unchanged.
+
 Editing a route, Peak or Decay marks the
 pattern **Custom**. Try other presets, then select **Custom** again to
 restore your last combination of routes, peaks and decays. Editing any

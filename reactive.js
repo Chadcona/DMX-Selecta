@@ -20,7 +20,7 @@ const Reactive=(()=>{
     const edge=cols-1;
     return edge-Math.abs(step%(2*edge)-edge);
   }
-  function detector(rate,channels,gateDb=[0,0,0]){
+  function detector(rate,channels,gateDb=[0,0,0],timing={}){
     // Constant-peak bandpass filters. Low-rate replay has less treble
     // available than the browser, so compress the upper bands below Nyquist.
     const upper=Math.min(10000,rate*.45);
@@ -83,7 +83,10 @@ const Reactive=(()=>{
         const isolated=value>strongest*[.58,.57,.48][i]&&(i!==1||value>low*.95);
         // Subtracting two hop timestamps can round an exact 130 or
         // 110 ms interval just below its threshold. Allow 1 ns of error.
-        const ready=state.time===null||time-state.time+1e-9>=[.13,.11,.065][i];
+        // DnB sixteenths are 81–91 ms apart. Allow a hop of onset jitter
+        // only when the operator opts into faster snare retriggers.
+        const spacing=i===1&&timing.fastSnare ? .07 : [.13,.11,.065][i];
+        const ready=state.time===null||time-state.time+1e-9>=spacing;
         // Gate offsets are live controls. Only new triggers use the
         // threshold, leaving the rolling history and existing tails intact.
         const threshold=gateDb[i] ? .004*10**(gateDb[i]/20) : .004;

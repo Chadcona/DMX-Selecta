@@ -21,6 +21,28 @@ for(const rate of [11025,44100,48000]){
     assert(clock.read().hits.every(hit=>hit.pulse===0));
   }
 }
+// Toggle mid-stream, without resetting the chase or changing tempo.
+for(const rate of [11025,44100,48000])for(const bpm of [165,174,185]){
+  const timing={fastSnare:false},clock=make(rate,1,{timing}),baseline=make(rate);
+  const ms=15000/bpm;
+  const roll=Int16Array.from({length:Math.round(rate*ms*32/1000)},(_,i)=>{
+    const t=(i*1000/rate)%ms;
+    return 20000*Math.sin(2*Math.PI*900*t/1000)*Math.exp(-t*.08);
+  });
+  for(const enabled of [false,true,false]){
+    timing.fastSnare=enabled;
+    const start=clock.read().hits[1].count;
+    for(let i=0;i<roll.length;i+=256)clock.push(roll.subarray(i,i+256));
+    baseline.push(roll);
+    const {hits,...rest}=clock.read(),{hits:normal,...reference}=baseline.read();
+    assert.equal(hits[1].count-start,enabled?32:16);
+    assert.deepEqual(hits[0],normal[0]);
+    assert.deepEqual(hits[2],normal[2]);
+    assert.deepEqual(rest,reference);
+    const silence=new Int16Array(rate);
+    clock.push(silence);baseline.push(silence);
+  }
+}
 // At the retrigger boundary, every hit should advance the chase exactly
 // once. A roll one analysis hop faster must still be rate limited.
 for(const rate of [11025,44100,48000]){
