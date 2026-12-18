@@ -238,6 +238,25 @@ console.log('Causal stream prefix, chunk independence, silence and tempo recover
 // The listening path stays stereo and only completed packets go to analysis.
 const fs=require('node:fs'),vm=require('node:vm');
 const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
+// Exercise the desk renderer without a browser or an audio device.
+const paintPeak=vm.runInNewContext('('+script.match(/function paintPeak[\s\S]*?\n  }/)[0]+')');
+function lane(){
+  const style={},label={};
+  const element={dataset:{},lastElementChild:label,firstElementChild:{firstElementChild:{style}}};
+  return (db,full=false)=>{
+    paintPeak(element,{db,full});
+    return [style.transform,label.textContent.trim(),element.dataset.full];
+  };
+}
+const leftLane=lane(),rightLane=lane();
+assert.deepEqual(leftLane(-30),['scaleX(0.5)','-30','false']);
+assert.deepEqual(rightLane(-90),['scaleX(0)','-90','false']);
+assert.deepEqual(leftLane(0),['scaleX(1)','0','false']);
+assert.deepEqual(leftLane(0,true),['scaleX(1)','0 FULL','true']);
+assert.deepEqual(leftLane(null,true),['scaleX(0)','−∞ FULL','true']);
+assert.deepEqual(rightLane(-6),['scaleX(0.9)','-6','false']);
+assert.deepEqual(leftLane(null),['scaleX(0)','−∞','false']);
+console.log('Stereo meter floor, rounded zero, full-scale hold and release passed');
 const source=script.match(/const source=`([^`]+)`;/)[1];
 let Capture;
 vm.runInNewContext(source,{

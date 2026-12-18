@@ -19,9 +19,24 @@
     </div><p id="streamMessage" role="status">Choose a recording, then press Play. Audio starts muted. Analysis uses only incoming audio.</p>
     <div class="row" style="flex-wrap:wrap">
       <span id="streamInfo" class="mono"></span>
-      <span id="inputPeaks" class="mono" hidden></span>
+      <div id="inputPeaks" class="mono" hidden>
+        <span>Input peak<br>dBFS</span>
+        <div style="min-width:0">
+          <div class="peakLane">L <span aria-hidden="true"><i></i></span><b></b></div>
+          <div class="peakLane">R <span aria-hidden="true"><i></i></span><b></b></div>
+        </div>
+      </div>
     </div>
     <style>
+      #inputPeaks:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+        flex:0 1 370px;gap:14px;font-size:12px;color:#b6c4da;line-height:1.6}
+      .peakLane{display:grid;grid-template-columns:1ch 1fr 9ch;align-items:center;gap:8px;color:#83e9cd}
+      .peakLane[data-full=true]{color:#ffba76}
+      .peakLane b{text-align:right;white-space:pre;font-weight:500;font-variant-numeric:tabular-nums}
+      .peakLane span{height:8px;background:#263145;position:relative;border-radius:3px;overflow:hidden}
+      .peakLane i{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0)}
+      .peakLane span:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(
+        to right,transparent 0 calc(10% - 1px),#0a111c 0 10%)}
       #streamSource,#inputDevice{max-width:200px;font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px}
       #inputPicker[hidden],#trackPicker[hidden],#inputConnect[hidden],#listenLevel[hidden]{display:none}
       #reactPanel{display:grid;grid-template-columns:minmax(185px,1fr) minmax(210px,1fr) minmax(245px,1fr);
@@ -383,20 +398,25 @@
     message.textContent='Analysing as the track plays. Use Blackout to change tracks.';
     Promise.all([s.ctx.resume(),s.audio.play()]).catch(()=>{if(token===request)fail(s)});
   };
+  // Each division spans 6 dB. Only actual full-scale samples set the held
+  // warning, even when the rounded reading reaches zero.
+  function paintPeak(lane,{db,full}){
+    const scale=db===null?0:Math.max(0,Math.min(1,1+db/60));
+    const text=(db===null?'−∞':String(db))+(full?' FULL':'     ');
+    const label=lane.lastElementChild;
+    if(label.textContent===text)return;
+    label.textContent=text;
+    lane.dataset.full=String(full);
+    lane.firstElementChild.firstElementChild.style.transform='scaleX('+scale+')';
+  }
+  const peaks=$('inputPeaks'),lanes=peaks.querySelectorAll('.peakLane');
   const idle=createStreamClock().read();
   mixDriver=()=>{
     if(!live)switchMode(true);
     const frame=session?.frozen??session?.clock?.read()??idle;
     // During Live pause, lighting freezes but the incoming audio continues.
-    const peaks=$('inputPeaks');
     peaks.hidden=!session?.ready;
-    if(!peaks.hidden){
-      const levels=session.clock.inputLevels();
-      const label=levels.map(({db,full},i)=>(i?'R ':'L ')+(db===null?'−∞':db)+(full?' FULL':'')).join('  ·  ');
-      const value='Input peak  '+label+' dBFS';
-      if(peaks.textContent!==value)peaks.textContent=value;
-      peaks.style.color=levels.some(level=>level.full)?'#ffba76':'#9edaca';
-    }
+    if(!peaks.hidden)session.clock.inputLevels().forEach((level,i)=>paintPeak(lanes[i],level));
     $('bpm').value=frame.bpm;
     layout??=Reactive.layout(found);
     const meters=session?.liveInput?session.ready&&!session.frozen:playing&&!dark;

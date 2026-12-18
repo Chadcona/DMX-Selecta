@@ -428,7 +428,9 @@ depend on device and browser support.
 ### Check the input level
 
 **Input peak** shows the loudest digital sample in each channel over the
-last 250 ms, before listening volume and lighting gain. A silent channel
+last 250 ms, before listening volume and lighting gain. Compare the two bars
+to spot an uneven feed. Each division spans 6 dB from −60 to 0 dBFS.
+Quieter signals still have a numeric reading. A silent channel
 reads −∞. **FULL** stays visible for one second of audio after a sample
 reaches the digital limit. Repeated warnings are a reason to check source
 gain. A single warning does not establish audible distortion. Mono input
