@@ -510,7 +510,11 @@ See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
 ### Timing lab
 
 Open the standalone [timing lab](timing.html) or follow the link from the
-streaming rehearsal. Select the audio delay, camera frame rate and
+streaming rehearsal. **Audio packets** models the streaming desk’s 512-frame
+blocks at 48 or 44.1 kHz. A render only sees complete blocks. Select
+**No packet wait** for the original 48 kHz comparison with every elapsed
+sample available. The simulation uses synthetic mono audio, with no browser
+scheduling jitter. Select the additional audio delay, camera frame rate and
 delivery time, then run the synthetic test. Compare steady rhythm against
 **Skip a kick**. A missing beat can cause an extra flash despite a small
 median timing error. No prediction is applied to live or bench output.

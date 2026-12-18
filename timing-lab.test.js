@@ -5,6 +5,7 @@ assert.deepEqual(score([0,600,1200],[15,1195,1500]),{matched:2,missed:1,extra:1,
 assert.equal(score([0],[]).lag,null);
 assert.equal(score([0],[47,10]).lag,10);
 assert.throws(()=>run({fps:0}),RangeError);
+assert.throws(()=>run({packetRate:32000}),RangeError);
 const predict=predictor(0,50);
 for(let i=0;i<5;i++)assert.equal(predict(700*i,700*i),true);
 assert.equal(predict(3400,null),false);
@@ -16,7 +17,18 @@ const irregular=predictor(0,50);
 for(const t of [0,700,1400,1990,2800])assert(irregular(t,t));
 assert.equal(irregular(3450,null),false);
 const stable=run(),late=run({cameraMs:100}),gap=run({gap:true});
+const ideal=run({packetRate:0}),cd=run({packetRate:44100});
 for(const [i,lamp] of stable.entries()){
+  // With these particular kicks some onsets miss the next render when
+  // the final partial packet is withheld. Camera calibration stays fixed.
+  for(const test of [lamp,cd[i]]){
+    assert(test.before.lag>ideal[i].before.lag);
+    assert.equal(test.before.matched,18);
+    assert.equal(test.after.matched,18);
+    assert.equal(test.lead,ideal[i].lead);
+    assert.equal(test.after.extra,0);
+  }
+  assert.notEqual(lamp.before.lag,cd[i].before.lag);
   assert.equal(lamp.after.matched,18);
   assert.equal(lamp.after.missed+lamp.after.extra,0);
   assert(Math.abs(lamp.after.lag)<15);

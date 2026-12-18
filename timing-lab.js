@@ -56,7 +56,10 @@ const TimingLab=(()=>{
       return false;
     };
   }
-  function run({inputMs=15,cameraMs=50,fps=60,gap=false}={}){
+  function run({inputMs=15,cameraMs=50,fps=60,gap=false,packetRate=48000}={}){
+    // Zero selects the idealised comparison with no packet wait.
+    if(![0,44100,48000].includes(packetRate))throw RangeError('Invalid packet rate');
+    const rate=packetRate||48000;
     if(![30,60,120].includes(fps)||![inputMs,cameraMs].every(n=>Number.isFinite(n)&&n>=0&&n<=100))
       throw RangeError('Invalid timing model');
     const rig=engine.createRig(42,'array',{rows:1,cols:3,type:'W',shape:'Grid'});
@@ -68,18 +71,28 @@ const TimingLab=(()=>{
     if(fixtures.length!==3)throw Error('Incomplete simulated patch');
     const delays=[10,40,85];
     function pass(starts,calibration){
-      const clock=clockFor(48000),pcm=new Int16Array((starts.at(-1)+550)*48);
-      for(const t of starts)for(let i=0;i<4800;i++)
-        pcm[t*48+i]=20000*Math.sin(2*Math.PI*70*i/48000)*Math.exp(-35*i/48000);
+      const clock=clockFor(rate),duration=starts.at(-1)+550;
+      const pcm=new Int16Array(Math.ceil(duration*rate/1000));
+      for(const t of starts){
+        const first=Math.round(t*rate/1000);
+        for(let i=0;i<rate/10;i++)
+          pcm[first+i]=20000*Math.sin(2*Math.PI*70*i/rate)*Math.exp(-35*i/rate);
+      }
       const lamps=fixtures.map((f,i)=>({ch:f.channels[0],lit:false,until:0,queue:[],seen:[],sent:[],
         predict:calibration&&predictor(calibration.bias,calibration.leads[i])}));
       const output=engine.slots(),detected=[];
       let cursor=0,count=0;
-      for(let n=0;n*1000/fps<pcm.length/48;n++){
+      for(let n=0;n*1000/fps<duration;n++){
         const now=n*1000/fps;
         if(n%(fps/30)===0){
-          const end=Math.max(0,Math.floor((now-inputMs)*48));
-          clock.push(pcm.subarray(cursor,end));cursor=end;
+          // Only complete worklet packets can reach a lighting render.
+          const available=Math.max(0,Math.floor((now-inputMs)*rate/1000+1e-7));
+          const end=packetRate?available-available%512:available;
+          while(cursor<end){
+            const next=packetRate?cursor+512:end;
+            clock.push(pcm.slice(cursor,next));
+            cursor=next;
+          }
           const frame=clock.read(),hit=frame.hits[0];
           const onset=hit.count!==count?(frame.time-hit.age)*1000:null;
           count=hit.count;
