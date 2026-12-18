@@ -1,19 +1,31 @@
 'use strict';
 const fs=require('node:fs');
 
-function samples(wav){
+function readWave(wav){
   if(wav.toString('ascii',0,4)!=='RIFF'||wav.toString('ascii',8,12)!=='WAVE')throw Error('Expected WAV');
-  let valid=false;
+  let rate,channels;
   for(let p=12;p+8<=wav.length;){
     const name=wav.toString('ascii',p,p+4),n=wav.readUInt32LE(p+4);
     p+=8;
     if(p+n>wav.length)break;
-    if(name==='fmt ')valid=n>=16&&wav.readUInt16LE(p)===1&&wav.readUInt16LE(p+2)===1&&
-      wav.readUInt32LE(p+4)===11025&&wav.readUInt16LE(p+14)===16;
-    if(name==='data'&&valid&&n>=11025*2&&n%2===0)return new Int16Array(wav.buffer,wav.byteOffset+p,n/2);
+    if(name==='fmt '){
+      if(n<16||wav.readUInt16LE(p)!==1||wav.readUInt16LE(p+14)!==16)
+        throw Error('Expected PCM16 WAV');
+      channels=wav.readUInt16LE(p+2);
+      rate=wav.readUInt32LE(p+4);
+      if(![1,2].includes(channels)||wav.readUInt16LE(p+12)!==channels*2||rate<8000||rate>192000)
+        throw Error('Expected mono or stereo PCM16 WAV');
+    }
+    if(name==='data'&&rate&&n>=rate*channels*2&&n%(2*channels)===0)
+      return {pcm:new Int16Array(wav.buffer,wav.byteOffset+p,n/2),rate,channels};
     p+=n+(n%2);
   }
-  throw Error('Use 11025 Hz mono PCM16 WAV of at least one second');
+  throw Error('Expected at least one second of complete WAV frames');
+}
+function samples(wav){
+  const {rate,channels,pcm}=readWave(wav);
+  if(rate!==11025||channels!==1)throw Error('Use 11025 Hz mono PCM16 WAV of at least one second');
+  return pcm;
 }
 
 const grid=require('./tempo-grid');
@@ -67,7 +79,7 @@ function analyse(pcm,{highBandOnly=false}={}){
   return {levels,cues};
 }
 
-module.exports={analyse,samples};
+module.exports={analyse,samples,readWave};
 if(require.main===module){
   const data=analyse(samples(fs.readFileSync('.local-mix/test.wav')));
   fs.accessSync('.local-mix/preview.m4a');

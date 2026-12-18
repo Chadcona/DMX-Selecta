@@ -535,6 +535,13 @@ cadence. Each complete 128-sample block of the private mono WAV spans the
 same time as 512 frames at 44.1 kHz. The final incomplete packet stays
 unposted. Tests also use 512-frame synthetic inputs at 44.1 and 48 kHz.
 
+To test actual stereo packets, put a 44.1 or 48 kHz stereo PCM16 WAV in
+`.local-mix/stereo.wav` and run `npm run check:stream -- Both --stereo`.
+The silent test sends complete 512-frame packets at the file rate, with
+left and right interleaved. This keeps opposite-polarity hits from
+cancelling during a mono conversion. Use a short excerpt to limit memory
+use. The existing mono rehearsal file stays separate.
+
 At each lighting update, `packetWaitMs` measures the audio still waiting
 for a full packet. `analysisAgeMs` measures how far the latest completed
 10 ms analysis step trails the render clock. Both report the 95th
