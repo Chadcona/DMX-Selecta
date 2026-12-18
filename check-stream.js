@@ -51,7 +51,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
   const length=pcm.length/channels;
   if(length<rate)throw Error('Expected at least one second of PCM16');
   let cursor=0,firstLock=null,longest=0,overBudget=0;
-  let rig,firstVisible=null;
+  let rig,firstVisible=null,firstSettled=null;
   const waits=[],ages=[],recovery=recoveryTracker();
   function feed(end){
     while(cursor<end){
@@ -72,6 +72,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
     if(elapsed>1000/30)overBudget++;
     recovery.observe(frame.held);
     if(!frame.held){firstLock??=frame.time;firstVisible??=time}
+    if(!frame.held&&!frame.aligning)firstSettled??=time;
     if(packetFrames){
       waits.push((available-end)*1000/rate);
       ages.push(Math.max(0,(time-frame.time)*1000));
@@ -89,7 +90,8 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
   }
   const delivery=packetFrames?{packetFrames,rate,channels,packets:cursor/packetFrames,unpostedFrames:tail,
     packetWaitMs:summary(waits),analysisAgeMs:summary(ages),
-    firstVisibleTempoSeconds:firstVisible===null?null:+firstVisible.toFixed(3)}:undefined;
+    firstVisibleTempoSeconds:firstVisible===null?null:+firstVisible.toFixed(3),
+    firstSettledGridSeconds:firstSettled===null?null:+firstSettled.toFixed(3)}:undefined;
   const estimates=Object.fromEntries(clock.read().hits.map((hit,i)=>[Reactive.names[i],hit.count]));
   return {...result,tempoRecovery:recovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
 }

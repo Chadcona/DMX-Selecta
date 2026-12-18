@@ -514,7 +514,11 @@ after capture for local files. Live input uses a silent worklet output and a
 muted gain stage. This prototype has no physical MIDI or DMX connection.
 
 The streaming status distinguishes waiting for audio, quiet input, finding
-the first tempo and holding a previous estimate. A fallback BPM keeps
+the first tempo and holding a previous estimate. **Aligning beat** means
+the analyser has a BPM estimate and the lighting clock still needs to move
+by more than a tenth of a beat to reach its estimated grid. For a timed
+chase, wait for **Tracking**. Direct drum pulses can respond throughout.
+A fallback BPM keeps
 patterns moving. After a second without tracking, the display shows how
 long the last estimate has been held, measured in processed audio time.
 
@@ -546,7 +550,10 @@ and stereo channels, so estimates can differ. The test runs faster than
 playback. `maxAnalysisMs` and `overBudget` cover sample copying and analysis
 per render interval, excluding browser scheduling, decoding and lighting.
 `firstTempoSeconds` records the first estimate above the confidence
-threshold. It does not verify alignment by ear.
+threshold. In packet tests, `firstSettledGridSeconds` records the first
+render with an active estimate and at most a tenth of a beat of correction
+remaining. It stays null if that never happens. Neither reading verifies
+alignment by ear or measures fixture delay.
 
 Run `npm run check:stream -- Both --packets` to model the browser's packet
 cadence. Each complete 128-sample block of the private mono WAV spans the

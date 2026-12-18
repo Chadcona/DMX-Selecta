@@ -42,7 +42,7 @@ const createStreamClock=(()=>{
     }
     let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
-    let lastTracked=0;
+    let lastTracked=0,phaseError=0;
     const scenes=['Roll','Rise','Peak','Break'];
     function tick(){
       for(let c=0;c<channels;c++){
@@ -55,6 +55,7 @@ const createStreamClock=(()=>{
       slice[0]+=l;slice[1]+=m;slice[2]+=h;
       hop++;
       beat+=bpm/6000+slew;
+      phaseError-=slew;
       const bands=[l,m,h].map(v=>Math.log1p(100*v*11025/rate/channels));
       // The comparison tool can isolate treble onsets for tempo only.
       const attack=highBandOnly?Math.max(0,bands[2]-previous[2]):bands.reduce((sum,v,i)=>sum+Math.max(0,v-previous[i]),0);
@@ -100,8 +101,8 @@ const createStreamClock=(()=>{
           // Onset phase is relative to the start of this trailing window.
           // Correct at most 0.1 beat over the next second without jumping.
           const target=flux.length*bpm/6000-fit.offset;
-          const error=target-beat-Math.round(target-beat);
-          slew=Math.max(-.1,Math.min(.1,error))/100;
+          phaseError=target-beat-Math.round(target-beat);
+          slew=Math.max(-.1,Math.min(.1,phaseError))/100;
         }
       }
       if(!held)lastTracked=hop;
@@ -158,10 +159,13 @@ const createStreamClock=(()=>{
     }
     function read(){
       // Keep the fallback clock running without presenting it as a measured tempo.
+      // Tempo can be known several seconds before the beat lines up.
+      // This is distance to our estimated grid, not physical latency.
+      const aligning=!held&&Math.abs(phaseError)>.1;
       const tempoState=!hop?'Waiting for audio':quiet>=50?'Quiet input':
-        !held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
+        aligning?'Aligning beat':!held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
       const heldSeconds=held&&lastTracked?(hop-lastTracked)/100:0;
-      return {time:hop/100,beat,bpm,held,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
+      return {time:hop/100,beat,bpm,held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
     return {push,read,inputLevels};
   };

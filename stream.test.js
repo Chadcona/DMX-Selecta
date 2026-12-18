@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict');
 const make=require('./stream-analysis');
 const replay=require('./check-stream');
-function clicks(rate,bpm,seconds){
+function clicks(rate,bpm,seconds,offsetBeats=0){
   const pcm=new Int16Array(seconds*rate);
   for(let n=0;n<seconds*bpm/60;n++){
-    const start=Math.round(n*rate*60/bpm);
+    const start=Math.round((n+offsetBeats)*rate*60/bpm);
     for(let j=0;j<rate*.04&&start+j<pcm.length;j++){
       const t=j/rate;
       pcm[start+j]=20000*Math.sin(t*882)*Math.exp(-t*92);
@@ -56,6 +56,27 @@ for(const rate of [11025,44100,48000]){
   assert(!a.read().held);
   assert(Math.abs(a.read().beat-Math.round(a.read().beat))<.05);
 }
+// A near half-beat start can leave the fallback clock ~170 ms away
+// even after it has found the correct tempo. Report that catch-up.
+for(const rate of [11025,44100,48000]){
+  const pcm=clicks(rate,174,10,.49);
+  const clock=make(rate);
+  clock.push(pcm.subarray(0,4*rate));
+  const early=clock.read();
+  assert.equal(early.bpm,174);
+  assert.equal(early.held,false);
+  assert.equal(early.tempoState,'Aligning beat');
+  clock.push(pcm.subarray(4*rate));
+  const settled=clock.read();
+  assert.equal(settled.tempoState,'Tracking');
+  assert(Math.abs(settled.beat-(29-.49))<.03);
+  const size=rate===11025?128:512;
+  const {delivery}=replay(pcm,rate,'Off',undefined,size);
+  const wait=delivery.firstSettledGridSeconds-delivery.firstVisibleTempoSeconds;
+  assert(wait>3.5&&wait<4.1);
+  assert.equal(replay(pcm.subarray(0,5*rate),rate,'Off',undefined,size).delivery.firstSettledGridSeconds,null);
+}
+console.log('Delayed phase alignment is distinguished from finding the tempo');
 // No silence between decks. The old eight-second estimate took up to
 // eight seconds to settle and could drift back towards the outgoing tempo.
 for(const [from,to] of [[168,180],[180,168],[170,174]]){
@@ -363,6 +384,10 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   assert.equal(elements.monitorTempo.textContent,'180 BPM');
   assert.equal(bar.style.transform,'scaleY(0.75)');
   assert.equal(fill.style.transform,'scaleX(0.5)');
+  incoming.aligning=true;
+  desk.mixDriver();
+  assert.equal(elements.monitorTempo.textContent,'180 BPM · Aligning beat');
+  incoming.aligning=false;
   incoming.held=true;
   incoming.tempoState='Quiet input';
   assert.equal(desk.mixDriver(),frozen);

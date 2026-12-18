@@ -431,7 +431,7 @@
     const monitor=$('monitorTempo');
     monitor.hidden=!session?.frozen;
     if(!monitor.hidden){
-      const label=input.held?input.tempoState:input.bpm+' BPM';
+      const label=input.held?input.tempoState:input.bpm+' BPM'+(input.aligning?' · Aligning beat':'');
       if(monitor.textContent!==label)monitor.textContent=label;
     }
     peaks.hidden=!session?.ready;
