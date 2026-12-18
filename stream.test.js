@@ -92,8 +92,9 @@ for(const rate of [11025,44100,48000]){
 }
 // Sparse half-time kicks used to clear the grid between attacks.
 // Darkness must still clear drum tails while the clock stays in phase.
-for(const rate of [11025,44100,48000])for(const bpm of [165,168,174]){
-  const clock=make(rate),input=clicks(rate,bpm/2,12);
+for(const rate of [11025,44100,48000])for(const bpm of [115,120,128,135,165,168,174]){
+  const house=bpm<165;
+  const clock=make(rate,1,{minBpm:house?115:165}),input=clicks(rate,bpm/2,12);
   let dark=0;
   for(let i=0;i<input.length;i+=256){
     clock.push(input.subarray(i,i+256));
@@ -110,10 +111,10 @@ for(const rate of [11025,44100,48000])for(const bpm of [165,168,174]){
   assert(dark>0);
   const delta=clock.read().beat-12*bpm/60;
   assert(Math.abs(delta-Math.round(delta))<.03);
-  clock.push(new Int16Array(rate));
+  clock.push(new Int16Array(house?rate*2:rate));
   assert(clock.read().held);
   assert.equal(clock.read().tempoState,'Quiet input');
-  clock.push(clicks(rate,180,2));
+  clock.push(clicks(rate,house?125:180,2));
   assert(clock.read().held);
 }
 console.log('Half-time kicks preserve the double-time grid across dark gaps while sustained silence resets it');

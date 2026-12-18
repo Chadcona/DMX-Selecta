@@ -145,10 +145,11 @@ const createStreamClock=(()=>{
         levels.length=0;gain=energy=0;
         slot=3;lastSection=-1;peak=.01;
       }
-      // At 165 BPM, attacks on alternate beats can be 727 ms apart.
-      // Keep timing evidence across that space even after lights go dark.
-      if(quiet>=75){
-        if(quiet===75){
+      // Keep two beats at the slowest selected tempo plus two 10 ms
+      // hops for onset jitter. The light and drum gates stay at 500 ms.
+      const forgetAfter=Math.ceil(12000/minBpm)+2;
+      if(quiet>=forgetAfter){
+        if(quiet===forgetAfter){
           flux.length=0;candidate=null;
           held=true;confidence=0;if(!manual)slew=0;
         }

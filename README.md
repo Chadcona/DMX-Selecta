@@ -678,10 +678,11 @@ zero immediately while the input meters still show low-level noise.
 After a one-second warm-up, recent energy and its
 change select Break, Roll, Rise or Peak every 16 estimated beats. Half
 a second of silence clears drum tails, drops gain to zero and selects
-Break. The tempo tracker keeps its history until 750 ms of silence so
-kicks on alternate beats can maintain a 165–185 BPM grid through dark
-gaps. This assumes double time for sparse rhythms in the corresponding
-82.5–92.5 BPM range. These are provisional rules. Beat one and actual drops still need
+Break. The tempo tracker keeps its history for two beats at the slowest
+selected rate plus a 20 ms margin. It resets after 750 ms of silence
+at 165–185 BPM or 1,070 ms at 115–135 BPM. This lets kicks on alternate
+beats maintain timing across dark gaps. Sparse rhythms at half the
+selected BPM can therefore register at double time. These are provisional rules. Beat one and actual drops still need
 independent listening checks. There is no upcoming cue list or seeking.
 
 For a silent full-length test run `npm run check:stream` after preparing
