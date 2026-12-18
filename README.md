@@ -629,8 +629,9 @@ The desk uses the median of up to six intervals,
 limited to 60–200 BPM. It moves gradually toward your tapped beat, up to
 a tenth of a beat per second. Tap again to adjust. The override lasts
 through silence and pause. Drum detection and automatic looks stay active.
-**Auto tempo** returns control to the next confident 165–185 BPM estimate.
-Until then the tapped rate continues as fallback. A new recording, replay
+**Auto tempo** immediately adopts the current detected BPM and gradually
+aligns the beat. If no estimate is available, the last rate continues
+until the detector finds a confident 165–185 BPM estimate. A new recording, replay
 from the end or a new live connection starts in automatic tempo mode.
 Tap timing follows the latest analysed samples and cannot measure device
 or fixture latency.

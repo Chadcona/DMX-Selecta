@@ -106,7 +106,8 @@ for(const rate of [11025,44100,48000]){
   const manualBeat=c.read().beat;
   c.tapRate(null);
   assert.equal(c.read().beat,manualBeat);
-  assert(c.read().held);
+  assert(!c.read().held);
+  assert.equal(c.read().bpm,174);
   c.push(music.subarray(8*rate));
   assert.equal(c.read().bpm,174);
   assert(!c.read().manual&&!c.read().held);
@@ -133,9 +134,29 @@ for(const rate of [11025,44100,48000]){
   assert.equal(locked.bpm,174);
   assert.equal(locked.detectedBpm,180);
   c.tapRate(null);
+  assert.equal(c.read().bpm,180);
+  assert.equal(c.read().beat,locked.beat);
   c.push(next.subarray(rate*9));
   assert.equal(c.read().bpm,180);
   assert(!c.read().manual);
+}
+// Release 500 ms after an estimate at 180 BPM. The stale phase would
+// be half a beat away even though the tapped and measured grids agree.
+for(const rate of [11025,44100,48000]){
+  const c=make(rate),pcm=clicks(rate,180,10);
+  c.tapRate(180);
+  c.push(pcm.subarray(0,Math.round(8.5*rate)));
+  const at=c.read();
+  assert.equal(at.detectedBpm,180);
+  c.tapRate(null);
+  assert.equal(c.read().beat,at.beat);
+  assert.equal(c.read().tempoState,'Tracking');
+  c.push(new Int16Array(rate*2));
+  c.tapRate(125);
+  c.tapRate(null);
+  assert.equal(c.read().bpm,125);
+  assert(c.read().held);
+  assert.equal(c.read().detectedBpm,null);
 }
 // A near half-beat start can leave the fallback clock ~170 ms away
 // even after it has found the correct tempo. Report that catch-up.
@@ -593,6 +614,8 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   for(let i=0;i<3;i++){press('T',{target:{tagName:'INPUT',type:'range'}});now+=500;render()}
   assert(clock.read().manual);
   assert.equal(clock.read().bpm,120);
+  assert.equal(render(),'Detected 174 BPM · A for Auto tempo');
+  clock.push(new Int16Array(11025));
   assert.equal(render(),'No input estimate · A for Auto tempo');
   clock.push(clicks(11025,180,10));
   assert.equal(render(),'Detected 180 BPM · A for Auto tempo');

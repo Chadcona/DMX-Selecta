@@ -61,7 +61,15 @@ const createStreamClock=(()=>{
     let lastTracked=0,phaseError=0,manual=false,tempoLocked=false;
     // Keep the automatic estimate separate from the rate driving the
     // chase. A manual override can span several different input tempos.
-    let detectedBpm=null;
+    let detectedBpm=null,detectedBeat=0,detectedHop=0;
+    function followEstimate(){
+      bpm=detectedBpm;
+      // The operator can release between estimates. Advance the last
+      // measured phase by elapsed audio only, preserving the chase index.
+      const target=detectedBeat+(hop-detectedHop)*bpm/6000;
+      phaseError=target-beat-Math.round(target-beat);
+      slew=Math.max(-.1,Math.min(.1,phaseError))/100;
+    }
     function lockTempo(){
       // Preserve the current fractional beat. A lock click can arrive
       // anywhere in the bar and must never be interpreted as an onset.
@@ -74,9 +82,13 @@ const createStreamClock=(()=>{
       if(value===null){
         if(!manual)return;
         manual=tempoLocked=false;
-        held=true;
-        lastTracked=0;
-        phaseError=slew=confidence=0;
+        if(!held){
+          followEstimate();
+          lastTracked=hop;
+        }else{
+          lastTracked=0;
+          phaseError=slew=confidence=0;
+        }
         return;
       }
       if(!Number.isFinite(value)||value<60||value>200)throw RangeError('Invalid tap tempo');
@@ -148,13 +160,10 @@ const createStreamClock=(()=>{
         held=confidence<.08;
         detectedBpm=held?null:fit.bpm;
         if(!manual)slew=0;
-        if(!held&&!manual){
-          bpm=fit.bpm;
-          // Onset phase is relative to the start of this trailing window.
-          // Correct at most 0.1 beat over the next second without jumping.
-          const target=flux.length*bpm/6000-fit.offset;
-          phaseError=target-beat-Math.round(target-beat);
-          slew=Math.max(-.1,Math.min(.1,phaseError))/100;
+        if(!held){
+          detectedHop=hop;
+          detectedBeat=flux.length*fit.bpm/6000-fit.offset;
+          if(!manual)followEstimate();
         }
       }
       if(!held&&!manual)lastTracked=hop;
