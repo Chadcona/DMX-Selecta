@@ -17,7 +17,7 @@
     <a href="timing.html" target="_blank" rel="noopener" style="color:#80f2cd">Timing lab ↗</a>
     <a href="index.html" style="color:#80f2cd">Full desk</a>
     </div><p id="streamMessage" role="status">Choose a recording, then press Play. Audio starts muted. Analysis uses only incoming audio.</p>
-    <div class="row" style="flex-wrap:wrap">
+    <div id="streamStatus">
       <span id="streamInfo" class="mono"></span>
       <div id="inputPeaks" class="mono" hidden>
         <span>Input peak<br>dBFS</span>
@@ -29,8 +29,23 @@
     </div>
     <div id="balanceHint" role="status" style="color:#ffba76;font-size:13px"></div>
     <style>
+      /* Keep the meters and controls in place as the tempo label changes.
+         Reserve room for multi-line status only while monitoring audio. */
+      #streamStatus{display:grid;align-items:center;gap:12px}
+      #streamInfo{line-height:1.25;font-variant-numeric:tabular-nums}
+      #streamStatus:has(#inputPeaks:not([hidden])){
+        grid-template-columns:minmax(0,1fr) clamp(245px,34%,370px)}
+      @media(max-width:850px){
+        #streamStatus:has(#inputPeaks:not([hidden])) #streamInfo{min-height:3lh}
+      }
+      @media(max-width:630px){
+        #streamStatus:has(#inputPeaks:not([hidden])){grid-template-columns:1fr;gap:6px}
+      }
+      @media(max-width:370px){
+        #streamStatus:has(#inputPeaks:not([hidden])) #streamInfo{min-height:4lh}
+      }
       #inputPeaks:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
-        flex:0 1 370px;gap:14px;font-size:12px;color:#b6c4da;line-height:1.6}
+        gap:14px;font-size:12px;color:#b6c4da;line-height:1.6}
       .peakLane{display:grid;grid-template-columns:1ch 1fr 9ch;align-items:center;gap:8px;color:#83e9cd}
       .peakLane[data-full=true]{color:#ffba76}
       .peakLane b{text-align:right;white-space:pre;font-weight:500;font-variant-numeric:tabular-nums}
