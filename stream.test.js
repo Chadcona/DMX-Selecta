@@ -302,6 +302,10 @@ for(const rate of [11025,44100,48000]){
     assert.deepEqual(again.delivery,d);
   }
 }
+const comparison=replay.comparePackets(clicks(11025,174,8),11025,'Both','Inward wave');
+assert.deepEqual(comparison.map(r=>[r.deskFrames,r.delivery.packetFrames,r.pattern]),
+  [[512,128,'Inward wave'],[256,64,'Inward wave']]);
+assert.throws(()=>replay.comparePackets(mono,32000),/rate/);
 // Preserve the real stereo packet layout, including opposite polarity.
 const {readWave,samples}=require('./mix-analysis');
 for(const hz of [44100,48000]){
@@ -315,7 +319,13 @@ for(const hz of [44100,48000]){
   assert.equal(rate,hz);
   assert.equal(channels,2);
   assert.throws(()=>samples(wav),/mono/);
-  const dual=replay(pcm,rate,'Drums','Outward wave',512,channels);
+  const [dual,small]=replay.comparePackets(pcm,rate,'Drums','Outward wave',channels);
+  assert.equal(small.delivery.packetFrames,256);
+  assert.equal(small.delivery.channels,2);
+  assert.equal(small.delivery.unpostedFrames,input.length%256);
+  assert.equal(small.frames,dual.frames);
+  assert.deepEqual(small.estimates,dual.estimates);
+  assert(small.delivery.analysisAgeMs.p95<=dual.delivery.analysisAgeMs.p95);
   const single=replay(input,rate,'Drums','Outward wave',512);
   assert.equal(dual.frames,210);
   assert.equal(dual.delivery.packets,Math.floor(input.length/512));
@@ -327,7 +337,7 @@ for(const hz of [44100,48000]){
   wav.writeUInt32LE(input.length*4-2,40);
   assert.throws(()=>readWave(wav),/complete/);
 }
-console.log('Stereo WAV replay preserves duration, opposite-polarity onsets and 512-frame boundaries');
+console.log('Stereo WAV replay preserves duration, opposite-polarity onsets and both desk packet sizes');
 assert.throws(()=>replay(mono,11025,'Both',undefined,512),/packet size/);
 console.log('Packet delivery timing and incomplete tail isolation passed');
 console.log('Causal stream prefix, chunk independence, silence and tempo recovery passed');

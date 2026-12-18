@@ -95,21 +95,41 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
   const estimates=Object.fromEntries(clock.read().hits.map((hit,i)=>[Reactive.names[i],hit.count]));
   return {...result,tempoRecovery:recovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
 }
+// At 11,025 Hz the mono rehearsal uses one quarter of the desk's
+// 44.1 kHz frame count. Each pass gets a fresh clock and virtual rig.
+function comparePackets(pcm,rate,mode,pattern,channels=1){
+  if(![11025,44100,48000].includes(rate))throw Error('Unsupported comparison rate');
+  return [512,256].map(deskFrames=>{
+    const size=rate===11025?deskFrames/4:deskFrames;
+    const run=replay(pcm,rate,mode,pattern,size,channels);
+    return {deskFrames,...run};
+  });
+}
 if(require.main===module){
   try{
     const args=process.argv.slice(2);
-    const [mode,pattern]=args.filter(arg=>arg!=='--packets'&&arg!=='--stereo');
+    const [mode,pattern]=args.filter(arg=>arg!=='--packets'&&arg!=='--stereo'&&arg!=='--compare-packets');
     const stereo=args.includes('--stereo');
     const {pcm,rate,channels}=stereo?readWave(fs.readFileSync('.local-mix/stereo.wav')):
       {pcm:samples(fs.readFileSync('.local-mix/test.wav')),rate:11025,channels:1};
     if(stereo&&(channels!==2||![44100,48000].includes(rate)))throw Error('Use a 44.1 or 48 kHz stereo PCM16 WAV');
     // 128 samples at 11,025 Hz take exactly 512 samples' time at 44,100 Hz.
     const size=stereo?512:args.includes('--packets')?128:0;
-    console.log('Silent streaming rehearsal',replay(pcm,rate,mode,pattern,size,channels));
+    if(args.includes('--compare-packets')){
+      const runs=comparePackets(pcm,rate,mode,pattern,channels);
+      console.log('Silent packet comparison',rate,'Hz',channels,'channel(s)',runs[0].mode,runs[0].pattern);
+      console.table(runs.map(({deskFrames,delivery:d,tempoRecovery:r,tempoHolds,activeDarkFrames})=>({
+        deskFrames,packetFrames:d.packetFrames,tailFrames:d.unpostedFrames,
+        waitP95Ms:d.packetWaitMs.p95,ageP95Ms:d.analysisAgeMs.p95,
+        settledSec:d.firstSettledGridSeconds,holdPct:tempoHolds.percent,
+        recovered:r.recovered,recoveryP95Ms:r.p95Ms,unresolvedMs:r.unresolvedMs,activeDarkFrames
+      })));
+    }else console.log('Silent streaming rehearsal',replay(pcm,rate,mode,pattern,size,channels));
   }catch(error){
     console.error(error.path?'Could not open the private WAV':error.message);
     process.exitCode=1;
   }
 }
 module.exports=replay;
+module.exports.comparePackets=comparePackets;
 module.exports.recoveryTracker=recoveryTracker;

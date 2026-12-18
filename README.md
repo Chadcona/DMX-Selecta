@@ -619,7 +619,7 @@ alignment by ear or measures fixture delay.
 Run `npm run check:stream -- Both --packets` to model the browser's packet
 cadence. Each complete 128-sample block of the private mono WAV spans the
 same time as 512 frames at 44.1 kHz. The final incomplete packet stays
-unposted. Tests also use 512-frame synthetic inputs at 44.1 and 48 kHz.
+unposted. Tests also use 256- and 512-frame synthetic inputs at 44.1 and 48 kHz.
 
 To test actual stereo packets, put a 44.1 or 48 kHz stereo PCM16 WAV in
 `.local-mix/stereo.wav` and run `npm run check:stream -- Both --stereo`.
@@ -627,6 +627,15 @@ The silent test sends complete 512-frame packets at the file rate, with
 left and right interleaved. This keeps opposite-polarity hits from
 cancelling during a mono conversion. Use a short excerpt to limit memory
 use. The existing mono rehearsal file stays separate.
+
+Run `npm run check:stream -- Both --compare-packets` to compare the two
+**Input timing** settings on the same recording. Add `--stereo` for the
+stereo WAV. Each pass starts fresh. The mono file uses 128 and 64 frames
+to model 512 and 256 at 44.1 kHz. Each pass withholds its own partial
+tail. Compare the 95th percentile packet wait and analysis age alongside
+time to a settled grid, percentage of renders on hold and tempo recovery.
+A shorter wait may leave the lighting unchanged at 30 Hz. This comparison
+doesn't measure browser overhead or verify the beat against the music.
 
 At each lighting update, `packetWaitMs` measures the audio still waiting
 for a full packet. `analysisAgeMs` measures how far the latest completed
