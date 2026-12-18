@@ -67,6 +67,7 @@
     inputDevice:'Choose an audio input. More names may appear after you grant permission. Disconnect to change devices.',
     inputConnect:'Request audio access and watch the meters in blackout. Disconnect stops capture and turns the simulated lights off.',
     streamFile:'Choose a local recording for real-time analysis. Press Blackout to switch tracks.',
+    audioDetails:'Switch between compact meters and full audio controls. The current pattern, blend and fine tuning stay active.',
     reactMode:'Drums routes hits to fixture groups. Spectrum builds columns from bass to treble. Both takes the brighter response. Off leaves the normal look intact.',
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',
     drumPattern:'Try a preset, then choose Custom to recall your last edited routes, peaks and decays. A new edit replaces Custom until you reload the page.',

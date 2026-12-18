@@ -336,7 +336,7 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
 {
   const nodes={};
   function element(){
-    return {style:{},setAttribute(k,v){this[k]=v},append(){},
+    return {style:{},setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},append(){},
       set id(id){this.key=id;nodes[id]=this},get id(){return this.key}};
   }
   const options=[];
@@ -346,7 +346,9 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
     select.id=name+'Route';
     return {select,fill:element()};
   });
-  const desk={routes,Reactive:require('./reactive'),$:id=>nodes[id]??=element(),
+  const mode={value:'Both'},depth={value:'65'};
+  nodes.reactPanel={classList:{toggle(key,value){this[key]=value}}};
+  const desk={mode,depth,routes,Reactive:require('./reactive'),$:id=>nodes[id]??=element(),
     document:{createElement:element},Option:class{constructor(text,value=text){this.value=value}}};
   vm.runInNewContext(script.slice(script.indexOf("const pattern=$('drumPattern')"),script.indexOf('function expand(value)')),desk);
   const custom=options.find(option=>option.value==='');
@@ -370,6 +372,20 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
   pattern.value='';pattern.onchange();
   assert.equal(nodes.kickRoute.value,'Centre');
   assert.equal(nodes.kickDecay['aria-valuetext'],'360 ms');
+  const button=nodes.audioDetails;
+  button.setAttribute('aria-expanded','true');
+  button.onclick();
+  assert.equal(nodes.audioSettings.hidden,true);
+  assert.equal(nodes.reactPanel.classList.compact,true);
+  assert.equal(nodes.audioSummary.textContent,'Both · Custom · 65% blend');
+  button.onclick();
+  assert.equal(nodes.audioSettings.hidden,false);
+  assert.equal(nodes.reactPanel.classList.compact,false);
+  assert.equal(nodes.kickDecay['aria-valuetext'],'360 ms');
+  assert.equal(nodes.kickRoute.value,'Centre');
+  mode.value='Off';
+  button.onclick();
+  assert.equal(nodes.audioSummary.textContent,'Meters only');
 }
 console.log('Custom drum routes and pulse settings survive preset auditions');
 // Exercise the desk renderer without a browser or an audio device.

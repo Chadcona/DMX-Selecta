@@ -59,11 +59,24 @@
       #drumRoutes i,#spectrum i{display:block;height:100%;background:currentColor;transform-origin:left bottom}
       #spectrum{display:flex;gap:5px;height:70px;padding:6px 0;border-bottom:1px solid #334052}
       #spectrum i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#287e88,#80f2cd)}
+      #audioView{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+      #audioView button{font-size:13px;padding:6px 10px}
+      #audioView button[aria-expanded=false]{color:#86efd2;background:#1c3532;border-color:#3c7566}
+      #audioSummary{font-size:13px;line-height:1.5;color:#c9d9e5}
+      #reactPanel.compact{align-items:center;gap:14px;padding-top:10px;margin-top:10px}
+      .compact #drumRoutes select,.compact #drumTune,.compact #bandLabels{display:none}
+      .compact #spectrum{height:40px}
+      .compact #audioView{margin-bottom:4px}
       @media(max-width:840px){#reactPanel{grid-template-columns:1fr 1fr}#drumRoutes{grid-column:1/-1}}
       @media(max-width:540px){#reactPanel,#drumTune{grid-template-columns:1fr}}
     </style>
     <div id="reactPanel">
-      <div><label>Audio layer <select id="reactMode"><option>Off</option><option>Drums</option>
+      <div>
+        <div id="audioView"><small>Audio response</small>
+          <button id="audioDetails" aria-expanded="true" aria-controls="audioSettings drumRoutes drumTune">Compact</button>
+        </div>
+        <div id="audioSummary" hidden></div>
+        <div id="audioSettings"><label>Audio layer <select id="reactMode"><option>Off</option><option>Drums</option>
         <option>Spectrum</option><option>Both</option></select></label>
         <label style="margin-top:10px">Blend <input id="reactDepth" type="range" min="0" max="100" value="70">
         <output id="reactAmount">70%</output></label>
@@ -71,11 +84,11 @@
           <label>Pattern <select id="drumPattern"></select></label>
           <button id="drumEdit" aria-controls="drumTune" aria-expanded="false">Fine tune drums ＋</button>
         </div>
-        <p id="reactHint"></p></div>
+        <p id="reactHint"></p></div></div>
       <div><div class="row" style="flex-wrap:wrap"><small>Live spectrum</small>
         <span id="monitorTempo" class="mono" style="color:#83e9cd" hidden></span></div>
         <div id="spectrum" aria-hidden="true"></div>
-        <div class="row"><small>Bass</small><small>Treble</small></div></div>
+        <div id="bandLabels" class="row"><small>Bass</small><small>Treble</small></div></div>
       <div id="drumRoutes"></div>
       <div id="drumTune" hidden></div>
     </div>`;
@@ -145,6 +158,19 @@
     if(preset)sliders.forEach(set=>set(preset));
   };
   pattern.onchange();
+  // Keep the live meters mounted while folding away the routing controls.
+  const details=$('audioDetails'),summary=$('audioSummary');
+  details.onclick=()=>{
+    const compact=details.getAttribute('aria-expanded')==='true';
+    details.setAttribute('aria-expanded',String(!compact));
+    details.textContent=compact?'Edit audio':'Compact';
+    $('reactPanel').classList.toggle('compact',compact);
+    $('audioSettings').hidden=compact;
+    summary.hidden=!compact;
+    const drums=mode.value==='Drums'||mode.value==='Both';
+    const name=drums?' · '+(pattern.value||'Custom'):'';
+    summary.textContent=mode.value==='Off'?'Meters only':mode.value+name+' · '+depth.value+'% blend';
+  };
   function expand(value){
     $('drumTune').hidden=!value;
     edit.setAttribute('aria-expanded',String(value));

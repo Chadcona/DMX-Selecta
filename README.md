@@ -467,6 +467,10 @@ spectrum and kick, snare and hi-hat meters before changing the stage.
   the share of that response in the current chase. At 100% the layer
   controls brightness on its targets. Unassigned lights keep the chase.
 
+Choose **Compact** to give the stage more room. The spectrum, hit meters
+and current audio layer remain visible. **Edit audio** brings back routing
+and fine tuning without interrupting playback.
+
 Choose **Drums** or **Both** to reveal **Pattern**. Selecting a pattern
 sets all three routes and their pulse settings immediately. It leaves
 the current mood, chase timing and overall Blend in place.
