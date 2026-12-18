@@ -50,6 +50,35 @@ or Vertical for a single column.
 
 Press **Esc** or **Blackout** and verify darkness before closing the tab or stopping the server. The bench disarms on a hidden tab or stale video. The local sender requests dark output after 400 ms without browser updates and rejects expired control keys. It normally sends at 25 Hz. These are software checks, not guarantees on wire timing or optical blackout. Restart the sender after a UDP fault. To stop the server, use Control-C in its Terminal after blackout.
 
+## Diagnose a first scan
+
+Before changing the setup, disarm and check that every lamp is dark.
+If a lamp stays lit, use the independent blackout verified before the
+test. Keep the bench disarmed until the cause is understood.
+
+| What you observe | What to check next |
+| --- | --- |
+| Demo works, but the physical bench will not arm | Check the local bench address, live video, visible tab and approval checkbox. Demo never tests the node. |
+| Test first produces no visible light | Check whether the first slot is an unpatched gap. Compare the verified fixture mode, start slot, node universe and output port with the bench. A separate dimmer needs a known fixture map. |
+| A lamp responds but the scan omits slots | Check the two camera samples have a clear, isolated spot. For direct discovery, check that the verified interval contains the whole contiguous RGB, RGBW or single white group. Leave unknown channels out. |
+| The bench reports a slow camera | Check that the image is still updating. Compare with a wired camera in the same position if available. The scan needs fresh frames for each probe. |
+| One label covers two lamps | Check for overlapping reflections or duplicated starting addresses. The bench cannot control two lamps independently when they share slots. |
+| Positions look right but colours are wrong | Check channel order against the fixture manual. A saved position check lights the fixture as a unit and cannot validate RGB order. |
+| The wrong lamps peak together | Compare Step labels with the spots in the preview. Check for merged rows or columns. Matching labels describe software timing only. |
+
+### Keep a local test record
+
+Copy this table into private notes. Use one row per attempt and change
+one variable at a time. Keep the exact on-screen message for any failed
+scan. A saved patch omits rejected slots, so note those separately.
+
+| Attempt | Camera and connection | Mode and verified slots | Expected lamps | Mapped lamps and omitted slots | Pattern and observed order | All dark after disarm? |
+| --- | --- | --- | --- | --- | --- | --- |
+| Demo | Simulated | Direct RGB 1–9 | 3 | 3, none | Horizontal 4 → 7 → 1 | |
+| First fixture | | | | | | |
+| Full test rig | | | | | | |
+| Reload and check positions | | | | | | |
+
 ## Reuse a camera patch
 
 After a successful scan, check the labels, press **Blackout** and choose **Save patch** before stopping the camera. The JSON file contains the mode, starting slots, channel maps and 2D positions of confirmed fixtures. It excludes skipped slots, images, network settings, approval and playback state. Keep it local. Demo and physical patches are separate.
