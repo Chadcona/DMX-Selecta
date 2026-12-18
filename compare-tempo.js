@@ -7,15 +7,17 @@ const makeClock=require('./stream-analysis');
 
 // Build the visible grid before reading any labels. Match check:stream's
 // 44.1 kHz packet cadence on the private 11,025 Hz mono recording.
-function streamingGrid(pcm,highBandOnly=false){
+function streamingGrid(pcm,highBandOnly=false,deskFrames=512){
+  if(![256,512].includes(deskFrames))throw RangeError('Unsupported packet size');
+  const block=deskFrames/4;
   const rate=11025,clock=makeClock(rate,1,{highBandOnly}),frames=Math.ceil(pcm.length*30/rate);
   const beats=[],downbeats=[];
   let held=0,cursor=0,next=0;
   for(let i=0;i<frames;i++){
     const time=i/30;
-    while(cursor+128<=Math.floor(time*rate+1e-7)){
-      clock.push(pcm.slice(cursor,cursor+128));
-      cursor+=128;
+    while(cursor+block<=Math.floor(time*rate+1e-7)){
+      clock.push(pcm.slice(cursor,cursor+block));
+      cursor+=block;
     }
     const frame=clock.read();
     if(frame.held)held++;
@@ -86,7 +88,18 @@ function reviewWindows(full,high,levels,markers={}){
   }));
 }
 
-function compare(pcm,markers={},review){
+// Same clock, same audio, same beat index. Count only crossings that
+// both packet sizes delivered before the last render.
+function crossingChanges(normal,small){
+  const shared=Math.min(normal.length,small.length);
+  let earlier=0,later=0;
+  for(let i=0;i<shared;i++){
+    if(small[i]<normal[i])earlier++;
+    if(small[i]>normal[i])later++;
+  }
+  return {earlier,same:shared-earlier-later,later,unpaired:Math.abs(normal.length-small.length)};
+}
+function compare(pcm,markers={},review,packets){
   const full=analyse(pcm),high=analyse(pcm,{highBandOnly:true});
   const marks=score.reviewForMix(full,markers);
   const report=[];
@@ -95,6 +108,11 @@ function compare(pcm,markers={},review){
     ['Streaming · 30 Hz',streamingGrid(pcm),true],
     ['Streaming high · 30 Hz',streamingGrid(pcm,true),true]
   ];
+  if(packets){
+    const small=streamingGrid(pcm,false,256);
+    passes.push(['Streaming · 256 frames',small,true]);
+    packets(['beats','downbeats'].map(kind=>({kind,...crossingChanges(passes[2][1][kind],small[kind])})));
+  }
   for(const [source,data,streaming] of passes){
     const row={source,heldPercent:streaming?data.heldPercent:offlineHeld(data)};
     for(const [kind,spacing] of [['beats',1],['downbeats',4]]){
@@ -120,7 +138,13 @@ if(require.main===module){
     const pcm=samples(fs.readFileSync('.local-mix/test.wav'));
     let windows;
     const review=process.argv.includes('--review')?rows=>{windows=rows}:undefined;
-    console.table(compare(pcm,markers,review));
+    let changes;
+    const packets=process.argv.includes('--compare-packets')?rows=>{changes=rows}:undefined;
+    console.table(compare(pcm,markers,review,packets));
+    if(changes){
+      console.log('256 versus 512 frames at 44.1 kHz. Earlier crossings can still be off beat.');
+      console.table(changes);
+    }
     if(windows?.length){
       console.log('Optional listening checks in listen.html. Use Jump to and Skip drop scoring.');
       console.table(windows);
@@ -133,4 +157,4 @@ if(require.main===module){
     process.exitCode=1;
   }
 }
-module.exports=Object.assign(compare,{streamingGrid,reviewWindows});
+module.exports=Object.assign(compare,{streamingGrid,reviewWindows,crossingChanges});

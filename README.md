@@ -846,12 +846,20 @@ tempo evidence. Live playback continues to use all bands. The offline rows score
 continuous grid times. The command leaves the player,
 recording and annotations unchanged.
 
+Add `-- --compare-packets` to include a fifth clock using the desk’s
+256-frame setting. Both all-band streaming clocks model 44.1 kHz using
+the mono rehearsal. The extra table pairs crossings by beat number and
+counts how often 256 frames made a beat visible earlier, on the same
+render or later than 512. A crossing visible only at one setting before
+the recording ends is unpaired. Earlier delivery alone cannot establish
+accuracy.
+
 With beat or downbeat marks in `.local-mix/markers.json`, the table also
 compares median and 95th-percentile absolute errors against the same marks.
 Signed median offsets are positive for late crossings and negative for early
 ones. The nearest crossing can serve multiple marks, so the score measures
 alignment without counting missed beats.
-With no marks it shows only the percentage of time on fallback tempo.
+Without marks the main table shows only time on fallback tempo.
 A hi-hat on the offbeat can give a strong signal half a beat out of phase.
 Check independent marks across several passages before choosing a grid.
 

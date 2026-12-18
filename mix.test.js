@@ -337,6 +337,22 @@ for(const kind of ['beats','downbeats']){
   assert(liveGrid[kind].every(t=>Math.abs(t*30-Math.round(t*30))<1e-8));
 }
 assert.deepEqual(liveGrid.downbeats,liveGrid.beats.filter((_,i)=>i%4===0));
+const smallGrid=compareTempo.streamingGrid(split,false,256);
+const changedSmall=compareTempo.streamingGrid(changed,false,256);
+assert.throws(()=>compareTempo.streamingGrid(split,false,0),RangeError);
+assert.deepEqual(compareTempo.crossingChanges([0,1,2,3],[0,.9,2.1]),
+  {earlier:1,same:1,later:1,unpaired:1});
+for(const kind of ['beats','downbeats']){
+  const prefix=grid=>grid[kind].filter(t=>t<=16);
+  assert.deepEqual(prefix(smallGrid),prefix(changedSmall));
+  assert(smallGrid[kind].every((t,i)=>t<=liveGrid[kind][i]));
+}
+let changes;
+const fastReport=compareTempo(split,{beats:smallGrid.beats.slice(1,30)},null,rows=>{changes=rows});
+assert.equal(fastReport[4].beatsP95Ms,0);
+assert(changes[0].earlier>0);
+assert.equal(changes[0].later,0);
+assert.equal(changes[0].earlier+changes[0].same,liveGrid.beats.length);
 const marked=compareTempo(split,{beats:liveGrid.beats.slice(1,30).map(t=>t-.02),
   downbeats:liveGrid.downbeats.slice(1,10).map(t=>t+.03)})[2];
 assert.equal(marked.beatsSignedMs,20);
