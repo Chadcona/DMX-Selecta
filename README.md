@@ -603,8 +603,11 @@ signal continuously. Below the quiet threshold, brightness fades toward
 zero immediately while the input meters still show low-level noise.
 After a one-second warm-up, recent energy and its
 change select Break, Roll, Rise or Peak every 16 estimated beats. Half
-a second of silence clears the evidence, drops gain to zero and selects
-Break. These are provisional rules. Beat one and actual drops still need
+a second of silence clears drum tails, drops gain to zero and selects
+Break. The tempo tracker keeps its history until 750 ms of silence so
+kicks on alternate beats can maintain a 165–185 BPM grid through dark
+gaps. This assumes double time for sparse rhythms in the corresponding
+82.5–92.5 BPM range. These are provisional rules. Beat one and actual drops still need
 independent listening checks. There is no upcoming cue list or seeking.
 
 For a silent full-length test run `npm run check:stream` after preparing

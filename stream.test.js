@@ -56,6 +56,33 @@ for(const rate of [11025,44100,48000]){
   assert(!a.read().held);
   assert(Math.abs(a.read().beat-Math.round(a.read().beat))<.05);
 }
+// Sparse half-time kicks used to clear the grid between attacks.
+// Darkness must still clear drum tails while the clock stays in phase.
+for(const rate of [11025,44100,48000])for(const bpm of [165,168,174]){
+  const clock=make(rate),input=clicks(rate,bpm/2,12);
+  let dark=0;
+  for(let i=0;i<input.length;i+=256){
+    clock.push(input.subarray(i,i+256));
+    const frame=clock.read();
+    if(frame.time<8)continue;
+    assert.equal(frame.bpm,bpm);
+    assert(!frame.held);
+    if(frame.gain===0){
+      dark++;
+      assert.equal(frame.scene,'Break');
+      assert(frame.hits.every(h=>h.pulse===0));
+    }
+  }
+  assert(dark>0);
+  const delta=clock.read().beat-12*bpm/60;
+  assert(Math.abs(delta-Math.round(delta))<.03);
+  clock.push(new Int16Array(rate));
+  assert(clock.read().held);
+  assert.equal(clock.read().tempoState,'Quiet input');
+  clock.push(clicks(rate,180,2));
+  assert(clock.read().held);
+}
+console.log('Half-time kicks preserve the double-time grid across dark gaps while sustained silence resets it');
 // A near half-beat start can leave the fallback clock ~170 ms away
 // even after it has found the correct tempo. Report that catch-up.
 for(const rate of [11025,44100,48000]){

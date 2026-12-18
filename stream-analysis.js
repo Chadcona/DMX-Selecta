@@ -82,15 +82,20 @@ const createStreamClock=(()=>{
       l=m=h=0;
       quiet=power<.001?quiet+1:0;
       drums.tick(hop/100,quiet>=50);
-      if(quiet>=50){
-        if(quiet===50){
-          flux.length=levels.length=0;candidate=null;
-          held=true;confidence=slew=gain=energy=0;
-          slot=3;lastSection=-1;peak=.01;
+      if(quiet===50){
+        levels.length=0;gain=energy=0;
+        slot=3;lastSection=-1;peak=.01;
+      }
+      // At 165 BPM, attacks on alternate beats can be 727 ms apart.
+      // Keep timing evidence across that space even after lights go dark.
+      if(quiet>=75){
+        if(quiet===75){
+          flux.length=0;candidate=null;
+          held=true;confidence=slew=0;
         }
         return;
       }
-      flux.push(attack);
+      flux.push(quiet>=50?0:attack);
       if(flux.length>800)flux.shift();
       if(hop%100===0){
         // The eight-second grid can still look confident several seconds
@@ -124,6 +129,7 @@ const createStreamClock=(()=>{
         }
       }
       if(!held)lastTracked=hop;
+      if(quiet>=50)return;
       // Peak reference decays over about 20 seconds. Keep a short envelope
       // for brightness and compare consecutive seconds for rising energy.
       peak=Math.max(.01,power,peak*.9995);
@@ -186,7 +192,7 @@ const createStreamClock=(()=>{
       // Tempo can be known several seconds before the beat lines up.
       // This is distance to our estimated grid, not physical latency.
       const aligning=!held&&Math.abs(phaseError)>.1;
-      const tempoState=!hop?'Waiting for audio':quiet>=50?'Quiet input':
+      const tempoState=!hop?'Waiting for audio':quiet>=50&&held?'Quiet input':
         aligning?'Aligning beat':!held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
       const heldSeconds=held&&lastTracked?(hop-lastTracked)/100:0;
       const quietSide=oneSided===8?'Right':oneSided===-8?'Left':null;
