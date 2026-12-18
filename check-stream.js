@@ -38,20 +38,21 @@ function recoveryTracker(){
   return {observe,report};
 }
 
-function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,channels=1,{fastSnare=false,onSnare}={}){
+function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,channels=1,{fastSnare=false,onSnare,minBpm=165}={}){
   // Keep packets shorter than the 30 Hz render interval minus one 10 ms hop.
   if(!Number.isInteger(packetFrames)||packetFrames<0||packetFrames>rate*.02)
     throw Error('Use an integer packet size up to 20 ms');
   if(!Object.hasOwn(Reactive.patterns,pattern))throw Error('Choose '+Object.keys(Reactive.patterns).join(', '));
   const preset=Reactive.patterns[pattern];
   if(!['Off','Drums','Spectrum','Both'].includes(mode))throw Error('Choose Off, Drums, Spectrum or Both');
-  const clock=createStreamClock(rate,channels,{timing:{fastSnare}});
+  const clock=createStreamClock(rate,channels,{minBpm,timing:{fastSnare}});
   if(!(pcm instanceof Int16Array)||pcm.length%channels)throw Error('Expected complete PCM16 frames');
   // Cursor and time always count frames, independent of interleaving.
   const length=pcm.length/channels;
   if(length<rate)throw Error('Expected at least one second of PCM16');
   let cursor=0,firstLock=null,longest=0,overBudget=0;
   let rig,firstVisible=null,firstSettled=null;
+  const rates=new Map();
   const waits=[],ages=[],recovery=recoveryTracker(),gridRecovery=recoveryTracker();
   function feed(end){
     while(cursor<end){
@@ -75,7 +76,10 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
     // A confident BPM can still leave a chase noticeably out of phase.
     // Count phase corrections even when tempo tracking never drops.
     gridRecovery.observe(frame.held||frame.aligning);
-    if(!frame.held){firstLock??=frame.time;firstVisible??=time}
+    if(!frame.held){
+      firstLock??=frame.time;firstVisible??=time;
+      rates.set(frame.bpm,(rates.get(frame.bpm)??0)+1);
+    }
     if(!frame.held&&!frame.aligning)firstSettled??=time;
     if(packetFrames){
       waits.push((available-end)*1000/rate);
@@ -97,25 +101,30 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
     firstVisibleTempoSeconds:firstVisible===null?null:+firstVisible.toFixed(3),
     firstSettledGridSeconds:firstSettled===null?null:+firstSettled.toFixed(3)}:undefined;
   const estimates=Object.fromEntries(clock.read().hits.map((hit,i)=>[Reactive.names[i],hit.count]));
-  return {...result,tempoRecovery:recovery.report(),gridRecovery:gridRecovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
+  // Only count detected rates at lighting renders, excluding the
+  // startup default, held estimates and audio after the final render.
+  const top=[...rates].sort((a,b)=>b[1]-a[1])[0];
+  const tempoRange={minBpm,maxBpm:minBpm+20,mostFrequentBpm:top?.[0]??null,
+    secondsAtRate:top?+(top[1]/30).toFixed(2):0};
+  return {...result,tempoRange,tempoRecovery:recovery.report(),gridRecovery:gridRecovery.report(),mode,pattern,estimates,...(delivery?{delivery}:{}),firstTempoSeconds:firstLock,maxAnalysisMs:+longest.toFixed(3),overBudget};
 }
 // At 11,025 Hz the mono rehearsal uses one quarter of the desk's
 // 44.1 kHz frame count. Each pass gets a fresh clock and virtual rig.
-function comparePackets(pcm,rate,mode,pattern,channels=1){
+function comparePackets(pcm,rate,mode,pattern,channels=1,minBpm=165){
   if(![11025,44100,48000].includes(rate))throw Error('Unsupported comparison rate');
   return [512,256].map(deskFrames=>{
     const size=rate===11025?deskFrames/4:deskFrames;
-    const run=replay(pcm,rate,mode,pattern,size,channels);
+    const run=replay(pcm,rate,mode,pattern,size,channels,{minBpm});
     return {deskFrames,...run};
   });
 }
 // Compare only attacks visible to a render. A trailing packet that never
 // reached a lighting update cannot change the suggested listening window.
-function compareSnare(pcm,rate,mode='Drums',pattern='Mirror bounce',channels=1){
+function compareSnare(pcm,rate,mode='Drums',pattern='Mirror bounce',channels=1,minBpm=165){
   const size=rate===11025?128:512;
   const passes=[false,true].map(fastSnare=>{
     const counts=[];
-    const result=replay(pcm,rate,mode,pattern,size,channels,{fastSnare,onSnare:n=>counts.push(n)});
+    const result=replay(pcm,rate,mode,pattern,size,channels,{minBpm,fastSnare,onSnare:n=>counts.push(n)});
     return {counts,activeDarkFrames:result.activeDarkFrames};
   });
   const [normal,fast]=passes.map(p=>p.counts);
@@ -128,13 +137,15 @@ function compareSnare(pcm,rate,mode='Drums',pattern='Mirror bounce',channels=1){
         normal:hits(normal),fast:hits(fast),extra};
     }
   }
-  return {mode,pattern,packetFrames:size,normal:normal.at(-1),fast:fast.at(-1),peak,
+  return {mode,pattern,minBpm,packetFrames:size,normal:normal.at(-1),fast:fast.at(-1),peak,
     activeDarkFrames:passes.map(p=>p.activeDarkFrames)};
 }
 if(require.main===module){
   try{
     const args=process.argv.slice(2);
-    const [mode,pattern]=args.filter(arg=>arg!=='--packets'&&arg!=='--stereo'&&arg!=='--compare-packets'&&arg!=='--compare-snare');
+    const flags=['--packets','--stereo','--compare-packets','--compare-snare','--house'];
+    const [mode,pattern]=args.filter(arg=>!flags.includes(arg));
+    const minBpm=args.includes('--house')?115:165;
     const stereo=args.includes('--stereo');
     const {pcm,rate,channels}=stereo?readWave(fs.readFileSync('.local-mix/stereo.wav')):
       {pcm:samples(fs.readFileSync('.local-mix/test.wav')),rate:11025,channels:1};
@@ -143,18 +154,18 @@ if(require.main===module){
     const size=stereo?512:args.includes('--packets')?128:0;
     if(args.includes('--compare-snare')){
       if(args.includes('--compare-packets'))throw Error('Choose one comparison at a time');
-      console.log('Estimated snare triggers at lighting renders',compareSnare(pcm,rate,mode,pattern,channels));
+      console.log('Estimated snare triggers at lighting renders',compareSnare(pcm,rate,mode,pattern,channels,minBpm));
     }else if(args.includes('--compare-packets')){
-      const runs=comparePackets(pcm,rate,mode,pattern,channels);
-      console.log('Silent packet comparison',rate,'Hz',channels,'channel(s)',runs[0].mode,runs[0].pattern);
-      console.table(runs.map(({deskFrames,delivery:d,tempoRecovery:r,gridRecovery:g,tempoHolds,activeDarkFrames})=>({
-        deskFrames,packetFrames:d.packetFrames,tailFrames:d.unpostedFrames,
+      const runs=comparePackets(pcm,rate,mode,pattern,channels,minBpm);
+      console.log('Silent packet comparison',rate,'Hz',channels,'channel(s)',runs[0].mode,runs[0].pattern,minBpm+'–'+(minBpm+20)+' BPM');
+      console.table(runs.map(({deskFrames,tempoRange,delivery:d,tempoRecovery:r,gridRecovery:g,tempoHolds,activeDarkFrames})=>({
+        deskFrames,mostFrequentBpm:tempoRange.mostFrequentBpm,packetFrames:d.packetFrames,tailFrames:d.unpostedFrames,
         waitP95Ms:d.packetWaitMs.p95,ageP95Ms:d.analysisAgeMs.p95,
         settledSec:d.firstSettledGridSeconds,holdPct:tempoHolds.percent,
         recovered:r.recovered,recoveryP95Ms:r.p95Ms,unresolvedMs:r.unresolvedMs,
         gridRecovered:g.recovered,gridP95Ms:g.p95Ms,gridUnresolvedMs:g.unresolvedMs,activeDarkFrames
       })));
-    }else console.log('Silent streaming rehearsal',replay(pcm,rate,mode,pattern,size,channels));
+    }else console.log('Silent streaming rehearsal',replay(pcm,rate,mode,pattern,size,channels,{minBpm}));
   }catch(error){
     console.error(error.path?'Could not open the private WAV':error.message);
     process.exitCode=1;

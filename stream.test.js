@@ -426,6 +426,19 @@ assert.equal(rollReport.peak.extra,22);
 assert(Math.abs(rollReport.peak.startSeconds-5)<.15);
 assert(Math.abs(rollReport.peak.endSeconds-9)<.15);
 assert.deepEqual(rollReport.activeDarkFrames,[0,0]);
+// Neither a silent input nor a long fallback interval can turn the
+// initial 125 BPM setting into a detected tempo.
+const quietReplay=new Int16Array(11025*4);
+const silentRange=replay(quietReplay,11025,'Off',undefined,128,1,{minBpm:115});
+assert.deepEqual(silentRange.tempoRange,{minBpm:115,maxBpm:135,mostFrequentBpm:null,secondsAtRate:0});
+const houseClip=clicks(11025,128,10);
+const withBreak=new Int16Array(11025*24);
+withBreak.set(houseClip);
+for(const run of replay.comparePackets(withBreak,11025,'Both','Mirror bounce',1,115)){
+  assert.equal(run.tempoRange.mostFrequentBpm,128);
+  assert(run.tempoRange.secondsAtRate>4&&run.tempoRange.secondsAtRate<10);
+  assert.equal(run.activeDarkFrames,0);
+}
 const tracker=replay.recoveryTracker();
 function observe(seconds,held){
   for(let i=0;i<seconds*30;i++)tracker.observe(held);
@@ -462,6 +475,7 @@ for(const size of [64,128]){
 }
 const report=replay(clicks(11025,174,8));
 assert.equal(report.frames,240);
+assert.equal(report.tempoRange.mostFrequentBpm,174);
 assert.equal(report.fixtures,25);
 assert(report.firstTempoSeconds>=3&&report.firstTempoSeconds<=6);
 for(const rate of [11025,44100,48000]){

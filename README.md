@@ -698,6 +698,14 @@ render with an active estimate and at most a tenth of a beat of correction
 remaining. It stays null if that never happens. Neither reading verifies
 alignment by ear or measures fixture delay.
 
+For a house recording, run `npm run check:stream -- Both --packets --house`.
+The `--house` flag selects 115–135 BPM for this replay and also works
+with stereo, packet comparison and snare comparison. Without it the
+replay uses 165–185 BPM. The regular report’s `tempoRange` shows the most
+frequent detected BPM and total seconds at that rate. It excludes
+fallback and held renders. A null BPM means no confident rate appeared.
+A frequent estimate can still be off beat.
+
 Run `npm run check:stream -- Both --packets` to model the browser's packet
 cadence. Each complete 128-sample block of the private mono WAV spans the
 same time as 512 frames at 44.1 kHz. The final incomplete packet stays
