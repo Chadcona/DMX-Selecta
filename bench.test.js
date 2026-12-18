@@ -82,6 +82,22 @@ assert.equal(pairs([0,5,16,95,150],1625)[1],1);
 assert.equal(pairs([0,5,16,95,150],1625)[3],1);
 assert.deepEqual(Bench.look([{x:20},{x:120}],0,'Wash'),[.7,.7]);
 console.log('Camera column pairing preserves symmetry across different spacing and patch orders');
+// A one-pixel vertical offset used to become a full chase across
+// a single row. Preserve measured distances between distinct groups.
+for(const style of ['Horizontal','Vertical']){
+  const line=(values,t)=>Bench.look(values.map((v,i)=>style==='Vertical'?{x:i*12,y:v}:{x:v,y:i*12}),t,style);
+  for(let t=0;t<5000;t+=125){
+    const single=line([22,23,26],t);
+    assert.equal(new Set(single).size,1);
+    const noisy=line([55,17,72,13,53,74],t);
+    const exact=line([54,15,73],t);
+    assert.deepEqual(noisy,[...exact,exact[1],exact[0],exact[2]]);
+  }
+  assert.equal(line([10,15,30],812.5)[1],1);
+  assert.equal(line([10,14,18],3250)[2],1);
+  assert.deepEqual(line([],0),[]);
+}
+console.log('Camera jitter keeps adjacent rows and columns together without flattening distinct distances');
 let now=0;
 const log=[],engine=sender(data=>log.push(data),()=>now);
 const settings={universe:1,patch,approved:true,ip:'127.0.0.1'};

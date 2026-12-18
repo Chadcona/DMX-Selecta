@@ -36,8 +36,11 @@ On four columns the middle two pulse together even when the camera sees
 uneven gaps. One or two columns pulse together. Spots less than five pixels
 from a column’s leftmost spot in the 160-pixel analysis view share its timing.
 If two intended columns pulse as one, give them more horizontal separation
-in the camera view and rescan. Horizontal and Vertical still use the measured
-distances.
+in the camera view and rescan. Horizontal and Vertical use the distance between
+column or row centres. Each group spans less than five pixels from its
+first spot along that axis. This keeps a small camera offset from turning
+a single row into a full vertical sweep. Use Horizontal for a single row
+or Vertical for a single column.
 
 Press **Esc** or **Blackout** and verify darkness before closing the tab or stopping the server. The bench disarms on a hidden tab or stale video. The local sender requests dark output after 400 ms without browser updates and rejects expired control keys. It normally sends at 25 Hz. These are software checks, not guarantees on wire timing or optical blackout. Restart the sender after a UDP fault. To stop the server, use Control-C in its Terminal after blackout.
 

@@ -133,30 +133,30 @@ const Bench=(()=>{
     if(data.mode!==mode)throw Error('Demo and physical camera patches cannot be interchanged.');
     return snapshot(data.fixtures,mode).fixtures;
   }
-  // Pair by column rank so perspective and uneven spacing do not
-  // stagger a mirrored hit. Bound each column from its leftmost spot
-  // to prevent successive small offsets from merging the whole rig.
-  function pairPhases(xs){
-    const columns=new Map();
-    let first=-Infinity,last=-1;
-    for(const x of [...xs].sort((a,b)=>a-b)){
-      if(x-first>=5){first=x;last++}
-      columns.set(x,last);
+  // Group by the first spot on each axis so small camera offsets
+  // stay together without chaining jitter across the whole stage.
+  function phases(positions,paired){
+    const groups=[],index=new Map();
+    for(const v of [...positions].sort((a,b)=>a-b)){
+      const group=groups.at(-1);
+      if(!group||v-group.first>=5)groups.push({first:v,centre:v});
+      else group.centre=(group.first+v)/2;
+      index.set(v,groups.length-1);
     }
-    const radius=Math.floor(last/2);
-    return xs.map(x=>{
-      const index=columns.get(x);
-      return radius?1-Math.min(index,last-index)/radius:0;
+    if(groups.length<2)return positions.map(()=>0);
+    const last=groups.length-1,radius=Math.floor(last/2);
+    const start=groups[0].centre,span=groups[last].centre-start;
+    return positions.map(v=>{
+      const i=index.get(v);
+      // Pairs use rank so perspective cannot stagger mirrored hits.
+      if(paired)return radius?1-Math.min(i,last-i)/radius:0;
+      return (groups[i].centre-start)/span;
     });
   }
   function look(points,ms,style){
-    const axis=style==='Vertical'?'y':'x',positions=points.map(p=>p[axis]);
-    const left=Math.min(...positions),span=Math.max(...positions)-left;
-    const pairs=style==='Pairs'?pairPhases(positions):null;
-    return positions.map((v,i)=>{
-      const u=span?(v-left)/span:0;
-      if(style==='Wash')return .7;
-      const shift=pairs?pairs[i]:u;
+    if(style==='Wash')return points.map(()=>.7);
+    const axis=style==='Vertical'?'y':'x';
+    return phases(points.map(p=>p[axis]),style==='Pairs').map(shift=>{
       return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
     });
   }
