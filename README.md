@@ -418,7 +418,9 @@ The main simulator has no physical output. Never route these arbitrary channel s
    lights. Reconnect explicitly to restart. You can also cancel during the
    permission prompt. If the browser reports a muted or ended track, a
    worklet failure or a gap in audio packets longer than two seconds, the
-   desk releases the input and enters blackout. If the browser stalls, the
+   desk releases the input and enters blackout. It checks the track state
+   before accepting each packet, even if the browser has yet to deliver
+   the mute or disconnect event. If the browser stalls, the
    desk checks the gap when it resumes and discards late packets before
    they can trigger the lights. Ordinary silence still
    delivers samples and leaves the device connected.

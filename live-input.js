@@ -19,6 +19,14 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512},host=window
   }
   const audio={channelCount:{ideal:2},echoCancellation:false,noiseSuppression:false,autoGainControl:false};
   if(deviceId)audio.deviceId={exact:deviceId};
+  // Track flags can change before their events run. Don't accept a
+  // queued attack while waiting for the browser's loss notification.
+  function available(track){
+    if(closed)return false;
+    if(!track||track.readyState!=='live')lose('Input disconnected.');
+    else if(track.muted)lose('Input muted by the device.');
+    return !closed;
+  }
   async function start(){
     const capture=host.navigator.mediaDevices.getUserMedia({audio,video:false}).then(result=>{
       if(closed)result.getTracks().forEach(track=>track.stop());
@@ -33,13 +41,15 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512},host=window
     await Promise.all([capture,ctx.resume(),ctx.audioWorklet.addModule(moduleURL)]);
     if(closed)return;
     const track=stream.getAudioTracks()[0];
+    if(!available(track))return;
     node=new host.AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2],processorOptions:{silent:true,frames}});
     node.onprocessorerror=()=>lose('Audio processor stopped.');
     // A queued message can run before the watchdog after a main-thread
     // stall. Check the old deadline before letting any packet renew it.
     let lastPacket;
     function active(now){
-      if(!closed&&now-lastPacket>2000)lose('Audio packets stopped.');
+      if(!available(track))return false;
+      if(now-lastPacket>2000)lose('Audio packets stopped.');
       return !closed;
     }
     node.port.onmessage=({data})=>{

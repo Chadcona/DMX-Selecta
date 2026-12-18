@@ -80,6 +80,33 @@ function setup(){
     assert.equal(log.stopped,1);
     assert.equal(log.poll,null);
   }
+  // The device state may already have changed when a packet, timer
+  // or setup continuation runs ahead of the corresponding event.
+  for(const loss of ['mute','ended'])for(const first of ['setup','packet','timer']){
+    const {session,log,allow,track}=setup();
+    allow();
+    if(first==='setup')await Promise.resolve();
+    else await session.ready;
+    assert.equal(typeof track.onended,'function');
+    if(loss==='mute')track.muted=true;
+    else track.readyState='ended';
+    if(first==='setup'){
+      assert.equal(await session.ready,undefined);
+      assert.equal(log.node,undefined);
+    }else{
+      const send=log.node.port.onmessage;
+      if(first==='timer')log.poll();
+      else send({data:1});
+      assert.equal(log.closed,1);
+      send({data:2});
+    }
+    track['on'+loss]();
+    assert.deepEqual(log.loss,[loss==='mute'?'Input muted by the device.':'Input disconnected.']);
+    assert.deepEqual(log.packets,[]);
+    assert.equal(log.stopped,1);
+    assert.equal(log.closed,1);
+    assert.equal(log.poll??null,null);
+  }
   for(const trigger of ['ended','mute','timeout','processorerror']){
     const {session,track,log,allow}=setup();
     allow();
