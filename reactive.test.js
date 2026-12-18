@@ -170,7 +170,10 @@ function response(route,count,age,layout=rig){
 for(const [route,columns] of [['Column chase',[0,1,2,3,4,0,1,2,3]],['Bounce',[0,1,2,3,4,3,2,1,0]]]){
   columns.forEach((col,index)=>{
     const step=response(route,index+1,0);
-    for(const [i,f] of fixtures.entries())assert.equal(step(f,0),i%5===col ? .6 : 0);
+    for(const [i,f] of fixtures.entries()){
+      assert.equal(step(f,0),i%5===col ? .6 : 0);
+      assert.equal(step(f,1),i%5===col ? .6 : 0);
+    }
   });
 }
 assert.equal(response('All',1,.2)(fixture,0),.6*Math.exp(-1));
@@ -181,6 +184,14 @@ for(const route of Reactive.routes.slice(1)){
 }
 for(const cols of [2,3,4,5]){
   const lamps=fixtures.slice(0,cols),small=Reactive.layout(lamps);
+  for(const count of [1,2]){
+    const sides=response('Alternate sides',count,0,small);
+    for(const lamp of lamps){
+      const offset=lamp.x-(cols-1)/2;
+      const active=count===1?offset<0:offset>0;
+      assert.equal(sides(lamp,1),offset===0?1:active ? .6 : 0);
+    }
+  }
   const first=response('Outward wave',1,0,small);
   assert.equal(first(lamps[Math.floor((cols-1)/2)],0),.6);
   assert.equal(first(lamps[Math.floor(cols/2)],0),.6);
@@ -200,7 +211,13 @@ for(const cols of [2,3,4,5]){
     assert(lamps.some(lamp=>on(lamp,0)===.6),route);
   }
 }
+const mixedStep=Reactive.layer(rig,frame,'Drums',['Column chase'],.5,shape);
+assert.equal(mixedStep(fixtures[14],1),.5);
+assert.equal(mixedStep(fixtures[11],1),.8);
+assert.equal(response('Edges',1,0)(fixture,.75),.75);
+assert.equal(response('Bounce',1,0)(fixtures[14],1),0);
 shape.peak[0]=0;
+assert.equal(response('Bounce',1,0)(fixtures[14],1),1);
 assert.equal(response('All',1,0)(fixture,.75),.75);
 const hats=Reactive.patterns['Pulse & chase'];
 const simultaneous={hits:[{count:1,age:.16},{count:1,age:0},{count:3,age:0}]};

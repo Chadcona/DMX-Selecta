@@ -164,10 +164,15 @@ const Reactive=(()=>{
             case 'Edges':if(cols>1&&Math.abs(x)<.75)continue;break;
             case 'Top row':if(row!==0)continue;break;
             case 'Bottom row':if(row!==rows-1)continue;break;
-            case 'Alternate sides':if(cols>1&&(hit.count%2?x>=0:x<=0))continue;break;
+            // The route owns all columns it visits. An inactive step
+            // contributes zero so a bright base look cannot mask motion.
+            case 'Alternate sides':
+              if(cols>1&&x===0)continue;
+              if(cols>1&&(hit.count%2?x>0:x<0))pulse=0;
+              break;
             case 'Column chase':
             case 'Bounce':
-              if(col!==chase(hit.count,cols,targets[i]==='Bounce'))continue;
+              if(col!==chase(hit.count,cols,targets[i]==='Bounce'))pulse=0;
               break;
             case 'Outward wave':
             case 'Inward wave':{

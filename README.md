@@ -469,7 +469,10 @@ spectrum and kick, snare and hi-hat meters before changing the stage.
   and stays independent of drum patterns.
 - **Both** uses the brighter response at each fixture. **Blend** sets
   the share of that response in the current chase. At 100% the layer
-  controls brightness on its targets. Unassigned lights keep the chase.
+  controls brightness on its targets. Column chase and Bounce cover all
+  columns, so inactive steps fade out the underlying look as Blend rises.
+  Alternate sides leaves an odd centre column available for the base
+  look or another instrument. Unassigned lights keep the chase.
 
 Choose **Compact** to give the stage more room. The spectrum, hit meters
 and current audio layer remain visible. **Edit audio** brings back routing
