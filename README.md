@@ -572,6 +572,9 @@ late. `p95AbsMs` measures absolute onset error. `maxRenderWaitMs` is the
 longest additional wait from a detector timestamp to the first desk
 update, including unmatched hits. These results exclude physical latency.
 The initial attack of the sustained bass tone can trigger one false kick.
+Kick detection also checks for similar bass peaks repeating every 20–40 ms
+to reduce false pulses from overlapping bass notes. It can miss a kick
+that closely resembles those peaks.
 For snare and hi-hat detection the desk also checks for repeating
 level changes 20–60 ms apart. This reduces repeated triggers from some
 sustained pairs of notes. Their first attacks can still register, and

@@ -107,6 +107,27 @@ for(const rate of [11025,44100,48000]){
   }
 }
 console.log('Sustained tone pairs stop advancing snare and hat chases while new hits pass');
+// Sustained bass pairs 25 Hz apart previously caused dozens of kick
+// triggers. Retain the first attack and distinct kicks over the notes.
+for(const rate of [11025,44100,48000]){
+  for(const hz of [60,80,100]){
+    const clock=make(rate);
+    const pair=Int16Array.from({length:rate*2},(_,i)=>{
+      const t=i/rate;
+      return 4000*(Math.sin(2*Math.PI*hz*t)+Math.sin(2*Math.PI*(hz+25)*t));
+    });
+    clock.push(pair);
+    const initial=clock.read().hits[0].count;
+    assert(initial>=1&&initial<=2);
+    for(let i=0;i<pair.length;i+=256)clock.push(pair.subarray(i,i+256));
+    assert.equal(clock.read().hits[0].count,initial);
+    clock.push(pair.map((v,i)=>{
+      const t=i/rate;
+      return v+21000*Math.sin(2*Math.PI*72*t)*Math.exp(-35*(t%.25));
+    }));
+    assert.equal(clock.read().hits[0].count,initial+8);
+  }
+}
 // A sustained sub note used to advance the kick chase up to five times.
 for(const rate of [11025,44100,48000]){
   for(const hz of [20,25,30,35]){

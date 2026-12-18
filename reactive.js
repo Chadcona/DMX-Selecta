@@ -39,6 +39,24 @@ const Reactive=(()=>{
     // the next crest of that same note does not retrigger the chase.
     const bassPeaks=Array(10).fill(0);
     let bassIndex=0;
+    // At bass frequencies a 10 ms window covers too few cycles for
+    // exact envelope matching. Look for two comparable rises at the
+    // same short spacing, with a real valley before each crest.
+    function repeatingBass(value){
+      for(let lag=2;lag<=4;lag++){
+        let repeats=true;
+        for(let n=1;n<=2;n++){
+          const i=(bassIndex+10-n*lag)%10;
+          const crest=bassPeaks[i],valley=Math.min(bassPeaks[(i+9)%10],bassPeaks[(i+8)%10]);
+          if(Math.abs(crest-value)>value*.16||valley>crest*.5){
+            repeats=false;
+            break;
+          }
+        }
+        if(repeats)return true;
+      }
+      return false;
+    }
     // Closely spaced sustained tones can beat against one another much
     // faster than any accepted roll. Compare the current rise and recent
     // envelope against repetitions 20–60 ms back, before retriggering.
@@ -90,8 +108,7 @@ const Reactive=(()=>{
       // Keep attacks with upper-band energy, a new high or a quiet gap.
       const freshBass=Math.max(rms[1],mid,high)>low*.75||
         low>Math.max(...bassPeaks)*1.1||Math.min(...bassPeaks)<low*.3;
-      bassPeaks[bassIndex]=quiet?0:low;
-      bassIndex=(bassIndex+1)%bassPeaks.length;
+
       for(const [i,value] of [low,mid,high].entries()){
         const state=history[i],envelope=envelopes[i];
         if(envelope){
@@ -116,7 +133,7 @@ const Reactive=(()=>{
         // threshold, leaving the rolling history and existing tails intact.
         const threshold=gateDb[i] ? .004*10**(gateDb[i]/20) : .004;
         const candidate=ready&&(i!==0||freshBass)&&isolated&&value>.004&&
-          value>state.mean*1.45&&rise>Math.max(.002,value*.22)&&(!envelope||!repeating(envelope));
+          value>state.mean*1.45&&rise>Math.max(.002,value*.22)&&!(envelope?repeating(envelope):repeatingBass(value));
         if(candidate&&value<=threshold){
           state.blockedAt=time;
           state.blockedDb=gateDb[i];
@@ -134,6 +151,8 @@ const Reactive=(()=>{
         state.mean+=.05*(value-state.mean);
         state.prev=value;
       }
+      bassPeaks[bassIndex]=quiet?0:low;
+      bassIndex=(bassIndex+1)%bassPeaks.length;
     }
     function read(time){
       return {spectrum:spectrum.slice(),hits:history.map(({time:last,count,prior,blockedAt,blockedDb},i)=>{
