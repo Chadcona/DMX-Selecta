@@ -18,6 +18,17 @@ const createStreamClock=(()=>{
     const low=[0,0],mid=[0,0];
     let l=0,m=0,h=0,previous=[0,0,0],quiet=0;
     const flux=[],levels=[];
+    // Short analysis windows can turn a pure tone into periodic energy
+    // ripples. Compare the last 1.5 s in longer 100 ms slices, including
+    // spectral changes so even a level-matched drum pattern can qualify.
+    const slices=Array.from({length:15},()=>[0,0,0]);
+    function steadyTone(){
+      const mean=[0,0,0];
+      for(const slice of slices)for(let i=0;i<3;i++)mean[i]+=slice[i]/slices.length;
+      const tolerance=.05*(mean[0]+mean[1]+mean[2]);
+      return slices.every(slice=>Math.abs(slice[0]-mean[0])+Math.abs(slice[1]-mean[1])+
+        Math.abs(slice[2]-mean[2])<=tolerance);
+    }
     // Raw input peaks, independent of the adaptive light gain. Keep one
     // 10 ms peak per channel for the most recent quarter second.
     const peaks=Array.from({length:channels},()=>new Uint16Array(25));
@@ -39,6 +50,9 @@ const createStreamClock=(()=>{
         if(highest[c]>=32767)lastFull[c]=hop+1;
         highest[c]=0;
       }
+      const slice=slices[Math.floor(hop/10)%slices.length];
+      if(hop%10===0)slice.fill(0);
+      slice[0]+=l;slice[1]+=m;slice[2]+=h;
       hop++;
       beat+=bpm/6000+slew;
       const bands=[l,m,h].map(v=>Math.log1p(100*v*11025/rate/channels));
@@ -65,7 +79,7 @@ const createStreamClock=(()=>{
         // window, without silencing the wash or stopping the beat clock.
         const recent=flux.slice(-150).reduce((sum,x)=>sum+x,0);
         const expected=flux.reduce((sum,x)=>sum+x,0)*150/flux.length;
-        if(flux.length>=150&&recent<Math.max(.1,expected*.08))flux.length=0;
+        if(flux.length>=150&&(recent<Math.max(.1,expected*.08)||steadyTone()))flux.length=0;
         let fit=estimate(flux,0,flux.length);
         // A tempo change can leave the long grid between two real tempos.
         // Require two consistent wins from the latest four seconds before

@@ -514,7 +514,9 @@ the eight-second history spans two tempos, a stronger four-second estimate
 can take over after two consistent checks. The beat counter keeps moving
 while phase catches up. If the
 latest 1.5 seconds contain very little attack energy, the next tempo check
-discards the old grid. A sustained note can keep the lights on while the
+discards the old grid. It also checks band energy in 100 ms slices to avoid
+mistaking a steady tone for a beat. Very subtle rhythms with little change
+in any band may stay on fallback tempo. A sustained note can keep the lights on while the
 clock coasts until fresh attacks establish a tempo. Phase
 corrections are limited to 0.1 beat per second. Brightness follows the
 signal continuously. Below the quiet threshold, brightness fades toward

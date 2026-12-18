@@ -77,6 +77,28 @@ for(const [from,to] of [[168,180],[180,168],[170,174]]){
   assert(Math.abs(previous-Math.round(previous))<.05);
 }
 console.log('Consecutive short-grid wins recover uninterrupted tempo changes within five seconds');
+// A steady 98.55 Hz sine creates a 2.9 Hz ripple in 10 ms energy
+// measurements (174 BPM). A tone must not invent tempo or mute the wash.
+for(const rate of [11025,44100,48000]){
+  for(const hz of [60,98.55,101.45,198.6,440]){
+    const clock=make(rate);
+    const tone=Int16Array.from({length:rate*10},(_,i)=>12000*Math.sin(2*Math.PI*hz*i/rate));
+    for(let i=0;i<tone.length;i+=rate){
+      clock.push(tone.subarray(i,i+rate));
+      const frame=clock.read();
+      assert(frame.held,rate+' Hz input falsely tracked '+hz+' Hz at '+frame.time+' s');
+      assert(frame.gain>.5);
+    }
+    if(hz===98.55){
+      const music=clicks(rate,180,7);
+      // The tone ends its tenth second half a cycle out of phase.
+      clock.push(music.map((v,i)=>v-tone[i]));
+      assert.equal(clock.read().tempoState,'Tracking');
+      assert(Math.abs(clock.read().bpm-180)<=.5); // Within one search step.
+    }
+  }
+}
+console.log('Steady tones cannot start tempo tracking and fresh attacks still establish the grid');
 // A sustained bass note keeps the gain open but supplies no fresh beats.
 // The old grid used to report tracking for four seconds into this break.
 for(const rate of [11025,44100,48000]){
