@@ -13,7 +13,7 @@ section{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;white-s
 <h1>Audio-to-light timing</h1>
 <p>Three virtual lamps respond to a synthetic kick. Twelve irregular pulses calibrate the camera, then a separate rhythm starting at 173 BPM tests prediction. No hardware access or changes to your show.</p>
 <form>
-<label>Audio packets <select id="packetRate"><option value="48000">48 kHz · 512 frames</option><option value="44100">44.1 kHz · 512 frames</option><option value="0">48 kHz · No packet wait</option></select></label>
+<label>Audio packets <select id="packetRate"><option value="48000">48 kHz · 512 frames</option><option value="44100">44.1 kHz · 512 frames</option><option value="48000-256">48 kHz · 256 frames</option><option value="44100-256">44.1 kHz · 256 frames</option><option value="0">48 kHz · No packet wait</option></select></label>
 <label>Audio delay <select id="input"><option>0</option><option selected>15</option><option>50</option><option>100</option></select> ms</label>
 <label>Camera <select id="fps"><option>30</option><option selected>60</option><option>120</option></select> fps</label>
 <label>Delivery <select id="delivery"><option>0</option><option selected>50</option><option>100</option></select> ms</label>
@@ -33,7 +33,8 @@ const form=document.querySelector('form'),note=document.querySelector('#status')
 form.onchange=()=>{panel.hidden=true;note.textContent='Settings changed. Run again to update results.'};
 form.onsubmit=e=>{
   e.preventDefault();
-  const options={packetRate:+form.elements.packetRate.value,inputMs:+form.elements.input.value,cameraMs:+form.elements.delivery.value,fps:+form.elements.fps.value,gap:form.elements.rhythm.value==='gap',slowdown:form.elements.rhythm.value==='slow'};
+  const [packetRate,packetFrames=512]=form.elements.packetRate.value.split('-').map(Number);
+  const options={packetRate,packetFrames,inputMs:+form.elements.input.value,cameraMs:+form.elements.delivery.value,fps:+form.elements.fps.value,gap:form.elements.rhythm.value==='gap',slowdown:form.elements.rhythm.value==='slow'};
   for(const el of form.elements)el.disabled=true;
   panel.hidden=true;note.textContent='Scanning virtual lamps and checking exposures…';
   setTimeout(()=>{
@@ -46,7 +47,7 @@ form.onsubmit=e=>{
           row.insertCell().textContent=v===null?'—':Math.round(v);
       }
       document.querySelector('#packetNote').textContent=options.packetRate?
-        'Only complete packets reach the simulation. At '+options.packetRate/1000+' kHz each packet spans '+(512000/options.packetRate).toFixed(2)+' ms. Audio delay is added separately.':
+        'Only complete packets reach the simulation. At '+options.packetRate/1000+' kHz each packet spans '+(packetFrames*1000/packetRate).toFixed(2)+' ms. Audio delay is added separately. Shorter packets can still land on the same 30 Hz lighting update.':
         'Idealised comparison at 48 kHz. Each render receives every available sample without waiting for a packet.';
       panel.hidden=false;
       const extra=data.some(f=>f.after.extra);

@@ -62,10 +62,11 @@ const TimingLab=(()=>{
       return false;
     };
   }
-  function run({inputMs=15,cameraMs=50,fps=60,gap=false,slowdown=false,packetRate=48000}={}){
+  function run({inputMs=15,cameraMs=50,fps=60,gap=false,slowdown=false,packetRate=48000,packetFrames=512}={}){
     if(gap&&slowdown)throw RangeError('Choose one rhythm change');
     // Zero selects the idealised comparison with no packet wait.
     if(![0,44100,48000].includes(packetRate))throw RangeError('Invalid packet rate');
+    if(![256,512].includes(packetFrames))throw RangeError('Invalid packet size');
     const rate=packetRate||48000;
     if(![30,60,120].includes(fps)||![inputMs,cameraMs].every(n=>Number.isFinite(n)&&n>=0&&n<=100))
       throw RangeError('Invalid timing model');
@@ -94,9 +95,9 @@ const TimingLab=(()=>{
         if(n%(fps/30)===0){
           // Only complete worklet packets can reach a lighting render.
           const available=Math.max(0,Math.floor((now-inputMs)*rate/1000+1e-7));
-          const end=packetRate?available-available%512:available;
+          const end=packetRate?available-available%packetFrames:available;
           while(cursor<end){
-            const next=packetRate?cursor+512:end;
+            const next=packetRate?cursor+packetFrames:end;
             clock.push(pcm.slice(cursor,next));
             cursor=next;
           }

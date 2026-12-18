@@ -6,6 +6,7 @@ assert.equal(score([0],[]).lag,null);
 assert.equal(score([0],[47,10]).lag,10);
 assert.throws(()=>run({fps:0}),RangeError);
 assert.throws(()=>run({packetRate:32000}),RangeError);
+for(const packetFrames of [0,128,NaN])assert.throws(()=>run({packetFrames}),RangeError);
 const predict=predictor(0,50);
 for(let i=0;i<5;i++)assert.equal(predict(700*i,700*i),true);
 assert.equal(predict(3400,null),false);
@@ -30,10 +31,15 @@ const stable=run(),late=run({cameraMs:100}),gap=run({gap:true});
 assert.throws(()=>run({gap:true,slowdown:true}),RangeError);
 const slower=run({slowdown:true});
 const ideal=run({packetRate:0}),cd=run({packetRate:44100});
+const fast=run({packetFrames:256}),fastCD=run({packetRate:44100,packetFrames:256});
 for(const [i,lamp] of stable.entries()){
+  // With this rhythm, smaller packets advance the median at 44.1 kHz
+  // but the same 30 Hz renders still catch the attacks at 48 kHz.
+  assert(fastCD[i].before.lag<cd[i].before.lag);
+  assert.equal(fast[i].before.lag,lamp.before.lag);
   // With these particular kicks some onsets miss the next render when
   // the final partial packet is withheld. Camera calibration stays fixed.
-  for(const test of [lamp,cd[i]]){
+  for(const test of [lamp,cd[i],fast[i],fastCD[i]]){
     assert(test.before.lag>ideal[i].before.lag);
     assert.equal(test.before.matched,18);
     assert.equal(test.after.matched,18);

@@ -550,8 +550,10 @@ See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
 ### Timing lab
 
 Open the standalone [timing lab](timing.html) or follow the link from the
-streaming rehearsal. **Audio packets** models the streaming desk’s 512-frame
-blocks at 48 or 44.1 kHz. A render only sees complete blocks. Select
+streaming rehearsal. **Audio packets** models the streaming desk’s 512- or 256-frame
+blocks at 48 or 44.1 kHz. A render only sees complete blocks. Compare
+**Reactive** lag at the same sample rate. Shorter packets can still reach
+the same lighting update, so the measured lag may stay unchanged. Select
 **No packet wait** for the original 48 kHz comparison with every elapsed
 sample available. The simulation uses synthetic mono audio, with no browser
 scheduling jitter. Select the additional audio delay, camera frame rate and
