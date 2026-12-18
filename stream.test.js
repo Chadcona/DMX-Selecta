@@ -83,6 +83,32 @@ for(const rate of [11025,44100,48000])for(const bpm of [165,168,174]){
   assert(clock.read().held);
 }
 console.log('Half-time kicks preserve the double-time grid across dark gaps while sustained silence resets it');
+// A tapped grid can run outside the detector range without resetting
+// the accumulated beat, meters or drum counters. Auto uses recent input.
+for(const rate of [11025,44100,48000]){
+  const c=make(rate),music=clicks(rate,174,9);
+  c.push(music);
+  const before=c.read();
+  assert.throws(()=>c.tapRate(0),RangeError);
+  c.tapRate(120);
+  assert.equal(c.read().beat,before.beat);
+  c.push(new Int16Array(rate*6));
+  const quiet=c.read();
+  assert.equal(quiet.gain,0);
+  assert.equal(quiet.tempoState,'Tap tempo');
+  assert.equal(quiet.held,false);
+  assert(Math.abs(quiet.beat-Math.round(before.beat)-12)<1e-6);
+  c.push(music.subarray(0,8*rate));
+  assert.equal(c.read().bpm,120);
+  assert(c.read().hits[0].count>before.hits[0].count);
+  const manualBeat=c.read().beat;
+  c.tapRate(null);
+  assert.equal(c.read().beat,manualBeat);
+  assert(c.read().held);
+  c.push(music.subarray(8*rate));
+  assert.equal(c.read().bpm,174);
+  assert(!c.read().manual&&!c.read().held);
+}
 // A near half-beat start can leave the fallback clock ~170 ms away
 // even after it has found the correct tempo. Report that catch-up.
 for(const rate of [11025,44100,48000]){
@@ -518,7 +544,7 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   const session={liveInput:true,ready:true,frozen,clock:{read:()=>incoming,inputLevels:()=>[]}};
   const elements={resetHits:{},bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
   const bar={style:{}},fill={style:{}};
-  const desk={session,preview:{value:''},bypassed:false,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
+  const desk={session,paintTap(){},preview:{value:''},bypassed:false,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
     routes:[{fill,tally:{},flag:{hidden:true},select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
     Reactive:{layer:(_,frame)=>frame.hits[0].pulse}};
   vm.runInNewContext(script.slice(script.indexOf("$('resetHits').onclick"),script.indexOf('  mixDriver=()=>')),desk);

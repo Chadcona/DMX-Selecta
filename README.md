@@ -605,6 +605,19 @@ ten. A forecast at the old tempo can cause an extra flash before the
 detector hears the longer interval. **Forecasts** counts advance triggers,
 including mistakes. The predictor needs five regular hits to restart. No prediction is applied to live or bench output.
 
+### Tap tempo during streaming
+
+During playback open **Input timing** and click **Tap tempo** on at least
+three successive beats. The desk uses the median of up to six intervals,
+limited to 60–200 BPM. It moves gradually toward your tapped beat, up to
+a tenth of a beat per second. Tap again to adjust. The override lasts
+through silence and pause. Drum detection and automatic looks stay active.
+**Auto tempo** returns control to the next confident 165–185 BPM estimate.
+Until then the tapped rate continues as fallback. A new recording, replay
+from the end or a new live connection starts in automatic tempo mode.
+Tap timing follows the latest analysed samples and cannot measure device
+or fixture latency.
+
 ### Streaming analysis
 
 The page uses the mirrored 25-fixture demo. A Web Audio worklet sends 512

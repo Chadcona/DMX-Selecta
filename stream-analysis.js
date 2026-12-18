@@ -58,7 +58,22 @@ const createStreamClock=(()=>{
     }
     let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
-    let lastTracked=0,phaseError=0;
+    let lastTracked=0,phaseError=0,manual=false;
+    function tapRate(value){
+      if(value===null){
+        if(!manual)return;
+        manual=false;
+        held=true;
+        lastTracked=0;
+        phaseError=slew=confidence=0;
+        return;
+      }
+      if(!Number.isFinite(value)||value<60||value>200)throw RangeError('Invalid tap tempo');
+      manual=true;
+      bpm=value;
+      phaseError=Math.round(beat)-beat;
+      slew=0;
+    }
     const scenes=['Roll','Rise','Peak','Break'];
     function tick(){
       for(let c=0;c<channels;c++){
@@ -72,6 +87,8 @@ const createStreamClock=(()=>{
       if(hop%10===0)slice.fill(0);
       slice[0]+=l;slice[1]+=m;slice[2]+=h;
       hop++;
+      // Approach the tapped beat without skipping or repeating a step.
+      if(manual)slew=Math.max(-.001,Math.min(.001,phaseError));
       beat+=bpm/6000+slew;
       phaseError-=slew;
       const bands=[l,m,h].map(v=>Math.log1p(100*v*11025/rate/channels));
@@ -91,7 +108,7 @@ const createStreamClock=(()=>{
       if(quiet>=75){
         if(quiet===75){
           flux.length=0;candidate=null;
-          held=true;confidence=slew=0;
+          held=true;confidence=0;if(!manual)slew=0;
         }
         return;
       }
@@ -118,8 +135,8 @@ const createStreamClock=(()=>{
         }else candidate=null;
         confidence=fit.strength;
         held=confidence<.08;
-        slew=0;
-        if(!held){
+        if(!manual)slew=0;
+        if(!held&&!manual){
           bpm=fit.bpm;
           // Onset phase is relative to the start of this trailing window.
           // Correct at most 0.1 beat over the next second without jumping.
@@ -128,7 +145,7 @@ const createStreamClock=(()=>{
           slew=Math.max(-.1,Math.min(.1,phaseError))/100;
         }
       }
-      if(!held)lastTracked=hop;
+      if(!held&&!manual)lastTracked=hop;
       if(quiet>=50)return;
       // Peak reference decays over about 20 seconds. Keep a short envelope
       // for brightness and compare consecutive seconds for rising energy.
@@ -191,14 +208,14 @@ const createStreamClock=(()=>{
       // Keep the fallback clock running without presenting it as a measured tempo.
       // Tempo can be known several seconds before the beat lines up.
       // This is distance to our estimated grid, not physical latency.
-      const aligning=!held&&Math.abs(phaseError)>.1;
-      const tempoState=!hop?'Waiting for audio':quiet>=50&&held?'Quiet input':
+      const aligning=(manual||!held)&&Math.abs(phaseError)>.1;
+      const tempoState=manual?(aligning?'Tap · Aligning beat':'Tap tempo'):!hop?'Waiting for audio':quiet>=50&&held?'Quiet input':
         aligning?'Aligning beat':!held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
-      const heldSeconds=held&&lastTracked?(hop-lastTracked)/100:0;
+      const heldSeconds=!manual&&held&&lastTracked?(hop-lastTracked)/100:0;
       const quietSide=oneSided===8?'Right':oneSided===-8?'Left':null;
-      return {quietSide,time:hop/100,beat,bpm,held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
+      return {quietSide,time:hop/100,beat,bpm,manual,held:!manual&&held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
-    return {push,read,inputLevels};
+    return {push,read,inputLevels,tapRate};
   };
 })();
 if(typeof module!=='undefined')module.exports=createStreamClock;

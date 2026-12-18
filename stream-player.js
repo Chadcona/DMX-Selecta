@@ -94,6 +94,11 @@
         </div>
         <p id="reactHint"></p>
         <details><summary style="cursor:pointer;color:#b6c4da">Input timing</summary>
+          <div class="row" style="flex-wrap:wrap;margin:8px 0">
+            <button id="streamTap" disabled>Tap tempo</button>
+            <button id="tempoAuto" disabled>Auto tempo</button>
+          </div>
+          <p>Tap at least three beats during playback to take over timing. Use Auto tempo to follow the input again.</p>
           <label>Packets <select id="packetFrames"><option value="512">512 frames</option><option value="256">256 frames</option></select></label>
           <p>256 sends twice as many updates. Use 512 if playback stutters.</p>
         </details></div></div>
@@ -500,6 +505,7 @@
     }
     if(s.audio.ended){
       s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming});
+      s.taps=[];
       s.hitBaseline=null;
       s.audio.currentTime=0;
       previous=-1;mixOrigin=null;
@@ -524,6 +530,26 @@
   }
   const peaks=$('inputPeaks'),lanes=peaks.querySelectorAll('.peakLane');
   const idle=createStreamClock().read();
+  const tapButton=$('streamTap'),autoTempo=$('tempoAuto');
+  function paintTap(input){
+    const active=session?.ready&&playing&&!dark;
+    tapButton.disabled=!active;
+    autoTempo.disabled=!active||!input.manual;
+    const taps=session?.taps;
+    if(taps&&(!active||performance.now()-taps.at(-1)>Lab.tapTimeoutMs))taps.length=0;
+    const label=taps?.length&&taps.length<3?'Tap '+taps.length+'/3':'Tap tempo';
+    if(tapButton.textContent!==label)tapButton.textContent=label;
+  }
+  tapButton.onclick=()=>{
+    if(!session?.ready||!playing||dark)return;
+    const bpm=Lab.tapTempo(session.taps??=[],performance.now());
+    if(bpm)session.clock.tapRate(bpm);
+  };
+  autoTempo.onclick=()=>{
+    if(!session?.ready||!playing||dark)return;
+    session.taps=[];
+    session.clock.tapRate(null);
+  };
   // Keep a display baseline separate from the attack count driving
   // chases. A new clock (including replay) starts with fresh totals.
   $('resetHits').onclick=()=>{
@@ -534,11 +560,12 @@
     if(!live)switchMode(true);
     // Read once per render. Only the lighting transport uses the snapshot.
     const input=session?.clock?.read()??idle;
+    paintTap(input);
     const frame=session?.frozen??input;
     const monitor=$('monitorTempo');
     monitor.hidden=!session?.frozen;
     if(!monitor.hidden){
-      const label=input.held?input.tempoState:input.bpm+' BPM'+(input.aligning?' · Aligning beat':'');
+      const label=input.held?input.tempoState:(input.manual?'Tap · ':'')+input.bpm+' BPM'+(input.aligning?' · Aligning beat':'');
       if(monitor.textContent!==label)monitor.textContent=label;
     }
     peaks.hidden=!session?.ready;
