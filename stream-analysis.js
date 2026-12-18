@@ -35,12 +35,16 @@ const createStreamClock=(()=>{
     const highest=[0,0],atRail=[false,false],lastFull=[-Infinity,-Infinity];
     // Count consecutive quarter seconds with a clear signal on just one
     // side. Ignore brief pans and breaks. Never change gain or routing.
+    // Half the peak-to-peak range ignores constant channel offsets.
+    // The separate raw meters still report the actual PCM rails.
+    const floor=[32767,32767],ceiling=[-32768,-32768];
     let oneSided=0;
     function checkBalance(){
       if(channels!==2)return;
-      if((oneSided>0&&highest[1]>32)||(oneSided<0&&highest[0]>32))oneSided=0;
+      const left=(ceiling[0]-floor[0])/2,right=(ceiling[1]-floor[1])/2;
+      if((oneSided>0&&right>32)||(oneSided<0&&left>32))oneSided=0;
       if((hop+1)%25)return;
-      const left=Math.max(...peaks[0]),right=Math.max(...peaks[1]);
+      floor.fill(32767);ceiling.fill(-32768);
       if(left>=328&&right<=32)oneSided=Math.min(8,Math.max(0,oneSided)+1);
       else if(right>=328&&left<=32)oneSided=Math.max(-8,Math.min(0,oneSided)-1);
       else oneSided=0;
@@ -150,6 +154,10 @@ const createStreamClock=(()=>{
           // PCM16 has asymmetric limits. Keep the sign until both rails are checked.
           if(sample===32767||sample===-32768)atRail[c]=true;
           highest[c]=Math.max(highest[c],Math.abs(sample));
+          if(channels===2){
+            floor[c]=Math.min(floor[c],sample);
+            ceiling[c]=Math.max(ceiling[c],sample);
+          }
           block[used++]=sample;
           if(!hop)bias[c]+=sample;
         }

@@ -174,12 +174,24 @@ for(const rate of [11025,44100,48000]){
   assert.deepEqual(meter.inputLevels(),[{db:null,full:false},{db:0,full:true}]);
 }
 console.log('Separate stereo peaks, full-scale warning duration and partial audio blocks passed');
-// Silence on one side needs sustained evidence. The raw peak threshold
+// Silence on one side needs sustained evidence. The range threshold
 // tolerates a little converter noise and clears as soon as signal returns.
 for(const rate of [11025,44100,48000]){
   const clock=make(rate,2);
   const pair=(left,right,seconds)=>Int16Array.from({length:2*Math.round(rate*seconds)},
     (_,i)=>(i%2?right:left)*Math.cos(Math.PI*200*Math.floor(i/2)/rate));
+  // A DC offset used to look like music on an otherwise silent pair,
+  // and could mask a missing input during playback.
+  const offset=make(rate,2);
+  offset.push(pair(0,0,2).map((v,i)=>i%2?-500:0));
+  assert.equal(offset.read().quietSide,null);
+  assert.equal(offset.inputLevels()[1].db,-36);
+  const biasedMusic=pair(4000,32,2).map((v,i)=>v-(i%2?500:0));
+  for(let start=0;start<biasedMusic.length;start+=512)
+    offset.push(biasedMusic.subarray(start,start+512));
+  assert.equal(offset.read().quietSide,'Right');
+  offset.push(pair(4000,4000,.01).map((v,i)=>v-(i%2?500:0)));
+  assert.equal(offset.read().quietSide,null);
   clock.push(pair(0,0,2));
   assert.equal(clock.read().quietSide,null);
   const leftOnly=pair(4000,32,2);
