@@ -473,7 +473,7 @@ spectrum and kick, snare and hi-hat meters before changing the stage.
   and stays independent of drum patterns.
 - **Both** uses the brighter response at each fixture. **Blend** sets
   the share of that response in the current chase. At 100% the layer
-  controls brightness on its targets. Column chase and Bounce cover all
+  controls brightness on its targets. Column chase, Bounce and Mirror bounce cover all
   columns, so inactive steps fade out the underlying look as Blend rises.
   Alternate sides leaves an odd centre column available for the base
   look or another instrument. Unassigned lights keep the chase.
@@ -497,7 +497,14 @@ the current mood, chase timing and overall Blend in place.
 | Inward wave | Edges to centre | Centre | Off |
 | Pulse & chase | Whole rig | Edges | One column per hit, left to right |
 | Side to side | Alternating sides | Centre | Bounce back at each edge |
+| Mirror bounce | Bottom row | Mirrored columns step inward and back | Soft top row |
 | Slow glow | Long whole-rig pulse | Soft top row | Off |
+
+Try **Mirror bounce** for a symmetrical snare roll. On five columns,
+successive hits light 1 + 5, then 2 + 4, then 3, then 2 + 4 and back
+to 1 + 5. On four columns the middle pair moves together. With one or
+two columns the whole width pulses. You can assign Mirror bounce to any
+drum. Each drum follows its own hit count, even when changing patterns.
 
 **Fine tune drums** adjusts each drum independently. **Peak** sets the
 pulse brightness before Blend and Master. Zero removes that drum from

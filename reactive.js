@@ -2,13 +2,14 @@
 // Frequency-selective onset estimates, independent of tempo or scene labels.
 const Reactive=(()=>{
   const names=['Kick','Snare','Hi-hat'];
-  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave','Inward wave','Column chase','Bounce'];
+  const routes=['Off','All','Centre','Edges','Top row','Bottom row','Alternate sides','Outward wave','Inward wave','Column chase','Bounce','Mirror bounce'];
   const defaults=['Outward wave','Edges','Top row'];
   const patterns={
     'Outward wave':{targets:defaults,peak:[100,100,100],decay:[140,110,75]},
     'Inward wave':{targets:['Inward wave','Centre','Off'],peak:[100,85,60],decay:[140,110,75]},
     'Pulse & chase':{targets:['All','Edges','Column chase'],peak:[90,100,65],decay:[160,110,55]},
     'Side to side':{targets:['Alternate sides','Centre','Bounce'],peak:[100,85,60],decay:[180,120,70]},
+    'Mirror bounce':{targets:['Bottom row','Mirror bounce','Top row'],peak:[90,100,40],decay:[150,90,55]},
     'Slow glow':{targets:['All','Top row','Off'],peak:[85,65,60],decay:[360,240,75]}
   };
   const standard=patterns['Outward wave'];
@@ -172,6 +173,11 @@ const Reactive=(()=>{
             case 'Alternate sides':
               if(cols>1&&x===0)continue;
               if(cols>1&&(hit.count%2?x>0:x<0))pulse=0;
+              break;
+            case 'Mirror bounce':
+              // One step per attack, with the two halves sharing a step.
+              // An odd centre is visited once before the pair separates.
+              if(Math.min(col,cols-1-col)!==chase(hit.count,Math.ceil(cols/2),true))pulse=0;
               break;
             case 'Column chase':
             case 'Bounce':

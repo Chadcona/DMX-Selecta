@@ -77,7 +77,7 @@
     fastSnare:'Let closely spaced snare hits advance the lights during fast rolls. Disable if one sound triggers twice.',
     drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
     kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre. Inward wave starts at both edges and meets in the middle.',
-    snareRoute:'Choose where midrange attacks pulse. Edges lights the outside columns. Other sounds can also trigger this estimate.',
+    snareRoute:'Choose where midrange attacks pulse. Mirror bounce moves a pair of columns inward and back, one step per hit. Other sounds can also trigger this estimate.',
     hatRoute:'Choose where treble attacks pulse. Column chase advances one column per hit. Bounce reverses direction at the edges.',
     streamAuto:'Use the incoming audio to choose looks. Select a pad or effect to take manual control.',
     streamVolume:'Raise this to hear the recording. Listening volume does not affect lighting.',

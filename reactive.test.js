@@ -198,6 +198,26 @@ for(const [route,columns] of [['Column chase',[0,1,2,3,4,0,1,2,3]],['Bounce',[0,
     }
   });
 }
+// Read columns in stage order even when the patch arrives backwards.
+for(const [cols,steps] of [
+  [2,[[0,1],[0,1]]],
+  [3,[[0,2],[1],[0,2]]],
+  [4,[[0,3],[1,2],[0,3]]],
+  [5,[[0,4],[1,3],[2],[1,3],[0,4]]]
+]){
+  const lamps=fixtures.filter(f=>f.x<cols).reverse();
+  const mirror=Reactive.layout(lamps);
+  steps.forEach((lit,i)=>{
+    const step=response('Mirror bounce',i+1,0,mirror);
+    for(const lamp of lamps)assert.equal(step(lamp,1),lit.includes(lamp.x) ? .6 : 0);
+  });
+}
+const mirrored=Reactive.patterns['Mirror bounce'];
+const snare=Reactive.layer(rig,{hits:[{age:Infinity},{age:0,count:2},{age:Infinity}]},
+  'Drums',mirrored.targets,.5,mirrored);
+assert.equal(snare(fixtures[11],.2),.6);
+assert.equal(snare(fixtures[12],.2),.1);
+assert.equal(snare(fixtures[13],.2),.6);
 assert.equal(response('All',1,.2)(fixture,0),.6*Math.exp(-1));
 assert.equal(response('Outward wave',1,.16)(fixtures[14],0),.6);
 for(const route of Reactive.routes.slice(1)){
