@@ -2,6 +2,8 @@
 
 This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench has its own slow effects and no connection to automatic music triggers.
 
+For a separate mixer and music timing check, use the [first mixer rehearsal](AUDIO_CHECK.md).
+
 Turn on **Help** and hover over a control or use Tab to read its description. During a scan, watch the progress bar below the preview. Once playback starts, select a pattern or colour to change the look. **Blackout** stays at the top as you scroll.
 
 ## Before connecting lights

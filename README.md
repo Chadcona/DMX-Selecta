@@ -399,6 +399,8 @@ The main simulator has no physical output. Never route these arbitrary channel s
 
 ### Microphone or line input
 
+Use the [first mixer rehearsal](AUDIO_CHECK.md) to check drum response and compare packet sizes on the simulated stage.
+
 1. In **Stream.local.html**, start in blackout. Choose **Source → Mic / line**.
    Select the browser input connected to your mixer or use **System default**.
    If the device list is incomplete, connect once to allow access, disconnect,
