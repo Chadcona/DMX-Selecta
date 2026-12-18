@@ -534,6 +534,38 @@ assert.deepEqual(leftLane(null,true),['scaleX(0)','−∞ FULL','true']);
 assert.deepEqual(rightLane(-6),['scaleX(0.9)','-6','false']);
 assert.deepEqual(leftLane(null),['scaleX(0)','−∞','false']);
 console.log('Stereo meter floor, rounded zero, full-scale hold and release passed');
+// Busking from Compact view uses the same tempo handlers and keyboard
+// exclusions as the main desk, including during pause and blackout.
+{
+  const app=fs.readFileSync(__dirname+'/app.js','utf8');
+  const clock=make(),session={ready:true,clock};
+  let now=0,key;
+  const button=()=>({click(){if(!this.disabled)this.onclick()}});
+  const nodes={streamTap:button(),tempoAuto:button()};
+  const desk={session,Lab:require('./engine'),playing:true,dark:false,$:id=>nodes[id],
+    performance:{now:()=>now},document:{addEventListener(type,fn){assert.equal(type,'keydown');key=fn}}};
+  vm.runInNewContext(app.match(/function deskShortcut[\s\S]*?\n}/)[0],desk);
+  vm.runInNewContext(script.slice(script.indexOf("const tapButton=$('streamTap')"),script.indexOf('// Keep a display baseline')),desk);
+  const render=()=>desk.paintTap(clock.read());
+  const press=(value,props={})=>key({key:value,target:{tagName:'BUTTON'},...props});
+  render();
+  for(const props of [{repeat:true},{ctrlKey:true},{metaKey:true},{shiftKey:true},{isComposing:true},
+    {target:{tagName:'SELECT'}},{target:{tagName:'INPUT',type:'text'}}])press('t',props);
+  assert.equal(render(),'');
+  press('t');assert.equal(render(),'Tap 1/3');
+  now+=1100;assert.equal(render(),'');
+  for(let i=0;i<3;i++){press('T',{target:{tagName:'INPUT',type:'range'}});now+=500;render()}
+  assert(clock.read().manual);
+  assert.equal(clock.read().bpm,120);
+  assert.equal(render(),'A for Auto tempo');
+  press('a',{repeat:true});
+  desk.playing=false;assert.equal(render(),'');press('a');
+  assert(clock.read().manual);
+  desk.playing=true;render();press('A');
+  assert(!clock.read().manual);
+  desk.dark=true;render();press('t');
+  assert.equal(session.taps.length,0);
+}
 // Drive the actual desk render function with distinct lighting and input
 // frames. Pausing must not leak new tempo or hits into the lighting layer.
 {

@@ -608,7 +608,11 @@ including mistakes. The predictor needs five regular hits to restart. No predict
 ### Tap tempo during streaming
 
 During playback open **Input timing** and click **Tap tempo** on at least
-three successive beats. The desk uses the median of up to six intervals,
+three successive beats. You can also press **T** per beat and **A** to
+resume automatic tempo, even in Compact view. Watch the status line for
+tap progress. These keys leave the current look and Auto looks setting
+alone. Click outside menus and text inputs first. Held keys do not repeat.
+The desk uses the median of up to six intervals,
 limited to 60–200 BPM. It moves gradually toward your tapped beat, up to
 a tenth of a beat per second. Tap again to adjust. The override lasts
 through silence and pause. Drum detection and automatic looks stay active.

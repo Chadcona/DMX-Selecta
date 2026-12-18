@@ -95,10 +95,10 @@
         <p id="reactHint"></p>
         <details><summary style="cursor:pointer;color:#b6c4da">Input timing</summary>
           <div class="row" style="flex-wrap:wrap;margin:8px 0">
-            <button id="streamTap" disabled>Tap tempo</button>
-            <button id="tempoAuto" disabled>Auto tempo</button>
+            <button id="streamTap" aria-keyshortcuts="T" disabled>Tap tempo</button>
+            <button id="tempoAuto" aria-keyshortcuts="A" disabled>Auto tempo</button>
           </div>
-          <p>Tap at least three beats during playback to take over timing. Use Auto tempo to follow the input again.</p>
+          <p>Tap at least three beats during playback. Press T to tap or A for Auto tempo, even in Compact view.</p>
           <label>Packets <select id="packetFrames"><option value="512">512 frames</option><option value="256">256 frames</option></select></label>
           <p>256 sends twice as many updates. Use 512 if playback stutters.</p>
         </details></div></div>
@@ -537,8 +537,10 @@
     autoTempo.disabled=!active||!input.manual;
     const taps=session?.taps;
     if(taps&&(!active||performance.now()-taps.at(-1)>Lab.tapTimeoutMs))taps.length=0;
-    const label=taps?.length&&taps.length<3?'Tap '+taps.length+'/3':'Tap tempo';
+    const progress=taps?.length&&taps.length<3?'Tap '+taps.length+'/3':'';
+    const label=progress||'Tap tempo';
     if(tapButton.textContent!==label)tapButton.textContent=label;
+    return progress||(active&&input.manual?'A for Auto tempo':'');
   }
   tapButton.onclick=()=>{
     if(!session?.ready||!playing||dark)return;
@@ -550,6 +552,13 @@
     session.taps=[];
     session.clock.tapRate(null);
   };
+  // Use the desk's focus and repeat guards. A affects only the beat
+  // clock, leaving manually selected looks and queued changes alone.
+  document.addEventListener('keydown',event=>{
+    if(!deskShortcut(event))return;
+    if(event.key==='t'||event.key==='T')tapButton.click();
+    if(event.key==='a'||event.key==='A')autoTempo.click();
+  });
   // Keep a display baseline separate from the attack count driving
   // chases. A new clock (including replay) starts with fresh totals.
   $('resetHits').onclick=()=>{
@@ -560,7 +569,7 @@
     if(!live)switchMode(true);
     // Read once per render. Only the lighting transport uses the snapshot.
     const input=session?.clock?.read()??idle;
-    paintTap(input);
+    const tapProgress=paintTap(input);
     const frame=session?.frozen??input;
     const monitor=$('monitorTempo');
     monitor.hidden=!session?.frozen;
@@ -602,7 +611,8 @@
     const seconds=Math.floor(frame.time);
     const tempo=frame.heldSeconds>=1?frame.tempoState+' · '+Math.floor(frame.heldSeconds)+' s since tracking':frame.tempoState;
     const speed=frame.bpm+' BPM'+(frame.held?' fallback':'');
-    const info=(session?.frozen?'Lights paused · ':'')+Math.floor(seconds/60)+':'+num(seconds%60)+' · '+tempo+' · '+speed+' · '+frame.scene+(automatic?'':' · Manual');
+    const tapStatus=tapProgress?tapProgress+' · ':'';
+    const info=tapStatus+(session?.frozen?'Lights paused · ':'')+Math.floor(seconds/60)+':'+num(seconds%60)+' · '+tempo+' · '+speed+' · '+frame.scene+(automatic?'':' · Manual');
     if($('streamInfo').textContent!==info)$('streamInfo').textContent=info;
     return frame;
   };
