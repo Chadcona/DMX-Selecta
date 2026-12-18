@@ -133,13 +133,30 @@ const Bench=(()=>{
     if(data.mode!==mode)throw Error('Demo and physical camera patches cannot be interchanged.');
     return snapshot(data.fixtures,mode).fixtures;
   }
+  // Pair by column rank so perspective and uneven spacing do not
+  // stagger a mirrored hit. Bound each column from its leftmost spot
+  // to prevent successive small offsets from merging the whole rig.
+  function pairPhases(xs){
+    const columns=new Map();
+    let first=-Infinity,last=-1;
+    for(const x of [...xs].sort((a,b)=>a-b)){
+      if(x-first>=5){first=x;last++}
+      columns.set(x,last);
+    }
+    const radius=Math.floor(last/2);
+    return xs.map(x=>{
+      const index=columns.get(x);
+      return radius?1-Math.min(index,last-index)/radius:0;
+    });
+  }
   function look(points,ms,style){
     const axis=style==='Vertical'?'y':'x',positions=points.map(p=>p[axis]);
     const left=Math.min(...positions),span=Math.max(...positions)-left;
-    return positions.map(v=>{
+    const pairs=style==='Pairs'?pairPhases(positions):null;
+    return positions.map((v,i)=>{
       const u=span?(v-left)/span:0;
       if(style==='Wash')return .7;
-      const shift=style==='Pairs'?Math.abs(2*u-1):u;
+      const shift=pairs?pairs[i]:u;
       return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
     });
   }

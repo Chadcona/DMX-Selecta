@@ -62,6 +62,26 @@ assert.throws(()=>Bench.snapshot([],'real'));
 console.log('Camera patch round-trip, slot validation, demo isolation and transient data removal passed');
 const levels=Bench.look([{x:85},{x:30}],0,'Horizontal');
 assert(levels[0]<levels[1]);
+// Pairs must stay simultaneous in a skewed camera view, including
+// even rigs, vertical stacks with jitter and scrambled patch order.
+const pairs=(xs,t)=>Bench.look(xs.map(x=>({x})),t,'Pairs');
+const skewed=[110,10,25,140,114,26];
+for(let t=0;t<=5000;t+=125){
+  const [a,b,c,d,e,f]=pairs(skewed,t);
+  assert.equal(a,c);assert.equal(a,e);assert.equal(a,f);
+  assert.equal(b,d);
+  assert.deepEqual(pairs([...skewed].reverse(),t),pairs(skewed,t).reverse());
+  for(const value of [a,b])assert(value>=.08&&value<=1);
+}
+assert.equal(pairs(skewed,0)[0],1);
+assert.equal(pairs(skewed,3250)[1],1);
+assert.deepEqual(pairs([35,130],0),[1,1]);
+assert.deepEqual(pairs([55],0),[1]);
+assert.equal(pairs([0,5,16,95,150],0)[2],1);
+assert.equal(pairs([0,5,16,95,150],1625)[1],1);
+assert.equal(pairs([0,5,16,95,150],1625)[3],1);
+assert.deepEqual(Bench.look([{x:20},{x:120}],0,'Wash'),[.7,.7]);
+console.log('Camera column pairing preserves symmetry across different spacing and patch orders');
 let now=0;
 const log=[],engine=sender(data=>log.push(data),()=>now);
 const settings={universe:1,patch,approved:true,ip:'127.0.0.1'};
