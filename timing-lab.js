@@ -33,6 +33,12 @@ const TimingLab=(()=>{
     const history=[];
     let due=null,forecast=null;
     return (now,detected)=>{
+      // A skipped render can miss the nearest 30 Hz output slot. Drop
+      // the stale forecast and let the next actual onset trigger normally.
+      if(due!==null&&now>due+tick/2+1e-7){
+        forecast=due=null;
+        history.length=0;
+      }
       if(detected!==null){
         const onset=detected-bias;
         const confirmed=due===null&&forecast!==null&&Math.abs(onset-forecast)<=45;

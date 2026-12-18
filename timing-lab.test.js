@@ -13,6 +13,16 @@ assert.equal(predict(3450,null),true);
 for(let time=3500;time<=7000;time+=20)assert.equal(predict(time,null),false);
 assert.equal(predict(7100,7100),true);
 assert.equal(predict(7750,null),false);
+// A delayed render must neither fire an old prediction nor swallow the
+// kick it would have predicted. Rebuild confidence from five fresh hits.
+const stalled=predictor(0,50);
+for(let i=0;i<5;i++)assert(stalled(i*700,i*700));
+assert.equal(stalled(3470,null),false);
+assert(stalled(3520,3500));
+assert.equal(stalled(4150,null),false);
+for(let i=6;i<=9;i++)assert(stalled(i*700+20,i*700));
+assert(stalled(6950+1000/60,null));
+assert.equal(stalled(7020,7000),false);
 const irregular=predictor(0,50);
 for(const t of [0,700,1400,1990,2800])assert(irregular(t,t));
 assert.equal(irregular(3450,null),false);
