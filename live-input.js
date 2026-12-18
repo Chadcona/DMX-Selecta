@@ -3,7 +3,7 @@
 // permission prompt is open. A late result must release every track.
 function openLiveInput({deviceId,moduleURL,onData,onLoss},host=window){
   const ctx=new host.AudioContext();
-  let stream,node,timer,closed=false,lastPacket=null;
+  let stream,node,timer,closed=false;
   function close(){
     if(closed)return;
     closed=true;
@@ -35,19 +35,25 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss},host=window){
     const track=stream.getAudioTracks()[0];
     node=new host.AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2],processorOptions:{silent:true}});
     node.onprocessorerror=()=>lose('Audio processor stopped.');
+    // A queued message can run before the watchdog after a main-thread
+    // stall. Check the old deadline before letting any packet renew it.
+    let lastPacket;
+    function active(now){
+      if(!closed&&now-lastPacket>2000)lose('Audio packets stopped.');
+      return !closed;
+    }
     node.port.onmessage=({data})=>{
-      if(closed)return;
-      lastPacket=host.performance.now();
+      const now=host.performance.now();
+      if(!active(now))return;
+      lastPacket=now;
       onData(data);
     };
     // The worklet emits silence. A zero gain also isolates the output.
     const mute=ctx.createGain();
     mute.gain.value=0;
     ctx.createMediaStreamSource(stream).connect(node).connect(mute).connect(ctx.destination);
-    const startTime=host.performance.now();
-    timer=host.setInterval(()=>{
-      if(host.performance.now()-(lastPacket??startTime)>2000)lose('Audio packets stopped.');
-    },250);
+    lastPacket=host.performance.now();
+    timer=host.setInterval(()=>active(host.performance.now()),250);
     return track.label||'Live input';
   }
   const ready=start().catch(error=>{close();throw error});

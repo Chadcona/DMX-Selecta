@@ -45,6 +45,29 @@ function setup(){
   denied.deny();
   await assert.rejects(denied.session.ready,/Denied/);
   assert.equal(denied.log.closed,1);
+  // After a busy main thread, a queued packet may run before the timer.
+  // It must not revive expired input, even on the very first delivery.
+  for(const started of [false,true]){
+    const {session,log,allow}=setup();
+    log.now=5000; // Time waiting for permission is outside the watchdog.
+    allow();
+    await session.ready;
+    const send=log.node.port.onmessage,poll=log.poll;
+    if(started){
+      log.now+=2000;
+      send({data:0}); // The exact boundary is valid, including silence.
+      assert.deepEqual(log.packets,[0]);
+    }
+    log.now+=2001;
+    send({data:1});
+    send({data:2});
+    poll();
+    assert.deepEqual(log.packets,started?[0]:[]);
+    assert.deepEqual(log.loss,['Audio packets stopped.']);
+    assert.equal(log.closed,1);
+    assert.equal(log.stopped,1);
+    assert.equal(log.poll,null);
+  }
   for(const trigger of ['ended','mute','timeout','processorerror']){
     const {session,track,log,allow}=setup();
     allow();
