@@ -428,7 +428,7 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   const elements={bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
   const bar={style:{}},fill={style:{}};
   const desk={session,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
-    routes:[{fill,select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
+    routes:[{fill,flag:{hidden:true},select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
     Reactive:{layer:(_,frame)=>frame.hits[0].pulse}};
   vm.runInNewContext(script.match(/mixDriver=\(\)=>\{[\s\S]*?\n  };/)[0],desk);
   assert.equal(desk.mixDriver().layer,0);
@@ -436,9 +436,14 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   assert.equal(elements.monitorTempo.textContent,'180 BPM');
   assert.equal(bar.style.transform,'scaleY(0.75)');
   assert.equal(fill.style.transform,'scaleX(0.5)');
+  incoming.hits[0].gated=true;
+  desk.mixDriver();
+  assert.equal(desk.routes[0].flag.hidden,false);
+  incoming.hits[0].gated=false;
   incoming.quietSide='Left';
   desk.mixDriver();
   assert.match(elements.balanceHint.textContent,/Left channel/);
+  assert.equal(desk.routes[0].flag.hidden,true);
   incoming.quietSide=null;
   incoming.aligning=true;
   desk.mixDriver();

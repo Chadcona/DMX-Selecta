@@ -48,7 +48,11 @@ for(const rate of [11025,44100,48000]){
       gateDb[index]=db;
       const pulse=Int16Array.from({length:rate},(_,i)=>
         peak*Math.sin(2*Math.PI*hz*i/rate)*Math.exp(-35*i/rate));
-      gated.push(pulse);
+      const split=Math.round(rate*.05);
+      gated.push(pulse.subarray(0,split));
+      assert.equal(gated.read().hits[index].gated,db===25&&peak===1200);
+      gated.push(pulse.subarray(split));
+      assert.equal(gated.read().hits[index].gated,false);
       normal.push(pulse);
       const a=gated.read(),b=normal.read();
       assert.equal(a.hits[index].count,count);

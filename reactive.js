@@ -32,7 +32,7 @@ const Reactive=(()=>{
     });
     const spectrum=hz.map(()=>0);
     let reference=.02;
-    const history=names.map(()=>({time:null,count:0,mean:0,prev:0,prior:[]}));
+    const history=names.map(()=>({time:null,count:0,mean:0,prev:0,prior:[],blockedAt:-Infinity,blockedDb:0}));
     // A sustained 20–35 Hz note can have large RMS swings between
     // adjacent 10 ms hops. Keep the previous 100 ms of bass peaks so
     // the next crest of that same note does not retrigger the chase.
@@ -76,7 +76,7 @@ const Reactive=(()=>{
       bassIndex=(bassIndex+1)%bassPeaks.length;
       for(const [i,value] of [low,mid,high].entries()){
         const state=history[i];
-        if(quiet){state.mean=state.prev=0;state.time=null;state.prior.length=0;continue}
+        if(quiet){state.blockedAt=-Infinity;state.mean=state.prev=0;state.time=null;state.prior.length=0;continue}
         const rise=value-state.prev;
         // Bass energy spills into the lower midrange. Require a stronger
         // midrange attack there before labelling the same note a snare.
@@ -87,7 +87,13 @@ const Reactive=(()=>{
         // Gate offsets are live controls. Only new triggers use the
         // threshold, leaving the rolling history and existing tails intact.
         const threshold=gateDb[i] ? .004*10**(gateDb[i]/20) : .004;
-        if(ready&&(i!==0||freshBass)&&isolated&&value>threshold&&value>state.mean*1.45&&rise>Math.max(.002,value*.22)){
+        const candidate=ready&&(i!==0||freshBass)&&isolated&&value>.004&&
+          value>state.mean*1.45&&rise>Math.max(.002,value*.22);
+        if(candidate&&value<=threshold){
+          state.blockedAt=time;
+          state.blockedDb=gateDb[i];
+        }else if(candidate){
+          state.blockedAt=-Infinity;
           // Even the fastest route accepts hits at least 65 ms apart.
           // Three previous hits cover the 160 ms trip and its fading tail.
           if(state.time!==null){
@@ -102,9 +108,12 @@ const Reactive=(()=>{
       }
     }
     function read(time){
-      return {spectrum:spectrum.slice(),hits:history.map(({time:last,count,prior},i)=>{
+      return {spectrum:spectrum.slice(),hits:history.map(({time:last,count,prior,blockedAt,blockedDb},i)=>{
         const age=last===null?Infinity:time-last;
-        return {count,age,prior:prior.map(t=>time-t),pulse:Math.exp(-age*1000/standard.decay[i])};
+        // Hold the indication across renders. A later accepted attack
+        // cancels it even if the same sound began below the gate.
+        const gated=blockedDb===gateDb[i]&&time-blockedAt<.35;
+        return {count,age,gated,prior:prior.map(t=>time-t),pulse:Math.exp(-age*1000/standard.decay[i])};
       })};
     }
     return {add,tick,read};

@@ -489,6 +489,8 @@ the layer. **Decay** sets how long the pulse takes to fall to about 37%
 of its peak. Try 55 ms for tight hats or 360 ms for a lingering kick.
 **Gate** raises the minimum detected level for one drum. Try 5 or 10 dB
 if quieter sounds advance a chase. Watch the hit meter while adjusting.
+**Below gate** briefly appears beside a drum when its gate blocks an
+otherwise eligible attack. A stronger attack clears the indicator.
 Higher values can miss soft hits. Return to 0 dB for normal sensitivity.
 Gates affect future triggers and stay set across patterns and input changes
 until reload. The spectrum and beat tracker keep using the original signal.

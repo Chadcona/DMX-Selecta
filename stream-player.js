@@ -50,6 +50,7 @@
       #drumTools[hidden],#drumTune[hidden]{display:none}
       #drumTune{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;grid-column:1/-1}
       #drumTune label{margin-top:8px}
+      #drumTune .gateFlag{float:right;color:#ffba76;font:12px ui-monospace,monospace;margin-top:5px}
       #drumTune output{min-width:58px;text-align:right}
       #drumTune input{min-width:0}
       #drumEdit{font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px 10px;margin-top:8px}
@@ -131,7 +132,12 @@
     const title=document.createElement('strong');
     title.textContent=Reactive.names[i];
     title.style.color=fill.style.color;
-    group.append(title);
+    const flag=document.createElement('span');
+    flag.className='gateFlag';
+    flag.textContent='Below gate';
+    flag.hidden=true;
+    routes[i].flag=flag;
+    group.append(title,flag);
     $('drumTune').append(group);
     function slider(key,text,min,max,unit){
       const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
@@ -476,7 +482,11 @@
     layout??=Reactive.layout(found);
     const meters=session?.liveInput?session.ready:playing&&!dark;
     bars.forEach((bar,i)=>bar.style.transform='scaleY('+(meters?input.spectrum[i]:0)+')');
-    routes.forEach(({fill},i)=>fill.style.transform='scaleX('+(meters?input.hits[i].pulse:0)+')');
+    routes.forEach(({fill,flag},i)=>{
+      fill.style.transform='scaleX('+(meters?input.hits[i].pulse:0)+')';
+      const hide=!meters||!input.hits[i].gated;
+      if(flag.hidden!==hide)flag.hidden=hide;
+    });
     frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
