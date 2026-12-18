@@ -134,6 +134,28 @@ mono.forEach((sample,i)=>{inverted[2*i]=sample;inverted[2*i+1]=-sample});
 stereo.push(inverted);
 assert(!stereo.read().held&&stereo.read().gain>0);
 assert.equal(stereo.read().bpm,174);
+// Low-level line hum used to raise gain to about 25% for the first
+// half-second. The raw meter should show it without lighting the stage.
+for(const rate of [11025,44100,48000]){
+  const input=make(rate);
+  const hum=Int16Array.from({length:rate},(_,i)=>30*Math.sin(2*Math.PI*100*i/rate));
+  for(let i=0;i<hum.length;i+=128){
+    input.push(hum.subarray(i,i+128));
+    assert.equal(input.read().gain,0);
+  }
+  assert(input.inputLevels()[0].db!==null);
+  const note=Int16Array.from({length:Math.round(rate*.1)},(_,i)=>1800*Math.sin(2*Math.PI*100*i/rate));
+  input.push(note);
+  assert(input.read().gain>.8);
+  input.push(hum.subarray(0,Math.round(rate*.1)));
+  const fading=input.read().gain;
+  assert(fading>0);
+  input.push(hum.subarray(Math.round(rate*.1),Math.round(rate*.4)));
+  assert(input.read().gain<fading*.5);
+  input.push(hum.slice(Math.round(rate*.4)));
+  assert.equal(input.read().gain,0);
+}
+console.log('Sub-threshold line hum stays visible on the meter without lighting the rig');
 const sustained=new Int16Array(11025*6);
 for(let i=0;i<sustained.length;i++)sustained[i]=15000*Math.sin(i*.12);
 const clock=make();

@@ -512,7 +512,9 @@ latest 1.5 seconds contain very little attack energy, the next tempo check
 discards the old grid. A sustained note can keep the lights on while the
 clock coasts until fresh attacks establish a tempo. Phase
 corrections are limited to 0.1 beat per second. Brightness follows the
-signal continuously. After a one-second warm-up, recent energy and its
+signal continuously. Below the quiet threshold, brightness fades toward
+zero immediately while the input meters still show low-level noise.
+After a one-second warm-up, recent energy and its
 change select Break, Roll, Rise or Peak every 16 estimated beats. Half
 a second of silence clears the evidence, drops gain to zero and selects
 Break. These are provisional rules. Beat one and actual drops still need

@@ -88,8 +88,12 @@ const createStreamClock=(()=>{
       // Peak reference decays over about 20 seconds. Keep a short envelope
       // for brightness and compare consecutive seconds for rising energy.
       peak=Math.max(.01,power,peak*.9995);
-      const level=Math.min(1,power/peak);
-      gain+=(Math.sqrt(level)-gain)*(level>gain*gain ? .35 : .035);
+      // During the silence debounce, release existing light but never
+      // amplify sub-threshold input into a new pulse or a brightness floor.
+      const level=quiet?0:Math.min(1,power/peak);
+      // Ease the transition from a measured tail to a zero target.
+      const release=quiet ? .025 : .035;
+      gain+=(Math.sqrt(level)-gain)*(level>gain*gain ? .35 : release);
       levels.push(level);
       energy+=level;
       if(levels.length>200)energy-=levels.shift();
