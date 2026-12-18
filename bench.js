@@ -17,10 +17,90 @@
     if(!response.ok)throw Error(data.error);
     return data;
   }
+  const tips={
+    help:'With Help on, hover over a control or focus it with Tab. Click Help again to hide tips.',
+    dark:'Disarm the bench and request dark frames. If the network fails, use the independent blackout.',
+    mode:'Demo uses simulated lamps. Art-Net can send real output after you arm the bench.',
+    host:'Enter the verified IP address of the DMXking node on the same network.',
+    universe:'Enter the universe shown by DMXking. The bench subtracts one for Art-Net.',
+    method:'Find direct channels tests each approved slot. Locate known fixtures tests each supplied map together.',
+    first:'First verified direct intensity or colour slot. Never scan unknown control channels.',
+    last:'Last slot, inclusive. Up to 25 direct slots per scan.',
+    patch:'Enter one fixture per line, starting with its address and then its channel order.',
+    approved:'Confirm the physical patch, private test line and independent blackout before arming.',
+    arm:'Prepare the selected rig in darkness. Check that real fixtures are dark before testing.',
+    probe:'Light the first slot or known fixture for two seconds to check the signal path.',
+    scan:'Compare two dark and lit camera samples per test. Keep the camera still.',
+    saveMap:'Save the confirmed channel maps and positions locally. No camera images or network settings are included.',
+    loadMap:'While disarmed, load a patch for this mode and recheck the positions.',
+    device:'Select the camera facing the rig. Stop the current camera to switch devices.',
+    camera:'Start or stop local video capture. No video leaves the browser.',
+    refresh:'Update the list after connecting a camera or enabling Continuity Camera.',
+    play:'Review the map first. Start the selected look and change colour or pattern while playing.',
+    Horizontal:'Move a soft pulse across the rig from left to right.',
+    Vertical:'Move the pulse from the top of the camera view down.',
+    Pairs:'Move from the centre towards both edges in mirrored pairs.',
+    Wash:'Keep the mapped fixtures at a steady level.'
+  };
+  const tip=el('tip'),help=el('help');
+  let activeTip;
+  function dismiss(){
+    if(activeTip)activeTip.removeAttribute('aria-describedby');
+    activeTip=null;tip.hidden=true;
+  }
+  function explain(event){
+    const target=event.target.closest('button,input,select,textarea');
+    if(!target||help.getAttribute('aria-pressed')!=='true')return;
+    const detail=target.dataset.tip||tips[target.id];
+    if(!detail)return;
+    dismiss();activeTip=target;target.setAttribute('aria-describedby','tip');
+    tip.textContent=detail;tip.hidden=false;
+    const rect=target.getBoundingClientRect();
+    tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left))+'px';
+    tip.style.top=(rect.bottom+tip.offsetHeight+10<innerHeight?rect.bottom+6:rect.top-tip.offsetHeight-6)+'px';
+  }
+  help.onclick=()=>{
+    const on=help.getAttribute('aria-pressed')!=='true';
+    help.setAttribute('aria-pressed',String(on));
+    help.textContent=on?'Help on':'? Help';
+    if(on)explain({target:help});
+  };
+  for(const name of ['pointerover','focusin'])document.addEventListener(name,explain);
+  for(const name of ['pointerout','focusout','click'])document.addEventListener(name,dismiss,true);
+  window.addEventListener('scroll',dismiss,true);
+  window.addEventListener('resize',dismiss);
+  const chips={Blue:'#5792ff',Green:'#58e5a2',Red:'#fc687d',White:'#edf2ff'};
+  for(const [id,group] of [['effect','patterns'],['colour','swatches']]){
+    const field=el(id),parent=el(group);
+    function sync(){
+      if(id==='colour')el('colourName').textContent=field.value;
+      for(const b of parent.children)b.setAttribute('aria-pressed',String(b.value===field.value));
+    }
+    for(const option of field.options){
+      const b=document.createElement('button'),value=option.value;
+      b.value=value;
+      b.setAttribute('aria-label',value);
+      if(id==='colour'){
+        b.style.setProperty('--chip',chips[value]);
+        b.dataset.tip='Use '+value.toLowerCase()+' on mapped RGB lamps. White dimmers follow brightness.';
+      }else{
+        b.textContent=value;b.dataset.tip=tips[value];
+      }
+      b.onclick=()=>{field.value=value;sync()};
+      parent.append(b);
+    }
+    field.onchange=sync;sync();
+  }
   function controls(){
+    document.body.dataset.active=String(!!session);
+    document.body.dataset.output=el('mode').value;
+    el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
+    el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';
+    if(!scanning)el('progress').hidden=true;
     const locked=!!session||pending||loading;
     el('loadMap').disabled=locked;
     el('saveMap').disabled=!points.length||scanning||pending||loading;
+    el('scan').classList.toggle('primary',!!session&&!points.length);
     el('scan').textContent=reference?'Check positions':'Scan';
     el('mapInfo').textContent=reference?
       'Loaded '+reference.length+' fixtures. Check channel order before arming. Amber boxes show saved positions.':
@@ -36,7 +116,7 @@
     el('state').textContent=(real()?'Art-Net':'Demo')+' · '+(pending?'arming':!session?'disarmed':scanning?'scanning':playing?'playing':'armed');
   }
   function dark(reason='Disarmed. Check the lamps are dark.'){
-    epoch++;
+    dismiss();epoch++;
     const old=session;
     session=null;playing=scanning=false;
     if(old?.key||pending&&real())post('/dark',{},true).catch(()=>message('Cannot reach sender. Use independent blackout.'));
@@ -184,15 +264,72 @@
     }
     return camera.getImageData(0,0,160,90).data;
   }
+  // Keep illustration and labels entirely outside the detector's 160×90 buffer.
+  view.scale(2,2);
+  const backdrop=document.createElement('canvas');
+  backdrop.width=1280;backdrop.height=720;
+  const stage=backdrop.getContext('2d');
+  stage.scale(2,2);
+  const haze=stage.createRadialGradient(320,155,20,320,150,360);
+  haze.addColorStop(0,'#22283b');haze.addColorStop(1,'#0b0d15');
+  stage.fillStyle=haze;stage.fillRect(0,0,640,360);
+  stage.fillStyle='#a1b8ef29';
+  for(let x=0;x<=640;x+=16)for(let y=4;y<=360;y+=16)stage.fillRect(x,y,1,1);
+  stage.strokeStyle='#b6c3ff14';stage.lineWidth=.6;
+  for(const x of [160,320,480]){stage.beginPath();stage.moveTo(x,0);stage.lineTo(x,360);stage.stroke()}
+  for(const y of [90,180,270]){stage.beginPath();stage.moveTo(0,y);stage.lineTo(640,y);stage.stroke()}
+  for(const [x,y] of [[18,18],[622,18],[18,342],[622,342]]){
+    stage.strokeStyle='#a9b7db75';stage.lineWidth=1;
+    stage.beginPath();stage.moveTo(x,y+(y<180?12:-12));stage.lineTo(x,y);stage.lineTo(x+(x<320?12:-12),y);stage.stroke();
+  }
+  function disc(x,y,r,fill){
+    view.fillStyle=fill;view.beginPath();view.arc(x,y,r,0,Math.PI*2);view.fill();
+  }
+  function lamp(f,slots){
+    const rgb=[...'RGB'].map(c=>slots[f.start-1+f.map.indexOf(c)]*6);
+    const lit=rgb.some(Boolean),colour=rgb.join(','),x=f.x*4,y=f.y*4;
+    view.save();view.translate(x,y);
+    if(lit){
+      const glow=view.createRadialGradient(0,0,20,0,0,122);
+      glow.addColorStop(0,'rgba('+colour+',.7)');glow.addColorStop(1,'rgba('+colour+',0)');
+      disc(0,0,122,glow);
+    }
+    view.strokeStyle='#090b12';view.lineWidth=6;
+    view.beginPath();view.moveTo(-29,-5);view.lineTo(-29,19);view.lineTo(-20,29);
+    view.lineTo(20,29);view.lineTo(29,19);view.lineTo(29,-5);view.stroke();
+    disc(0,0,28,'#070911');disc(0,0,26,'#586078');disc(0,0,25,'#252c39');disc(0,0,22,'#080b14');
+    for(let i=0;i<7;i++){
+      const a=i*Math.PI/3,u=i?13*Math.cos(a):0,v=i?13*Math.sin(a):0;
+      const lens=view.createRadialGradient(u-1,v-2,0,u,v,6);
+      lens.addColorStop(0,lit?'#ffffff':'#919eb8');
+      lens.addColorStop(.38,lit?'rgb('+colour+')':'#47536c');
+      lens.addColorStop(1,lit?'rgba('+colour+',.65)':'#171d29');
+      disc(u,v,6,lens);
+    }
+    if(lit){view.globalCompositeOperation='screen';disc(0,0,24,'rgba('+colour+',.35)')}
+    view.restore();
+  }
   function draw(){
-    if(!real())sample();
-    if(!real()||cameraOK())view.drawImage(real()?video:buffer,0,0,640,360);
-    else view.clearRect(0,0,640,360);
-    view.font='bold 17px monospace';
+    if(!real()){
+      view.drawImage(backdrop,0,0,640,360);
+      const slots=session?Bench.frame(session.lamps,session.levels,session.colour):new Uint8Array(512);
+      for(const f of demo)lamp(f,slots);
+    }else if(cameraOK())view.drawImage(video,0,0,640,360);
+    else{
+      view.clearRect(0,0,640,360);
+      view.fillStyle='#a5afc3';view.font='14px system-ui';view.textAlign='center';
+      view.fillText(stream?'Waiting for video…':'Camera off',320,180);view.textAlign='left';
+    }
+    view.font='bold 12px ui-monospace, monospace';
     for(const p of reference||points){
+      const x=p.x*4,y=p.y*4,size=real()?21:38;
+      const label=p.start+'  '+p.map;
+      const w=Math.min(190,view.measureText(label).width+18);
+      const left=Math.max(2,Math.min(638-w,x-w/2)),top=y>size+26?y-size-26:y+size+4;
+      view.fillStyle='#080c13ee';view.fillRect(left,top,w,21);
       view.strokeStyle=view.fillStyle=reference?'#ffc276':'#85ffd8';
-      view.strokeRect(p.x*4-22,p.y*4-22,44,44);
-      view.fillText(p.start+' '+p.map,Math.max(3,Math.min(528,p.x*4-22)),Math.max(18,p.y*4-28));
+      view.strokeRect(x-size,y-size,size*2,size*2);
+      view.fillText(label,left+9,top+15,w-18);
     }
     requestAnimationFrame(draw);
   }
@@ -213,6 +350,8 @@
     if(!s||playing||scanning)return;
     scanning=true;points=[];controls();
     el('results').textContent='';
+    const progress=el('progress');
+    progress.value=0;progress.max=s.lamps.length*4;progress.hidden=false;
     const readings=[],skipped=[];
     async function capture(index){
       s.levels=s.lamps.map((_,i)=>Number(i===index));
@@ -220,6 +359,7 @@
       await sleep(real()?900:95);
       if(session!==s)throw Error('Scan cancelled');
       if(real()&&fresh<start+550)throw Error('Camera too slow for this test.');
+      progress.value++;
       return sample();
     }
     try{
@@ -238,8 +378,17 @@
       const moved=reference?valid.filter((p,i)=>Math.hypot(p.x-reference[i].x,p.y-reference[i].y)>5):[];
       reference=null;
       points=valid;
-      el('results').textContent=points.map(p=>p.start+' '+p.map+'  ·  x '+Math.round(p.x)+'  y '+Math.round(p.y)).join('\n')+
-        (skipped.length?'\nUnconfirmed slots omitted · '+skipped.join(', '):'');
+      for(const p of points){
+        const entry=document.createElement('span'),start=document.createElement('b');
+        entry.className='point';start.textContent=p.start+' '+p.map;
+        entry.append(start,'  ·  x '+Math.round(p.x)+'  y '+Math.round(p.y));
+        el('results').append(entry);
+      }
+      if(skipped.length){
+        const omitted=document.createElement('span');
+        omitted.className='omitted';omitted.textContent='Unconfirmed slots omitted · '+skipped.join(', ');
+        el('results').append(omitted);
+      }
       scanning=false;controls();
       if(moved.length)message('Position changed at '+moved.map(p=>p.start).join(', ')+'. Review the new positions before playing or saving.');
       else message(points.length?'Review '+points.length+' detected positions and channel maps. Play only if correct.':'No confirmed lamps. Check exposure, routing and channel mode.');

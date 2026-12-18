@@ -2,6 +2,8 @@
 
 This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench has its own slow effects and no connection to automatic music triggers.
 
+Turn on **Help** and hover over a control or use Tab to read its description. During a scan, watch the progress bar below the preview. Once playback starts, select a pattern or colour to change the look. **Blackout** stays at the top as you scroll.
+
 ## Before connecting lights
 
 1. Double-click **Start Camera Bench.command** on the Mac or run `npm run bench` from this folder with Node 24. Keep the Terminal open. Use [the local bench](http://127.0.0.1:8794) in Chrome. A file URL cannot arm network output.

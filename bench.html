@@ -3,30 +3,118 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DMX Selecta · Camera patch</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0a0f16;color:#edf4fa;font:15px/1.45 system-ui;color-scheme:dark}
-header,main{max-width:1160px;margin:auto;padding:16px}
-header,section,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-header{position:sticky;top:0;background:#0a0f16;z-index:2;border-bottom:1px solid #273343}
-header strong{font-size:19px;letter-spacing:-.04em;margin-right:auto}
-main{display:grid;grid-template-columns:minmax(280px,2fr) minmax(360px,3fr);gap:16px}
-article{background:#131c27;border:1px solid #2a3847;padding:16px;border-radius:14px;margin-bottom:14px}
-h2,p{margin:0 0 12px}h2{font-size:17px}p,small{color:#b1bfce}small{display:block;margin:8px 0}
-button,select,input,textarea{border:1px solid #3b4d61;border-radius:7px;background:#202d3c;color:inherit;padding:9px;font:inherit;max-width:100%}
-button{cursor:pointer;font-weight:600}button:disabled{opacity:.45;cursor:default}
-.primary{background:#82ebc7;color:#091c17}#dark{background:#662332;color:#ffe0e3;border-color:#c05868}
-input[type=number]{width:80px}textarea,canvas,select{width:100%}textarea{font:15px monospace}
-canvas{background:#05090d;display:block;border-radius:9px;margin-bottom:12px}
-#state,b{color:#82ebc7}#message{margin:8px 0 0;min-height:44px;color:#dce9fd}
-#results{white-space:pre-wrap;font:14px/1.6 monospace;overflow-wrap:anywhere}
-#physical{border-left:3px solid #f0b76c;padding-left:10px;margin:14px 0}
-#camera,#effect,#colour{width:auto;max-width:100%}#device{margin:8px 0}
-label{display:block;margin:7px 0}#host{width:158px}
-@media(max-width:730px){main{display:block}header{padding:10px}header strong{font-size:15px}main{padding:10px}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0e1014;--panel:#171a20;--edge:#2d313b;--text:#f3f5fa;--muted:#a6afc0;--mint:#86efd2;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+header{position:sticky;top:0;background:#111318f7;z-index:3;border-bottom:1px solid var(--edge)}
+.bar,main{width:min(1360px,95%);margin:auto}
+.bar,.row,.title,.brand,.lights,.files{display:flex;align-items:center;gap:10px}
+.bar{min-height:68px}
+.brand{font-size:19px;letter-spacing:-.7px;font-weight:680;margin-right:auto}
+.brand svg{color:var(--mint)}
+.brand span{border-left:1px solid #39404a;padding-left:16px;margin-left:6px;color:var(--muted);font-size:14px;letter-spacing:0;font-weight:500}
+button,select,input,textarea{border:1px solid #383d48;border-radius:8px;background:#242832;color:inherit;padding:0 12px;font:inherit;min-width:0;max-width:100%;min-height:40px}
+button{cursor:pointer;font-size:13px;font-weight:570;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .14s,border-color .14s}
+button:not(:disabled):hover,select:not(:disabled):hover{background-color:#303541;border-color:#566073}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{color:#858d9e;background:#20232b;border-color:#2d313b;cursor:default}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button.primary:enabled{background:var(--mint);color:#09271e;border-color:transparent}
+button.primary:enabled:hover{background:#b0f9e5}
+input,textarea,select{background:#101319;border-color:#343944;width:100%;font-size:14px}
+select{cursor:pointer;appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,#b8c1d0 50%),linear-gradient(135deg,#b8c1d0 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+select:not(:disabled):hover{background-color:#1e232b}
+input[type=number],textarea,#host{font:14px var(--mono)}
+textarea{padding:10px;resize:vertical}
+input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--mint);vertical-align:middle}
+#dark{background:#421e29;border-color:#84394b;color:#ffb6bf}
+#dark:hover{background:#6b2436}
+kbd{font:11px var(--mono);border:1px solid #ffffff38;border-radius:4px;padding:2px 5px}
+#state,.tag,.eyebrow,#count{font:11px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+#state{display:flex;align-items:center;gap:8px;color:#bec6d6;margin-right:10px}
+#state:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+body[data-active=true] #state{color:var(--mint)}
+body[data-output=real] #state{color:#ffc181}
+main{display:grid;grid-template-columns:clamp(310px,30vw,380px) minmax(0,1fr);gap:20px;padding:22px 0 40px;align-items:start}
+article{background:var(--panel);border:1px solid var(--edge);border-radius:15px;box-shadow:0 5px 16px #0001;overflow:hidden}
+section{padding:20px}
+section+section{border-top:1px solid var(--edge)}
+h2,p{margin:0}
+h2{font-size:16px;font-weight:590;letter-spacing:-.3px}
+.title{margin-bottom:14px;justify-content:space-between}
+.eyebrow{color:#97a5ba}
+small,#mapInfo{display:block;color:var(--muted);font-size:12.5px;line-height:1.5;margin:9px 0 0}
+label{display:block;font-size:13px;color:#c3cad6;margin:12px 0 0}
+label input,textarea{margin-top:5px;color:var(--text)}
+.row>*{flex:1}
+.files button{flex:1}
+#physical{font-size:13px;color:#fbc68f;background:#30251d;border-radius:9px;padding:13px;margin-top:14px}
+#physical input{background:#191815}
+#consent{margin-bottom:12px}
+#consent label{color:#ffd49c}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+#scan{grid-column:1/-1}
+#message{font-size:13px;color:#d9dfea}
+.notice{display:flex;align-items:center;min-height:52px;padding:12px 18px;gap:10px}
+.notice:before{content:"";display:block;width:3px;height:18px;flex-shrink:0;border-radius:2px;background:var(--mint)}
+#progress{display:block;appearance:none;width:100%;height:3px;border:none;accent-color:var(--mint)}
+#progress::-webkit-progress-bar{background:#29323a}
+#progress::-webkit-progress-value{background:var(--mint)}
+.monitor>.title{margin:0;padding:14px 18px}
+.tag{color:var(--mint);background:#1d3430;border-radius:5px;padding:5px 8px}
+canvas{width:100%;height:auto;display:block;background:#0a0c11}
+#cameraPanel{margin:0 18px 8px;padding-top:14px}
+#device{margin-bottom:8px}
+#results:not(:empty){border-top:1px solid var(--edge);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px}
+.point{font:12px var(--mono);color:#c6cede;background:#20262e;border:1px solid #343e49;border-radius:6px;padding:6px 9px}
+.point b{color:#92edd2}
+.omitted{color:#ffc181;font-size:13px}
+.deck{margin-top:16px;padding:18px 20px}
+.deck .title{margin-bottom:12px}
+.lights{flex-wrap:wrap;gap:12px}
+#patterns,#swatches{display:flex;gap:5px}
+#patterns button{padding:0 10px}
+#patterns button[aria-pressed=true],#help[aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
+#swatches button{width:35px;min-height:38px;background:transparent;border-color:transparent;padding:4px}
+#swatches button:before{content:"";border-radius:50%;height:22px;width:22px;background:var(--chip);box-shadow:inset 0 0 0 1px #ffffff2e}
+#swatches button[aria-pressed=true]{border-color:#a0aabc;background:#242a35}
+#play{margin-left:auto;min-width:150px}
+#tip{position:fixed;z-index:10;padding:11px 14px;border:1px solid #4f586c;border-radius:9px;background:#262d39;color:#eff4ff;box-shadow:0 10px 34px #0008;width:min(290px,90vw);font-size:13px;pointer-events:none}
+@media(min-width:741px){
+  canvas{max-height:max(270px,calc(100dvh - 425px));object-fit:contain}
+  body[data-output=real] canvas{max-height:max(270px,calc(100dvh - 565px))}
+}
+@media(min-width:741px) and (max-height:850px){
+  main{padding:14px 0}
+  .bar{min-height:58px}
+  section,.deck{padding:14px 16px}
+  .monitor>.title,#results:not(:empty){padding:10px 16px}
+  .notice{min-height:42px;padding:9px 16px}
+  .deck{margin-top:12px}
+  #actions{margin-top:12px}
+  .title,.deck .title{margin-bottom:10px}
+}
+@media(max-width:1120px){#patterns{width:100%}#patterns button{flex:1}}
+@media(max-width:870px){.brand span{display:none}main{gap:12px;grid-template-columns:292px minmax(0,1fr)}section,.deck{padding:14px}#patterns{flex-wrap:wrap}#patterns button{flex:1 1 40%}}
+@media(max-width:740px){main{display:flex;flex-direction:column;gap:12px;padding-top:12px}main>*{width:100%}.bar{min-height:58px;flex-wrap:wrap;padding:8px 0;gap:6px}.brand{font-size:16px;gap:6px}.brand svg{width:24px}#state{order:4;width:100%;font-size:10px}kbd{display:none}.bar button{min-height:38px}#play{flex:auto}#swatches{gap:2px}#patterns button{min-height:42px}.deck{margin-top:12px}#actions{grid-template-columns:1fr 1fr 1fr}#scan{grid-column:auto}#actions button{padding:6px}#cameraPanel{margin:12px}.files button{min-height:38px}}
+@media(max-width:740px){
+  main>article{display:contents}
+  section{width:100%;border-radius:14px;background:var(--panel);border:1px solid var(--edge)}
+  section:last-child{order:1}
+  .point{font-size:11px}
+  #results:not(:empty){padding:10px}
+}
 </style>
-<header><strong>DMX Selecta　/　Camera patch</strong><span id="state">Demo · dark</span><button id="dark">Blackout · Esc</button></header>
-<main><div>
-<article>
-<h2>1　Test rig</h2>
+<header><div class="bar">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Camera patch</span></div>
+<span id="state">Demo · disarmed</span>
+<button id="help" aria-pressed="false">? Help</button>
+<button id="dark"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1" fill="currentColor"/></svg>Blackout <kbd>Esc</kbd></button>
+</div></header>
+<div id="tip" role="tooltip" hidden></div>
+<main><article>
+<section><div class="title"><h2>Test rig</h2><span class="eyebrow">01 / Setup</span></div>
 <select id="mode" aria-label="Test mode"><option value="demo">Demo · simulated lamps</option><option value="real">DMXking · Art-Net unicast</option></select>
 <div id="physical" hidden>
 <p>Isolated LED test rig only. Check that zero on every slot is safe and dark. Disconnect unrelated equipment and other controllers. Test an independent blackout first. A lost link may hold the last look.</p>
@@ -34,15 +122,11 @@ label{display:block;margin:7px 0}#host{width:158px}
 <label>DMXking universe <input type="number" id="universe" min="1" max="32768" value="1"></label>
 <small>Universe 1 sends to Art-Net 0. Verify DMX OUT and channel offset 0.</small>
 </div>
-</article>
-<article>
-<h2>2　Discovery</h2>
-<div class="row"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
-<input type="file" id="patchFile" accept=".json,application/json" hidden></div>
-<small id="mapInfo">Save confirmed fixtures after a scan. Load while disarmed.</small>
+<small id="hint">Three simulated lamps with shuffled channels.</small></section>
+<section><div class="title"><h2>Discovery</h2><span class="eyebrow">02 / Map</span></div>
 <select id="method" aria-label="Discovery mode"><option value="auto">Find direct colour channels</option><option value="known">Locate known fixtures</option></select>
 <div id="range">
-<div class="row"><label>First slot <input id="first" type="number" value="1" min="1" max="512"></label><label>Last <input id="last" type="number" value="9" min="1" max="512"></label></div>
+<div class="row"><label>First slot <input id="first" type="number" value="1" min="1" max="512"></label><label>Last slot <input id="last" type="number" value="9" min="1" max="512"></label></div>
 <small>Up to 25 verified direct slots per pass. Scan only plain RGB, RGBW or white dimmer channels. No macros, wheels, strobes, master gates, motors or reset controls.</small>
 </div>
 <div id="manual" hidden>
@@ -50,25 +134,26 @@ label{display:block;margin:7px 0}#host{width:158px}
 <small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
 </div>
 <div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
-<div class="row"><button id="arm">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
-<small id="hint">The demo simulates a scrambled three-light rig.</small>
-</article>
-</div><div>
-<article>
-<h2>Camera view</h2>
-<video id="video" playsinline muted hidden></video><canvas id="view" width="640" height="360"></canvas>
+<div id="actions"><button class="primary" id="arm">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
+</section><section><div class="title"><h2>Patch files</h2></div><div class="files"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
+<input type="file" id="patchFile" accept=".json,application/json" hidden></div>
+<small id="mapInfo">Save confirmed fixtures after a scan. Load while disarmed.</small>
+</section></article>
+<div><article class="monitor">
+<div class="title"><h2>Camera view</h2><span class="tag" id="sourceTag">Simulation</span></div>
+<video id="video" playsinline muted hidden></video><canvas id="view" width="1280" height="720" aria-label="Camera preview and detected fixture labels"></canvas>
 <div id="cameraPanel" hidden>
 <select id="device" aria-label="Video input"><option value="">Default camera</option></select>
 <div class="row"><button id="camera">Start camera</button><button id="refresh">Refresh devices</button></div>
 <small>Use a webcam or iPhone via Continuity Camera. Keep the camera still and show separate, unsaturated spots on a wall. Video stays in this browser.</small>
 </div>
-<p id="message" role="status">Arm the demo, then scan to identify the lamps.</p>
+<progress id="progress" max="1" value="0" hidden aria-label="Scan progress"></progress><div class="notice"><p id="message" role="status">Arm the demo, then scan to identify the lamps.</p></div>
 <div id="results"></div>
 </article>
-<article>
-<h2>3　Review and play</h2>
-<div class="row"><select id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option></select>
-<select id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option></select>
+<article class="deck">
+<div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
+<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><div id="swatches" role="group" aria-label="Colour"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option></select>
+<select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
 <small>Confirm the labels match the camera view first. A slow five-second effect follows position. Blackout disarms output. Press Esc at any time.</small>
 </article>
