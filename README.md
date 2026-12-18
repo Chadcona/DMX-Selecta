@@ -478,6 +478,11 @@ Choose **Compact** to give the stage more room. The spectrum, hit meters
 and current audio layer remain visible. **Edit audio** brings back routing
 and fine tuning without interrupting playback.
 
+Use **Bypass** in either view to compare the base look with the audio
+layer. Click **Bypassed** to rejoin the current rhythm. Your routes, Blend,
+gates and pulse settings stay in place. Playback, meters and Auto looks
+continue throughout. Choosing **Off** clears bypass.
+
 Choose **Drums** or **Both** to reveal **Pattern**. Selecting a pattern
 sets all three routes and their pulse settings immediately. It leaves
 the current mood, chase timing and overall Blend in place.

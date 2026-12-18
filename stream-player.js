@@ -63,6 +63,7 @@
       #audioView{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
       #audioView button{font-size:13px;padding:6px 10px}
       #audioView button[aria-expanded=false]{color:#86efd2;background:#1c3532;border-color:#3c7566}
+      #layerBypass[aria-pressed=true]{background:#392c1c;border-color:#a97d45;color:#ffcf93}
       #audioSummary{font-size:13px;line-height:1.5;color:#c9d9e5}
       #reactPanel.compact{align-items:center;gap:14px;padding-top:10px;margin-top:10px}
       .compact #drumRoutes select,.compact #drumTune,.compact #bandLabels{display:none}
@@ -73,7 +74,8 @@
     </style>
     <div id="reactPanel">
       <div>
-        <div id="audioView"><small>Audio response</small>
+        <div id="audioView"><small id="audioTitle">Audio response</small>
+          <button id="layerBypass" hidden aria-label="Bypass audio layer" aria-pressed="false">Bypass</button>
           <button id="audioDetails" aria-expanded="true" aria-controls="audioSettings drumRoutes drumTune">Compact</button>
         </div>
         <div id="audioSummary" hidden></div>
@@ -177,6 +179,14 @@
   pattern.onchange();
   // Keep the live meters mounted while folding away the routing controls.
   const details=$('audioDetails'),summary=$('audioSummary');
+  const bypass=$('layerBypass');
+  let bypassed=false;
+  function setBypass(value){
+    bypassed=value&&mode.value!=='Off';
+    bypass.setAttribute('aria-pressed',String(bypassed));
+    bypass.textContent=bypassed?'Bypassed':'Bypass';
+  }
+  bypass.onclick=()=>setBypass(!bypassed);
   details.onclick=()=>{
     const compact=details.getAttribute('aria-expanded')==='true';
     details.setAttribute('aria-expanded',String(!compact));
@@ -202,6 +212,9 @@
     $('drumTools').hidden=!drums;
     if(!drums)expand(false);
     depth.disabled=mode.value==='Off';
+    bypass.hidden=depth.disabled;
+    $('audioTitle').hidden=!depth.disabled;
+    if(depth.disabled)setBypass(false);
     $('reactHint').textContent=mode.value==='Off'?'Meters only. Choose Drums, Spectrum or Both.':
       drums?'Estimated hits. Choose where each pulse lands.':'Bars rise from the bottom. Centre and Edges mirror the spectrum.';
   }
@@ -495,7 +508,8 @@
       const hide=!meters||!input.hits[i].gated;
       if(flag.hidden!==hide)flag.hidden=hide;
     });
-    frame.layer=Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
+    // Only bypass the brightness overlay. Analysis and scene timing keep running.
+    frame.layer=bypassed?null:Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
       currentSlot=mixPads[frame.slot]-1;

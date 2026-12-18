@@ -389,8 +389,13 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
   assert.equal(nodes.audioSettings.hidden,true);
   assert.equal(nodes.reactPanel.classList.compact,true);
   assert.equal(nodes.audioSummary.textContent,'Both · Custom · Bass edges · 65% blend');
+  nodes.layerBypass.onclick();
+  assert.equal(nodes.layerBypass['aria-pressed'],'true');
   button.onclick();
   assert.equal(nodes.audioSettings.hidden,false);
+  assert.equal(nodes.layerBypass['aria-pressed'],'true');
+  nodes.layerBypass.onclick();
+  assert.equal(nodes.layerBypass['aria-pressed'],'false');
   assert.equal(nodes.reactPanel.classList.compact,false);
   assert.equal(nodes.kickDecay['aria-valuetext'],'360 ms');
   assert.equal(nodes.kickRoute.value,'Centre');
@@ -428,7 +433,7 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   const session={liveInput:true,ready:true,frozen,clock:{read:()=>incoming,inputLevels:()=>[]}};
   const elements={bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
   const bar={style:{}},fill={style:{}};
-  const desk={session,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
+  const desk={session,bypassed:false,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
     routes:[{fill,flag:{hidden:true},select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
     Reactive:{layer:(_,frame)=>frame.hits[0].pulse}};
   vm.runInNewContext(script.match(/mixDriver=\(\)=>\{[\s\S]*?\n  };/)[0],desk);
@@ -458,6 +463,13 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   session.frozen=null;
   assert.equal(desk.mixDriver().layer,.5);
   assert.equal(elements.monitorTempo.hidden,true);
+  desk.bypassed=true;
+  assert.equal(desk.mixDriver().layer,null);
+  incoming.hits[0].pulse=.25;
+  assert.equal(desk.mixDriver().layer,null);
+  assert.equal(fill.style.transform,'scaleX(0.25)');
+  desk.bypassed=false;
+  assert.equal(desk.mixDriver().layer,.25);
   session.liveInput=false;
   desk.playing=false;
   desk.mixDriver();

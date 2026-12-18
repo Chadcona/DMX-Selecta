@@ -67,6 +67,7 @@
     inputDevice:'Choose an audio input. More names may appear after you grant permission. Disconnect to change devices.',
     inputConnect:'Request audio access and watch the meters in blackout. Disconnect stops capture and turns the simulated lights off.',
     streamFile:'Choose a local recording for real-time analysis. Press Blackout to switch tracks.',
+    layerBypass:'Compare the base look with your drum or spectrum layer. Click again to rejoin the current rhythm. Meters, Auto looks and playback keep running.',
     audioDetails:'Switch between compact meters and full audio controls. The current pattern, blend and fine tuning stay active.',
     reactMode:'Drums routes hits to fixture groups. Spectrum builds columns of light by frequency. Both takes the brighter response. Off leaves the normal look intact.',
     bassPosition:'Place the lowest frequencies on the left, right, centre or edges of the stage. Centre and Edges mirror the columns. The input meter always reads low to high.',
