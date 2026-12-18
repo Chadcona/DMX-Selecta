@@ -104,6 +104,28 @@ for(const rate of [11025,44100,48000]){
   assert.equal(follow.read().bpm,180);
 }
 console.log('Sustained bass releases stale tracking within two seconds and fresh beats restore tempo');
+// A one-sample peak at a packet boundary must survive until the UI reads
+// it. A quiet opposite channel must not inherit the warning.
+for(const rate of [11025,44100,48000]){
+  const meter=make(rate,2);
+  const sampleCount=hops=>2*Math.round(rate*hops/100);
+  const first=new Int16Array(sampleCount(1));
+  first[0]=-32768;first[1]=16384;
+  meter.push(first.subarray(0,2));
+  assert.deepEqual(meter.inputLevels(),[{db:null,full:false},{db:null,full:false}]);
+  meter.push(first.subarray(2));
+  assert.deepEqual(meter.inputLevels(),[{db:0,full:true},{db:-6,full:false}]);
+  meter.push(new Int16Array(sampleCount(25)-sampleCount(1)));
+  assert.equal(meter.inputLevels()[0].db,0);
+  meter.push(new Int16Array(sampleCount(26)-sampleCount(25)));
+  assert.deepEqual(meter.inputLevels(),[{db:null,full:true},{db:null,full:false}]);
+  meter.push(new Int16Array(sampleCount(100)-sampleCount(26)));
+  assert(meter.inputLevels()[0].full);
+  first.fill(0);first[1]=32767;
+  meter.push(first);
+  assert.deepEqual(meter.inputLevels(),[{db:null,full:false},{db:0,full:true}]);
+}
+console.log('Separate stereo peaks, full-scale warning duration and partial audio blocks passed');
 const stereo=make(11025,2);
 assert.throws(()=>stereo.push(new Int16Array(3)),/complete PCM16/);
 const mono=clicks(11025,174,8);

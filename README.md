@@ -425,6 +425,16 @@ preview. It accepts the first two channels supplied by the browser and
 duplicates mono. The requested stereo and audio processing preferences
 depend on device and browser support.
 
+### Check the input level
+
+**Input peak** shows the loudest digital sample in each channel over the
+last 250 ms, before listening volume and lighting gain. A silent channel
+reads −∞. **FULL** stays visible for one second of audio after a sample
+reaches the digital limit. Repeated warnings are a reason to check source
+gain. A single warning does not establish audible distortion. Mono input
+appears on both sides. With live input connected the readings keep updating
+while the lights are paused.
+
 ### Route drum hits and spectrum bands
 
 **Audio layer** starts at **Off**. Play a track to watch the ten-band

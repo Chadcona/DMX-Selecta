@@ -17,7 +17,10 @@
     <a href="timing.html" target="_blank" rel="noopener" style="color:#80f2cd">Timing lab ↗</a>
     <a href="index.html" style="color:#80f2cd">Full desk</a>
     </div><p id="streamMessage" role="status">Choose a recording, then press Play. Audio starts muted. Analysis uses only incoming audio.</p>
-    <span id="streamInfo" class="mono"></span>
+    <div class="row" style="flex-wrap:wrap">
+      <span id="streamInfo" class="mono"></span>
+      <span id="inputPeaks" class="mono" hidden></span>
+    </div>
     <style>
       #streamSource,#inputDevice{max-width:200px;font:500 14px system-ui;letter-spacing:normal;text-transform:none;padding:6px}
       #inputPicker[hidden],#trackPicker[hidden],#inputConnect[hidden],#listenLevel[hidden]{display:none}
@@ -384,6 +387,16 @@
   mixDriver=()=>{
     if(!live)switchMode(true);
     const frame=session?.frozen??session?.clock?.read()??idle;
+    // During Live pause, lighting freezes but the incoming audio continues.
+    const peaks=$('inputPeaks');
+    peaks.hidden=!session?.ready;
+    if(!peaks.hidden){
+      const levels=session.clock.inputLevels();
+      const label=levels.map(({db,full},i)=>(i?'R ':'L ')+(db===null?'−∞':db)+(full?' FULL':'')).join('  ·  ');
+      const value='Input peak  '+label+' dBFS';
+      if(peaks.textContent!==value)peaks.textContent=value;
+      peaks.style.color=levels.some(level=>level.full)?'#ffba76':'#9edaca';
+    }
     $('bpm').value=frame.bpm;
     layout??=Reactive.layout(found);
     const meters=session?.liveInput?session.ready&&!session.frozen:playing&&!dark;

@@ -12,11 +12,27 @@ const createStreamClock=(()=>{
     const low=[0,0],mid=[0,0];
     let l=0,m=0,h=0,previous=[0,0,0],quiet=0;
     const flux=[],levels=[];
+    // Raw input peaks, independent of the adaptive light gain. Keep one
+    // 10 ms peak per channel for the most recent quarter second.
+    const peaks=Array.from({length:channels},()=>new Uint16Array(25));
+    const highest=[0,0],lastFull=[-Infinity,-Infinity];
+    function inputLevels(){
+      return peaks.map((window,c)=>{
+        const value=Math.max(...window);
+        return {db:value?(Math.round(20*Math.log10(value/32768))||0):null,
+          full:hop-lastFull[c]<100};
+      });
+    }
     let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
     let lastTracked=0;
     const scenes=['Roll','Rise','Peak','Break'];
     function tick(){
+      for(let c=0;c<channels;c++){
+        peaks[c][hop%25]=highest[c];
+        if(highest[c]>=32767)lastFull[c]=hop+1;
+        highest[c]=0;
+      }
       hop++;
       beat+=bpm/6000+slew;
       const bands=[l,m,h].map(v=>Math.log1p(100*v*11025/rate/channels));
@@ -94,7 +110,8 @@ const createStreamClock=(()=>{
         // Combine powers after filtering so opposite stereo phases cannot
         // cancel a pulse before it reaches the detector.
         for(let c=0;c<channels;c++){
-          const x=pcm[i++]/32768;
+          const sample=pcm[i++],x=sample/32768;
+          highest[c]=Math.max(highest[c],Math.abs(sample));
           low[c]+=lowAlpha*(x-low[c]);mid[c]+=midAlpha*(x-mid[c]);
           l+=low[c]*low[c];m+=(mid[c]-low[c])**2;h+=(x-mid[c])**2;
         }
@@ -113,7 +130,7 @@ const createStreamClock=(()=>{
       const heldSeconds=held&&lastTracked?(hop-lastTracked)/100:0;
       return {time:hop/100,beat,bpm,held,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
-    return {push,read};
+    return {push,read,inputLevels};
   };
 })();
 if(typeof module!=='undefined')module.exports=createStreamClock;
