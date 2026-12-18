@@ -98,6 +98,29 @@ assert.equal(spectrum(fixtures[1],1),0);
 assert.equal(spectrum(fixtures[11],0),.5);
 assert.equal(spectrum(fixtures[21],0),1);
 assert.equal(spectrum(fixtures[24],1),0);
+// Changing placement must preserve all ten bands and camera order.
+for(let cols=1;cols<=5;cols++){
+  const lamps=fixtures.slice(0,cols),layout=Reactive.layout(lamps.slice().reverse());
+  for(let bin=0;bin<10;bin++){
+    const input={hits:[],spectrum:Array.from({length:10},(_,i)=>Number(i===bin))};
+    function values(bass){
+      const layer=Reactive.layer(layout,input,'Spectrum',[],1,{bass});
+      return lamps.map(lamp=>layer(lamp,0));
+    }
+    assert.deepEqual(values('Right'),values('Left').reverse());
+    for(const bass of ['Centre','Edges']){
+      const lit=values(bass);
+      assert(lit.includes(1));
+      assert.deepEqual(lit,lit.slice().reverse());
+      if(bin===0||bin===9){
+        const atEdge=(bin===0)===(bass==='Edges');
+        assert.equal(lit[atEdge?0:Math.floor(cols/2)],1);
+        if(cols>2)assert.equal(lit[atEdge?Math.floor(cols/2):0],0);
+      }
+    }
+  }
+}
+console.log('Mirrored and reversed spectra cover all bands on one to five columns');
 const wave=Reactive.layer(rig,frame,'Drums',['Outward wave'],1);
 assert.equal(wave(fixtures[12],0),1);
 assert.equal(wave(fixtures[14],0),0);

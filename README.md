@@ -463,6 +463,10 @@ spectrum and kick, snare and hi-hat meters before changing the stage.
   route to ignore that instrument.
 - **Spectrum** groups the ten frequency bands into five columns from bass
   on the left to treble on the right. Each column rises from the bottom.
+  Under **Bass position**, choose **Right** to reverse the stage, **Centre**
+  for mirrored bass in the middle or **Edges** for bass at both ends.
+  The input meter stays low to high. Placement also works in **Both**
+  and stays independent of drum patterns.
 - **Both** uses the brighter response at each fixture. **Blend** sets
   the share of that response in the current chase. At 100% the layer
   controls brightness on its targets. Unassigned lights keep the chase.

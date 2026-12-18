@@ -81,6 +81,10 @@
         <option>Spectrum</option><option>Both</option></select></label>
         <label style="margin-top:10px">Blend <input id="reactDepth" type="range" min="0" max="100" value="70">
         <output id="reactAmount">70%</output></label>
+        <div id="spectrumTools" hidden style="margin-top:10px">
+          <label>Bass position <select id="bassPosition"><option>Left</option><option>Right</option>
+            <option>Centre</option><option>Edges</option></select></label>
+        </div>
         <div id="drumTools" hidden>
           <label>Pattern <select id="drumPattern"></select></label>
           <button id="drumEdit" aria-controls="drumTune" aria-expanded="false">Fine tune drums ＋</button>
@@ -119,7 +123,9 @@
   const custom=new Option('Custom','');
   custom.disabled=true;
   pattern.add(custom);
-  const shape={peak:[],decay:[],gateDb:[]};
+  const shape={peak:[],decay:[],gateDb:[],bass:'Left'};
+  const bass=$('bassPosition');
+  bass.onchange=()=>{shape.bass=bass.value};
   // Keep one session-local snapshot separate from the mutable live sliders.
   let lastCustom;
   function rememberCustom(){
@@ -180,7 +186,8 @@
     summary.hidden=!compact;
     const drums=mode.value==='Drums'||mode.value==='Both';
     const name=drums?' · '+(pattern.value||'Custom'):'';
-    summary.textContent=mode.value==='Off'?'Meters only':mode.value+name+' · '+depth.value+'% blend';
+    const placement=mode.value==='Spectrum'||mode.value==='Both'?' · Bass '+shape.bass.toLowerCase():'';
+    summary.textContent=mode.value==='Off'?'Meters only':mode.value+name+placement+' · '+depth.value+'% blend';
   };
   function expand(value){
     $('drumTune').hidden=!value;
@@ -191,11 +198,12 @@
   function updateRoutes(){
     const drums=mode.value==='Drums'||mode.value==='Both';
     routes.forEach(({select})=>select.disabled=!drums);
+    $('spectrumTools').hidden=mode.value!=='Spectrum'&&mode.value!=='Both';
     $('drumTools').hidden=!drums;
     if(!drums)expand(false);
     depth.disabled=mode.value==='Off';
     $('reactHint').textContent=mode.value==='Off'?'Meters only. Choose Drums, Spectrum or Both.':
-      drums?'Estimated hits. Choose where each pulse lands.':'Bass on the left, treble on the right. Bars rise from the bottom.';
+      drums?'Estimated hits. Choose where each pulse lands.':'Bars rise from the bottom. Centre and Edges mirror the spectrum.';
   }
   mode.onchange=updateRoutes;
   depth.oninput=()=>$('reactAmount').textContent=depth.value+'%';

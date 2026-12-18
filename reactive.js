@@ -132,9 +132,14 @@ const Reactive=(()=>{
     const {spectrum,hits}=frame;
     const drums=mode==='Drums'||mode==='Both';
     const pulses=drums?hits.map((hit,i)=>shape.peak[i]/100*Math.exp(-hit.age*1000/shape.decay[i])):null;
-    const bands=mode==='Drums'?null:Array.from({length:cols},(_,i)=>{
-      const start=Math.floor(i*spectrum.length/cols);
-      const end=Math.max(start+1,Math.floor((i+1)*spectrum.length/cols));
+    // Fold physical columns into pairs before assigning frequency bands
+    // so mirrored rigs still include the whole spectrum.
+    const {bass='Left'}=shape;
+    const mirrored=bass==='Centre'||bass==='Edges';
+    const groups=mirrored?Math.ceil(cols/2):cols;
+    const bands=mode==='Drums'?null:Array.from({length:groups},(_,i)=>{
+      const start=Math.floor(i*spectrum.length/groups);
+      const end=Math.max(start+1,Math.floor((i+1)*spectrum.length/groups));
       return Math.max(...spectrum.slice(start,end));
     });
     return (fixture,base)=>{
@@ -144,7 +149,9 @@ const Reactive=(()=>{
       const x=cols===1?0:2*col/(cols-1)-1;
       let target=-1;
       if(mode==='Spectrum'||mode==='Both'){
-        target=Math.min(1,Math.max(0,bands[col]*rows-(rows-row-1)));
+        const index=mirrored?Math.min(col,cols-1-col):col;
+        const band=bass==='Right'||bass==='Centre'?groups-1-index:index;
+        target=Math.min(1,Math.max(0,bands[band]*rows-(rows-row-1)));
       }
       if(drums){
         for(let i=0;i<hits.length;i++){
