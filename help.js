@@ -75,6 +75,7 @@
     reactDepth:'Blend the current chase with the audio layer on dimmable fixtures. At 100% the audio layer sets brightness on its targets.',
     drumPattern:'Try a preset, then choose Custom to recall your last edited routes, peaks and decays. A new edit replaces Custom until you reload the page.',
     fastSnare:'Let closely spaced snare hits advance the lights during fast rolls. Disable if one sound triggers twice.',
+    drumPreview:'Watch one drum route over the base look while tuning. Full mix restores the other routes and spectrum. Audio and meters keep running.',
     drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
     kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre. Inward wave starts at both edges and meets in the middle.',
     snareRoute:'Choose where midrange attacks pulse. Mirror bounce moves a pair of columns inward and back, one step per hit. Other sounds can also trigger this estimate.',

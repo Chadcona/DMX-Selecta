@@ -435,10 +435,12 @@ const script=fs.readFileSync(__dirname+'/stream-player.js','utf8');
   pattern.value='';pattern.onchange();
   assert.equal(nodes.kickRoute.value,'Centre');
   assert.equal(nodes.kickDecay['aria-valuetext'],'360 ms');
+  nodes.drumPreview.value='1';
   const button=nodes.audioDetails;
   button.setAttribute('aria-expanded','true');
   button.onclick();
   assert.equal(nodes.audioSettings.hidden,true);
+  assert.equal(nodes.drumPreview.value,'');
   assert.equal(nodes.reactPanel.classList.compact,true);
   assert.equal(nodes.audioSummary.textContent,'Both · Custom · Bass edges · 65% blend');
   nodes.layerBypass.onclick();
@@ -485,10 +487,22 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   const session={liveInput:true,ready:true,frozen,clock:{read:()=>incoming,inputLevels:()=>[]}};
   const elements={bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
   const bar={style:{}},fill={style:{}};
-  const desk={session,bypassed:false,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
+  const desk={session,preview:{value:''},bypassed:false,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
     routes:[{fill,flag:{hidden:true},select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
     Reactive:{layer:(_,frame)=>frame.hits[0].pulse}};
   vm.runInNewContext(script.match(/mixDriver=\(\)=>\{[\s\S]*?\n  };/)[0],desk);
+  const original=desk.Reactive.layer;
+  desk.Reactive.layer=(_,frame,mode,targets)=>[mode,...targets];
+  desk.mode.value='Both';
+  const route=desk.routes[0];
+  desk.routes=['All','Bounce','Edges'].map(value=>({...route,select:{value}}));
+  for(const [index,expected] of [['0',['Drums','All','Off','Off']],['1',['Drums','Off','Bounce','Off']],
+    ['2',['Drums','Off','Off','Edges']],['',['Both','All','Bounce','Edges']]]){
+    desk.preview.value=index;
+    assert.deepEqual(desk.mixDriver().layer,expected);
+  }
+  desk.routes=[route];
+  desk.Reactive.layer=original;
   assert.equal(desk.mixDriver().layer,0);
   assert.equal(elements.bpm.value,168);
   assert.equal(elements.monitorTempo.textContent,'180 BPM');

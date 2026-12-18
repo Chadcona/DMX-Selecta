@@ -102,7 +102,12 @@
         <div id="spectrum" aria-hidden="true"></div>
         <div id="bandLabels" class="row"><small>Bass</small><small>Treble</small></div></div>
       <div id="drumRoutes"></div>
-      <div id="drumTune" hidden></div>
+      <div id="drumTune" hidden>
+        <label style="grid-column:1/-1;justify-content:flex-start">Preview
+          <select id="drumPreview"><option value="">Full mix</option><option value="0">Kick only</option>
+            <option value="1">Snare only</option><option value="2">Hi-hat only</option></select>
+        </label>
+      </div>
     </div>`;
   $('workspace').before(panel);
   const mode=$('reactMode'),depth=$('reactDepth');
@@ -192,7 +197,7 @@
   pattern.onchange();
   // Keep the live meters mounted while folding away the routing controls.
   const details=$('audioDetails'),summary=$('audioSummary');
-  const bypass=$('layerBypass');
+  const bypass=$('layerBypass'),preview=$('drumPreview');
   let bypassed=false;
   function setBypass(value){
     bypassed=value&&mode.value!=='Off';
@@ -205,6 +210,7 @@
     details.setAttribute('aria-expanded',String(!compact));
     details.textContent=compact?'Edit audio':'Compact';
     $('reactPanel').classList.toggle('compact',compact);
+    if(compact)preview.value='';
     $('audioSettings').hidden=compact;
     summary.hidden=!compact;
     const drums=mode.value==='Drums'||mode.value==='Both';
@@ -213,12 +219,14 @@
     summary.textContent=mode.value==='Off'?'Meters only':mode.value+name+placement+' · '+depth.value+'% blend';
   };
   function expand(value){
+    if(!value)preview.value='';
     $('drumTune').hidden=!value;
     edit.setAttribute('aria-expanded',String(value));
     edit.textContent=value?'Fine tune drums −':'Fine tune drums ＋';
   }
   edit.onclick=()=>expand($('drumTune').hidden);
   function updateRoutes(){
+    preview.value='';
     const drums=mode.value==='Drums'||mode.value==='Both';
     routes.forEach(({select})=>select.disabled=!drums);
     $('spectrumTools').hidden=mode.value!=='Spectrum'&&mode.value!=='Both';
@@ -535,7 +543,11 @@
       if(flag.hidden!==hide)flag.hidden=hide;
     });
     // Only bypass the brightness overlay. Analysis and scene timing keep running.
-    frame.layer=bypassed?null:Reactive.layer(layout,frame,mode.value,routes.map(r=>r.select.value),Number(depth.value)/100,shape);
+    // Preview filters the overlay only. Keep every detector and chase
+    // advancing so returning to the mix needs no reset or catch-up.
+    const solo=preview.value;
+    const targets=routes.map(({select},i)=>!solo||i===Number(solo)?select.value:'Off');
+    frame.layer=bypassed?null:Reactive.layer(layout,frame,solo?'Drums':mode.value,targets,Number(depth.value)/100,shape);
     if(automatic&&previous!==frame.slot){
       previous=frame.slot;
       currentSlot=mixPads[frame.slot]-1;

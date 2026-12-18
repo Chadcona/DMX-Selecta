@@ -506,6 +506,14 @@ to 1 + 5. On four columns the middle pair moves together. With one or
 two columns the whole width pulses. You can assign Mirror bounce to any
 drum. Each drum follows its own hit count, even when changing patterns.
 
+To check a route, open **Fine tune drums** and change **Preview** from
+**Full mix** to **Kick only**, **Snare only** or **Hi-hat only**. The
+selected route plays over the base look at the current Blend. Other drum
+routes and the spectrum keep analysing silently in the background.
+A route set to Off adds no pulse. Return to **Full mix**, close Fine tune
+drums, switch audio layers or choose Compact to restore the full response.
+Preview leaves listening audio and pattern settings unchanged.
+
 **Fine tune drums** adjusts each drum independently. **Peak** sets the
 pulse brightness before Blend and Master. Zero removes that drum from
 the layer. **Decay** sets how long the pulse takes to fall to about 37%
