@@ -152,6 +152,11 @@ console.log('Sustained bass releases stale tracking within two seconds and fresh
 for(const rate of [11025,44100,48000]){
   const meter=make(rate,2);
   const sampleCount=hops=>2*Math.round(rate*hops/100);
+  const limits=make(rate,2);
+  const near=new Int16Array(sampleCount(1)).fill(-32767);
+  near[1]=32767;
+  limits.push(near);
+  assert.deepEqual(limits.inputLevels(),[{db:0,full:false},{db:0,full:true}]);
   const first=new Int16Array(sampleCount(1));
   first[0]=-32768;first[1]=16384;
   meter.push(first.subarray(0,2));

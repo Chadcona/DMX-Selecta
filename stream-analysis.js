@@ -32,7 +32,7 @@ const createStreamClock=(()=>{
     // Raw input peaks, independent of the adaptive light gain. Keep one
     // 10 ms peak per channel for the most recent quarter second.
     const peaks=Array.from({length:channels},()=>new Uint16Array(25));
-    const highest=[0,0],lastFull=[-Infinity,-Infinity];
+    const highest=[0,0],atRail=[false,false],lastFull=[-Infinity,-Infinity];
     // Count consecutive quarter seconds with a clear signal on just one
     // side. Ignore brief pans and breaks. Never change gain or routing.
     let oneSided=0;
@@ -59,7 +59,8 @@ const createStreamClock=(()=>{
     function tick(){
       for(let c=0;c<channels;c++){
         peaks[c][hop%25]=highest[c];
-        if(highest[c]>=32767)lastFull[c]=hop+1;
+        if(atRail[c])lastFull[c]=hop+1;
+        atRail[c]=false;
       }
       checkBalance();
       highest[0]=highest[1]=0;
@@ -146,6 +147,8 @@ const createStreamClock=(()=>{
       for(let i=0;i<pcm.length;){
         for(let c=0;c<channels;c++){
           const sample=pcm[i++];
+          // PCM16 has asymmetric limits. Keep the sign until both rails are checked.
+          if(sample===32767||sample===-32768)atRail[c]=true;
           highest[c]=Math.max(highest[c],Math.abs(sample));
           block[used++]=sample;
           if(!hop)bias[c]+=sample;
