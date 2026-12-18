@@ -69,11 +69,23 @@
   for(const name of ['pointerout','focusout','click'])document.addEventListener(name,dismiss,true);
   window.addEventListener('scroll',dismiss,true);
   window.addEventListener('resize',dismiss);
+  function showSteps(){
+    const steps=Bench.steps(points,el('effect').value);
+    const entries=[...el('results').querySelectorAll('.point')];
+    entries.forEach(entry=>{
+      const step=steps[Number(entry.dataset.index)];
+      entry.firstElementChild.textContent=step?'Step '+step+' · ':'Steady · ';
+    });
+    // Reorder the display only. Output and saved patches retain slot order.
+    entries.sort((a,b)=>steps[a.dataset.index]-steps[b.dataset.index]);
+    el('results').prepend(...entries);
+  }
   const chips={Blue:'#5792ff',Green:'#58e5a2',Red:'#fc687d',White:'#edf2ff'};
   for(const [id,group] of [['effect','patterns'],['colour','swatches']]){
     const field=el(id),parent=el(group);
     function sync(){
       if(id==='colour')el('colourName').textContent=field.value;
+      else showSteps();
       for(const b of parent.children)b.setAttribute('aria-pressed',String(b.value===field.value));
     }
     for(const option of field.options){
@@ -378,12 +390,15 @@
       const moved=reference?valid.filter((p,i)=>Math.hypot(p.x-reference[i].x,p.y-reference[i].y)>5):[];
       reference=null;
       points=valid;
-      for(const p of points){
+      for(const [i,p] of points.entries()){
         const entry=document.createElement('span'),start=document.createElement('b');
+        entry.dataset.index=i;
+        entry.append(document.createElement('span'));
         entry.className='point';start.textContent=p.start+' '+p.map;
         entry.append(start,'  ·  x '+Math.round(p.x)+'  y '+Math.round(p.y));
         el('results').append(entry);
       }
+      showSteps();
       if(skipped.length){
         const omitted=document.createElement('span');
         omitted.className='omitted';omitted.textContent='Unconfirmed slots omitted · '+skipped.join(', ');

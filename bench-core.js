@@ -153,13 +153,22 @@ const Bench=(()=>{
       return (groups[i].centre-start)/span;
     });
   }
+  function offsets(points,style){
+    const axis=style==='Vertical'?'y':'x';
+    return phases(points.map(p=>p[axis]),style==='Pairs');
+  }
+  function steps(points,style){
+    if(style==='Wash')return points.map(()=>0);
+    const delays=offsets(points,style);
+    const order=[...new Set(delays)].sort((a,b)=>a-b);
+    return delays.map(delay=>order.indexOf(delay)+1);
+  }
   function look(points,ms,style){
     if(style==='Wash')return points.map(()=>.7);
-    const axis=style==='Vertical'?'y':'x';
-    return phases(points.map(p=>p[axis]),style==='Pairs').map(shift=>{
+    return offsets(points,style).map(shift=>{
       return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
     });
   }
-  return {width,height,cap,patch,frame,locate,confirm,discover,snapshot,restore,look};
+  return {width,height,cap,patch,frame,locate,confirm,discover,snapshot,restore,steps,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

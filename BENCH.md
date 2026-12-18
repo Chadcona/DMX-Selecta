@@ -31,6 +31,12 @@ Aim at separate spots on a matte wall. Keep the camera still, avoid saturated wh
 
 Confirm the patch and select **Arm in dark**. Confirm that the lamps are actually dark. **Test first · 2 s** briefly drives the first slot or first known fixture. If the response differs from the manual, disarm. **Scan** takes about 3.6 seconds per tested slot or known fixture. Keep the tab visible. Inspect each proposed label and position before choosing **Play mapped lights**. Try Horizontal, Vertical, Pairs or Wash. The camera coordinates determine the order.
 
+Before pressing Play, choose a pattern and read the **Step** labels under
+the preview. Matching numbers peak together. In Demo, Horizontal should
+show slots 4 → 7 → 1. Pairs starts with slot 7, then slots 1 and 4 together.
+Wash shows **Steady**. The labels describe the planned order. They cannot
+confirm the actual timing of a lamp.
+
 **Pairs** starts at the centre and moves outward one column pair at a time.
 On four columns the middle two pulse together even when the camera sees
 uneven gaps. One or two columns pulse together. Spots less than five pixels
