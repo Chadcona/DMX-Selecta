@@ -542,7 +542,9 @@
     const progress=taps?.length&&taps.length<3?'Tap '+taps.length+'/3':'';
     const label=progress||'Tap tempo';
     if(tapButton.textContent!==label)tapButton.textContent=label;
-    return progress||(active&&input.manual?'A for Auto tempo':'');
+    if(progress||!active||!input.manual)return progress;
+    const estimate=input.detectedBpm===null?'No input estimate':'Detected '+input.detectedBpm+' BPM';
+    return estimate+' · A for Auto tempo';
   }
   tapButton.onclick=()=>{
     if(!session?.ready||!playing||dark)return;

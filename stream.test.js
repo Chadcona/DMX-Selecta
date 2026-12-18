@@ -96,10 +96,12 @@ for(const rate of [11025,44100,48000]){
   const quiet=c.read();
   assert.equal(quiet.gain,0);
   assert.equal(quiet.tempoState,'Tap tempo');
+  assert.equal(quiet.detectedBpm,null);
   assert.equal(quiet.held,false);
   assert(Math.abs(quiet.beat-Math.round(before.beat)-12)<1e-6);
   c.push(music.subarray(0,8*rate));
   assert.equal(c.read().bpm,120);
+  assert.equal(c.read().detectedBpm,174);
   assert(c.read().hits[0].count>before.hits[0].count);
   const manualBeat=c.read().beat;
   c.tapRate(null);
@@ -118,8 +120,10 @@ for(const rate of [11025,44100,48000]){
   const start=c.read();
   assert(Math.abs(start.beat-Math.round(start.beat))>.15);
   assert(c.lockTempo());
+  assert.equal(c.read().detectedBpm,174);
   assert.equal(c.read().beat,start.beat);
   c.push(new Int16Array(rate*2));
+  assert.equal(c.read().detectedBpm,null);
   assert.equal(c.read().gain,0);
   const next=clicks(rate,180,10);
   c.push(next.subarray(0,rate*9));
@@ -127,6 +131,7 @@ for(const rate of [11025,44100,48000]){
   assert.equal(locked.tempoState,'Tempo locked');
   assert(Math.abs(locked.beat-start.beat-11*174/60)<1e-7);
   assert.equal(locked.bpm,174);
+  assert.equal(locked.detectedBpm,180);
   c.tapRate(null);
   c.push(next.subarray(rate*9));
   assert.equal(c.read().bpm,180);
@@ -580,14 +585,18 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   clock.push(clicks(11025,174,10));
   render();press('L');
   assert(clock.read().tempoLocked);
-  render();press('a');render();
+  assert.equal(render(),'Detected 174 BPM · A for Auto tempo');
+  press('a');render();
   assert(!clock.read().manual);
   press('t');assert.equal(render(),'Tap 1/3');
   now+=1100;assert.equal(render(),'');
   for(let i=0;i<3;i++){press('T',{target:{tagName:'INPUT',type:'range'}});now+=500;render()}
   assert(clock.read().manual);
   assert.equal(clock.read().bpm,120);
-  assert.equal(render(),'A for Auto tempo');
+  assert.equal(render(),'No input estimate · A for Auto tempo');
+  clock.push(clicks(11025,180,10));
+  assert.equal(render(),'Detected 180 BPM · A for Auto tempo');
+  assert.equal(clock.read().bpm,120);
   press('a',{repeat:true});
   desk.playing=false;assert.equal(render(),'');press('a');
   assert(clock.read().manual);

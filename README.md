@@ -613,6 +613,13 @@ its place even if you click between beats. Silence still fades the lights.
 A locked clock can drift when the music changes speed. Press **A** to
 resume automatic tracking, or tap a replacement tempo.
 
+During a lock or tap override, **Detected** shows the latest automatic
+input estimate beside the shortcut for returning to Auto tempo. The BPM
+beside **Tempo locked** or **Tap tempo** drives the lights. For example,
+if the desk detects 180 BPM while locked at 174, the chase stays at 174.
+**No input estimate** means the detector lacks a confident rate. Matching
+rates alone do not confirm beat alignment.
+
 During playback open **Input timing** and click **Tap tempo** on at least
 three successive beats. You can also press **T** per beat and **A** to
 resume automatic tempo, even in Compact view. Watch the status line for

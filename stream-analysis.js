@@ -59,6 +59,9 @@ const createStreamClock=(()=>{
     let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
     let lastTracked=0,phaseError=0,manual=false,tempoLocked=false;
+    // Keep the automatic estimate separate from the rate driving the
+    // chase. A manual override can span several different input tempos.
+    let detectedBpm=null;
     function lockTempo(){
       // Preserve the current fractional beat. A lock click can arrive
       // anywhere in the bar and must never be interpreted as an onset.
@@ -143,6 +146,7 @@ const createStreamClock=(()=>{
         }else candidate=null;
         confidence=fit.strength;
         held=confidence<.08;
+        detectedBpm=held?null:fit.bpm;
         if(!manual)slew=0;
         if(!held&&!manual){
           bpm=fit.bpm;
@@ -221,7 +225,7 @@ const createStreamClock=(()=>{
         aligning?'Aligning beat':!held?'Tracking':!lastTracked?'Finding tempo':'Tempo held';
       const heldSeconds=!manual&&held&&lastTracked?(hop-lastTracked)/100:0;
       const quietSide=oneSided===8?'Right':oneSided===-8?'Left':null;
-      return {quietSide,time:hop/100,beat,bpm,manual,tempoLocked,held:!manual&&held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
+      return {quietSide,time:hop/100,beat,bpm,detectedBpm:held?null:detectedBpm,manual,tempoLocked,held:!manual&&held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
     return {push,read,inputLevels,tapRate,lockTempo};
   };
