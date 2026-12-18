@@ -516,11 +516,12 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   incoming.spectrum[0]=.75;
   incoming.hits[0].pulse=.5;
   const session={liveInput:true,ready:true,frozen,clock:{read:()=>incoming,inputLevels:()=>[]}};
-  const elements={bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
+  const elements={resetHits:{},bpm:{},streamInfo:{},monitorTempo:{},balanceHint:{}};
   const bar={style:{}},fill={style:{}};
   const desk={session,preview:{value:''},bypassed:false,live:true,peaks:{},$:id=>elements[id],layout:[],bars:[bar],
-    routes:[{fill,flag:{hidden:true},select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
+    routes:[{fill,tally:{},flag:{hidden:true},select:{}}],mode:{},depth:{},shape:{},automatic:false,num:String,
     Reactive:{layer:(_,frame)=>frame.hits[0].pulse}};
+  vm.runInNewContext(script.slice(script.indexOf("$('resetHits').onclick"),script.indexOf('  mixDriver=()=>')),desk);
   vm.runInNewContext(script.match(/mixDriver=\(\)=>\{[\s\S]*?\n  };/)[0],desk);
   const original=desk.Reactive.layer;
   desk.Reactive.layer=(_,frame,mode,targets)=>[mode,...targets];
@@ -539,6 +540,20 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   assert.equal(elements.monitorTempo.textContent,'180 BPM');
   assert.equal(bar.style.transform,'scaleY(0.75)');
   assert.equal(fill.style.transform,'scaleX(0.5)');
+  incoming.hits[0].count=7;
+  desk.mixDriver();
+  assert.equal(route.tally.textContent,'7 hits');
+  elements.resetHits.onclick();
+  desk.mixDriver();
+  assert.equal(route.tally.textContent,'0 hits');
+  assert.equal(incoming.hits[0].count,7);
+  incoming.hits[0].count++;
+  desk.mixDriver();
+  assert.equal(route.tally.textContent,'1 hit');
+  session.clock={...session.clock};
+  incoming.hits[0].count=2;
+  desk.mixDriver();
+  assert.equal(route.tally.textContent,'2 hits');
   incoming.hits[0].gated=true;
   desk.mixDriver();
   assert.equal(desk.routes[0].flag.hidden,false);

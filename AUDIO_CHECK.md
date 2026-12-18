@@ -24,11 +24,13 @@ Use the same loop and playback level for each pass.
 
 Return to **Pulse & chase** and **Kick only**.
 Under **Input timing**, try 512 frames, then 256, then 512 again. Keep
-the same gate, decay and blend. Compare at least eight kicks per pass.
+the same gate, decay and blend. Click **Reset counts** just before each
+pass. Compare at least eight audible kicks against the Kick total under
+**Fine tune drums**. Use the same start and end points on each pass.
 If the smaller setting stutters, return to 512. A screen impression cannot
 measure physical fixture latency.
 
-| Pass | Audible kicks | Meter hits | Visible pulses | Early, together or late | Stutters |
+| Pass | Audible kicks | Detected kicks | Visible pulses | Early, together or late | Stutters |
 | --- | --- | --- | --- | --- | --- |
 | 512 | | | | | |
 | 256 | | | | | |

@@ -103,10 +103,13 @@
         <div id="bandLabels" class="row"><small>Bass</small><small>Treble</small></div></div>
       <div id="drumRoutes"></div>
       <div id="drumTune" hidden>
-        <label style="grid-column:1/-1;justify-content:flex-start">Preview
+        <div class="row" style="grid-column:1/-1;flex-wrap:wrap;gap:10px">
+        <label style="margin:0">Preview
           <select id="drumPreview"><option value="">Full mix</option><option value="0">Kick only</option>
             <option value="1">Snare only</option><option value="2">Hi-hat only</option></select>
         </label>
+        <button id="resetHits">Reset counts</button>
+        </div>
       </div>
     </div>`;
   $('workspace').before(panel);
@@ -156,7 +159,11 @@
     flag.textContent='Below gate';
     flag.hidden=true;
     routes[i].flag=flag;
-    group.append(title,flag);
+    const tally=document.createElement('span');
+    tally.className='mono';
+    tally.textContent='0 hits';
+    routes[i].tally=tally;
+    group.append(title,' ',tally,flag);
     $('drumTune').append(group);
     function slider(key,text,min,max,unit){
       const label=document.createElement('label'),input=document.createElement('input'),output=document.createElement('output');
@@ -493,6 +500,7 @@
     }
     if(s.audio.ended){
       s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming});
+      s.hitBaseline=null;
       s.audio.currentTime=0;
       previous=-1;mixOrigin=null;
     }
@@ -516,6 +524,12 @@
   }
   const peaks=$('inputPeaks'),lanes=peaks.querySelectorAll('.peakLane');
   const idle=createStreamClock().read();
+  // Keep a display baseline separate from the attack count driving
+  // chases. A new clock (including replay) starts with fresh totals.
+  $('resetHits').onclick=()=>{
+    if(!session?.clock)return;
+    session.hitBaseline={clock:session.clock,counts:session.clock.read().hits.map(hit=>hit.count)};
+  };
   mixDriver=()=>{
     if(!live)switchMode(true);
     // Read once per render. Only the lighting transport uses the snapshot.
@@ -537,7 +551,11 @@
     layout??=Reactive.layout(found);
     const meters=session?.liveInput?session.ready:playing&&!dark;
     bars.forEach((bar,i)=>bar.style.transform='scaleY('+(meters?input.spectrum[i]:0)+')');
-    routes.forEach(({fill,flag},i)=>{
+    const baseline=session?.hitBaseline;
+    routes.forEach(({fill,flag,tally},i)=>{
+      const count=input.hits[i].count-(baseline&&baseline.clock===session.clock?baseline.counts[i]:0);
+      const text=count+(count===1?' hit':' hits');
+      if(tally.textContent!==text)tally.textContent=text;
       fill.style.transform='scaleX('+(meters?input.hits[i].pulse:0)+')';
       const hide=!meters||!input.hits[i].gated;
       if(flag.hidden!==hide)flag.hidden=hide;

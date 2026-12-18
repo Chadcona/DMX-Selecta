@@ -516,6 +516,12 @@ A route set to Off adds no pulse. Return to **Full mix**, close Fine tune
 drums, switch audio layers or choose Compact to restore the full response.
 Preview leaves listening audio and pattern settings unchanged.
 
+Each drum shows its estimated hit count under **Fine tune drums**.
+Use **Reset counts** before a passage to compare the totals with what you
+hear. This resets all three displayed totals without moving the chase.
+Live input keeps counting during lighting pause, bypass and single-drum
+preview. A new input connection or recording restart starts fresh.
+
 **Fine tune drums** adjusts each drum independently. **Peak** sets the
 pulse brightness before Blend and Master. Zero removes that drum from
 the layer. **Decay** sets how long the pulse takes to fall to about 37%
