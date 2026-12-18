@@ -3,9 +3,13 @@
 // or precomputed cues enter the analyser. All timing comes from sample count.
 const createStreamClock=(()=>{
   const estimate=typeof module!=='undefined'?require('./tempo-grid'):grid;
-  return function createStreamClock(rate=11025,channels=1,{highBandOnly=false,gateDb,timing}={}){
+  return function createStreamClock(rate=11025,channels=1,{highBandOnly=false,gateDb,timing,minBpm=165}={}){
     if(channels!==1&&channels!==2)throw RangeError('Expected one or two channels');
     if(!Number.isInteger(rate)||rate<8000||rate>192000)throw RangeError('Invalid sample rate');
+    function validateRange(value){
+      if(value!==115&&value!==165)throw RangeError('Unsupported tempo range');
+    }
+    validateRange(minBpm);
     const drums=(typeof module!=='undefined'?require('./reactive'):Reactive).detector(rate,channels,gateDb,timing);
     const lowAlpha=1-.905**(11025/rate),midAlpha=1-.27**(11025/rate);
     let count=0,hop=0,end=Math.round(rate/100);
@@ -56,12 +60,27 @@ const createStreamClock=(()=>{
           full:hop-lastFull[c]<100};
       });
     }
-    let bpm=174,beat=0,slew=0,held=true,confidence=0,candidate=null;
+    let bpm=minBpm===115?125:174,beat=0,slew=0,held=true,confidence=0,candidate=null;
     let peak=.01,gain=0,energy=0,slot=3,lastSection=-1;
     let lastTracked=0,phaseError=0,manual=false,tempoLocked=false;
     // Keep the automatic estimate separate from the rate driving the
     // chase. A manual override can span several different input tempos.
     let detectedBpm=null,detectedBeat=0,detectedHop=0;
+    function setTempoRange(value){
+      validateRange(value);
+      if(minBpm===value)return;
+      minBpm=value;
+      // Collect fresh evidence in the new range. Keep the chase running
+      // and leave any explicit tap or lock in charge of the beat.
+      flux.length=0;
+      candidate=detectedBpm=null;
+      held=true;
+      confidence=lastTracked=0;
+      if(!manual){
+        phaseError=slew=0;
+        if(!hop)bpm=minBpm===115?125:174;
+      }
+    }
     function followEstimate(){
       bpm=detectedBpm;
       // The operator can release between estimates. Advance the last
@@ -144,11 +163,11 @@ const createStreamClock=(()=>{
         const recent=flux.slice(-150).reduce((sum,x)=>sum+x,0);
         const expected=flux.reduce((sum,x)=>sum+x,0)*150/flux.length;
         if(flux.length>=150&&(recent<Math.max(.1,expected*.08)||steadyTone()))flux.length=0;
-        let fit=estimate(flux,0,flux.length);
+        let fit=estimate(flux,0,flux.length,minBpm);
         // A tempo change can leave the long grid between two real tempos.
         // Require two consistent wins from the latest four seconds before
         // dropping old attacks. A lone fill cannot force this handoff.
-        const short=flux.length===800?estimate(flux,400,800):null;
+        const short=flux.length===800?estimate(flux,400,800,minBpm):null;
         if(short&&short.strength>=.8&&short.strength>=fit.strength+.12&&Math.abs(short.bpm-fit.bpm)>=2){
           if(candidate!==null&&Math.abs(candidate-short.bpm)<=1){
             flux.splice(0,400);
@@ -236,7 +255,7 @@ const createStreamClock=(()=>{
       const quietSide=oneSided===8?'Right':oneSided===-8?'Left':null;
       return {quietSide,time:hop/100,beat,bpm,detectedBpm:held?null:detectedBpm,manual,tempoLocked,held:!manual&&held,aligning,tempoState,heldSeconds,confidence,gain,slot,scene:scenes[slot],...drums.read(hop/100)};
     }
-    return {push,read,inputLevels,tapRate,lockTempo};
+    return {push,read,inputLevels,tapRate,lockTempo,setTempoRange};
   };
 })();
 if(typeof module!=='undefined')module.exports=createStreamClock;

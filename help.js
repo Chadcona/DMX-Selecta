@@ -70,6 +70,7 @@
     layerBypass:'Compare the base look with your drum or spectrum layer. Click again to rejoin the current rhythm. Meters, Auto looks and playback keep running.',
     audioDetails:'Switch between compact meters and full audio controls. The current pattern, blend and fine tuning stay active.',
     streamTap:'Click or press T on three or more beats to set 60–200 BPM. The chase gradually aligns to your taps. Drum detection keeps running.',
+    tempoRange:'Choose the BPM range for automatic tracking. A change starts a fresh search while the chase, tap tempo and locks continue.',
     tempoLock:'While Tracking, press L to keep the current BPM and phase through a break. Use A to resume automatic tempo.',
     tempoAuto:'Click or press A to release a locked or tapped tempo. Use the detected BPM now, or keep the current rate until detection resumes.',
     packetFrames:'Choose the analysis packet size. A smaller packet can deliver an attack sooner but increases browser work. The change takes effect after the current packet.',

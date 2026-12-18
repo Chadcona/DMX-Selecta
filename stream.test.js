@@ -13,6 +13,40 @@ function clicks(rate,bpm,seconds,offsetBeats=0){
   }
   return pcm;
 }
+assert.throws(()=>make(44100,1,{minBpm:0}),/tempo range/);
+for(const rate of [11025,44100,48000]){
+  for(const bpm of [115,120,128,135]){
+    const clock=make(rate,1,{minBpm:115});
+    assert.equal(clock.read().bpm,125);
+    const audio=clicks(rate,bpm,12);
+    for(let i=0;i<audio.length;i+=256)clock.push(audio.subarray(i,i+256));
+    const frame=clock.read();
+    assert.equal(frame.bpm,bpm);
+    assert.equal(frame.tempoState,'Tracking');
+    const delta=frame.beat-12*bpm/60;
+    assert(Math.abs(delta-Math.round(delta))<.03);
+  }
+}
+{
+  const clock=make();
+  clock.push(clicks(11025,174,10));
+  const start=clock.read();
+  clock.setTempoRange(115);
+  assert.equal(clock.read().beat,start.beat);
+  assert.equal(clock.read().detectedBpm,null);
+  assert.equal(clock.read().bpm,174);
+  assert.deepEqual(clock.read().hits,start.hits);
+  clock.push(clicks(11025,128,10));
+  assert.equal(clock.read().bpm,128);
+  assert(clock.lockTempo());
+  clock.setTempoRange(165);
+  clock.push(clicks(11025,180,10));
+  assert.equal(clock.read().bpm,128);
+  assert.equal(clock.read().detectedBpm,180);
+  clock.tapRate(null);
+  assert.equal(clock.read().bpm,180);
+}
+console.log('House and DnB range selection, live changes and locked handback passed');
 assert.throws(()=>make(0),/sample rate/);
 assert.throws(()=>make().push(new Float32Array(1)),/PCM16/);
 for(const rate of [11025,44100,48000]){

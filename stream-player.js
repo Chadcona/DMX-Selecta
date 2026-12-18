@@ -100,6 +100,7 @@
             <button id="tempoAuto" aria-keyshortcuts="A" disabled>Auto tempo</button>
           </div>
           <p>Tap at least three beats during playback. Press T to tap, L to lock a tracked BPM or A for Auto tempo. These keys work in Compact view.</p>
+          <label>Auto range <select id="tempoRange"><option value="165">165–185 BPM</option><option value="115">115–135 BPM</option></select></label>
           <label>Packets <select id="packetFrames"><option value="512">512 frames</option><option value="256">256 frames</option></select></label>
           <p>256 sends twice as many updates. Use 512 if playback stutters.</p>
         </details></div></div>
@@ -293,6 +294,8 @@
       }
     }
     registerProcessor('stream-capture',Capture);`;
+  const tempoRange=$('tempoRange');
+  tempoRange.onchange=()=>session?.clock?.setTempoRange(Number(tempoRange.value));
   const packetFrames=$('packetFrames');
   packetFrames.onchange=()=>{
     const frames=Number(packetFrames.value);
@@ -396,7 +399,7 @@
         },
         onLoss:reason=>{if(session===s)inputStopped(reason)}
       });
-      s.clock=createStreamClock(s.capture.rate,2,{gateDb:shape.gateDb,timing:drumTiming});
+      s.clock=createStreamClock(s.capture.rate,2,{gateDb:shape.gateDb,timing:drumTiming,minBpm:Number(tempoRange.value)});
       s.label=await s.capture.ready;
       if(session!==s)return;
       connect.textContent='Disconnect';
@@ -448,7 +451,7 @@
       return;
     }
     const audio=new Audio(),gain=ctx.createGain();
-    const s=session={ctx,audio,gain,url:URL.createObjectURL(track),clock:createStreamClock(ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming})};
+    const s=session={ctx,audio,gain,url:URL.createObjectURL(track),clock:createStreamClock(ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming,minBpm:Number(tempoRange.value)})};
     gain.gain.value=0;
     gain.connect(ctx.destination);
     audio.onerror=()=>fail(s);
@@ -505,7 +508,7 @@
       return;
     }
     if(s.audio.ended){
-      s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming});
+      s.clock=createStreamClock(s.ctx.sampleRate,2,{gateDb:shape.gateDb,timing:drumTiming,minBpm:Number(tempoRange.value)});
       s.taps=[];
       s.hitBaseline=null;
       s.audio.currentTime=0;

@@ -413,8 +413,8 @@ Use the [first mixer rehearsal](AUDIO_CHECK.md) to check drum response and compa
    **Pause** freezes the lighting and its clock. The live spectrum and
    drum meters keep moving. While paused, check the current input tempo
    or tracking status beside **Live spectrum** before resuming.
-   Press **Play** to rejoin the current audio. The tempo tracker currently
-   focuses on 165–185 BPM. Drum and spectrum responses work independently
+   Press **Play** to rejoin the current audio. Under **Input timing → Auto range**,
+   choose 165–185 BPM or 115–135 BPM. Drum and spectrum responses work independently
    of tempo lock.
 4. **Blackout** or **Disconnect** stops capture and turns off the simulated
    lights. Reconnect explicitly to restart. You can also cancel during the
@@ -631,7 +631,7 @@ a tenth of a beat per second. Tap again to adjust. The override lasts
 through silence and pause. Drum detection and automatic looks stay active.
 **Auto tempo** immediately adopts the current detected BPM and gradually
 aligns the beat. If no estimate is available, the last rate continues
-until the detector finds a confident 165–185 BPM estimate. A new recording, replay
+until the detector finds a confident estimate in the selected range. A new recording, replay
 from the end or a new live connection starts in automatic tempo mode.
 Tap timing follows the latest analysed samples and cannot measure device
 or fixture latency.
@@ -657,8 +657,13 @@ patterns moving. After a second without tracking, the display shows how
 long the last estimate has been held, measured in processed audio time.
 
 The analyser combines left and right band powers every 10 ms and checks
-the last eight seconds of attacks once per second for 165–185 BPM. It
-starts at 174 BPM and holds the last tempo during weak evidence. When
+the last eight seconds of attacks once per second. **Auto range** defaults
+to 165–185 BPM with a 174 BPM starting rate. For house tracks try
+**115–135 BPM**, which starts at 125 BPM when selected before loading.
+Switching ranges during playback clears the old tempo evidence and keeps
+the current rate until fresh attacks establish a tempo. A lock or tapped
+rate stays in control until you release it. This selection affects the
+streaming desk only. The analyser holds the last tempo during weak evidence. When
 the eight-second history spans two tempos, a stronger four-second estimate
 can take over after two consistent checks. The beat counter keeps moving
 while phase catches up. If the
