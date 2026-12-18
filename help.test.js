@@ -50,6 +50,24 @@ for(const file of ['index.html','mix-player.js','stream-player.js','mood-desk.js
     assert(!tip.hidden&&tip.textContent.length>10,id);
   }
 }
+// A route tip describes the selected movement for every instrument,
+// including keyboard changes while the same control stays focused.
+for(const id of ['kickRoute','snareRoute','hatRoute']){
+  const target=get(id);
+  target.disabled=true;
+  events.focusin({target});
+  assert.match(tip.textContent,/Drums or Both/);
+  target.disabled=false;
+  for(const value of require('./reactive').routes){
+    target.value=value;
+    events.change({target});
+    assert(tip.textContent.includes(' · '+value+'. '),id+' '+value);
+    assert.equal(target.getAttribute('aria-describedby'),'deskTip');
+  }
+  events.keydown({key:'Escape',stopImmediatePropagation(){}});
+  events.change({target});
+  assert(tip.hidden);
+}
 const gate=element('hatGate');
 gate.group='drumTune';
 events.pointerover({target:gate});

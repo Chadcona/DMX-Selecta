@@ -82,9 +82,6 @@
     resetHits:'Start counting detected kicks, snares and hi-hats from zero. Chase positions and tempo keep running.',
     drumPreview:'Watch one drum route over the base look while tuning. Full mix restores the other routes and spectrum. Audio and meters keep running.',
     drumEdit:'Adjust the peak brightness and decay time of each estimated drum hit independently.',
-    kickRoute:'Choose where low-frequency attacks pulse. Outward wave starts in the centre. Inward wave starts at both edges and meets in the middle.',
-    snareRoute:'Choose where midrange attacks pulse. Mirror bounce moves a pair of columns inward and back, one step per hit. Other sounds can also trigger this estimate.',
-    hatRoute:'Choose where treble attacks pulse. Column chase advances one column per hit. Bounce reverses direction at the edges.',
     streamAuto:'Use the incoming audio to choose looks. Select a pad or effect to take manual control.',
     streamVolume:'Raise this to hear the recording. Listening volume does not affect lighting.',
     mixVolume:'Set recording volume independently of lighting brightness.',
@@ -114,7 +111,29 @@
     sceneKey:'Jump to the next occurrence of this scene type in the recording.',
     rows:'Select this fixture to inspect its channels and test its timing.'
   };
+  const instruments={kickRoute:'Kick',snareRoute:'Snare',hatRoute:'Hi-hat'};
+  const motions={
+    Off:'Hits still register on the meter but add no light.',
+    All:'Each hit pulses every dimmable fixture together.',
+    Centre:'Pulse the middle columns. On one or two columns the whole rig responds.',
+    Edges:'Pulse the outside columns on both sides together.',
+    'Top row':'Pulse only the highest row of lights.',
+    'Bottom row':'Pulse only the lowest row of lights.',
+    'Alternate sides':'Switch between left and right on each hit. An odd middle column stays with the base look or another layer.',
+    'Outward wave':'Each hit travels from the centre to both edges in 160 ms.',
+    'Inward wave':'Each hit travels from both edges to the centre in 160 ms.',
+    'Column chase':'Step one column to the right per hit, then wrap back to the left.',
+    Bounce:'Step one column per hit and reverse at each edge without repeating the end column.',
+    'Mirror bounce':'Step both sides toward the centre and back, one step per hit. The middle pair moves together on even rigs.'
+  };
   function explain(control){
+    if(Object.hasOwn(instruments,control.id)){
+      const name=instruments[control.id];
+      if(control.disabled)return 'Choose Drums or Both in Audio layer to edit the '+name+' route.';
+      if(Object.hasOwn(motions,control.value))
+        return name+' · '+control.value+'. '+motions[control.value];
+      return 'Choose where estimated '+name+' hits pulse the rig.';
+    }
     if(Object.hasOwn(descriptions,control.id))return descriptions[control.id];
     if(control.closest('#drumTune')&&control.id.endsWith('Gate'))
       return 'Raise the minimum attack level for this drum to ignore quieter hits. Zero dB restores normal sensitivity. Gates stay set when you change patterns.';
@@ -193,6 +212,13 @@
   for(const type of ['pointerout','focusout'])document.addEventListener(type,event=>{
     if(active&&active.contains(event.target)&&!active.contains(event.relatedTarget))hide();
   },true);
+  document.addEventListener('change',event=>{
+    // A focused select can change by keyboard without another focus event.
+    if(active===event.target&&Object.hasOwn(instruments,active.id)){
+      hide();
+      show(event.target);
+    }
+  });
   document.addEventListener('click',hide,true);
   document.addEventListener('keydown',event=>{
     if(active&&event.key==='Escape'){
