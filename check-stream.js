@@ -38,14 +38,14 @@ function recoveryTracker(){
   return {observe,report};
 }
 
-function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,channels=1){
+function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,channels=1,{fastSnare=false,onSnare}={}){
   // Keep packets shorter than the 30 Hz render interval minus one 10 ms hop.
   if(!Number.isInteger(packetFrames)||packetFrames<0||packetFrames>rate*.02)
     throw Error('Use an integer packet size up to 20 ms');
   if(!Object.hasOwn(Reactive.patterns,pattern))throw Error('Choose '+Object.keys(Reactive.patterns).join(', '));
   const preset=Reactive.patterns[pattern];
   if(!['Off','Drums','Spectrum','Both'].includes(mode))throw Error('Choose Off, Drums, Spectrum or Both');
-  const clock=createStreamClock(rate,channels);
+  const clock=createStreamClock(rate,channels,{timing:{fastSnare}});
   if(!(pcm instanceof Int16Array)||pcm.length%channels)throw Error('Expected complete PCM16 frames');
   // Cursor and time always count frames, independent of interleaving.
   const length=pcm.length/channels;
@@ -70,6 +70,7 @@ function replay(pcm,rate=11025,mode='Off',pattern='Outward wave',packetFrames=0,
     const elapsed=performance.now()-start;
     longest=Math.max(longest,elapsed);
     if(elapsed>1000/30)overBudget++;
+    if(onSnare)onSnare(frame.hits[1].count);
     recovery.observe(frame.held);
     // A confident BPM can still leave a chase noticeably out of phase.
     // Count phase corrections even when tempo tracking never drops.
@@ -108,17 +109,42 @@ function comparePackets(pcm,rate,mode,pattern,channels=1){
     return {deskFrames,...run};
   });
 }
+// Compare only attacks visible to a render. A trailing packet that never
+// reached a lighting update cannot change the suggested listening window.
+function compareSnare(pcm,rate,mode='Drums',pattern='Mirror bounce',channels=1){
+  const size=rate===11025?128:512;
+  const passes=[false,true].map(fastSnare=>{
+    const counts=[];
+    const result=replay(pcm,rate,mode,pattern,size,channels,{fastSnare,onSnare:n=>counts.push(n)});
+    return {counts,activeDarkFrames:result.activeDarkFrames};
+  });
+  const [normal,fast]=passes.map(p=>p.counts);
+  let peak=null;
+  for(let i=0;i<normal.length;i++){
+    const hits=counts=>counts[i]-(counts[i-120]??0);
+    const extra=hits(fast)-hits(normal);
+    if(extra>(peak?.extra??0)){
+      peak={startSeconds:+(Math.max(0,i-119)/30).toFixed(3),endSeconds:+((i+1)/30).toFixed(3),
+        normal:hits(normal),fast:hits(fast),extra};
+    }
+  }
+  return {mode,pattern,packetFrames:size,normal:normal.at(-1),fast:fast.at(-1),peak,
+    activeDarkFrames:passes.map(p=>p.activeDarkFrames)};
+}
 if(require.main===module){
   try{
     const args=process.argv.slice(2);
-    const [mode,pattern]=args.filter(arg=>arg!=='--packets'&&arg!=='--stereo'&&arg!=='--compare-packets');
+    const [mode,pattern]=args.filter(arg=>arg!=='--packets'&&arg!=='--stereo'&&arg!=='--compare-packets'&&arg!=='--compare-snare');
     const stereo=args.includes('--stereo');
     const {pcm,rate,channels}=stereo?readWave(fs.readFileSync('.local-mix/stereo.wav')):
       {pcm:samples(fs.readFileSync('.local-mix/test.wav')),rate:11025,channels:1};
     if(stereo&&(channels!==2||![44100,48000].includes(rate)))throw Error('Use a 44.1 or 48 kHz stereo PCM16 WAV');
     // 128 samples at 11,025 Hz take exactly 512 samples' time at 44,100 Hz.
     const size=stereo?512:args.includes('--packets')?128:0;
-    if(args.includes('--compare-packets')){
+    if(args.includes('--compare-snare')){
+      if(args.includes('--compare-packets'))throw Error('Choose one comparison at a time');
+      console.log('Estimated snare triggers at lighting renders',compareSnare(pcm,rate,mode,pattern,channels));
+    }else if(args.includes('--compare-packets')){
       const runs=comparePackets(pcm,rate,mode,pattern,channels);
       console.log('Silent packet comparison',rate,'Hz',channels,'channel(s)',runs[0].mode,runs[0].pattern);
       console.table(runs.map(({deskFrames,delivery:d,tempoRecovery:r,gridRecovery:g,tempoHolds,activeDarkFrames})=>({
@@ -135,5 +161,6 @@ if(require.main===module){
   }
 }
 module.exports=replay;
+module.exports.compareSnare=compareSnare;
 module.exports.comparePackets=comparePackets;
 module.exports.recoveryTracker=recoveryTracker;

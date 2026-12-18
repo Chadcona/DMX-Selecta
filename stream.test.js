@@ -300,6 +300,21 @@ clock.push(sustained);
 assert.equal(clock.read().scene,'Peak');
 clock.push(new Int16Array(11025));
 assert.equal(clock.read().scene,'Break');
+// A dense four-second roll after a silent lead should point the operator
+// to the roll itself. Silence alone must not suggest a passage.
+const snareClip=new Int16Array(11025*10);
+assert.equal(replay.compareSnare(snareClip,11025).peak,null);
+for(let i=0;i<11025*4;i++){
+  const t=i*1000/11025%90;
+  snareClip[11025*5+i]=20000*Math.sin(2*Math.PI*900*t/1000)*Math.exp(-t*.08);
+}
+const rollReport=replay.compareSnare(snareClip,11025);
+assert.equal(rollReport.normal,23);
+assert.equal(rollReport.fast,45);
+assert.equal(rollReport.peak.extra,22);
+assert(Math.abs(rollReport.peak.startSeconds-5)<.15);
+assert(Math.abs(rollReport.peak.endSeconds-9)<.15);
+assert.deepEqual(rollReport.activeDarkFrames,[0,0]);
 const tracker=replay.recoveryTracker();
 function observe(seconds,held){
   for(let i=0;i<seconds*30;i++)tracker.observe(held);

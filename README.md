@@ -532,6 +532,15 @@ hits from 110 to 70 ms. Turn it off if a single sound advances a chase
 twice. The setting follows you across patterns and sources until reload.
 It starts off and leaves kick, hi-hat and tempo detection unchanged.
 
+Run `npm run check:stream -- --compare-snare` to replay the private mix
+silently with Fast snare rolls off and on. Add `--stereo` for the stereo
+WAV. Both passes use the default packet cadence and Mirror bounce.
+The report counts estimated snare triggers visible at lighting updates.
+`peak` locates the first window of up to four seconds with the largest
+increase, or stays null if none increased. Listen there for double
+triggers before deciding which setting fits. More triggers alone do
+not establish accuracy. Active dark frame counts list normal then fast.
+
 Editing a route, Peak or Decay marks the
 pattern **Custom**. Try other presets, then select **Custom** again to
 restore your last combination of routes, peaks and decays. Editing any
