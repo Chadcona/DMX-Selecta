@@ -165,6 +165,19 @@
   el('undoMove').onclick=()=>{
     if(!real()&&roomHistory.length)setRoom(roomHistory.pop(),false);
   };
+  // Address, depth, height and distance from the left wall, in metres.
+  const layouts={
+    trussRoom:[[1,1,4,9],[4,1,4,1],[7,1,4,5]],
+    rearRoom:[[1,1,4,5],[4,18,3,1],[7,18,3,9]],
+    towerRoom:[[1,2,1,5],[4,2,4,5],[7,2,7,5]]
+  };
+  for(const [id,rows] of Object.entries(layouts)){
+    el(id).onclick=()=>{
+      if(real())return;
+      roomView(id==='towerRoom');
+      if(JSON.stringify(roomData())!==JSON.stringify(rows))setRoom(rows);
+    };
+  }
   el('defaultRoom').onclick=()=>setRoom(Bench.demoRoom());
   el('undoRoom').onclick=()=>setRoom(savedRoom||Bench.demoRoom());
   el('saveRoom').onclick=()=>{
