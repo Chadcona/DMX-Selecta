@@ -221,6 +221,11 @@ async function test(){
     assert(await frozenCards());
     await page.check('#mappedPreview');
     assert(await frozenCards());
+    await page.locator('#cardPhase').press('Home');
+    assert.equal(await page.textContent('#mappedSteps0'),'4 · 100%');
+    assert.equal(await page.textContent('#mappedSteps1'),'1 · 100%');
+    assert.equal(await page.textContent('#mappedSteps4'),'All · 100%');
+    await page.locator('#cardPhase').press('End');
     assert.match(await page.textContent('#state'),/playing/);
     await click('pauseCards');
     assert(await page.isHidden('#cardPhase'));

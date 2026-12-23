@@ -398,7 +398,21 @@
   const pauseCards=el('pauseCards'),cardPhase=el('cardPhase');
   let pausedCards=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cardAnimations=()=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches('.sampleRow i'));
+  const mappedFrames=new WeakMap();
+  function describeCards(){
+    for(const label of cards.querySelectorAll('.mappedSteps')){
+      const {frames,addresses,summary}=mappedFrames.get(label);
+      if(!pausedCards){label.textContent=summary;continue}
+      // Match the linear interpolation between the animation's 2% keyframes.
+      const phase=Number(cardPhase.value)/2,index=Math.floor(phase),fraction=phase-index;
+      const levels=frames[index].map((v,i)=>v+(frames[index+1][i]-v)*fraction);
+      const peak=Math.max(...levels);
+      const group=addresses.filter((_,i)=>peak-levels[i]<1e-9);
+      label.textContent=(group.length>1&&group.length===addresses.length?'All':group.join(' + '))+' · '+Math.round(100*peak)+'%';
+    }
+  }
   function scrubCards(){
+    describeCards();
     showCardTime();
     for(const animation of cardAnimations()){
       animation.pause();
@@ -417,6 +431,7 @@
       scrubCards();
     }else for(const animation of cardAnimations())animation.play();
     cardControls();
+    if(!pausedCards)describeCards();
   };
   let musicSeconds=null;
   const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
@@ -484,6 +499,7 @@
         label.className='mappedSteps';
         label.id='mappedSteps'+index;
         label.textContent=count>1?count+' steps':layout.length===1?'One light':'All together';
+        mappedFrames.set(label,{frames,addresses:layout.map(point=>point.start),summary:label.textContent});
         if(count===1&&effect!=='Pulse')label.classList.add('stationary');
         card.append(label);
         card.setAttribute('aria-describedby',label.id);
