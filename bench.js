@@ -636,8 +636,23 @@
     if(auto()||el('patch').disabled||el('repeatFixture').hidden)return;
     try{
       const text=el('patch').value.trimEnd();
-      const map=Bench.patch(text).at(-1).map;
-      el('repeatHint').textContent='Copies '+map+' from the last line. Use only matching channel modes. Adding clears mapped positions.';
+      const lamps=Bench.patch(text),menu=el('copyMode');
+      const modes=[...new Set(lamps.map(lamp=>lamp.map))];
+      el('copyModeRow').hidden=modes.length===1;
+      if(menu.dataset.patch!==text){
+        menu.dataset.patch=text;
+        menu.replaceChildren(new Option('Choose a channel order',''));
+        for(const mode of modes){
+          const source=lamps.find(lamp=>lamp.map===mode);
+          menu.add(new Option(mode+' · address '+source.start,mode));
+        }
+      }
+      const map=modes.length===1?modes[0]:menu.value;
+      if(!map){
+        el('repeatHint').textContent='Mixed rig. Choose the matching channel order first.';
+        return;
+      }
+      el('repeatHint').textContent='Copies '+map+'. Use only matching channel modes. Adding clears mapped positions.';
       if(!raw)return;
       const starts=raw.split(/[,\s]+/);
       if(starts.some(v=>!/^\d{1,3}$/.test(v)))throw Error('Separate starting addresses with commas or spaces.');
@@ -651,6 +666,7 @@
     }catch(error){el('repeatHint').textContent=error.message}
   }
   el('moreStarts').oninput=()=>{el('approved').checked=false;guidance()};
+  el('copyMode').onchange=el('moreStarts').oninput;
   el('cancelStarts').onclick=()=>{
     el('moreStarts').value='';
     el('moreStarts').oninput();
@@ -798,6 +814,7 @@
     }catch{if(id===cameraRequest){closeCamera();message('Camera unavailable. Check access and try another device in Chrome.')}}
   };
   function clearMap(){
+    el('copyMode').value='';
     el('moreStarts').value='';
     reference=null;
     points=[];el('results').textContent='';el('approved').checked=false;

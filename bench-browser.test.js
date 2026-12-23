@@ -541,6 +541,16 @@ async function test(){
     assert(await page.isDisabled('#play'));
     await page.fill('#patch','145 RGBWA-');
     await page.locator('#repeatFixture summary').click();
+    assert(await page.isHidden('#copyMode'));
+    await page.fill('#patch','145 RGBWA-\n180 GRB');
+    await page.fill('#moreStarts','151');
+    assert(await page.isDisabled('#appendFixtures'));
+    await page.selectOption('#copyMode','RGBWA-');
+    assert.match(await page.textContent('#repeatHint'),/151–156/);
+    await click('appendFixtures');
+    assert.equal(await page.inputValue('#patch'),'145 RGBWA-\n180 GRB\n151 RGBWA-');
+    assert.equal(await page.inputValue('#copyMode'),'');
+    await page.fill('#patch','145 RGBWA-');
     await page.fill('#moreStarts','151, 150');
     assert(await page.isDisabled('#appendFixtures'));
     assert.equal(await page.inputValue('#patch'),'145 RGBWA-');
