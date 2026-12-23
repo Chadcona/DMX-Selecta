@@ -295,6 +295,20 @@ async function test(){
     await page.selectOption('#beamCount','24');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('24 virtual · Full row chase'));
     assert.equal(await page.textContent('#count'),'3 mapped');
+    await brightness.press('Home');
+    await page.selectOption('#beamSource','steady');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('24 virtual · Steady'));
+    const litHeads=()=>page.locator('#beamView').evaluate(canvas=>{
+      const ctx=canvas.getContext('2d');
+      return Array.from({length:24},(_,i)=>ctx.getImageData(Math.round(174+552*i/23),15,1,1).data[0])
+        .filter(red=>red>200).length;
+    });
+    assert.equal(await litHeads(),24);
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await page.selectOption('#beamSource','playback');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Full row chase'));
+    assert.equal(await litHeads(),0);
+    await brightness.press('End');
     await page.selectOption('#beamCount','0');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
     await page.selectOption('#beamSource','spectrum');

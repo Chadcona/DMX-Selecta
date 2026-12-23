@@ -646,7 +646,9 @@ const DeskLive=(()=>{
       let amplitudes=stripLevels;
       const rowLabel=size||!points.length?heads.length+' virtual':heads.length+' mapped';
       let source=stripLevels?'Full row chase':levels?'Following playback':'Preview';
-      if(feed!=='playback'){
+      if(feed==='steady'){
+        source='Steady · preview only';
+      }else if(feed!=='playback'){
         const sample=clock?.read(),age=performance.now()-received;
         amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed);
         source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
@@ -662,7 +664,7 @@ const DeskLive=(()=>{
         const g=ctx.createLinearGradient(0,18,0,210);
         g.addColorStop(0,boosted?Mood.colours[boostNames[rank%3]]:beamColour(distribution,rank,heads.length,stops,phase,previewColour));
         g.addColorStop(1,'transparent');
-        const intensity=amplitudes?amplitudes[rank]:level;
+        const intensity=feed==='steady'?1:amplitudes?amplitudes[rank]:level;
         ctx.globalAlpha=intensity;
         ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-4,18);ctx.lineTo(x+4,18);
         ctx.lineTo(end+radius,210);ctx.lineTo(end-radius,210);ctx.fill();
