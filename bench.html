@@ -378,6 +378,10 @@ summary{cursor:pointer;color:var(--mint)}
 <details id="chaseLooks">
 <summary>Chase presets</summary>
 <button id="previewChases" aria-pressed="false">Preview all chases</button>
+<div id="previewTransport" hidden>
+<button id="pauseCards">Pause previews</button>
+<label id="cardPosition" hidden>Preview cycle<input id="cardPhase" type="range" min="0" max="99" value="0" data-tip="Compare every chase at the same point without changing live playback."></label>
+</div>
 <label id="mappedPreviewSetting" hidden><input type="checkbox" id="mappedPreview"> Use mapped positions</label>
 <small id="previewHint" hidden>Seven virtual lights per card · 5 seconds per cycle. Cascade reads top to bottom from the left. Tap a card to apply it live.</small>
 <div id="chaseCards" role="group" aria-label="Chase presets"></div>

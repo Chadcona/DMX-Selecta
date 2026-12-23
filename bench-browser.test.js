@@ -116,7 +116,19 @@ async function test(){
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow i').count(),56);
     assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),56);
+    await click('pauseCards');
+    await page.locator('#cardPhase').press('End');
+    const frozenCards=()=>page.locator('.sampleRow i').evaluateAll(dots=>dots.every(dot=>{
+      const a=dot.getAnimations()[0];
+      return a.playState==='paused'&&a.currentTime===4950;
+    }));
+    assert(await frozenCards());
     await page.check('#mappedPreview');
+    assert(await frozenCards());
+    assert.match(await page.textContent('#state'),/playing/);
+    await click('pauseCards');
+    assert(await page.isHidden('#cardPhase'));
+    assert.equal(await page.locator('.sampleRow i').first().evaluate(dot=>dot.getAnimations()[0].playState),'running');
     assert.equal(await page.locator('.sampleRow.mapped i').count(),24);
     const map=await page.locator('#chaseCards button').first().locator('i').evaluateAll(dots=>
       dots.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)).map(d=>d.title));

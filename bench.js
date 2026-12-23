@@ -315,10 +315,34 @@
   // Animations exist only while the preview is visible.
   const previewChases=el('previewChases'),drawer=el('chaseLooks');
   const samplePoints=Array.from({length:7},(_,i)=>({x:i*12,y:i*12}));
+  const pauseCards=el('pauseCards'),cardPhase=el('cardPhase');
+  let pausedCards=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cardAnimations=()=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches('.sampleRow i'));
+  function scrubCards(){
+    for(const animation of cardAnimations()){
+      animation.pause();
+      animation.currentTime=Number(cardPhase.value)*50;
+    }
+  }
+  function cardControls(){
+    pauseCards.textContent=pausedCards?'Resume previews':'Pause previews';
+    el('cardPosition').hidden=!pausedCards;
+  }
+  cardPhase.oninput=scrubCards;
+  pauseCards.onclick=()=>{
+    pausedCards=!pausedCards;
+    if(pausedCards){
+      cardPhase.value=Math.floor((cardAnimations()[0]?.currentTime||0)/50)%100;
+      scrubCards();
+    }else for(const animation of cardAnimations())animation.play();
+    cardControls();
+  };
   function previewCards(){
     const enabled=previewChases.getAttribute('aria-pressed')==='true';
     previewChases.textContent=enabled?'Hide previews':'Preview all chases';
     el('previewHint').hidden=!enabled;
+    el('previewTransport').hidden=!enabled;
+    cardControls();
     el('mappedPreviewSetting').hidden=!enabled||!points.length;
     const mapped=points.length>0&&el('mappedPreview').checked;
     const layout=mapped?points:samplePoints;
@@ -346,6 +370,7 @@
       });
       cards.children[index].append(row);
     });
+    if(pausedCards)scrubCards();
   }
   el('mappedPreview').onchange=previewCards;
   previewChases.onclick=()=>{
