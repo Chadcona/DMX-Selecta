@@ -1050,7 +1050,11 @@
     el('results').textContent='';
     const progress=el('progress');
     progress.value=0;progress.max=s.lamps.length*4;progress.hidden=false;
-    const readings=[],skipped=[];
+    const readings=[],skipped=new Map();
+    function omit(reason,...slots){
+      if(!skipped.has(reason))skipped.set(reason,[]);
+      skipped.get(reason).push(...slots);
+    }
     let checking='';
     async function capture(index){
       s.levels=s.lamps.map((_,i)=>Number(i===index));
@@ -1070,14 +1074,18 @@
         const read=async()=>Bench.locate(await capture(-1),await capture(i),reason=>{rejection ||= reason});
         const first=await read(),second=await read();
         s.levels.fill(0);
-        if(auto()&&(!first||!second||first.tone!==second.tone)){skipped.push(f.start);continue}
+        if(auto()&&(!first||!second||first.tone!==second.tone)){
+          omit(rejection||'The two pulses produced different colours.',f.start);
+          continue;
+        }
         if(rejection)throw Error(rejection);
         const point=Bench.confirm(first,second,auto()?[]:readings);
         readings.push({...point,...f,tone:first.tone});
       }
       checking='';
       const {valid,rejected}=auto()?Bench.discover(readings):{valid:readings,rejected:[]};
-      for(const group of rejected)skipped.push(...group.channels.map(c=>c.start));
+      for(const group of rejected)omit('No complete consecutive RGB, RGBW or white map. Check the channel mode.',
+        ...group.channels.map(c=>c.start));
       const moved=reference?valid.filter((p,i)=>Math.hypot(p.x-reference[i].x,p.y-reference[i].y)>5):[];
       reference=null;
       points=valid;
@@ -1090,9 +1098,18 @@
         el('results').append(entry);
       }
       showSteps();
-      if(skipped.length){
-        const omitted=document.createElement('span');
-        omitted.className='omitted';omitted.textContent='Unconfirmed slots omitted · '+skipped.join(', ');
+      if(skipped.size){
+        const omitted=document.createElement('details'),summary=document.createElement('summary');
+        omitted.className='omitted';
+        omitted.open=!points.length;
+        const slots=[...skipped.values()].flat().sort((a,b)=>a-b);
+        summary.textContent='Unconfirmed slots omitted · '+slots.join(', ');
+        omitted.append(summary);
+        for(const [reason,addresses] of skipped){
+          const line=document.createElement('p');
+          line.textContent=addresses.join(', ')+' · '+reason;
+          omitted.append(line);
+        }
         el('results').append(omitted);
       }
       scanning=false;controls();

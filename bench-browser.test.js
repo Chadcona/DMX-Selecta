@@ -742,6 +742,17 @@ async function test(){
     await click('beamBoost');
     assert(await page.isHidden('#saveBoost'));
     assert.match(await page.textContent('#state'),/disarmed/);
+    await choose('Rig');
+    await page.fill('#last','10');
+    await page.fill('#first','8');
+    await click('arm');
+    await click('scan');
+    await page.waitForSelector('.omitted p');
+    assert.match(await page.textContent('.omitted summary'),/8, 9, 10/);
+    assert.match(await page.textContent('.omitted'),/10 · No clear spot/);
+    assert.match(await page.textContent('.omitted'),/8, 9 · No complete/);
+    assert(await page.isDisabled('#play'));
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}
