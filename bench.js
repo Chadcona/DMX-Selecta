@@ -135,7 +135,21 @@
   }
   function showOverlap(){
     const note=el('roomOverlap');
-    note.textContent=Bench.overlapHint(roomData(),elevation);
+    const rows=roomData(),choices=el('overlapChoices');
+    note.textContent=Bench.overlapHint(rows,elevation);
+    const ids=Bench.overlapGroups(rows,elevation).flatMap(group=>group.map(row=>row[0]));
+    if(choices.dataset.ids!==ids.join(',')){
+      choices.dataset.ids=ids.join(',');
+      choices.hidden=!ids.length;
+      choices.replaceChildren();
+      for(const id of ids){
+        const button=document.createElement('button');
+        button.textContent='Edit '+id;
+        button.dataset.tip='Bring this marker forward. Drag it or use arrow keys to move it.';
+        button.onclick=()=>markers.get(id).focus({preventScroll:true});
+        choices.append(button);
+      }
+    }
     note.hidden=!note.textContent;
   }
   function roomStatus(){

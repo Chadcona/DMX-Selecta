@@ -204,7 +204,7 @@ const Bench=(()=>{
     return rows.map(row=>row===middle?[row[0],row[1],row[2],5]:
       [row[0],source[1],source[2],row===left?5-half:5+half]);
   }
-  function overlapHint(rows,elevation){
+  function overlapGroups(rows,elevation){
     const groups=new Map();
     for(const row of rows){
       const [,depth,height,x]=row;
@@ -212,9 +212,11 @@ const Bench=(()=>{
       if(!groups.has(key))groups.set(key,[]);
       groups.get(key).push(row);
     }
+    return [...groups.values()].filter(group=>group.length>1);
+  }
+  function overlapHint(rows,elevation){
     const notes=[];
-    for(const group of groups.values()){
-      if(group.length<2)continue;
+    for(const group of overlapGroups(rows,elevation)){
       const ids=group.map(row=>row[0]).join(', ');
       const unique=new Set(group.map(row=>row[elevation?1:2])).size;
       notes.push('Lights '+ids+(unique===1?' share a mount position.':
@@ -310,6 +312,6 @@ const Bench=(()=>{
     const strip=Array.from({length:count},(_,i)=>({x:i*10,y:i*10}));
     return look(strip,ms,style,shape,floor,travel).map(v=>v*level);
   }
-  return {overlapHint,universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,chaseAlternative,peakPhases,look};
+  return {overlapGroups,overlapHint,universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,chaseAlternative,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

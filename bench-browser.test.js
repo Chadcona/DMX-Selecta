@@ -383,9 +383,14 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Rise · 1 → 4 → 7');
     await choose('To rear');
     assert.match(await page.textContent('#roomOverlap'),/Check Height/);
+    assert.deepEqual(await page.locator('#overlapChoices button').allTextContents(),['Edit 1','Edit 4','Edit 7']);
+    await choose('Edit 1');
+    assert.equal(await page.textContent('#floorLanes .editingMount'),'1');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
     assert.match(await page.textContent('#chaseHint'),/Try Rise/);
     assert.equal(await page.textContent('#tryRoomChase'),'Try Rise');
     await click('tryRoomChase');
+    assert(await page.isHidden('#overlapChoices'));
     assert.equal(await page.textContent('#roomOrder'),'Rise · 1 → 4 → 7');
     assert(await page.isHidden('#tryRoomChase'));
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
