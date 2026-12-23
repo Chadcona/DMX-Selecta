@@ -387,18 +387,21 @@
     window.scrollBy(0,top-12);
   };
   page('setup');
-  const storageKey='selecta.bench.lastRig.v1';
-  function readRig(){
+  const legacyKey='selecta.bench.lastRig.v1';
+  const rigKey=mode=>legacyKey+'.'+mode;
+  function readRig(mode=el('mode').value){
     try{
-      const data=JSON.parse(localStorage.getItem(storageKey));
-      if(!['demo','real'].includes(data?.map?.mode))return null;
-      const fixtures=Bench.restore(JSON.stringify(data.map),data.map.mode);
+      const data=JSON.parse(localStorage.getItem(rigKey(mode))??localStorage.getItem(legacyKey));
+      if(data?.map?.mode!==mode)return null;
+      const fixtures=Bench.restore(JSON.stringify(data.map),mode);
       return {...data,fixtures};
     }catch{return null}
   }
   function recallInfo(){
     const rig=readRig(),busy=!!session||pending||loading;
     el('savedInfo').textContent=rig?(rig.map.mode==='real'?rig.host+' · Universe '+rig.universe:'Demo')+' · '+rig.fixtures.length+' lights. Restore replaces the current patch.':'Save a patch in Rig to remember this setup locally.';
+    if(readRig(real()?'demo':'real'))el('savedInfo').textContent+=
+      real()?' Switch to Demo for the saved simulation.':' Switch to Art-Net for the saved physical rig.';
     el('recall').disabled=el('forget').disabled=busy||!rig;
   }
   function applyReference(saved){
@@ -410,14 +413,22 @@
   el('recall').onclick=()=>{
     const rig=readRig();
     if(!rig||session||pending||loading)return;
-    if(el('mode').value!==rig.map.mode){el('mode').value=rig.map.mode;el('mode').dispatchEvent(new Event('change'))}
     el('host').value=rig.host;el('universe').value=rig.universe;
     applyReference(rig.fixtures);
     if(!real()||cameraOK())page('rig');
     else message('Rig restored disarmed. Verify the controller and start the camera.');
   };
   el('forget').onclick=()=>{
-    try{localStorage.removeItem(storageKey);recallInfo()}catch{message('Local storage unavailable.')}
+    if(session||pending||loading)return;
+    try{
+      const mode=el('mode').value;
+      let legacy;
+      try{legacy=JSON.parse(localStorage.getItem(legacyKey))}catch{}
+      // Clear a matching fallback first so forgetting cannot revive an older rig.
+      if(legacy?.map?.mode===mode)localStorage.removeItem(legacyKey);
+      localStorage.removeItem(rigKey(mode));
+      recallInfo();
+    }catch{message('Local storage unavailable.')}
   };
   function guidance(){
     const setup=real()?Bench.setupIssue(el('host').value.trim(),Number(el('universe').value)):'';
@@ -558,7 +569,7 @@
       link.download='selecta-camera-'+data.mode+'.json';
       link.click();
       try{
-        localStorage.setItem(storageKey,JSON.stringify({map:data,host:real()?el('host').value.trim():'',universe:el('universe').value}));
+        localStorage.setItem(rigKey(data.mode),JSON.stringify({map:data,host:real()?el('host').value.trim():'',universe:el('universe').value}));
         recallInfo();message('Saved locally. Use Restore rig in Setup next time.');
       }catch{message('Patch download requested. Local recall unavailable.')}
       setTimeout(()=>URL.revokeObjectURL(link.href),1000);
