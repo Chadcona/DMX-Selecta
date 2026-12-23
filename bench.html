@@ -113,7 +113,12 @@ nav [aria-pressed=true],#hold[aria-pressed=true]{color:var(--mint);border-color:
 #rail details{margin-top:16px}
 summary{cursor:pointer;color:var(--mint)}
 #ribbon{height:6px;border-radius:6px;margin:14px 0;background:#5792ff}
-#master{width:100%;accent-color:var(--mint)}
+#levelStrip{border-bottom:1px solid var(--edge);margin-bottom:14px;padding-bottom:12px}
+#levelStrip label{display:flex;align-items:center;justify-content:space-between;margin:0}
+#levelStrip output{font:600 14px var(--mono);color:var(--mint)}
+#rail #levelHint{margin:0}
+#levelStrip.zero #levelHint,#levelStrip.zero output{color:#ffc276}
+#master{width:100%;padding:0;accent-color:var(--mint)}
 #guide,#setupIssue{color:var(--mint)}
 #audioStatus{font:12px var(--mono);padding:14px}
 #meters{padding:0 14px 14px;font:11px var(--mono);color:var(--muted)}
@@ -236,6 +241,11 @@ summary{cursor:pointer;color:var(--mint)}
 </section>
 <section data-panel="rig" hidden><button data-go="live" class="primary">Open Live →</button></section>
 <section data-panel="live" hidden>
+<div id="levelStrip">
+<label for="master">Playback brightness <output id="percent" for="master">100%</output></label>
+<input type="range" id="master" min="0" max="100" value="100" aria-describedby="levelHint">
+<small id="levelHint">Percentage of test limit · scan levels stay fixed</small>
+</div>
 <div class="title"><h2>Palette</h2><span class="tag" id="phase">Solid</span><button id="star" aria-label="Save palette">☆</button></div>
 <div id="banks" role="group" aria-label="Palette banks"></div>
 <small id="starWarning" role="status" hidden>Saved palettes are temporary. Browser storage is unavailable.</small>
@@ -256,7 +266,6 @@ summary{cursor:pointer;color:var(--mint)}
 <label>Hold before each fade<select id="dwell"><option value="0">Off · continuous</option><option value="30">30 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
 <small>For Duo and Trio. During a fade, changes start at the next colour.</small>
 <label>Fade time<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
-<label>Brightness <output id="percent">100%</output> of test limit<input type="range" id="master" min="0" max="100" value="100"></label>
 </details>
 </section>
 <section data-panel="live" hidden><div class="title"><h2>Timing</h2></div>

@@ -319,7 +319,17 @@ const DeskLive=(()=>{
       locked=!locked;last=null;
       showLock();
     };
-    el('master').oninput=()=>el('percent').textContent=el('master').value+'%';
+    const master=el('master');
+    master.oninput=()=>{
+      const zero=Number(master.value)===0;
+      el('percent').textContent=master.value+'%';
+      master.setAttribute('aria-valuetext',master.value+'% of test limit');
+      el('levelStrip').classList.toggle('zero',zero);
+      el('levelHint').textContent=zero?
+        'Playback at zero · use Blackout to disarm. Scan levels stay fixed.':
+        'Percentage of test limit · scan levels stay fixed';
+    };
+    master.oninput();
     function disconnect(reason){
       input?.close();input=clock=null;received=0;clearCycle();
       listen.textContent='Connect audio';

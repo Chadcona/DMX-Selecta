@@ -23,6 +23,15 @@ async function test(){
     await choose('Rig');await click('arm');await click('scan');
     await page.waitForFunction(()=>document.querySelector('#count').textContent==='3 mapped');
     await choose('Live');await click('play');
+    const brightness=page.locator('#master');
+    assert(await brightness.isVisible());
+    await brightness.press('Home');
+    assert.equal(await page.textContent('#percent'),'0%');
+    assert.match(await page.textContent('#levelHint'),/Blackout to disarm/);
+    assert.match(await page.textContent('#state'),/playing/);
+    await brightness.press('End');
+    assert.equal(await brightness.getAttribute('aria-valuetext'),'100% of test limit');
+    assert.doesNotMatch(await page.textContent('#levelHint'),/Blackout/);
     await click('hold');
     assert.equal(await page.textContent('#hold'),'Unlock colour');
     await choose('Duo');
