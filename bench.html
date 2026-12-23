@@ -444,6 +444,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="roomOverlap" role="status" hidden></small>
 <strong id="roomOrder"></strong><small id="orderHint"></small>
 <button id="tryRoomChase" hidden data-tip="Switch to a direction that separates these demo mounts. Keep colour, brightness and chase speed."></button>
+<div class="row"><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="redoMove" disabled data-tip="Reapply an undone room edit. A new edit clears Redo.">Redo</button></div>
 <div id="depthRows"></div>
 <details id="mounts"><summary>Mount positions · left to right</summary>
 <small>Metres from the left wall facing the stage. To right and To left use these positions. Horizontal still follows camera spots.</small>
@@ -455,7 +456,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="spaceDirections" role="group" aria-label="Height and radial chases"></div>
 </div>
 <small>Choose a corner to sweep diagonally toward it. Left and right follow the floor plan. Rear climb sweeps up and back. Stage dive reverses it. Expand and Contract use 3D distance from stage centre at floor level.</small>
-<div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
+<div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
 <small id="roomStatus" role="status"></small>
 </details>
 <details id="chaseTune">

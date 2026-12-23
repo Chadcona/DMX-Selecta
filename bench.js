@@ -122,10 +122,11 @@
   function roomData(){
     return [...depthByAddress].map(([id,d])=>[id,d,heightByAddress.get(id),acrossByAddress.get(id)]);
   }
-  const roomHistory=[];
+  const roomHistory=[],roomRedo=[];
   let dragSource=null,dragRecorded=false;
   function rememberRoom(){
     if(dragSource&&dragRecorded)return;
+    roomRedo.length=0;
     roomHistory.push(roomData());
     if(roomHistory.length>20)roomHistory.shift();
     if(dragSource)dragRecorded=true;
@@ -138,6 +139,7 @@
   function roomStatus(){
     showOverlap();
     el('undoMove').disabled=!roomHistory.length;
+    el('redoMove').disabled=!roomRedo.length;
     const data=JSON.stringify(roomData()),example=JSON.stringify(Bench.demoRoom());
     const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
     if(savedRoom&&!changed)roomWarning='';
@@ -163,7 +165,14 @@
     };
   }
   el('undoMove').onclick=()=>{
-    if(!real()&&roomHistory.length)setRoom(roomHistory.pop(),false);
+    if(real()||!roomHistory.length)return;
+    roomRedo.push(roomData());
+    setRoom(roomHistory.pop(),false);
+  };
+  el('redoMove').onclick=()=>{
+    if(real()||!roomRedo.length)return;
+    roomHistory.push(roomData());
+    setRoom(roomRedo.pop(),false);
   };
   // Address, depth, height and distance from the left wall, in metres.
   const layouts={

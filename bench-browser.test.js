@@ -331,11 +331,18 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await choose('To rear');
     for(let i=0;i<3;i++)await click('undoMove');
+    await click('redoMove');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
+    await click('redoMove');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');
+    await click('undoMove');
+    await click('undoMove');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.locator('#roomTemplates summary').click();
     const marker=page.locator('#floorLanes button').filter({hasText:'4'});
     await marker.press('Home');
+    assert(await page.isDisabled('#redoMove'));
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 → 7');
     await page.locator('#floorLanes button').filter({hasText:'7'}).press('Home');
     assert.match(await page.textContent('#chaseHint'),/Try To right/);
