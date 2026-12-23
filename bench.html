@@ -146,7 +146,7 @@ summary{cursor:pointer;color:var(--mint)}
 #patterns button{min-width:0;padding:0;font-size:12px}
 #beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
 #beamView{border-radius:9px;margin:10px 0}
-#beamChoices{flex-wrap:wrap}
+#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
 @media(max-width:740px){body[data-page=live] main{display:flex}body[data-page=live] main>div{order:-1}body[data-page=live] .monitor{max-width:100%}#patterns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:741px){

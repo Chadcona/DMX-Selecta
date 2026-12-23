@@ -239,6 +239,20 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
 // address order differ. No changes to the live patch are allowed.
 {
   const spots=Object.freeze([{start:169,x:138,y:20},{start:151,x:16,y:9},{start:145,x:73,y:14}]);
+  for(let i=0;i<=32;i++){
+    const angle=i*Math.PI/16;
+    for(const offset of [-1,-.5,0,.5,1]){
+      for(const mode of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
+        const target=desk.beamTarget(mode,offset,angle);
+        assert(target>=40&&target<=860);
+      }
+      assert.equal(desk.beamTarget('Wings',offset,angle)+desk.beamTarget('Wings',-offset,angle),900);
+    }
+  }
+  assert(desk.beamTarget('Wings',1,1.5*Math.PI)<450);
+  assert.equal(desk.beamTarget('Wave',0,0),450);
+  assert.equal(desk.beamTarget('Wave',.5,Math.PI/2),588);
+  assert.equal(desk.beamTarget('Wave',.5,0),466);
   const row=desk.beamRow(spots,[.25,.5,1]);
   assert.deepEqual(row.map(h=>h.start),[151,145,169]);
   assert.deepEqual(row.map(h=>h.level),[.5,1,.25]);

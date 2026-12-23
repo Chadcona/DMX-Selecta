@@ -53,6 +53,13 @@ async function test(){
     }
     await page.setViewportSize({width:375,height:812});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.locator('#beams summary').click();
+    for(const name of ['Wings','Wave']){
+      await choose(name);
+      assert.deepEqual(await page.locator('#beamChoices [aria-pressed=true]').allTextContents(),[name]);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
+    assert.equal(await page.inputValue('#cycleSeconds'),'10');
     await choose('Breath');
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Wide');

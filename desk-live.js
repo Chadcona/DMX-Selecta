@@ -92,6 +92,18 @@ const DeskLive=(()=>{
         level:levels?Math.max(0,Math.min(1,levels[index]||0)):1
       }));
   }
+  // Horizontal target on the 900px preview, leaving room for beam width.
+  function beamTarget(mode,offset,angle){
+    const x=450+offset*276;
+    switch(mode){
+      case 'Fan':return 450+offset*393;
+      case 'Cross':return 450-offset*315;
+      case 'Sweep':return x+122*Math.sin(angle);
+      case 'Focus':return 450+65*Math.sin(angle);
+      case 'Wings':return 450+offset*(105+290*Math.sin(angle));
+      case 'Wave':return x+122*Math.sin(angle-offset*Math.PI);
+    }
+  }
   function create(el,readPreview){
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     const cycle=chaseClock(),beats=el('cycleBeats');
@@ -165,7 +177,7 @@ const DeskLive=(()=>{
     bank('Single');
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
     let beam='Fan',previewColour=Mood.colours.Blue;
-    for(const name of ['Fan','Cross','Sweep','Focus']){
+    for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
       const b=document.createElement('button');b.textContent=name;
       b.setAttribute('aria-pressed',String(name===beam));
       b.onclick=()=>{
@@ -187,8 +199,7 @@ const DeskLive=(()=>{
       const radius=Math.min(40,310/heads.length);
       for(const {offset,level,start} of heads){
         const x=450+offset*276;
-        const end=beam==='Fan'?450+offset*393:beam==='Cross'?450-offset*315:
-          beam==='Sweep'?x+122*Math.sin(angle):450+65*Math.sin(angle);
+        const end=beamTarget(beam,offset,angle);
         const g=ctx.createLinearGradient(0,18,0,210);
         g.addColorStop(0,previewColour);g.addColorStop(1,'transparent');
         ctx.globalAlpha=level;
@@ -337,6 +348,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop:clearCycle};
   }
-  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,readStars,beamRow,create};
+  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,readStars,beamRow,beamTarget,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
