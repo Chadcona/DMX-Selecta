@@ -2,6 +2,8 @@
 
 This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench combines Setup, Rig and Live. Live can optionally time the mapped chase to microphone or line audio. Full show banks and drum routing remain in the simulator.
 
+Returning with a mapped rig? Use the [three-light playback checklist](#three-light-playback-checklist).
+
 ## One desk, three tabs
 
 1. **Setup** selects Demo or Art-Net, camera and optional audio. Restore rig recalls the last locally saved controller, universe and patch for review. First-time users with an older JSON file should select the matching mode, enter the verified controller details and use Load patch in Rig.
@@ -23,7 +25,7 @@ Scan the three demo lamps and open Live → Room map. Depth shows a floor plan a
 ## Before connecting lights
 
 1. Double-click **Start Camera Bench.command** on the Mac or run `npm run bench` from this folder with Node 24. Keep the Terminal open. Use [the local bench](http://127.0.0.1:8794) in Chrome. A file URL cannot arm network output.
-2. Stay in **Demo**, choose **Arm in dark → Scan** and check that three lamps appear. Slot 4 should be on the left, 7 near the middle and 1 on the right. Choose **Play mapped lights** and press **Esc** to disarm.
+2. Stay in **Demo**, open **Rig → Arm in dark → Scan** and check that three lamps appear. Slot 4 should be on the left, 7 near the middle and 1 on the right. Choose **Live → Play mapped lights** and press **Esc** to disarm.
 3. Confirm the hardware model. For the [DMXking eDMX2 PRO](https://dmxking.com/downloads/eDMX2%20PRO%20User%20Manual%20%28EN%29.pdf), use Ethernet on an isolated local network. Confirm the node IP, subnet and output settings in the DMXking utility. The factory IP is 192.168.0.112/24. Use the actual address. A Mac on 192.168.1.x/24 alone cannot reach that default directly. Put the node and Mac on the same subnet with distinct addresses. The bench does not reconfigure devices.
 4. Verify Port A is **DMX OUT**, offset 0, and enter the same DMXking universe number in the bench. Universe 1 maps to Art-Net 0. Use a single source. Close other lighting apps and configuration tools that occupy UDP 6454. The sender assumes a manually verified subscription and sends unicast ArtDmx. It has no node discovery or delivery confirmation. See the [Art-Net specification](https://art-net.org.uk/downloads/art-net.pdf).
 5. **Check an independent way to extinguish the lamps.** The eDMX2 PRO manual lists Hold Last by default. Confirm timeout and failsafe behaviour on the actual unit, including Timeout All Sources if using a different failsafe. A crashed sender or broken network cannot deliver blackout. Keep the test separate from emergency lighting, audience areas, moving heads, lasers, strobes, foggers and other devices. Use only an isolated line of fixed LED lights confirmed safe and dark with all 512 channels zero. Test one fixture first.
@@ -97,7 +99,32 @@ scan. A saved patch omits rejected slots, so note those separately.
 
 After a successful scan, check the labels, press **Blackout** and choose **Save patch** before stopping the camera. The JSON file contains the mode, starting slots, channel maps and 2D positions of confirmed fixtures. It excludes skipped slots, images, network settings, approval and playback state. Keep it local. Demo and physical patches are separate.
 
-1. While disarmed, select the original test mode and choose **Load patch**. Amber boxes show saved positions. Confirm the node and universe separately for a physical rig.
+1. While disarmed, select the original test mode in **Setup** and choose **Rig → Load patch**. Amber boxes show saved positions. Confirm the node and universe separately for a physical rig.
 2. Check the channel list against the current rig. Use a fresh discovery scan if channel order, mode or addressing changed. A position check cannot verify individual colour channels.
 3. Start the camera, approve the physical setup, then choose **Arm in dark → Check positions**. The bench now tests each mapped fixture as a unit. Three RGB fixtures need three checks instead of nine individual slot probes.
 4. Review the new green labels before pressing **Play mapped lights**. Movement over five pixels on the 160 × 90 analysis grid is flagged by starting slot. The new positions determine the chase order. Save again to keep them.
+
+## Three-light playback checklist
+
+Run each pass with an isolated, supervised LED rig and separated wall spots. Keep an independent cutoff within reach. Check [controller settings and blackout](#before-connecting-lights) first. If any lamp stays lit after blackout, use the cutoff. A UDP fault means delivery is uncertain. Stop the test, verify physical darkness, then restart the sender and recheck the rig. Never assume a disarmed badge proves the lights are off.
+
+### Pass 1 — restore and check the chase
+
+1. In **Setup**, restore the rig and verify the controller, universe and camera. For a downloaded file, use [Reuse a camera patch](#reuse-a-camera-patch). In **Rig**, check the addresses and channel modes before confirming the setup.
+2. Choose **Arm in dark**. Look at all three lights. If all are dark, choose **Check positions**. Expect two pulses per fixture. Confirm three distinct positions and review any movement warnings.
+3. In **Live**, choose **Free**, five seconds, **Single → Red** and **Horizontal**. Review the step labels and start **Play mapped lights**. Expect left, centre, right in camera order. Select **Pairs** and expect the centre first, then both ends together.
+4. Press **Esc**. Verify darkness at all three lamps. Save the checked patch in **Rig**.
+
+### Pass 2 — hold a mood across a pattern change
+
+Re-arm in **Rig** after checking the setup again. Verify darkness. In **Live**, select **Duo → Red · Blue**, open **Fine tune**, choose **10 seconds · test** and play Horizontal. Near purple, press **Lock colour**. Switch to Inward and browse Trio. The colour and countdown should hold while the chase continues. Press **Resume colour**. Confirm the fade continues from purple, reaches blue and returns toward red. Black out and verify all lamps are dark.
+
+### Pass 3 — mixer timing
+
+While disarmed, connect a known mixer signal in **Setup**. Match the tempo range and check both meters. In **Live**, select **Beat sync**, 16 beats, Horizontal and a solid colour. Recheck the rig and arm in darkness before starting playback.
+
+- Compare consecutive peaks of the **same lamp** to the music. At 120 BPM a 16-beat cycle takes eight seconds. At 174 BPM it takes about 5.5 seconds. This checks cycle length only. It does not measure the delay between a kick and visible light.
+- Select eight beats mid-cycle. The counter should finish the current 16 before switching. Verify the same lamp now peaks twice as often.
+- Disconnect audio in Setup while still on Beat sync. Confirm the lamps go dark. Press **Blackout** and verify darkness before changing timing modes. Switching to Free while playing can immediately restore output.
+
+Record which pass failed, the selected pattern, tempo, actual order, any visible lag and whether all lamps went dark. Keep observations in the [local test record](#keep-a-local-test-record).
