@@ -157,7 +157,8 @@ summary{cursor:pointer;color:var(--mint)}
 #depthDemo input{accent-color:var(--mint)}
 #depthDemo output{text-align:right;font:12px var(--mono)}
 #depthDemo .row button{flex:1}
-#roomViews{margin-top:12px}
+#roomViews,#roomFiles{margin-top:12px}
+#roomFiles button{padding:0 5px}
 #depthPatterns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #floorPlan{margin:12px 0;background:#0e121a;border:1px solid #353e4d;border-radius:10px;padding:10px 12px}
 #floorPlan header,#floorPlan footer{position:static;display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0}
@@ -263,6 +264,8 @@ summary{cursor:pointer;color:var(--mint)}
 <footer><span id="bottomEdge">REAR</span><span id="bottomValue">20 m</span></footer>
 </div>
 <div id="depthRows"></div><div id="depthPatterns" class="row"></div>
+<div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
+<small id="roomStatus" role="status"></small>
 </details>
 <details id="chaseTune">
 <summary>Fine tune chase</summary>

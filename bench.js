@@ -50,6 +50,9 @@
     Inward:'Both edges move toward the centre.',
     Pulse:'All mapped lamps breathe together.',
     Alternating:'Odd and even columns take turns.',
+    saveRoom:'Remember demo heights and depths in this browser. No camera or output settings are saved.',
+    undoRoom:'Restore the last saved room, or the initial example if none was saved.',
+    defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
     Rise:'Pulse from low to high using simulated mounting heights.',
     Fall:'Pulse from high to low using simulated mounting heights.',
     'To rear':'Travel from the nearest row to the back of the room. Demo only.',
@@ -86,8 +89,42 @@
   for(const name of ['pointerout','focusout','click'])document.addEventListener(name,dismiss,true);
   window.addEventListener('scroll',dismiss,true);
   window.addEventListener('resize',dismiss);
-  const depthByAddress=new Map([[1,0],[4,4],[7,12]]);
-  const heightByAddress=new Map([[1,3],[4,6],[7,1]]);
+  const roomKey='selecta.demo.room.v1';
+  let savedRoom=null,roomWarning='';
+  try{
+    const raw=localStorage.getItem(roomKey);
+    savedRoom=Bench.demoRoom(raw);
+    if(raw!==null&&!savedRoom)roomWarning='Invalid saved room. Using the example.';
+  }catch{roomWarning='Local storage unavailable. Changes are temporary.'}
+  const initialRoom=savedRoom||Bench.demoRoom();
+  const depthByAddress=new Map(initialRoom.map(([id,d])=>[id,d]));
+  const heightByAddress=new Map(initialRoom.map(([id,,h])=>[id,h]));
+  function roomData(){
+    return [...depthByAddress].map(([id,d])=>[id,d,heightByAddress.get(id)]);
+  }
+  function roomStatus(){
+    const data=JSON.stringify(roomData()),example=JSON.stringify(Bench.demoRoom());
+    const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
+    if(savedRoom&&!changed)roomWarning='';
+    el('roomStatus').textContent=roomWarning||(changed?'Unsaved room changes.':savedRoom?'Room saved in this browser.':'Example room · demo only');
+    el('undoRoom').disabled=!changed;
+    el('defaultRoom').disabled=data===example;
+    el('saveRoom').disabled=!!savedRoom&&!changed;
+  }
+  function setRoom(rows){
+    for(const [id,d,h] of rows){depthByAddress.set(id,d);heightByAddress.set(id,h)}
+    roomView(elevation);showSteps();roomStatus();
+  }
+  el('defaultRoom').onclick=()=>setRoom(Bench.demoRoom());
+  el('undoRoom').onclick=()=>setRoom(savedRoom||Bench.demoRoom());
+  el('saveRoom').onclick=()=>{
+    const data=roomData();
+    try{
+      localStorage.setItem(roomKey,JSON.stringify(data));
+      savedRoom=data;roomWarning='';
+    }catch{roomWarning='Could not save this room. Changes are temporary.'}
+    roomStatus();
+  };
   const roomPatterns=['To rear','To stage','Rise','Fall'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
@@ -134,7 +171,7 @@
       marker.setAttribute('aria-valuemax',slider.max);
       position();
     });
-    slider.oninput=()=>{position();showSteps()};
+    slider.oninput=()=>{position();showSteps();roomStatus()};
     marker.onkeydown=e=>{
       const step={ArrowUp:elevation?.5:-.5,ArrowDown:elevation?-.5:.5,ArrowLeft:-.5,ArrowRight:.5,Home:-20,End:20}[e.key];
       if(typeof step!=='number')return;
@@ -157,7 +194,7 @@
     };
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
-  roomView(false);
+  roomView(false);roomStatus();
   function showSteps(){
     const steps=Bench.steps(spatialPoints(),el('effect').value);
     const entries=[...el('results').querySelectorAll('.point')];

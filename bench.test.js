@@ -275,3 +275,15 @@ assert.equal(Bench.depthAt(NaN,160),null);
   assert.equal(Bench.depthAt(80,160,10),5);
   assert.equal(Bench.depthAt(161,160,10),10);
 }
+
+// Demo room recall accepts only the known three fixtures and half-metre grid.
+{
+  const layout=[[1,20,0],[4,0,10],[7,12.5,2.5]];
+  assert.deepEqual(Bench.demoRoom(JSON.stringify(layout)),layout);
+  assert.notEqual(Bench.demoRoom(),Bench.demoRoom());
+  for(const invalid of [null,'x','[]','{"armed":true}',[...layout,[9,1,1]],
+    ...[[4,1,1],[1,-1,0],[1,20.5,0],[1,0,10.5],[1,0,.25],[1,'5',0],[1,2,3,4]]
+      .map(row=>[row,...layout.slice(1)])]){
+    assert.equal(Bench.demoRoom(typeof invalid==='string'?invalid:JSON.stringify(invalid)),null);
+  }
+}

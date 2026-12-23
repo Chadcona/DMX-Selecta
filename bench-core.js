@@ -165,6 +165,18 @@ const Bench=(()=>{
       return (groups[i].centre-start)/span;
     });
   }
+  // Demo room data never carries an output address, approval or transport.
+  function demoRoom(raw){
+    const defaults=[[1,0,3],[4,4,6],[7,12,1]];
+    if(raw===undefined)return defaults;
+    try{
+      const data=JSON.parse(raw);
+      if(!Array.isArray(data)||data.length!==defaults.length)return null;
+      const valid=(n,max)=>typeof n==='number'&&Number.isInteger(n*2)&&n>=0&&n<=max;
+      return data.every((row,i)=>Array.isArray(row)&&row.length===3&&
+        row[0]===defaults[i][0]&&valid(row[1],20)&&valid(row[2],10))?data:null;
+    }catch{return null}
+  }
   function depthAt(y,height,metres=20){
     if(!Number.isFinite(y)||!Number.isFinite(height)||height<=0)return null;
     return Math.round(Math.min(1,Math.max(0,y/height))*metres*2)/2;
@@ -208,6 +220,6 @@ const Bench=(()=>{
       return base+(1-base)*wave**exponent;
     });
   }
-  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,depthAt,steps,look};
+  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,depthAt,steps,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;
