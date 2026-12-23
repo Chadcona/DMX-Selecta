@@ -216,7 +216,22 @@ async function test(){
     assert.match(await looks.nth(1).textContent(),/Blue · Red/);
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    await click('hold');
+    await page.locator('#manageStars summary').click();
+    await page.selectOption('#savedChoice','Blue Red');
+    await click('promoteStar');
+    assert(await page.isDisabled('#promoteStar'));
+    assert.match(await looks.first().textContent(),/Blue · Red/);
+    await page.selectOption('#savedChoice','Red Blue');
+    await click('removeStar');
+    assert(await page.isDisabled('#removeStar'));
+    assert.equal(await looks.count(),2);
+    assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     assert.match(await page.textContent('#state'),/disarmed/);
+    await page.reload();await choose('Live');await choose('Saved');
+    assert.equal(await looks.count(),2);
+    assert.match(await looks.first().textContent(),/Blue · Red/);
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}

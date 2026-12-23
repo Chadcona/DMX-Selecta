@@ -156,11 +156,39 @@ const DeskLive=(()=>{
     try{stars=readStars(localStorage.getItem(key),paletteNames(groups.Single))}
     catch{temporary=true}
     groups.Saved=stars;
+    const choice=el('savedChoice');
+    function refreshChoice(){
+      const previous=choice.value;
+      choice.replaceChildren(new Option("Choose a favourite",""));
+      for(const name of stars)choice.add(new Option(name.split(' ').join(' → '),name));
+      if(stars.includes(previous))choice.value=previous;
+      choice.onchange();
+    }
+    choice.onchange=()=>{
+      el('promoteStar').disabled=choice.selectedIndex<=1;
+      el('removeStar').disabled=!choice.value;
+    };
+    el('promoteStar').onclick=()=>{
+      const index=stars.indexOf(choice.value);
+      if(index<=0)return;
+      stars.unshift(...stars.splice(index,1));
+      persistStars();
+    };
+    el('removeStar').onclick=()=>{
+      if(stars.includes(choice.value)){
+        updateStars(choice.value,true);
+        if(stars.length)choice.focus();
+        else el('banks').lastElementChild.focus();
+      }
+    };
     function updateStars(value,remove=false){
       const index=stars.indexOf(value);
       if(index<0)stars.unshift(value);
       else if(remove)stars.splice(index,1);
       else return;
+      persistStars();
+    }
+    function persistStars(){
       try{localStorage.setItem(key,JSON.stringify(stars));temporary=false}
       catch{temporary=true}
       if(visibleBank==='Saved')bank('Saved');
@@ -250,6 +278,9 @@ const DeskLive=(()=>{
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     function bank(name){
       visibleBank=name;
+      el('manageStars').hidden=name!=='Saved'||!stars.length;
+      if(el('manageStars').hidden)el('manageStars').open=false;
+      else refreshChoice();
       el('noStars').hidden=name!=='Saved'||stars.length>0;
       for(const b of el('banks').children)b.setAttribute('aria-pressed',String(b.textContent===name));
       el('looks').replaceChildren();
