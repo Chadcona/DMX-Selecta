@@ -387,7 +387,7 @@
   el('recall').onclick=()=>{
     const rig=readRig();
     if(!rig||session||pending||loading)return;
-    if(el('mode').value!==rig.map.mode){el('mode').value=rig.map.mode;el('mode').onchange()}
+    if(el('mode').value!==rig.map.mode){el('mode').value=rig.map.mode;el('mode').dispatchEvent(new Event('change'))}
     el('host').value=rig.host;el('universe').value=rig.universe;
     applyReference(rig.fixtures);
     if(!real()||cameraOK())page('rig');

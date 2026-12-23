@@ -154,6 +154,14 @@ assert.equal(desk.cycleReadout(4999,3).label,'Next cycle · 0.1s');
 assert.equal(desk.cycleReadout(5000,3).label,'Next cycle · 3.0s');
 assert.equal(desk.cycleReadout(2500,3,{position:9,length:16}).label,'Beat 9 / 16');
 const tracked={gain:.6,held:false,aligning:false,beat:8};
+const beatSample={...tracked,bpm:173.9};
+assert.deepEqual(desk.tempoControl(beatSample,10),{locked:false,disabled:false,label:'Lock 174 BPM'});
+assert(desk.tempoControl(null,0).disabled);
+assert(desk.tempoControl(beatSample,350).disabled);
+assert(desk.tempoControl({...beatSample,aligning:true},0).disabled);
+const quietLock={...beatSample,tempoLocked:true,gain:0};
+assert(!desk.timing(quietLock,0));
+assert.deepEqual(desk.tempoControl(quietLock,0),{locked:true,disabled:false,label:'Release 174 BPM'});
 assert(desk.timing(tracked,10));
 for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
   assert(!desk.timing({...tracked,...change},10));

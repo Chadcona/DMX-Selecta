@@ -32,6 +32,12 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return freshPacket(sample,age) && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  function tempoControl(sample,age){
+    const locked=!!sample?.tempoLocked;
+    const available=timing(sample,age)&&Number.isFinite(sample.bpm);
+    return {locked,disabled:!locked&&!available,
+      label:locked?'Release '+Math.round(sample.bpm)+' BPM':available?'Lock '+Math.round(sample.bpm)+' BPM':'Lock BPM'};
+  }
   function cycleReadout(ms,seconds,beat){
     if(!Number.isFinite(ms)||ms<0)return null;
     const position=(ms%5000)/5000;
@@ -378,9 +384,29 @@ const DeskLive=(()=>{
       el('cycleBar').value=value.position;
       if(el('cycleLabel').textContent!==value.label)el('cycleLabel').textContent=value.label;
     }
+    const holdBpm=el('holdBpm');
+    const canHold=()=>sync.value==='music'&&el('mode').value==='demo';
+    function releaseTempo(){
+      if(clock?.read().tempoLocked)clock.tapRate(null);
+    }
+    holdBpm.onclick=()=>{
+      if(!canHold()||!clock)return;
+      const state=tempoControl(clock.read(),performance.now()-received);
+      if(state.locked)releaseTempo();
+      else if(!state.disabled)clock.lockTempo();
+      updateMonitor();
+    };
+    el('mode').addEventListener('change',()=>{releaseTempo();updateMonitor()});
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint,fresh}=monitor(sample,age,clock?.inputLevels());
+      el('tempoHold').hidden=!canHold();
+      if(canHold()){
+        const control=tempoControl(sample,age);
+        holdBpm.disabled=control.disabled;
+        holdBpm.setAttribute('aria-pressed',String(control.locked));
+        if(holdBpm.textContent!==control.label)holdBpm.textContent=control.label;
+      }
       el('meters').hidden=!sample;
       if(sample){
         const text=fresh?(sample.detectedBpm?Math.round(sample.bpm)+' BPM · ':'')+sample.tempoState:'Waiting for input';
@@ -405,6 +431,7 @@ const DeskLive=(()=>{
       if(el('syncHint').textContent!==help)el('syncHint').textContent=help;
     }
     sync.onchange=()=>{
+      if(sync.value==='free')releaseTempo();
       if(sync.value==='free'&&progress)free.set(performance.now(),Number(speed.value),progress.ms);
       clearCycle();updateMonitor();
     };
@@ -434,6 +461,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

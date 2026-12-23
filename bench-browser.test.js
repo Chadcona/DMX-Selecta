@@ -20,6 +20,11 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     assert.match(await page.textContent('#orderHint'),/Example lights/);
     assert(await page.isDisabled('#play'));
+    await page.selectOption('#sync','music');
+    assert(await page.isVisible('#holdBpm'));
+    assert(await page.isDisabled('#holdBpm'));
+    await page.selectOption('#sync','free');
+    assert(await page.isHidden('#holdBpm'));
     await choose('Rig');await click('arm');await click('scan');
     await page.waitForFunction(()=>document.querySelector('#count').textContent==='3 mapped');
     await choose('Live');await click('play');
