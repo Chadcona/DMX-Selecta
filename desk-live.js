@@ -14,6 +14,21 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return !!sample && age<350 && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  function monitor(sample,age,levels){
+    const fresh=!!sample&&age>=0&&age<350;
+    const meters=[0,1].map(i=>{
+      const level=fresh?levels?.[i]:null;
+      const db=Number.isFinite(level?.db)?level.db:null;
+      return {db,percent:db===null?0:Math.max(0,Math.min(100,(db+60)*100/60)),full:!!level?.full};
+    });
+    const clipped=meters.some(m=>m.full);
+    const warning=clipped?'Full scale · check input gain':fresh&&sample.quietSide?
+      sample.quietSide+' very quiet · check stereo routing':'';
+    const hint=!sample?'Connect audio in Setup':!fresh?'Waiting for audio packets':
+      !sample.gain?'No usable signal · check input levels':sample.aligning?'Aligning beat':
+      timing(sample,age)?'Following the beat':'Finding tempo · check the range in Setup';
+    return {meters,warning,hint,fresh};
+  }
   function readStars(raw,allowed){
     try{
       const data=JSON.parse(raw);
@@ -172,7 +187,7 @@ const DeskLive=(()=>{
     function disconnect(reason){
       input?.close();input=clock=null;received=0;
       listen.textContent='Connect audio';
-      el('audioDevice').disabled=false;status(reason);
+      el('audioDevice').disabled=false;status(reason);updateMonitor();
     }
     async function devices(){
       try{
@@ -203,12 +218,26 @@ const DeskLive=(()=>{
     };
     el('tempo').onchange=()=>clock?.setTempoRange(Number(el('tempo').value));
     window.addEventListener('pagehide',()=>disconnect('Audio disconnected'));
-    setInterval(()=>{
-      const sample=clock?.read(),age=performance.now()-received;
-      if(sample)status((sample.detectedBpm?Math.round(sample.bpm)+' BPM · ':'')+(age>350?'Waiting for input':sample.tempoState));
-      el('syncHint').textContent=sync.value==='free'?'Fixed speed · audio optional':
-        timing(sample,age)?'Following the beat':'Waiting for a steady beat · playback dark';
-    },250);
+    function updateMonitor(){
+      const sample=clock?.read(),age=received?performance.now()-received:Infinity;
+      const {meters,warning,hint,fresh}=monitor(sample,age,clock?.inputLevels());
+      el('meters').hidden=!sample;
+      if(sample){
+        const text=fresh?(sample.detectedBpm?Math.round(sample.bpm)+' BPM · ':'')+sample.tempoState:'Waiting for input';
+        if(el('audioStatus').textContent!==text)status(text);
+        meters.forEach(({db,percent,full},i)=>{
+          const bar=el('meter'+i),readout=el('peak'+i);
+          bar.value=percent;
+          readout.textContent=full?'FULL':db===null?'−∞':String(db);
+          readout.classList.toggle('full',full);
+        });
+        if(el('signalWarning').textContent!==warning)el('signalWarning').textContent=warning;
+      }
+      const help=sync.value==='free'?'Fixed speed · audio optional':hint+(timing(sample,age)?'':' · playback dark');
+      if(el('syncHint').textContent!==help)el('syncHint').textContent=help;
+    }
+    sync.onchange=updateMonitor;
+    setInterval(updateMonitor,125);
     reset();
     function frame(now,start,solid){
       const sample=clock?.read(),music=sync.value==='music';
@@ -229,6 +258,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null}};
   }
-  return {blend,leg,timing,readStars,beamRow,create};
+  return {blend,leg,timing,monitor,readStars,beamRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

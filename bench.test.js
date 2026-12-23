@@ -287,3 +287,24 @@ assert.equal(Bench.depthAt(NaN,160),null);
     assert.equal(Bench.demoRoom(typeof invalid==='string'?invalid:JSON.stringify(invalid)),null);
   }
 }
+
+// Live input indicators must never hold a peak or clipping flag after loss.
+{
+  const levels=[{db:0,full:true},{db:-30,full:false}];
+  const state={...tracked,quietSide:'Right'};
+  const fresh=desk.monitor(state,349,levels);
+  assert.deepEqual(fresh.meters.map(m=>m.percent),[100,50]);
+  assert.match(fresh.warning,/gain/);
+  assert.match(desk.monitor(state,0,[]).warning,/Right/);
+  assert.equal(desk.monitor(state,0,[{db:-90}]).meters[0].percent,0);
+  for(const age of [350,1000,Infinity]){
+    const lost=desk.monitor(state,age,levels);
+    assert(lost.meters.every(m=>m.db===null&&!m.full&&m.percent===0));
+    assert.equal(lost.warning,'');
+    assert.match(lost.hint,/packets/);
+  }
+  assert.match(desk.monitor(null,0).hint,/Connect/);
+  assert.match(desk.monitor({...state,gain:0},10).hint,/signal/);
+  assert.match(desk.monitor({...state,aligning:true},10).hint,/Aligning/);
+  assert.match(desk.monitor(state,0).hint,/Following/);
+}

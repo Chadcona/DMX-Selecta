@@ -115,7 +115,13 @@ summary{cursor:pointer;color:var(--mint)}
 #ribbon{height:6px;border-radius:6px;margin:14px 0;background:#5792ff}
 #master{width:100%;accent-color:var(--mint)}
 #guide,#setupIssue{color:var(--mint)}
-#audioStatus{font:12px var(--mono)}
+#audioStatus{font:12px var(--mono);padding:14px}
+#meters{padding:0 14px 14px;font:11px var(--mono);color:var(--muted)}
+#meters div{display:grid;align-items:center;grid-template-columns:12px 1fr 34px 30px;gap:6px}
+#meters progress{width:100%;height:8px;accent-color:var(--mint)}
+#meters span{text-align:right}
+#signalWarning,.full{color:#ffbd80}
+#signalWarning:empty{display:none}
 @media(max-width:740px){#rail{display:flex;flex-direction:column;gap:10px;background:none;border:0}#rail section:last-child{order:0}}
 
 #rail #star{margin:0;min-height:36px;width:40px;padding:0;font-size:21px}
@@ -235,7 +241,12 @@ summary{cursor:pointer;color:var(--mint)}
 <select id="sync" aria-label="Chase timing"><option value="free">Free · 5 seconds</option><option value="music">Beat sync · 16 beats</option></select>
 <small id="syncHint">Connect audio in Setup to sync.</small>
 <button data-go="rig">Back to Rig</button></section>
-<div id="audioStatus" role="status" style="padding:14px" hidden></div>
+<div id="audioStatus" role="status" hidden></div>
+<div id="meters" hidden>
+<div>L<progress id="meter0" aria-label="Left input level" max="100" value="0"></progress><span id="peak0">−∞</span>dBFS</div>
+<div>R<progress id="meter1" aria-label="Right input level" max="100" value="0"></progress><span id="peak1">−∞</span>dBFS</div>
+<small id="signalWarning" role="status"></small>
+</div>
 </article>
 <div><article class="monitor">
 <div class="title"><h2>Camera view</h2><span class="tag" id="sourceTag">Simulation</span></div>
