@@ -571,16 +571,30 @@ const DeskLive=(()=>{
     }
     boost.onclick=()=>setBoost(!boosted);
     beamColours.addEventListener('change',()=>setBoost(false));
-    const beamLooks=[];
+    const beamLooks=[],swapBeam=el('swapBeam');
+    let previousBeam;
+    const sameBeam=look=>look.shape===beam&&look.width===el('beamZoom').value&&look.colours===beamColours.value;
+    function auditionBeam(look){
+      if(!sameBeam(look))previousBeam={shape:beam,width:el('beamZoom').value,colours:beamColours.value};
+      setBoost(false);
+      el('beamZoom').value=look.width;
+      beamColours.value=look.colours;
+      selectBeam(look.shape);
+      updateLayoutButton();
+    }
+    swapBeam.onclick=()=>{if(previousBeam)auditionBeam(previousBeam)};
     function beamSummary(){
       el('beamSummary').textContent=[beamColours,el('beamZoom'),el('beamRate')]
         .map(menu=>menu.selectedOptions[0].textContent).join(' / ');
     }
     function markBeamLook(){
       beamSummary();
-      for(const {button,shape,width,colours} of beamLooks){
-        const matches=beam===shape&&el('beamZoom').value===width&&beamColours.value===colours;
-        button.setAttribute('aria-pressed',String(matches));
+      for(const look of beamLooks)look.button.setAttribute('aria-pressed',String(sameBeam(look)));
+      swapBeam.hidden=!previousBeam||sameBeam(previousBeam);
+      if(!swapBeam.hidden){
+        const preset=beamLooks.find(({shape,width,colours})=>shape===previousBeam.shape&&
+          width===previousBeam.width&&colours===previousBeam.colours);
+        swapBeam.textContent='Swap back · '+(preset?preset.button.textContent:previousBeam.shape+' (custom)');
       }
     }
     el('beamZoom').addEventListener('change',markBeamLook);
@@ -607,14 +621,9 @@ const DeskLive=(()=>{
       const button=document.createElement('button');
       button.textContent=title;
       button.dataset.tip=tip;
-      button.onclick=()=>{
-        setBoost(false);
-        el('beamZoom').value=width;
-        beamColours.value=colours;
-        selectBeam(shape);
-        updateLayoutButton();
-      };
-      beamLooks.push({button,shape,width,colours});
+      const look={button,shape,width,colours};
+      button.onclick=()=>auditionBeam(look);
+      beamLooks.push(look);
       el('beamLooks').append(button);
     }
     markBeamLook();

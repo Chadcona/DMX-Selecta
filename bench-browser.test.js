@@ -248,6 +248,14 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
+    await choose('Canopy');
+    assert.equal(await page.textContent('#swapBeam'),'Swap back · Lattice');
+    await click('swapBeam');
+    assert.equal(await page.textContent('#beamLooks [aria-pressed=true]'),'Lattice');
+    await click('swapBeam');
+    assert.equal(await page.textContent('#beamLooks [aria-pressed=true]'),'Canopy');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    assert.match(await page.textContent('#state'),/playing/);
     await click('beamBoost');
     assert.equal(await page.textContent('#beamBoost'),'End boost · Red / Blue / Purple');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
