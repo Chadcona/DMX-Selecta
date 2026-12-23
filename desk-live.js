@@ -122,6 +122,16 @@ const DeskLive=(()=>{
   // locking colour also freezes the accents during a fade.
   function beamColour(mode,rank,count,stops,phase,base){
     if(stops.length<2||count<2)return base;
+    // Each head fades for 40% of the leg. The last one starts at 60%,
+    // so every head reaches the same stop before the next hold.
+    if(mode==='travel'||mode==='converge'){
+      const edge=Math.min(rank,count-1-rank);
+      const distance=mode==='travel'?rank/(count-1):edge/Math.max(1,Math.floor((count-1)/2));
+      const start=Math.floor(phase);
+      const local=Math.max(0,Math.min(1,(phase-start-.6*distance)/.4));
+      const rgb=blend(stops,start+local).map(v=>Math.round(v*255));
+      return 'rgb('+rgb.join(',')+')';
+    }
     const step=mode==='alternate'?rank:mode==='mirror'?Math.min(rank,count-1-rank):0;
     if(step%stops.length===0)return base;
     const rgb=blend(stops,phase+step).map(v=>Math.round(v*255));

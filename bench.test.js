@@ -291,6 +291,14 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   }
   const stops=[[1,0,0],[0,1,0],[0,0,1]];
   const colours=(mode,n,phase=0)=>Array.from({length:n},(_,i)=>desk.beamColour(mode,i,n,stops,phase,'base'));
+  const red='rgb(255,0,0)',green='rgb(0,255,0)',blue='rgb(0,0,255)';
+  assert.deepEqual(colours('travel',3,0),[red,red,red]);
+  assert.deepEqual(colours('travel',3,.2),['rgb(128,128,0)',red,red]);
+  assert.deepEqual(colours('travel',3,.5),[green,'rgb(128,128,0)',red]);
+  assert.deepEqual(colours('travel',3,1),[green,green,green]);
+  assert.deepEqual(colours('converge',5,1.5),[blue,'rgb(0,128,128)',green,'rgb(0,128,128)',blue]);
+  assert.deepEqual(colours('converge',4,2.5),[red,blue,blue,red]);
+  assert.deepEqual(colours('converge',4,3),[red,red,red,red]);
   assert.deepEqual(colours('together',3),['base','base','base']);
   assert.deepEqual(colours('alternate',4),['base','rgb(0,255,0)','rgb(0,0,255)','base']);
   assert.deepEqual(colours('mirror',5),['base','rgb(0,255,0)','rgb(0,0,255)','rgb(0,255,0)','base']);
