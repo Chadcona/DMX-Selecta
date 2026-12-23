@@ -602,6 +602,17 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     assert.match(await page.textContent('#state'),/disarmed/);
+    await page.locator('#paletteFiles summary').click();
+    const savedDownload=page.waitForEvent('download');
+    await click('exportStars');
+    const backup=await savedDownload;
+    assert.equal(backup.suggestedFilename(),'selecta-palettes.json');
+    await click('star');
+    assert.equal(await looks.count(),1);
+    await page.setInputFiles('#importStars',await backup.path());
+    await page.waitForFunction(()=>document.querySelector('#transferStatus').textContent==='Added 1 to Saved.');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
+    assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.reload();await choose('Live');await choose('Saved');
     assert.equal(await looks.count(),2);
     assert.match(await looks.first().textContent(),/Blue · Red/);

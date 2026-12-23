@@ -133,6 +133,13 @@ const DeskLive=(()=>{
       return Array.isArray(data)?[...new Set(data.filter(value=>allowed.includes(value)))]:[];
     }catch{return []}
   }
+  function paletteFile(raw,allowed){
+    const data=JSON.parse(raw);
+    if(data?.format!=='selecta-palettes'||data.version!==1||!Array.isArray(data.palettes)||
+      !data.palettes.length||data.palettes.length>allowed.length||
+      !data.palettes.every(value=>allowed.includes(value)))throw Error('Invalid palette bank');
+    return [...new Set(data.palettes)];
+  }
   // Keep patch order intact. Each virtual head retains its playback level
   // when sorted by the camera's horizontal axis for a single-row preview.
   function beamRow(points,levels){
@@ -245,6 +252,32 @@ const DeskLive=(()=>{
     try{stars=readStars(localStorage.getItem(key),paletteNames(groups.Single))}
     catch{temporary=true}
     groups.Saved=stars;
+    const transfer=el('transferStatus'),fileInput=el('importStars');
+    el('exportStars').onclick=()=>{
+      const link=document.createElement('a');
+      const json=JSON.stringify({format:'selecta-palettes',version:1,palettes:stars},null,2);
+      const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+      link.href=url;
+      link.download='selecta-palettes.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
+    };
+    fileInput.onchange=async()=>{
+      const file=fileInput.files[0];
+      if(!file)return;
+      fileInput.disabled=true;
+      try{
+        if(file.size>32768)throw Error('Too large');
+        const values=paletteFile(await file.text(),paletteNames(groups.Single));
+        const additions=values.filter(value=>!stars.includes(value));
+        if(additions.length){
+          stars.push(...additions);
+          persistStars();
+        }
+        transfer.textContent=additions.length?'Added '+additions.length+' to Saved.':'All palettes already saved.';
+      }catch{transfer.textContent='Choose a Selecta palette file up to 32 KB.'}
+      finally{fileInput.value='';fileInput.disabled=false}
+    };
     const choice=el('savedChoice');
     function refreshChoice(){
       const previous=choice.value;
@@ -436,6 +469,8 @@ const DeskLive=(()=>{
       el('filterCount').textContent=savedBank?
         (visible.length?visible.length+' of '+stars.length+' saved':'No matches. Try All sizes or Any colour.'):
         !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
+      el('paletteFiles').hidden=name!=='Saved';
+      el('exportStars').disabled=!stars.length;
       el('manageStars').hidden=!savedBank;
       if(el('manageStars').hidden)el('manageStars').open=false;
       else refreshChoice();
@@ -807,6 +842,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

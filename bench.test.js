@@ -249,6 +249,11 @@ for(const u of [0,32769,2.5,NaN])assert.match(Bench.setupIssue('192.168.0.112',u
 
 const allowedPalettes=['Red','Red Blue','Blue Cyan White'];
 const combinations=desk.paletteNames(['Red','Blue','Green']);
+const bankFile={format:'selecta-palettes',version:1,palettes:['Blue Red','Green','Blue Red']};
+assert.deepEqual(desk.paletteFile(JSON.stringify(bankFile),combinations),['Blue Red','Green']);
+for(const change of [{version:2},{format:'selecta-camera-patch'},{palettes:['Blue','Red Red']},{palettes:[]}]){
+  assert.throws(()=>desk.paletteFile(JSON.stringify({...bankFile,...change}),combinations));
+}
 assert.equal(new Set(combinations).size,15);
 assert.deepEqual(desk.readStars('["Green Blue Red","Red Red","Green Blue","Green Blue Red Blue"]',combinations),['Green Blue Red','Green Blue']);
 assert.deepEqual(desk.readStars('["Red Blue","Red Blue",null,"Unknown","Red"]',allowedPalettes),['Red Blue','Red']);
