@@ -79,7 +79,10 @@ async function test(){
     assert.equal(await page.evaluate(()=>document.activeElement.id),'audioHeading');
     assert.equal(await page.textContent('#listen'),'Connect audio');
     assert.match(await page.textContent('#state'),/playing/);
-    await choose('Live');
+    await click('openTiming');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'sync');
+    assert.match(await page.textContent('#state'),/playing/);
+    assert.equal(await page.textContent('#listen'),'Connect audio');
     assert.equal(await page.inputValue('#sync'),'music');
     await page.selectOption('#sync','free');
     await page.waitForFunction(()=>document.querySelector('#playHint').textContent.startsWith('Playing'));
