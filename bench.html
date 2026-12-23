@@ -367,11 +367,12 @@ summary{cursor:pointer;color:var(--mint)}
 <details id="chaseTune">
 <summary>Fine tune chase</summary>
 <div class="row">
+<label id="travelSetting">Chase travel<select id="travel"><option value="Quick">Quick · 35%</option><option value="Classic" selected>Classic · 65%</option><option value="Long">Long · 85%</option></select></label>
 <label>Pulse width<select id="pulseWidth"><option>Narrow</option><option selected>Classic</option><option>Wide</option></select></label>
 <label>Background <output id="floorValue">8%</output><input id="floor" type="range" min="0" max="40" value="8" step="1"></label>
 <button id="resetChase">Reset chase</button>
 </div>
-<small>Width changes how long each light glows. Background sets the minimum between peaks, before master brightness.</small>
+<small>Travel sets how much of a cycle separates the first and last peaks. Width changes how long each light glows. Background sets the minimum between peaks, before master brightness.</small>
 </details>
 <details id="beams"><summary>Beam effects · preview only</summary>
 <small id="beamStatus"></small>

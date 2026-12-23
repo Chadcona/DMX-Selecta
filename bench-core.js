@@ -213,12 +213,13 @@ const Bench=(()=>{
     const order=[...new Set(delays)].sort((a,b)=>a-b);
     return delays.map(delay=>order.indexOf(delay)+1);
   }
-  function look(points,ms,style,shape='Classic',floor=.08){
+  function look(points,ms,style,shape='Classic',floor=.08,travel='Classic'){
     if(style==='Wash')return points.map(()=>.7);
     // Shape changes the shoulders of the pulse while preserving its peak time.
     const exponent=shape==='Wide'?1:shape==='Narrow'?6:3;
     const base=Number.isFinite(floor)?Math.min(.4,Math.max(0,floor)):.08;
-    const spread=style==='Alternating'?.5:.65;
+    // Keep alternating columns half a cycle apart at all travel settings.
+    const spread=style==='Alternating'?.5:travel==='Quick'?.35:travel==='Long'?.85:.65;
     return offsets(points,style).map(shift=>{
       const wave=.5+.5*Math.cos(2*Math.PI*(ms/5000-spread*shift));
       return base+(1-base)*wave**exponent;

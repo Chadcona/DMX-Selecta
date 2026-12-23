@@ -44,9 +44,10 @@
     refresh:'Update the list after connecting a camera or enabling Continuity Camera.',
     cycleSeconds:'Set the time for one full chase. The palette keeps its own fade time.',
     cycleBeats:'One chase takes this many beats. During synced playback the new length starts at the next cycle.',
+    travel:'Quick sends the wave across early. Long uses most of the cycle. The next cycle starts on time.',
     pulseWidth:'Narrow isolates each peak. Wide overlaps adjacent lights without changing the tempo.',
     floor:'Keep a low glow between peaks. Zero allows full darkness at the bottom of the pulse.',
-    resetChase:'Restore Classic width and 8% background without changing the pattern or colours.',
+    resetChase:'Restore Classic travel, Classic width and 8% background without changing the pattern or colours.',
     play:'Review the map first. Start the selected look and change colour or pattern while playing.',
     Reverse:'Sweep from right to left.',
     Inward:'Both edges move toward the centre.',
@@ -226,7 +227,7 @@
     el('results').prepend(...entries);
   }
   const pattern=el('effect');
-  const widthControl=el('pulseWidth'),floorControl=el('floor');
+  const travel=el('travel'),widthControl=el('pulseWidth'),floorControl=el('floor');
   // These recipes never include colour, timing, transport or master controls.
   const recipes=[
     ['Glide','Horizontal','Wide',15],
@@ -255,7 +256,7 @@
     recipes.forEach(([,effect,width,base],index)=>{
       const row=document.createElement('span');
       row.className='sampleRow';row.setAttribute('aria-hidden','true');
-      const frames=Array.from({length:51},(_,i)=>Bench.look(samplePoints,i*100,effect,width,base/100));
+      const frames=Array.from({length:51},(_,i)=>Bench.look(samplePoints,i*100,effect,width,base/100,travel.value));
       samplePoints.forEach((_,i)=>{
         const dot=document.createElement('i');
         row.append(dot);
@@ -313,11 +314,14 @@
     markRecipe();
   };
   widthControl.onchange=markRecipe;
+  travel.onchange=previewCards;
   el('resetChase').onclick=()=>{
+    travel.value='Classic';previewCards();
     widthControl.value='Classic';floorControl.value='8';floorControl.oninput();
   };
   function syncPattern(){
     markRecipe();
+    el('travelSetting').hidden=['Alternating','Pulse','Wash'].includes(pattern.value);
     el('chaseTune').hidden=pattern.value==='Wash';
     showSteps();
     for(const b of document.querySelectorAll('#patterns button,#depthPatterns button'))b.setAttribute('aria-pressed',String(b.value===pattern.value));
@@ -743,7 +747,7 @@
   };
   function render(s){
     const {colour,ms,level}=live.frame(performance.now(),palette[el('colour').value]);
-    const levels=Bench.look(spatialPoints(),ms,pattern.value,widthControl.value,Number(floorControl.value)/100).map(x=>x*level);
+    const levels=Bench.look(spatialPoints(),ms,pattern.value,widthControl.value,Number(floorControl.value)/100,travel.value).map(x=>x*level);
     previewLevels=levels;
     if(auto()){
       const slots=Bench.frame(points,levels,colour);

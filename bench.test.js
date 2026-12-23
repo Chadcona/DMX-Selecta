@@ -334,6 +334,19 @@ assert.equal(Bench.depthAt(170,160),20);
 assert.equal(Bench.depthAt(100,0),null);
 assert.equal(Bench.depthAt(NaN,160),null);
 
+// Travel changes peak spacing without moving the start of the next cycle.
+{
+  const pair=[{x:0},{x:90}];
+  for(const [travel,peak] of [['Quick',1750],['Classic',3250],['Long',4250],['unknown',3250]]){
+    const look=(ms,style='Horizontal')=>Bench.look(pair,ms,style,'Narrow',0,travel);
+    assert.equal(look(peak)[1],1);
+    assert.equal(look(peak,'Reverse')[0],1);
+    assert.equal(look(5000)[0],1);
+    assert.equal(look(2500,'Alternating')[1],1);
+    assert.deepEqual(look(0,'Pulse'),[1,1]);
+  }
+}
+
 // Diagonal planes group fixtures even across different rows and heights.
 {
   const diagonal=[{depth:0,height:3},{depth:2,height:1},{depth:1,height:4},{depth:9,height:2}];

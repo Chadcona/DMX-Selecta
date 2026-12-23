@@ -145,12 +145,18 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     }
     await click('pinChase');
+    await page.locator('#chaseTune summary').click();
+    await page.selectOption('#travel','Long');
+    await choose('Glide');
+    assert.equal(await page.inputValue('#travel'),'Long');
+    assert.equal(await page.inputValue('#cycleSeconds'),'10');
     await choose('Breath');
+    assert(await page.isHidden('#travel'));
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Wide');
     assert.equal(await page.inputValue('#floor'),'25');
-    await page.locator('#chaseTune summary').click();
     await click('resetChase');
+    assert.equal(await page.inputValue('#travel'),'Classic');
     assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),0);
     await page.selectOption('#pulseWidth','Narrow');
     await click('pinChase');
