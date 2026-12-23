@@ -426,7 +426,8 @@ summary{cursor:pointer;color:var(--mint)}
 <label>Beam colours<select id="beamColours"><option value="together">Together</option><option value="alternate">Alternate · left to right</option><option value="mirror">Mirror · edges inward</option><option value="travel">Fade · left to right</option><option value="converge">Fade · edges inward</option></select></label>
 <small>Try Duo or Trio to preview different colours across heads. Physical lights keep the shared colour.</small>
 <label>Beam width<select id="beamZoom"><option value="open">Open</option><option value="tight">Tight</option><option value="breathe">Breathe · tight to open</option></select></label>
-<label>Beam motion<select id="beamRate"><option value="0">Independent</option><option value="1">Once per chase</option><option value="2">Twice per chase</option></select></label>
+<label>Beam motion<select id="beamRate"><option value="0">Independent</option><option value="1">Once per chase</option><option value="2">Twice per chase</option><option value="-1">Manual position</option></select></label>
+<label id="beamPoseControl" hidden>Motion cycle<input id="beamPose" type="range" min="0" max="100" value="25" data-tip="Inspect beam aim and breathing width at any point in the cycle. Brightness and colour keep following their sources."></label>
 <small>Fan and Cross hold their aim. Breathe changes width on the same clock as motion.</small>
 <small>Virtual row in camera order, left to right. Beam controls affect only this preview.</small></details>
 </article>

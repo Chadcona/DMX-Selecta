@@ -171,7 +171,12 @@ async function test(){
       assert.equal(await page.inputValue('#sync'),'free');
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     }
+    await page.selectOption('#beamRate','-1');
+    await page.locator('#beamPose').press('ArrowRight');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Manual · 26%'));
+    assert.match(await page.textContent('#state'),/playing/);
     await page.selectOption('#beamRate','2');
+    assert(await page.isHidden('#beamPose'));
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('2× chase'));
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
     assert.equal(await page.inputValue('#beamZoom'),'breathe');

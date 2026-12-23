@@ -182,7 +182,8 @@ const DeskLive=(()=>{
     if(zoom==='breathe')return tight+(open-tight)*(.5-.5*Math.cos(angle));
     return open;
   }
-  function beamMotion(now,ms,rate,reduced){
+  function beamMotion(now,ms,rate,reduced,pose=25){
+    if(rate===-1)return {angle:pose/100*2*Math.PI,status:'Manual · '+pose+'%'};
     if(reduced)return {angle:1,status:'Reduced motion'};
     if(rate!==1&&rate!==2)return {angle:now/1500,status:''};
     if(!Number.isFinite(ms))return {angle:0,status:'Waiting for chase'};
@@ -407,11 +408,13 @@ const DeskLive=(()=>{
       };
       el('beamChoices').append(b);
     }
+    const beamRate=el('beamRate'),pose=el('beamPose');
+    beamRate.onchange=()=>{el('beamPoseControl').hidden=beamRate.value!=='-1'};
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
-      const {angle,status}=beamMotion(performance.now(),chaseMs,Number(el('beamRate').value),
-        matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const {angle,status}=beamMotion(performance.now(),chaseMs,Number(beamRate.value),
+        matchMedia('(prefers-reduced-motion: reduce)').matches,Number(pose.value));
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
       const {points,levels}=readPreview();

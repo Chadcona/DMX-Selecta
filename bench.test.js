@@ -298,6 +298,8 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.equal(desk.beamTarget('Wave',0,0),450);
   assert.equal(desk.beamTarget('Wave',.5,Math.PI/2),588);
   assert.equal(desk.beamTarget('Wave',.5,0),466);
+  assert.deepEqual(desk.beamMotion(0,null,-1,true,50),{angle:Math.PI,status:'Manual · 50%'});
+  assert.equal(desk.beamMotion(9000,6250,-1,false,75).angle,1.5*Math.PI);
   assert.equal(desk.beamMotion(1500,null,0,false).angle,1);
   assert.equal(desk.beamMotion(3000,6250,1,false).angle,Math.PI/2);
   assert.equal(desk.beamMotion(3000,6250,2,false).angle,Math.PI);
