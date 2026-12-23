@@ -244,6 +244,11 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="manual" hidden>
 <label>Start and channel order<textarea id="patch" aria-describedby="patchReview" rows="4" placeholder="1 RGB&#10;4 DRGBW"></textarea></label>
 <small id="patchReview"></small>
+<details id="repeatFixture" hidden><summary>Add matching fixtures</summary>
+<label>Start addresses<input id="moreStarts" placeholder="e.g. 151, 169" autocomplete="off"></label>
+<small id="repeatHint"></small>
+<button id="appendFixtures" disabled>Add to patch</button>
+</details>
 <small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
 </div>
 <div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>

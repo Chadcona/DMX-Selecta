@@ -430,6 +430,31 @@
       recallInfo();
     }catch{message('Local storage unavailable.')}
   };
+  function reviewAddition(){
+    const raw=el('moreStarts').value.trim();
+    const add=el('appendFixtures');
+    add.disabled=true;
+    if(auto()||el('patch').disabled||el('repeatFixture').hidden)return;
+    try{
+      const text=el('patch').value.trimEnd();
+      const map=Bench.patch(text).at(-1).map;
+      el('repeatHint').textContent='Copies '+map+' from the last line. Use only matching channel modes. Adding clears mapped positions.';
+      if(!raw)return;
+      const starts=raw.split(/[,\s]+/);
+      if(starts.some(v=>!/^\d{1,3}$/.test(v)))throw Error('Separate starting addresses with commas or spaces.');
+      const result=[text,...starts.map(v=>v+' '+map)].join('\n');
+      Bench.patch(result);
+      add.disabled=false;
+      return result;
+    }catch(error){el('repeatHint').textContent=error.message}
+  }
+  el('moreStarts').oninput=()=>{el('approved').checked=false;guidance()};
+  el('appendFixtures').onclick=()=>{
+    const next=reviewAddition();
+    if(!next)return;
+    el('patch').value=next;
+    clearMap();
+  };
   function guidance(){
     const setup=real()?Bench.setupIssue(el('host').value.trim(),Number(el('universe').value)):'';
     el('setupIssue').textContent=setup;
@@ -450,7 +475,10 @@
     el('patchReview').textContent=auto()?'':problem||summary;
     el('patchReview').setAttribute('aria-invalid',String(!auto()&&!!problem));
     el('patch').setAttribute('aria-invalid',String(!auto()&&!!problem));
+    el('repeatFixture').hidden=auto()||!!problem||el('patch').disabled;
+    reviewAddition();
     if(!issue)issue=problem;
+    if(!issue&&!auto()&&el('moreStarts').value.trim())issue='Add or clear the pending start addresses before arming.';
     if(!issue&&real()&&!el('approved').checked)issue='Verify the rig and tick the box, then arm in dark.';
     el('arm').disabled=!!session||pending||loading||!!issue;
     el('guide').textContent=playing?'Blackout to edit the rig.':scanning?'Working · Escape stops output.':
@@ -550,6 +578,7 @@
     }catch{if(id===cameraRequest){closeCamera();message('Camera unavailable. Check access and try another device in Chrome.')}}
   };
   function clearMap(){
+    el('moreStarts').value='';
     reference=null;
     points=[];el('results').textContent='';el('approved').checked=false;
     controls();
@@ -608,6 +637,7 @@
     return stream&&fresh&&performance.now()-fresh<750;
   }
   el('arm').onclick=async()=>{
+    if(el('arm').disabled)return;
     const id=++epoch;
     pending=true;controls();
     try{
