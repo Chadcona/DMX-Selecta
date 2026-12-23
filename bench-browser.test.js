@@ -254,6 +254,12 @@ async function test(){
     await click('pinChase');
     await page.locator('#chaseTune summary').click();
     await page.selectOption('#travel','Long');
+    assert(await page.isEnabled('#recallChase'));
+    assert.match(await page.textContent('#pinInfo'),/Classic travel/);
+    await click('recallChase');
+    assert.equal(await page.inputValue('#travel'),'Classic');
+    assert(await page.isDisabled('#recallChase'));
+    await page.selectOption('#travel','Long');
     await choose('Glide');
     assert.match(await page.locator('#results .point').last().textContent(),/peak 85%/);
     assert.equal(await page.inputValue('#travel'),'Long');
@@ -270,7 +276,9 @@ async function test(){
     await page.selectOption('#pulseWidth','Narrow');
     await click('pinChase');
     await choose('Glide');
+    await page.selectOption('#travel','Quick');
     await click('recallChase');
+    assert.equal(await page.inputValue('#travel'),'Quick');
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Narrow');
     assert.equal(await page.inputValue('#floor'),'8');

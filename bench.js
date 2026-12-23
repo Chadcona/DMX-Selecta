@@ -383,25 +383,32 @@
   // Session-only recipe. Never capture playback, patch, timing or colour.
   const pinChase=el('pinChase'),recallChase=el('recallChase');
   let pinned=null;
-  function applyChase(effect,width,base){
+  const usesTravel=effect=>!['Alternating','Pulse','Wash'].includes(effect);
+  function applyChase(effect,width,base,spacing){
     if(real()&&roomPatterns.includes(effect))return;
+    if(spacing&&spacing!==travel.value){
+      travel.value=spacing;
+      previewCards();
+    }
     pattern.value=effect;widthControl.value=width;floorControl.value=base;
     floorControl.oninput();syncPattern();
   }
   pinChase.onclick=()=>{
-    pinned=[pattern.value,widthControl.value,Number(floorControl.value)];
+    pinned=[pattern.value,widthControl.value,Number(floorControl.value),usesTravel(pattern.value)?travel.value:null];
     markRecipe();
   };
   recallChase.onclick=()=>{if(pinned)applyChase(...pinned)};
   function markRecipe(){
-    const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value);
+    const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value)
+      &&(!pinned[3]||pinned[3]===travel.value);
     pinChase.disabled=!!current;
     pinChase.textContent=current?'Pinned':pinned?'Replace pin':'Pin current chase';
     recallChase.hidden=!pinned;
     recallChase.disabled=!!current;
     recallChase.textContent=pinned?'Recall '+pinned[0]:'Recall';
     el('pinInfo').textContent=pinned?
-      (pinned[0]==='Wash'?'Steady wash':pinned[0]+' · '+pinned[1]+' · '+pinned[2]+'% background')+' · this session':
+      (pinned[0]==='Wash'?'Steady wash':pinned[0]+' · '+pinned[1]+' · '+pinned[2]+'% background')+
+      (pinned[3]?' · '+pinned[3]+' travel':'')+' · this session':
       'Keep one chase here until you reload or change test mode.';
     recipes.forEach(([,effect,width,base],i)=>{
       const active=pattern.value===effect&&widthControl.value===width&&Number(floorControl.value)===base;
@@ -422,14 +429,14 @@
     markRecipe();
   };
   widthControl.onchange=markRecipe;
-  travel.onchange=()=>{previewCards();showSteps()};
+  travel.onchange=()=>{markRecipe();previewCards();showSteps()};
   el('resetChase').onclick=()=>{
     travel.value='Classic';travel.onchange();
     widthControl.value='Classic';floorControl.value='8';floorControl.oninput();
   };
   function syncPattern(){
     markRecipe();
-    el('travelSetting').hidden=['Alternating','Pulse','Wash'].includes(pattern.value);
+    el('travelSetting').hidden=!usesTravel(pattern.value);
     el('chaseTune').hidden=pattern.value==='Wash';
     showSteps();
     for(const b of document.querySelectorAll('#patterns button,#depthPatterns button'))b.setAttribute('aria-pressed',String(b.value===pattern.value));
