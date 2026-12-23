@@ -70,6 +70,9 @@ async function test(){
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    await page.selectOption('#beamRate','2');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('2× chase'));
+    assert.equal(await page.inputValue('#cycleSeconds'),'10');
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow').count(),0);
     await choose('Breath');
@@ -99,6 +102,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.keyboard.press('Escape');
     assert.match(await page.textContent('#state'),/disarmed/);
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Waiting for chase'));
     await page.reload();await choose('Live');await choose('Saved');
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');

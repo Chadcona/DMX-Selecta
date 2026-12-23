@@ -100,6 +100,12 @@ const DeskLive=(()=>{
         level:levels?Math.max(0,Math.min(1,levels[index]||0)):1
       }));
   }
+  function beamMotion(now,ms,rate,reduced){
+    if(reduced)return {angle:1,status:'Reduced motion'};
+    if(rate!==1&&rate!==2)return {angle:now/1500,status:''};
+    if(!Number.isFinite(ms))return {angle:0,status:'Waiting for chase'};
+    return {angle:(ms%5000)/5000*2*Math.PI*rate,status:rate+'× chase'};
+  }
   // Horizontal target on the 900px preview, leaving room for beam width.
   function beamTarget(mode,offset,angle){
     const x=450+offset*276;
@@ -209,7 +215,7 @@ const DeskLive=(()=>{
     }
     bank('Single');
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
-    let beam='Fan',previewColour=Mood.colours.Blue;
+    let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
     for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
       const b=document.createElement('button');b.textContent=name;
       b.setAttribute('aria-pressed',String(name===beam));
@@ -222,12 +228,14 @@ const DeskLive=(()=>{
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
-      const angle=matchMedia('(prefers-reduced-motion: reduce)').matches?1:performance.now()/1500;
+      const {angle,status}=beamMotion(performance.now(),chaseMs,Number(el('beamRate').value),
+        matchMedia('(prefers-reduced-motion: reduce)').matches);
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
       const {points,levels}=readPreview();
       const heads=beamRow(points,levels);
-      const label=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      const source=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      const label=status?source+' · '+status:source;
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
       const radius=Math.min(40,310/heads.length);
       for(const {offset,level,start} of heads){
@@ -377,11 +385,13 @@ const DeskLive=(()=>{
         previewColour='rgb('+colour.map(c=>Math.round(c*255)).join(',')+')';
         el('ribbon').style.background=previewColour;
       }
-      return {colour,ms:progress?progress.ms:free.read(now),
+      const ms=progress?progress.ms:free.read(now);
+      chaseMs=active?ms:null;
+      return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop:clearCycle};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle()}};
   }
-  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,create};
+  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

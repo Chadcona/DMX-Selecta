@@ -256,6 +256,12 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.equal(desk.beamTarget('Wave',0,0),450);
   assert.equal(desk.beamTarget('Wave',.5,Math.PI/2),588);
   assert.equal(desk.beamTarget('Wave',.5,0),466);
+  assert.equal(desk.beamMotion(1500,null,0,false).angle,1);
+  assert.equal(desk.beamMotion(3000,6250,1,false).angle,Math.PI/2);
+  assert.equal(desk.beamMotion(3000,6250,2,false).angle,Math.PI);
+  assert.equal(desk.beamMotion(3000,5000,2,false).angle,0);
+  assert.equal(desk.beamMotion(3000,null,1,false).status,'Waiting for chase');
+  assert.equal(desk.beamMotion(3000,6250,2,true).angle,1);
   const row=desk.beamRow(spots,[.25,.5,1]);
   assert.deepEqual(row.map(h=>h.start),[151,145,169]);
   assert.deepEqual(row.map(h=>h.level),[.5,1,.25]);
