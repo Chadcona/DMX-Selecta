@@ -243,3 +243,15 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert(desk.beamRow(spots,null).every(h=>h.level===1));
   assert(desk.beamRow(spots,[NaN,0]).every(h=>h.level===0));
 }
+
+// Virtual depth is independent of camera coordinates and DMX order.
+{
+  const room=[{depth:12,x:76},{depth:0,x:128},{depth:4,x:30},{depth:4,x:130}];
+  assert.deepEqual(Bench.steps(room,'To rear'),[3,1,2,2]);
+  assert.deepEqual(Bench.steps(room,'To stage'),[1,3,2,2]);
+  assert.equal(Bench.look(room,3250/3,'To rear')[2],1);
+  assert.equal(Bench.look(room,3250*2/3,'To stage')[3],1);
+  assert.deepEqual(Bench.steps([{depth:1},{depth:1.5}],'To rear'),[1,2]);
+  assert.deepEqual(Bench.steps([{depth:1},{depth:1}],'To stage'),[1,1]);
+  assert.deepEqual(Bench.steps([{depth:1},{x:2}],'To stage'),[1,1]);
+}

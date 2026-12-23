@@ -50,6 +50,8 @@
     Inward:'Both edges move toward the centre.',
     Pulse:'All mapped lamps breathe together.',
     Alternating:'Odd and even columns take turns.',
+    'To rear':'Travel from the nearest row to the back of the room. Demo only.',
+    'To stage':'Travel from the farthest row toward the stage. Demo only.',
     Horizontal:'Move a soft pulse across the rig from left to right.',
     Vertical:'Move the pulse from the top of the camera view down.',
     Pairs:'Move from the centre towards both edges in mirrored pairs.',
@@ -82,8 +84,26 @@
   for(const name of ['pointerout','focusout','click'])document.addEventListener(name,dismiss,true);
   window.addEventListener('scroll',dismiss,true);
   window.addEventListener('resize',dismiss);
+  const depthByAddress=new Map([[1,0],[4,4],[7,12]]);
+  const depthPattern=()=>['To rear','To stage'].includes(el('effect').value);
+  function spatialPoints(){
+    if(real()||!depthPattern())return points;
+    return points.map(p=>({...p,depth:depthByAddress.get(p.start)}));
+  }
+  for(const [address,initial] of depthByAddress){
+    const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output');
+    slider.type='range';slider.min=0;slider.max=20;slider.step=.5;slider.value=initial;
+    slider.setAttribute('aria-label','Light '+address+' distance from stage in metres');
+    value.textContent=initial+' m';
+    slider.oninput=()=>{
+      depthByAddress.set(address,Number(slider.value));
+      value.textContent=slider.value+' m';
+      showSteps();
+    };
+    label.append('Light '+address,slider,value);el('depthRows').append(label);
+  }
   function showSteps(){
-    const steps=Bench.steps(points,el('effect').value);
+    const steps=Bench.steps(spatialPoints(),el('effect').value);
     const entries=[...el('results').querySelectorAll('.point')];
     entries.forEach(entry=>{
       const step=steps[Number(entry.dataset.index)];
@@ -102,14 +122,14 @@
   function syncPattern(){
     el('chaseTune').hidden=pattern.value==='Wash';
     showSteps();
-    for(const b of el('patterns').children)b.setAttribute('aria-pressed',String(b.value===pattern.value));
+    for(const b of document.querySelectorAll('#patterns button,#depthPatterns button'))b.setAttribute('aria-pressed',String(b.value===pattern.value));
   }
   for(const option of pattern.options){
     const b=document.createElement('button');
     b.value=b.textContent=option.value;
     b.dataset.tip=tips[b.value];
     b.onclick=()=>{pattern.value=b.value;syncPattern()};
-    el('patterns').append(b);
+    el(['To rear','To stage'].includes(b.value)?'depthPatterns':'patterns').append(b);
   }
   syncPattern();
   if(typeof DeskLive==='undefined'||typeof Mood==='undefined'){
@@ -186,6 +206,8 @@
     recallInfo();
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
+    el('depthDemo').hidden=real();
+    if(real()&&depthPattern()){pattern.value='Horizontal';syncPattern()}
     el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
     el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';
     if(!scanning)el('progress').hidden=true;
@@ -495,7 +517,7 @@
   };
   function render(s){
     const {colour,ms,level}=live.frame(performance.now(),s.start,palette[el('colour').value]);
-    const levels=Bench.look(points,ms,pattern.value,widthControl.value,Number(floorControl.value)/100).map(x=>x*level);
+    const levels=Bench.look(spatialPoints(),ms,pattern.value,widthControl.value,Number(floorControl.value)/100).map(x=>x*level);
     previewLevels=levels;
     if(auto()){
       const slots=Bench.frame(points,levels,colour);

@@ -166,6 +166,15 @@ const Bench=(()=>{
     });
   }
   function offsets(points,style){
+    if(style==='To rear'||style==='To stage'){
+      // Depth is manually supplied in metres. Camera jitter grouping only
+      // applies to image coordinates. Never infer depth from wall spots.
+      const distances=points.map(p=>p.depth);
+      if(!distances.every(v=>Number.isFinite(v)&&v>=0))return points.map(()=>0);
+      const near=Math.min(...distances),far=Math.max(...distances);
+      if(near===far)return points.map(()=>0);
+      return distances.map(d=>(style==='To rear'?d-near:far-d)/(far-near));
+    }
     const axis=style==='Vertical'?'y':'x';
     const shifts=phases(points.map(p=>p[axis]),style==='Pairs'||style==='Inward');
     if(style==='Pulse')return shifts.map(()=>0);
