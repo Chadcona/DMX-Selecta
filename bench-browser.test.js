@@ -92,7 +92,13 @@ async function test(){
     await click('hold');
     assert.equal(await page.textContent('#hold'),'Unlock colour');
     await choose('Duo');
+    await choose('Browse from Blue');
+    assert(await page.isHidden('#matchSingle'));
+    assert(await page.isChecked('#startTone'));
+    assert.equal(await page.inputValue('#savedTone'),'Blue');
+    assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
     assert.equal(await page.locator('#looks button:enabled').count(),0);
+    await click('clearFilters');
     await looks.first().evaluate(button=>button.click());
     assert.equal(await page.textContent('#colourName'),'Blue');
     await click('hold');
@@ -102,6 +108,7 @@ async function test(){
     assert.equal(await looks.first().textContent(),'Blue · Red');
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    assert(await page.isHidden('#matchSingle'));
     await page.selectOption('#savedTone','');
     assert(await page.isHidden('#startTone'));
     assert.equal(await looks.first().textContent(),'Red · Blue');

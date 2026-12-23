@@ -348,6 +348,10 @@ const DeskLive=(()=>{
     }
     star.onclick=()=>updateStars(selected(),stars.includes(selected()));
     function mark(){
+      const match=el('matchSingle');
+      match.hidden=!isBlendBank(visibleBank)||!!journey.value||
+        (toneFilter.value===selected()&&startTone.checked);
+      if(!match.hidden)match.textContent='Browse from '+selected();
       const saved=stars.includes(selected());
       star.setAttribute('aria-pressed',String(saved));
       star.textContent=saved?'★':'☆';
@@ -490,6 +494,12 @@ const DeskLive=(()=>{
     const startTone=el('startTone');
     startTone.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
+    el('matchSingle').onclick=()=>{
+      toneFilter.value=selected();
+      startTone.checked=true;
+      bank(visibleBank);
+      toneFilter.focus({preventScroll:true});
+    };
     el('clearFilters').onclick=()=>{
       size.value=toneFilter.value='';
       bank(visibleBank);
