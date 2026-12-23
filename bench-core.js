@@ -14,19 +14,22 @@ const Bench=(()=>{
     return '';
   }
   function patch(text){
-    const used=new Set();
-    const lamps=text.trim().split(/\n/).map(line=>{
+    const used=new Map();
+    const leading=text.slice(0,text.length-text.trimStart().length).split('\n').length;
+    const lamps=text.trim().split(/\n/).map((line,index)=>{
+      const number=leading+index;
+      const prefix='Line '+number+' · ';
       const [address,map,...rest]=line.trim().toUpperCase().split(/\s+/);
       const start=Number(address);
       if(!/^\d{1,3}$/.test(address)||start<1||!map||rest.length||start+map.length>513)
-        throw Error('Use one starting address and channel map per line, within slots 1–512.');
+        throw Error(prefix+'Use one starting address and channel map per line, within slots 1–512.');
       const active=map.replaceAll('-','');
       if(!/^[DRGBWA]+$/.test(active)||new Set(active).size!==active.length||
         !(['D','W','DW','WD'].includes(active)||[...'RGB'].every(c=>active.includes(c))))
-        throw Error('Use a dimmer, white or RGB map. Add D for master, W for white, A for amber and - for verified zero slots.');
+        throw Error(prefix+'Use a dimmer, white or RGB map. Add D for master, W for white, A for amber and - for verified zero slots.');
       for(let i=0;i<map.length;i++){
-        if(used.has(start+i))throw Error('Overlapping fixture at slot '+(start+i));
-        used.add(start+i);
+        if(used.has(start+i))throw Error(prefix+'Slot '+(start+i)+' overlaps line '+used.get(start+i)+'.');
+        used.set(start+i,number);
       }
       return {start,map};
     });

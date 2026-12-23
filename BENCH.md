@@ -130,3 +130,7 @@ While disarmed, connect a known mixer signal in **Setup**. Match the tempo range
 - Disconnect audio in Setup while still on Beat sync. Confirm the lamps go dark. Press **Blackout** and verify darkness before changing timing modes. Switching to Free while playing can immediately restore output.
 
 Record which pass failed, the selected pattern, tempo, actual order, any visible lag and whether all lamps went dark. Keep observations in the [local test record](#keep-a-local-test-record).
+
+### Checking a manual patch
+
+In Locate known fixtures, the desk lists occupied slots in entry order, including reserved zero channels. Overlap errors identify the slot and both lines. This checks the typed map only. Verify the mode and address on each fixture separately.

@@ -262,6 +262,11 @@ async function test(){
     await click('recall');
     assert.equal(await page.inputValue('#mode'),'demo');
     assert(await page.isDisabled('#play'));
+    await page.fill('#patch','145 RGBWA-\n151 RGBWA-\n169 RGBWA-');
+    assert.match(await page.textContent('#patchReview'),/145–150, 151–156, 169–174/);
+    await page.fill('#patch','145 RGBWA-\n150 RGB');
+    assert.match(await page.textContent('#patchReview'),/Line 2 · Slot 150 overlaps line 1/);
+    assert(await page.isDisabled('#arm'));
     await choose('Setup');await click('forget');
     assert(await page.isDisabled('#recall'));
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),legacyKey),physical);

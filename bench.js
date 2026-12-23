@@ -436,13 +436,21 @@
     el('setupIssue').hidden=!setup;
     let issue=setup;
     if(!issue&&real()&&!stream)issue='Start the camera in Setup.';
-    if(!issue){
-      try{
-        const text=patch();
-        if(!text.trim())issue='Enter a fixture address and channel order, or load a patch.';
-        else Bench.patch(text);
-      }catch(error){issue=error.message}
-    }
+    // Review the channel footprint even before camera or controller setup.
+    let problem='',summary='';
+    try{
+      const text=patch();
+      if(!text.trim())problem='Enter a fixture address and channel order, or load a patch.';
+      else{
+        const lamps=Bench.patch(text);
+        const ranges=lamps.map(({start,map})=>map.length===1?start:start+'–'+(start+map.length-1));
+        summary=lamps.length+(lamps.length===1?' fixture':' fixtures')+' · slots '+ranges.join(', ');
+      }
+    }catch(error){problem=error.message}
+    el('patchReview').textContent=auto()?'':problem||summary;
+    el('patchReview').setAttribute('aria-invalid',String(!auto()&&!!problem));
+    el('patch').setAttribute('aria-invalid',String(!auto()&&!!problem));
+    if(!issue)issue=problem;
     if(!issue&&real()&&!el('approved').checked)issue='Verify the rig and tick the box, then arm in dark.';
     el('arm').disabled=!!session||pending||loading||!!issue;
     el('guide').textContent=playing?'Blackout to edit the rig.':scanning?'Working · Escape stops output.':

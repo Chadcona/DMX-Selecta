@@ -8,6 +8,9 @@ const {sender,packet,localAddress}=require('./bench-server');
 for(const invalid of ['', '0 D','512 RGB','1 D\n1 D','1 RGB\n3 D','3 RRG','1 RESET','1 -','-3 W']){
   assert.throws(()=>Bench.patch(invalid),invalid);
 }
+assert.throws(()=>Bench.patch('\n145 RGBWA-\n151 RGBWA-\n150 RGB'),/Line 4 · Slot 150 overlaps line 2/);
+assert.throws(()=>Bench.patch('1 RGB\n511 RGB'),/Line 2/);
+assert.throws(()=>Bench.patch('1 RGB\n4 RESET'),/Line 2/);
 const patch='1 GRB\n5 DRGBW--\n512 D';
 const lamps=Bench.patch(patch);
 const frame=Bench.frame(lamps,[1,1,4],[1,0,0]);

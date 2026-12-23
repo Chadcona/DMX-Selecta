@@ -58,6 +58,7 @@ label input,textarea{margin-top:5px;color:var(--text)}
 #message{font-size:13px;color:#d9dfea}
 .notice{display:flex;align-items:center;min-height:52px;padding:12px 18px;gap:10px}
 .notice:before{content:"";display:block;width:3px;height:18px;flex-shrink:0;border-radius:2px;background:var(--mint)}
+#patchReview[aria-invalid=true]{color:#ffc276}
 #chaseHint{display:block;margin-top:6px;color:#ffc276}
 #cycleReadout{display:flex;align-items:center;gap:10px;margin:10px 0;font:12px var(--mono);color:var(--mint)}
 #cycleBar{flex:1;min-width:0;height:7px;accent-color:var(--mint)}
@@ -241,7 +242,8 @@ summary{cursor:pointer;color:var(--mint)}
 <small>Up to 25 verified direct slots per pass. Scan only plain RGB, RGBW or white dimmer channels. No macros, wheels, strobes, master gates, motors or reset controls.</small>
 </div>
 <div id="manual" hidden>
-<label>Start and channel order<textarea id="patch" rows="4" placeholder="1 RGB&#10;4 DRGBW"></textarea></label>
+<label>Start and channel order<textarea id="patch" aria-describedby="patchReview" rows="4" placeholder="1 RGB&#10;4 DRGBW"></textarea></label>
+<small id="patchReview"></small>
 <small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
 </div>
 <div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
