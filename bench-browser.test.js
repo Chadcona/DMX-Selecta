@@ -264,7 +264,7 @@ async function test(){
     }
     await page.setViewportSize({width:375,height:812});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    for(const id of ['levelStrip','timingPanel','patterns','top','beams']){
+    for(const id of ['levelStrip','timingPanel','patterns','depthDemo','top','beams']){
       await page.locator('[data-jump="'+id+'"]').click();
       assert(await page.evaluate(id=>{
         const target=id==='top'?document.querySelector('nav'):document.getElementById(id);
@@ -379,7 +379,7 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow').count(),0);
-    await page.locator('#depthDemo > summary').click();
+    assert(await page.locator('#depthDemo').evaluate(panel=>panel.open));
     assert.match(await page.textContent('#orderHint'),/Mapped lights/);
     await choose('To rear');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');

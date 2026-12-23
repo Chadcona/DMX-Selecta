@@ -694,7 +694,8 @@
       return;
     }
     const target=el(id);
-    if(id==='beams')target.open=true;
+    if(target.hidden)return;
+    if(target.matches('details'))target.open=true;
     target.querySelector('summary,input,button,select').focus({preventScroll:true});
     const top=target.getBoundingClientRect().top-document.querySelector('body > header').getBoundingClientRect().bottom;
     window.scrollBy(0,top-12);
@@ -849,7 +850,7 @@
     recallInfo();
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
-    el('depthDemo').hidden=real();
+    el('roomJump').hidden=el('depthDemo').hidden=real();
     explainChase();
     roomOrder();
     if(real()&&roomPattern()){pattern.value='Horizontal';syncPattern()}
