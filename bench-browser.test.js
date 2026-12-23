@@ -104,6 +104,7 @@ async function test(){
       assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     }
+    await click('pinChase');
     await choose('Breath');
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Wide');
@@ -111,6 +112,15 @@ async function test(){
     await page.locator('#chaseTune summary').click();
     await click('resetChase');
     assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),0);
+    await page.selectOption('#pulseWidth','Narrow');
+    await click('pinChase');
+    await choose('Glide');
+    await click('recallChase');
+    assert.equal(await page.inputValue('#effect'),'Pulse');
+    assert.equal(await page.inputValue('#pulseWidth'),'Narrow');
+    assert.equal(await page.inputValue('#floor'),'8');
+    assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    assert(await page.isDisabled('#recallChase'));
     assert.equal(await page.locator('#looks button:enabled').count(),0);
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     assert.match(await page.textContent('#state'),/playing/);
@@ -132,7 +142,7 @@ async function test(){
     await page.keyboard.press('Escape');
     assert.match(await page.textContent('#state'),/disarmed/);
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Waiting for chase'));
-    await page.reload();await choose('Live');await choose('Saved');
+    await page.reload();assert(await page.locator('#recallChase').evaluate(b=>b.hidden));await choose('Live');await choose('Saved');
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     assert.match(await page.textContent('#state'),/disarmed/);

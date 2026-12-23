@@ -271,7 +271,29 @@
   drawer.addEventListener('toggle',previewCards);
   document.addEventListener('visibilitychange',previewCards);
   new MutationObserver(previewCards).observe(document.body,{attributes:true,attributeFilter:['data-page']});
+  // Session-only recipe. Never capture playback, patch, timing or colour.
+  const pinChase=el('pinChase'),recallChase=el('recallChase');
+  let pinned=null;
+  function applyChase(effect,width,base){
+    if(real()&&roomPatterns.includes(effect))return;
+    pattern.value=effect;widthControl.value=width;floorControl.value=base;
+    floorControl.oninput();syncPattern();
+  }
+  pinChase.onclick=()=>{
+    pinned=[pattern.value,widthControl.value,Number(floorControl.value)];
+    markRecipe();
+  };
+  recallChase.onclick=()=>{if(pinned)applyChase(...pinned)};
   function markRecipe(){
+    const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value);
+    pinChase.disabled=!!current;
+    pinChase.textContent=current?'Pinned':pinned?'Replace pin':'Pin current chase';
+    recallChase.hidden=!pinned;
+    recallChase.disabled=!!current;
+    recallChase.textContent=pinned?'Recall '+pinned[0]:'Recall';
+    el('pinInfo').textContent=pinned?
+      (pinned[0]==='Wash'?'Steady wash':pinned[0]+' · '+pinned[1]+' · '+pinned[2]+'% background')+' · this session':
+      'Keep one chase here until you reload or change test mode.';
     recipes.forEach(([,effect,width,base],i)=>{
       const active=pattern.value===effect&&widthControl.value===width&&Number(floorControl.value)===base;
       cards.children[i].setAttribute('aria-pressed',String(active));
@@ -283,10 +305,7 @@
     button.append(name,detail);
     button.setAttribute('aria-label',name);
     button.title=button.dataset.tip=effect+' · '+width+' pulse · '+base+'% background';
-    button.onclick=()=>{
-      pattern.value=effect;widthControl.value=width;floorControl.value=base;
-      floorControl.oninput();syncPattern();
-    };
+    button.onclick=()=>applyChase(effect,width,base);
     cards.append(button);
   }
   floorControl.oninput=()=>{
@@ -481,6 +500,7 @@
     else clearMap();
   };
   el('mode').onchange=()=>{
+    pinned=null;markRecipe();
     closeCamera();clearMap();
     el('patch').value='';el('method').value='auto';
     el('first').value=real()?'':1;el('last').value=real()?'':9;controls();

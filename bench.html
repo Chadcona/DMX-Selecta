@@ -178,6 +178,7 @@ summary{cursor:pointer;color:var(--mint)}
 #floorLanes button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;touch-action:none;cursor:ns-resize;user-select:none;font:600 14px var(--mono);color:white;background:radial-gradient(#10151d 46%,var(--light,#263040) 70%);box-shadow:0 0 22px var(--light,transparent)}
 #floorLanes button:active{border-color:var(--mint)}
 #chaseLooks{margin-top:12px}
+#pinActions{flex-wrap:wrap}
 #chaseCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 #chaseCards button{display:grid;text-align:left;justify-content:start;gap:5px;padding:10px;font-size:13px}
 #chaseCards .sampleRow{display:flex;gap:4px}
@@ -293,6 +294,8 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="previewChases" aria-pressed="false">Preview all chases</button>
 <small id="previewHint" hidden>Seven virtual lights per card · 5 seconds per cycle. Cascade reads top to bottom from the left. Tap a card to apply it live.</small>
 <div id="chaseCards" role="group" aria-label="Chase presets"></div>
+<div class="row" id="pinActions"><button id="pinChase">Pin current chase</button><button id="recallChase" hidden>Recall</button></div>
+<small id="pinInfo">Keep one chase here until you reload or change test mode.</small>
 <small>Changes pattern, width and background together. Keeps your colours, speed and master level.</small>
 </details>
 <details id="depthDemo">
