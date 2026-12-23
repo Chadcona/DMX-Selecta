@@ -7,10 +7,14 @@ const Bench=(()=>{
     const [a,b]=parts.map(Number);
     return a===10||a===192&&b===168||a===172&&b>=16&&b<=31||a===169&&b===254;
   }
+  function universeLabel(universe){
+    if(!Number.isInteger(universe)||universe<1||universe>32768)return '';
+    return 'DMXking '+universe+' → Art-Net '+(universe-1);
+  }
   function setupIssue(ip,universe){
     if(!ip)return 'Enter the controller address in Setup → Node IP.';
     if(!privateNode(ip))return 'Check Node IP in Setup. Use a private IPv4 address.';
-    if(!Number.isInteger(universe)||universe<1||universe>32768)return 'Choose a DMXking universe from 1 to 32768 in Setup.';
+    if(!universeLabel(universe))return 'Choose a DMXking universe from 1 to 32768 in Setup.';
     return '';
   }
   function patch(text){
@@ -273,6 +277,6 @@ const Bench=(()=>{
     const strip=Array.from({length:count},(_,i)=>({x:i*10,y:i*10}));
     return look(strip,ms,style,shape,floor,travel).map(v=>v*level);
   }
-  return {stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,peakPhases,look};
+  return {universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

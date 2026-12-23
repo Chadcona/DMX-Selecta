@@ -18,6 +18,11 @@ assert.deepEqual([...frame.slice(0,11)],[0,38,0,0,255,38,0,0,0,0,0]);
 assert.equal(frame[511],38);
 assert(!Bench.frame(lamps,[0,0,0]).some(Boolean));
 assert.equal(Bench.frame(lamps,[NaN])[0],0);
+for(const universe of [1,2,258,32768]){
+  const address=packet(frame,universe,1).readUInt16LE(14);
+  assert.equal(Bench.universeLabel(universe),'DMXking '+universe+' → Art-Net '+address);
+}
+for(const invalid of [NaN,0,1.5,32769])assert.equal(Bench.universeLabel(invalid),'');
 const dmx=packet(frame,258,255);
 assert.equal(dmx.length,530);
 assert.deepEqual([...dmx.slice(0,18)],[65,114,116,45,78,101,116,0,0,80,0,14,255,0,1,1,2,0]);

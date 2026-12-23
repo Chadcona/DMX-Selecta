@@ -653,7 +653,11 @@
     clearMap();
   };
   function guidance(){
-    const setup=real()?Bench.setupIssue(el('host').value.trim(),Number(el('universe').value)):'';
+    const host=el('host').value.trim(),universe=Number(el('universe').value);
+    const setup=real()?Bench.setupIssue(host,universe):'';
+    const route=Bench.universeLabel(universe);
+    el('routeInfo').textContent=route;
+    el('rigRoute').textContent=real()&&!setup?host+' · '+route:'';
     el('setupIssue').textContent=setup;
     el('setupIssue').hidden=!setup;
     let issue=setup;

@@ -255,7 +255,7 @@ summary{cursor:pointer;color:var(--mint)}
 <label>Node IP <input id="host" placeholder="Enter controller IP"></label>
 <label>DMXking universe <input type="number" id="universe" min="1" max="32768" value="1"></label>
 <small id="setupIssue" role="status" hidden></small>
-<small>Universe 1 sends to Art-Net 0. Verify DMX OUT and channel offset 0.</small>
+<small id="routeInfo"></small><small>Verify DMX OUT and channel offset 0.</small>
 </div>
 <small id="hint">Three simulated lamps with shuffled channels.</small></section>
 <section data-panel="rig" hidden><div class="title"><h2>Discovery</h2><span class="eyebrow">02 / Map</span></div>
@@ -274,7 +274,7 @@ summary{cursor:pointer;color:var(--mint)}
 </details>
 <small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
 </div>
-<div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
+<div id="consent" hidden><small id="rigRoute"></small><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
 <small id="guide" aria-live="polite"></small><div id="actions"><button class="primary" id="arm" aria-describedby="guide">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
 </section><section data-panel="rig" hidden><div class="title"><h2>Patch files</h2></div><div class="files"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
 <input type="file" id="patchFile" accept=".json,application/json" hidden></div>
