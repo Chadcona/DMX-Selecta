@@ -173,6 +173,11 @@ async function test(){
     assert.equal(await sample.evaluate(s=>s.style.backgroundColor),firstTone);
     assert.equal(await slide.getAttribute('aria-valuetext'),'Blue · return');
     assert.equal(await page.getAttribute('#ribbon','style'),liveTone);
+    await click('saveDraft');
+    assert(await page.isDisabled('#saveDraft'));
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
+    assert.equal(await page.getAttribute('#ribbon','style'),liveTone);
     await page.selectOption('#mixFirst','Amber');
     await page.selectOption('#mixThird','Pink');
     assert(await page.isDisabled('#applyMix'));
@@ -180,6 +185,7 @@ async function test(){
     await page.selectOption('#mixNext','Pink');
     assert(await page.isDisabled('#applyMix'));
     assert(await slide.isHidden());
+    assert(await page.isDisabled('#saveDraft'));
     await page.selectOption('#mixNext','Green');
     assert.equal(await slide.getAttribute('max'),'300');
     await slide.press('End');
@@ -187,6 +193,11 @@ async function test(){
     assert.equal(await slide.getAttribute('aria-valuetext'),'Pink → Amber · 99%');
     assert.notEqual(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('applyMix');await click('star');
+    assert(await page.isDisabled('#saveDraft'));
+    await click('star');
+    assert(await page.isEnabled('#saveDraft'));
+    await click('saveDraft');
+    assert.equal(await page.getAttribute('#star','aria-pressed'),'true');
     await click('rotatePalette');
     assert.equal(await page.textContent('#applyMix'),'Apply Green → Pink → Amber');
     await click('copyPalette');
@@ -201,6 +212,8 @@ async function test(){
     await click('copyPalette');
     assert.equal(await page.inputValue('#mixFirst'),'Blue');
     assert.notEqual(await page.inputValue('#mixNext'),'Blue');
+    assert.equal(await looks.count(),3);
+    assert.match(await looks.nth(1).textContent(),/Blue · Red/);
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     assert.match(await page.textContent('#state'),/disarmed/);

@@ -156,15 +156,18 @@ const DeskLive=(()=>{
     try{stars=readStars(localStorage.getItem(key),paletteNames(groups.Single))}
     catch{temporary=true}
     groups.Saved=stars;
-    star.onclick=()=>{
-      const value=selected(),index=stars.indexOf(value);
+    function updateStars(value,remove=false){
+      const index=stars.indexOf(value);
       if(index<0)stars.unshift(value);
-      else stars.splice(index,1);
+      else if(remove)stars.splice(index,1);
+      else return;
       try{localStorage.setItem(key,JSON.stringify(stars));temporary=false}
       catch{temporary=true}
       if(visibleBank==='Saved')bank('Saved');
       else mark();
-    };
+      draft();
+    }
+    star.onclick=()=>updateStars(selected(),stars.includes(selected()));
     function mark(){
       const saved=stars.includes(selected());
       star.setAttribute('aria-pressed',String(saved));
@@ -214,9 +217,16 @@ const DeskLive=(()=>{
       if(!repeat)previewDraft();
       el('applyMix').disabled=locked||repeat;
       el('applyMix').textContent='Apply '+tones.join(' → ');
-      el('mixHint').textContent=locked?'Unlock colour to apply.':repeat?
-        'Choose different colours for each stop.':'Leave Third empty for a duo. Star after applying to save.';
+      const saved=stars.includes(tones.join(' '));
+      el('saveDraft').disabled=repeat||saved;
+      el('saveDraft').textContent=saved?(temporary?'★ Saved this session':'★ In Saved'):'☆ Save without applying';
+      el('mixHint').textContent=repeat?'Choose different colours for each stop.':
+        locked?'Colour locked. You can still save a draft.':'Leave Third empty for a duo.';
     }
+    el('saveDraft').onclick=()=>{
+      const tones=picks.map(p=>p.value).filter(Boolean);
+      if(new Set(tones).size===tones.length)updateStars(tones.join(' '));
+    };
     picks.forEach((p,i)=>{
       for(const name of groups.Single)p.add(new Option(name,name));
       p.value=['Red','Blue',''][i];
