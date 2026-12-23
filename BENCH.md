@@ -149,3 +149,19 @@ Record which pass failed, the selected pattern, tempo, actual order, any visible
 ### Checking a manual patch
 
 In Locate known fixtures, the desk lists occupied slots in entry order, including reserved zero channels. For identical fixtures, enter one verified line, then open **Add matching fixtures** and enter the other start addresses separated by commas or spaces. For mixed rigs, select the matching channel order using the example address. The desk checks the entire batch before adding it. Adding fixtures clears mapped positions and requires a new scan. Overlap errors identify the slot and both lines. This checks the typed map only. Verify the mode and address on each fixture separately.
+
+#### Practise a mixed patch without output
+
+Stay in **Demo**, disarmed. In **Rig → Locate known fixtures**, paste these fictional fixtures into **Start and channel order**.
+
+```text
+1 RGBWA-
+25 GRB
+```
+
+1. Open **Add matching fixtures** and enter `7, 13`. Choose **RGBWA- · address 1** to copy the six-slot mode. The dash reserves the last slot at zero.
+2. Check the preview for **7–12, 13–18**. Choosing **GRB · address 25** instead would use only **7–9, 13–15**. This is why the mode matters even when neither choice overlaps.
+3. Try `6, 13` with **RGBWA-**. The desk should flag slot 6, even though it stays at zero. **Clear pending** leaves both original lines intact.
+4. Re-enter `7, 13` with **RGBWA-** and choose **Add to patch**. Expect four ranges in entry order, **1–6, 25–27, 7–12, 13–18**.
+
+Stop before arming. This exercise checks the patch editor only. The built-in Demo lamps have a different channel layout.
