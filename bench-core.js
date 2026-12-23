@@ -263,14 +263,16 @@ const Bench=(()=>{
     const order=[...new Set(delays)].sort((a,b)=>a-b);
     return delays.map(delay=>order.indexOf(delay)+1);
   }
+  function chaseAlternative(points,room){
+    const candidates=room?['To right','To rear','Rise']:['Horizontal','Vertical'];
+    return candidates.map(name=>({name,count:new Set(steps(points,name)).size}))
+      .filter(item=>item.count>1).sort((a,b)=>b.count-a.count)[0]?.name;
+  }
   function chaseHint(points,style,room=false){
     if(!points.length||style==='Wash'||style==='Pulse')return '';
     if(points.length===1)return 'One light pulses in place. Map another light for a chase.';
-    const groups=name=>new Set(steps(points,name)).size;
-    if(groups(style)>1)return '';
-    const candidates=room?['To right','To rear','Rise']:['Horizontal','Vertical'];
-    const alternative=candidates.map(name=>({name,count:groups(name)}))
-      .filter(item=>item.count>1).sort((a,b)=>b.count-a.count)[0]?.name;
+    if(new Set(steps(points,style)).size>1)return '';
+    const alternative=chaseAlternative(points,room);
     if(room&&!alternative)return 'All mounts share one position. Move a light on the room map to create a chase.';
     const reason=(style==='Vertical'||style==='Upward')?'The spots share one row.':
       style==='Pairs'||style==='Inward'?'The mirrored lights form one group.':
@@ -298,6 +300,6 @@ const Bench=(()=>{
     const strip=Array.from({length:count},(_,i)=>({x:i*10,y:i*10}));
     return look(strip,ms,style,shape,floor,travel).map(v=>v*level);
   }
-  return {overlapHint,universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,peakPhases,look};
+  return {overlapHint,universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,chaseAlternative,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

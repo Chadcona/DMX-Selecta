@@ -303,11 +303,22 @@
     const groups=[];
     steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
     const order=groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
+    const suggestion=el('tryRoomChase');
+    const alternative=roomPattern()&&order.length===1?Bench.chaseAlternative(rig,true):null;
+    suggestion.hidden=!alternative;
+    suggestion.value=alternative||'';
+    suggestion.textContent=alternative?'Try '+alternative:'';
     el('roomOrder').textContent=style+' · '+order.join(' → ');
     el('orderHint').textContent=(points.length?'Mapped lights':'Example lights')+' · '+
       (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
         order.length<rig.length?'Joined lights pulse together':'Peak order by address');
   }
+  el('tryRoomChase').onclick=()=>{
+    const target=el('tryRoomChase').value;
+    if(real()||!roomPattern()||!roomPatterns.includes(target))return;
+    selectPattern(target);
+    syncPattern();
+  };
   function explainChase(){
     const hint=Bench.chaseHint(spatialPoints(),el('effect').value,roomPattern());
     el('chaseHint').hidden=!hint;
