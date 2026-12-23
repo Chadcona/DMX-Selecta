@@ -696,7 +696,10 @@
     const target=el(id);
     if(target.hidden)return;
     if(target.matches('details'))target.open=true;
-    target.querySelector('summary,input,button,select').focus({preventScroll:true});
+    // Keep brightness visible without putting arrow keys on the master fader.
+    const active=id==='levelStrip'?el('banks').querySelector('[aria-pressed=true]'):
+      id==='patterns'?target.querySelector('[aria-pressed=true]'):null;
+    (active||target.querySelector('summary,input,button,select')).focus({preventScroll:true});
     const top=target.getBoundingClientRect().top-document.querySelector('body > header').getBoundingClientRect().bottom;
     window.scrollBy(0,top-12);
   }

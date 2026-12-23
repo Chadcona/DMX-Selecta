@@ -269,8 +269,15 @@ async function test(){
       assert(await page.evaluate(id=>{
         const target=id==='top'?document.querySelector('nav'):document.getElementById(id);
         const y=target.getBoundingClientRect().top;
-        return target.contains(document.activeElement)&&y>=document.querySelector('header').getBoundingClientRect().bottom-1&&y<innerHeight;
+        const focused=id==='levelStrip'?document.querySelector('#banks [aria-pressed=true]'):
+          id==='patterns'?target.querySelector('[aria-pressed=true]'):null;
+        const correctFocus=focused?focused===document.activeElement:target.contains(document.activeElement);
+        return correctFocus&&y>=document.querySelector('header').getBoundingClientRect().bottom-1&&y<innerHeight;
       },id));
+      if(id==='levelStrip'){
+        await page.keyboard.press('ArrowLeft');
+        assert.equal(await page.inputValue('#master'),'100');
+      }
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
