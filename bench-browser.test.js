@@ -103,8 +103,13 @@ async function test(){
     assert.match(await page.textContent('#legName'),/^Holding /);
     await click('hold');
     assert(await page.isDisabled('#dwell'));
+    assert(await page.isDisabled('#duration'));
+    assert(await page.isDisabled('#paletteEnd'));
+    assert.match(await page.textContent('#timingLockNote'),/Resume colour/);
     assert(await page.isDisabled('#fadeNow'));
     await click('hold');
+    assert(await page.isEnabled('#duration'));
+    assert(await page.isHidden('#timingLockNote'));
     assert.equal(await page.textContent('#fadeNow'),'Start fade to Blue');
     await click('fadeNow');
     assert.equal(await page.textContent('#legName'),'Red → Blue');
@@ -118,6 +123,8 @@ async function test(){
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='1%');
     await click('hold');
     const frozen=await page.getAttribute('#ribbon','style');
+    const frozenTime=await page.textContent('#legTime');
+    assert(await page.isDisabled('#duration'));
     await click('star');await choose('Saved');
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
@@ -126,6 +133,7 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     assert.match(await page.textContent('#state'),/playing/);
     await choose('Inward');await choose('Trio');
+    assert.equal(await page.textContent('#legTime'),frozenTime);
     await page.locator('#chaseLooks summary').click();
     const beforePreview=await page.inputValue('#effect');
     await click('previewChases');

@@ -615,11 +615,13 @@ const DeskLive=(()=>{
       mark();
       const solid=!stops.length;
       draft();
-      dwell.disabled=ending.disabled=locked;
+      el('duration').disabled=dwell.disabled=ending.disabled=locked;
+      el('timingLockNote').hidden=!locked;
+      el('timingLockNote').textContent=(solid?'Unlock':'Resume')+' colour to edit palette timing.';
       hold.setAttribute('aria-pressed',String(locked));
       hold.textContent=locked?(solid?'Unlock colour':'Resume colour'):'Lock colour';
       el('lockHint').textContent=locked?
-        'Unlock to change palettes. Chase controls stay available.':
+        (solid?'Unlock':'Resume')+' colour to change palettes or timing. Chase controls stay available.':
         'Lock protects the current colour while the chase continues.';
       if(solid)el('phase').textContent=locked?'Locked':'Solid';
       legend();
