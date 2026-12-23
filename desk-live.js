@@ -141,9 +141,13 @@ const DeskLive=(()=>{
     if(stops.length<2||count<2)return base;
     // Each head fades for 40% of the leg. The last one starts at 60%,
     // so every head reaches the same stop before the next hold.
-    if(mode==='travel'||mode==='converge'){
-      const edge=Math.min(rank,count-1-rank);
-      const distance=mode==='travel'?rank/(count-1):edge/Math.max(1,Math.floor((count-1)/2));
+    if(mode==='travel'||mode==='reverse'||mode==='converge'||mode==='outward'){
+      const opposite=count-1-rank;
+      const edge=Math.min(rank,opposite);
+      const centre=Math.floor((count-1)/2);
+      const distance=mode==='travel'?rank/(count-1):
+        mode==='reverse'?opposite/(count-1):
+        (mode==='outward'?centre-edge:edge)/Math.max(1,centre);
       const start=Math.floor(phase);
       const local=Math.max(0,Math.min(1,(phase-start-.6*distance)/.4));
       const rgb=blend(stops,start+local).map(v=>Math.round(v*255));

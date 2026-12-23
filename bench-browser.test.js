@@ -285,6 +285,14 @@ async function test(){
     const dots=page.locator('#draftRow i');
     assert.equal(await dots.count(),7);
     assert.notEqual(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
+    const previewRow=()=>dots.evaluateAll(items=>items.map(d=>d.style.backgroundColor));
+    const forward=await previewRow();
+    await page.selectOption('#draftLayout','reverse');
+    assert.deepEqual(await previewRow(),[...forward].reverse());
+    await page.selectOption('#draftLayout','outward');
+    const outward=await previewRow();
+    assert.equal(outward[3],forward[0]);
+    assert.equal(outward[0],forward[6]);
     assert.equal(await page.inputValue('#beamColours'),'converge');
     await page.selectOption('#draftLayout','mirror');
     assert.equal(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));

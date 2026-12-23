@@ -319,6 +319,14 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   const stops=[[1,0,0],[0,1,0],[0,0,1]];
   const colours=(mode,n,phase=0)=>Array.from({length:n},(_,i)=>desk.beamColour(mode,i,n,stops,phase,'base'));
   const red='rgb(255,0,0)',green='rgb(0,255,0)',blue='rgb(0,0,255)';
+  for(const n of [2,3,4,7,25]){
+    for(const phase of [0,.2,.5,1.7,2.9,3]){
+      assert.deepEqual(colours('reverse',n,phase),colours('travel',n,phase).reverse());
+    }
+  }
+  assert.deepEqual(colours('outward',5,1.5),[green,'rgb(0,128,128)',blue,'rgb(0,128,128)',green]);
+  assert.deepEqual(colours('outward',4,2.5),[blue,red,red,blue]);
+  assert.deepEqual(colours('outward',2,.5),[green,green]);
   assert.deepEqual(colours('travel',3,0),[red,red,red]);
   assert.deepEqual(colours('travel',3,.2),['rgb(128,128,0)',red,red]);
   assert.deepEqual(colours('travel',3,.5),[green,'rgb(128,128,0)',red]);
