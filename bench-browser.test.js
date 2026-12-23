@@ -232,7 +232,14 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
-    for(const [title,shape,width,colours] of [['Tide','Wave','breathe','travel'],['Lattice','Cross','tight','alternate'],['Canopy','Fan','open','mirror']]){
+    for(const [title,shape,width,colours] of [
+      ['Curtain','Sweep','open','reverse'],
+      ['Prism','Focus','tight','converge'],
+      ['Bloom','Wings','breathe','outward'],
+      ['Tide','Wave','breathe','travel'],
+      ['Lattice','Cross','tight','alternate'],
+      ['Canopy','Fan','open','mirror']
+    ]){
       await choose(title);
       assert.deepEqual(await page.locator('#beamLooks [aria-pressed=true]').allTextContents(),[title]);
       assert.equal(await page.textContent('#beamChoices [aria-pressed=true]'),shape);

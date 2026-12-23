@@ -599,7 +599,10 @@ const DeskLive=(()=>{
     for(const [title,shape,width,colours,tip] of [
       ['Canopy','Fan','open','mirror','Wide fan with colours mirrored from both edges.'],
       ['Lattice','Cross','tight','alternate','Tight crossed beams with alternating colours.'],
-      ['Tide','Wave','breathe','travel','A breathing wave with colour fades travelling left to right.']
+      ['Tide','Wave','breathe','travel','A breathing wave with colour fades travelling left to right.'],
+      ['Curtain','Sweep','open','reverse','Wide parallel sweep with colour fades travelling right to left.'],
+      ['Prism','Focus','tight','converge','Narrow beams meet at a moving point as colours flow inward.'],
+      ['Bloom','Wings','breathe','outward','Mirrored wings breathe from narrow to wide as colours spread from the centre.']
     ]){
       const button=document.createElement('button');
       button.textContent=title;
