@@ -35,6 +35,10 @@ async function test(){
     assert(await page.isDisabled('#holdBpm'));
     await page.selectOption('#sync','free');
     assert(await page.isHidden('#holdBpm'));
+    await page.locator('#drumMonitor summary').click();
+    assert.equal(await page.locator('#drumReadout progress').count(),3);
+    assert.match(await page.textContent('#drumHint'),/Connect audio/);
+    assert.deepEqual(await page.locator('#drumReadout span').allTextContents(),['—','—','—']);
     await click('rigShortcut');
     assert(await page.isEnabled('#arm'));
     await click('arm');

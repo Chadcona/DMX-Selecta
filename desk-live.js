@@ -77,6 +77,14 @@ const DeskLive=(()=>{
     }
     return {read,reset};
   }
+  function drumLevels(sample,age){
+    return [0,1,2].map(i=>{
+      const hit=freshPacket(sample,age)?sample.hits?.[i]:null;
+      const count=Number.isSafeInteger(hit?.count)&&hit.count>=0?hit.count:null;
+      const active=sample?.gain>0&&count>0&&hit.age>=0&&Number.isFinite(hit.pulse);
+      return {count,level:active?Math.max(0,Math.min(1,hit.pulse)):0};
+    });
+  }
   function monitor(sample,age,levels){
     const fresh=freshPacket(sample,age);
     const meters=[0,1].map(i=>{
@@ -521,9 +529,24 @@ const DeskLive=(()=>{
       updateMonitor();
     };
     el('mode').addEventListener('change',()=>{releaseTempo();updateMonitor()});
+    const drumBars=Reactive.names.map(name=>{
+      const label=document.createElement('label'),bar=document.createElement('progress'),count=document.createElement('span');
+      bar.max=1;bar.value=0;count.textContent='—';
+      label.append(name,bar,count);el('drumReadout').append(label);
+      return {bar,count};
+    });
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint,fresh}=monitor(sample,age,clock?.inputLevels());
+      if(el('drumMonitor').open&&document.body.dataset.page==='live'){
+        drumLevels(sample,age).forEach(({count,level},i)=>{
+          drumBars[i].bar.value=level;
+          const text=count===null?'—':count+(count===1?' hit':' hits');
+          if(drumBars[i].count.textContent!==text)drumBars[i].count.textContent=text;
+        });
+        const note=fresh?'Estimated hits since connection. Monitor only.':'Connect audio in Setup. These estimates do not control lights.';
+        if(el('drumHint').textContent!==note)el('drumHint').textContent=note;
+      }
       el('tempoHold').hidden=!canHold();
       if(canHold()){
         const control=tempoControl(sample,age);
@@ -585,6 +608,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
