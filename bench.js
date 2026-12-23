@@ -1051,6 +1051,7 @@
     const progress=el('progress');
     progress.value=0;progress.max=s.lamps.length*4;progress.hidden=false;
     const readings=[],skipped=[];
+    let checking='';
     async function capture(index){
       s.levels=s.lamps.map((_,i)=>Number(i===index));
       const start=performance.now();
@@ -1063,7 +1064,8 @@
     try{
       s.colour=palette.White;
       for(const [i,f] of s.lamps.entries()){
-        message('Checking slot '+f.start+' · '+(i+1)+' of '+s.lamps.length);
+        checking=(auto()?'Slot ':'Fixture ')+f.start+(auto()?'':' · '+f.map);
+        message(checking+' · '+(i+1)+' of '+s.lamps.length);
         const read=async()=>Bench.locate(await capture(-1),await capture(i));
         const first=await read(),second=await read();
         s.levels.fill(0);
@@ -1071,6 +1073,7 @@
         const point=Bench.confirm(first,second,auto()?[]:readings);
         readings.push({...point,...f,tone:first.tone});
       }
+      checking='';
       const {valid,rejected}=auto()?Bench.discover(readings):{valid:readings,rejected:[]};
       for(const group of rejected)skipped.push(...group.channels.map(c=>c.start));
       const moved=reference?valid.filter((p,i)=>Math.hypot(p.x-reference[i].x,p.y-reference[i].y)>5):[];
@@ -1093,7 +1096,9 @@
       scanning=false;controls();
       if(moved.length)message('Position changed at '+moved.map(p=>p.start).join(', ')+'. Review the new positions before playing or saving.');
       else message(points.length?'Review '+points.length+' detected positions and channel maps. Play only if correct.':'No confirmed lamps. Check exposure, routing and channel mode.');
-    }catch(error){if(session===s)dark(error.message)}
+    }catch(error){
+      if(session===s)dark('Scan stopped'+(checking?' at '+checking:'')+'. '+error.message+' Verify blackout.');
+    }
   };
   el('quickDemo').onclick=async()=>{
     if(!canQuickDemo()||document.hidden)return;
