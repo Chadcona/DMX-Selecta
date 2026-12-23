@@ -200,6 +200,12 @@ async function test(){
       assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     }
+    await click('mirrorLeft');
+    assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 1 + 4');
+    assert(await page.isDisabled('#mirrorRight'));
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await click('undoRoom');
+    assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 4 → 1');
     await click('pinChase');
     await page.locator('#chaseTune summary').click();
     await page.selectOption('#travel','Long');

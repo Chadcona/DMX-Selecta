@@ -376,7 +376,10 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="depthRows"></div>
 <details id="mounts"><summary>Mount positions · left to right</summary>
 <small>Metres from the left wall facing the stage. To right and To left use these positions. Horizontal still follows camera spots.</small>
-<div id="mountRows"></div></details><div id="depthPatterns" class="row"></div>
+<div id="mountRows"></div>
+<small>Mirror the outer mount’s height and depth across the room and centre the middle light. Save room to keep the change.</small>
+<div class="row"><button id="mirrorLeft">Left → right</button><button id="mirrorRight">Right → left</button></div>
+<small id="mirrorHint"></small></details><div id="depthPatterns" class="row"></div>
 <small>Rear climb sweeps up and back. Stage dive reverses it. Expand and Contract use 3D distance from stage centre at floor level.</small>
 <div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
 <small id="roomStatus" role="status"></small>

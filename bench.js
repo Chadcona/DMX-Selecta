@@ -122,6 +122,11 @@
     const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
     if(savedRoom&&!changed)roomWarning='';
     el('roomStatus').textContent=roomWarning||(changed?'Unsaved room changes.':savedRoom?'Room saved in this browser.':'Example room · demo only');
+    const left=Bench.mirrorRoom(roomData(),'left'),right=Bench.mirrorRoom(roomData(),'right');
+    el('mirrorLeft').disabled=!left||JSON.stringify(left)===data;
+    el('mirrorRight').disabled=!right||JSON.stringify(right)===data;
+    el('mirrorHint').textContent=!left||!right?'Move a lamp onto the source side to mirror from it.':
+      JSON.stringify(left)===data?'The mounts are symmetrical.':'';
     el('undoRoom').disabled=!changed;
     el('defaultRoom').disabled=data===example;
     el('saveRoom').disabled=!!savedRoom&&!changed;
@@ -129,6 +134,12 @@
   function setRoom(rows){
     for(const [id,d,h,x] of rows){acrossByAddress.set(id,x);depthByAddress.set(id,d);heightByAddress.set(id,h)}
     roomView(elevation);showSteps();roomStatus();
+  }
+  for(const side of ['left','right']){
+    el(side==='left'?'mirrorLeft':'mirrorRight').onclick=()=>{
+      const mirrored=Bench.mirrorRoom(roomData(),side);
+      if(mirrored&&!real())setRoom(mirrored);
+    };
   }
   el('defaultRoom').onclick=()=>setRoom(Bench.demoRoom());
   el('undoRoom').onclick=()=>setRoom(savedRoom||Bench.demoRoom());

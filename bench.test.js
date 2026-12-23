@@ -408,6 +408,12 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
 // Demo room recall accepts only the known three fixtures and half-metre grid.
 {
   const layout=[[1,20,0],[4,0,10],[7,12.5,2.5]];
+  const asymmetric=[[1,3,1,9],[4,8,2,2],[7,4,4,6]];
+  const left=Bench.mirrorRoom(asymmetric,'left');
+  assert.deepEqual(left,[[1,8,2,8],[4,8,2,2],[7,4,4,5]]);
+  assert.deepEqual(Bench.mirrorRoom(asymmetric,'right'),[[1,3,1,9],[4,3,1,1],[7,4,4,5]]);
+  assert.deepEqual(Bench.mirrorRoom(left,'right'),left);
+  assert.equal(Bench.mirrorRoom(asymmetric.map(row=>[...row.slice(0,3),5]),'left'),null);
   const upgraded=[[1,20,0,8],[4,0,10,2],[7,12.5,2.5,5]];
   assert.deepEqual(Bench.demoRoom(JSON.stringify(layout)),upgraded);
   assert.deepEqual(Bench.demoRoom(JSON.stringify(upgraded)),upgraded);

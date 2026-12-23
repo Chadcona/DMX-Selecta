@@ -182,6 +182,16 @@ const Bench=(()=>{
       return legacy?data.map((row,i)=>[...row,defaults[i][3]]):data;
     }catch{return null}
   }
+  // Demo mount tuples are [address, depth, height, metres from left].
+  // Preserve patch order and the middle lamp's depth and height.
+  function mirrorRoom(rows,side){
+    const [left,middle,right]=[...rows].sort((a,b)=>a[3]-b[3]||a[0]-b[0]);
+    const source=side==='right'?right:left;
+    if(side==='right'?source[3]<=5:source[3]>=5)return null;
+    const half=Math.abs(source[3]-5);
+    return rows.map(row=>row===middle?[row[0],row[1],row[2],5]:
+      [row[0],source[1],source[2],row===left?5-half:5+half]);
+  }
   function depthAt(y,height,metres=20){
     if(!Number.isFinite(y)||!Number.isFinite(height)||height<=0)return null;
     return Math.round(Math.min(1,Math.max(0,y/height))*metres*2)/2;
@@ -255,6 +265,6 @@ const Bench=(()=>{
       return base+(1-base)*wave**exponent;
     });
   }
-  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,depthAt,steps,chaseHint,peakPhases,look};
+  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;
