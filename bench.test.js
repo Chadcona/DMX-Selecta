@@ -334,6 +334,16 @@ assert.equal(Bench.depthAt(170,160),20);
 assert.equal(Bench.depthAt(100,0),null);
 assert.equal(Bench.depthAt(NaN,160),null);
 
+{
+  const flat=[{x:0,y:10},{x:30,y:12}];
+  assert.match(Bench.chaseHint(flat,'Vertical'),/one row.*Try Horizontal/);
+  assert.match(Bench.chaseHint(flat,'Inward'),/mirrored.*Try Horizontal/);
+  assert.match(Bench.chaseHint([{x:1,y:1},{x:2,y:20}],'Reverse'),/Try Vertical/);
+  assert.match(Bench.chaseHint(flat.slice(0,1),'Horizontal'),/One light/);
+  for(const style of ['Wash','Pulse','Horizontal','Alternating'])assert.equal(Bench.chaseHint(flat,style),'');
+  assert.equal(Bench.chaseHint([],'Vertical'),'');
+}
+
 // A single camera column or mirrored pair has no direction to reverse.
 for(const style of ['Reverse','Inward']){
   const rig=style==='Reverse'?[{x:8},{x:9}]:[{x:8},{x:90}];

@@ -135,7 +135,11 @@ async function test(){
     const marker=page.locator('#floorLanes button').filter({hasText:'4'});
     await marker.press('Home');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 → 7');
+    await page.locator('#floorLanes button').filter({hasText:'7'}).press('Home');
+    assert.match(await page.textContent('#chaseHint'),/Try Horizontal/);
+    assert.equal(await page.inputValue('#effect'),'To rear');
     await click('defaultRoom');
+    assert(await page.isHidden('#chaseHint'));
     await click('heightView');
     for(const direction of ['Rear climb','Stage dive']){
       await choose(direction);

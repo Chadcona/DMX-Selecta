@@ -214,7 +214,13 @@
       (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
         order.length<rig.length?'Joined lights pulse together':'Peak order by address');
   }
+  function explainChase(){
+    const hint=Bench.chaseHint(spatialPoints(),el('effect').value);
+    el('chaseHint').hidden=!hint;
+    el('chaseHint').textContent=hint;
+  }
   function showSteps(){
+    explainChase();
     roomOrder();
     const rig=spatialPoints(),style=el('effect').value;
     const steps=Bench.steps(rig,style),peaks=Bench.peakPhases(rig,style,travel.value);
@@ -428,6 +434,7 @@
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
     el('depthDemo').hidden=real();
+    explainChase();
     roomOrder();
     if(real()&&roomPattern()){pattern.value='Horizontal';syncPattern()}
     el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';

@@ -216,6 +216,18 @@ const Bench=(()=>{
     const order=[...new Set(delays)].sort((a,b)=>a-b);
     return delays.map(delay=>order.indexOf(delay)+1);
   }
+  function chaseHint(points,style){
+    if(!points.length||style==='Wash'||style==='Pulse')return '';
+    if(points.length===1)return 'One light pulses in place. Map another light for a chase.';
+    const travels=name=>new Set(steps(points,name)).size>1;
+    if(travels(style))return '';
+    const alternative=['Horizontal','Vertical'].find(travels);
+    const reason=style==='Vertical'?'The spots share one row.':
+      style==='Pairs'||style==='Inward'?'The mirrored lights form one group.':
+      ['Horizontal','Reverse','Alternating'].includes(style)?'The spots share one column.':
+      'The lights line up along this direction.';
+    return reason+' All pulse together.'+(alternative?' Try '+alternative+' for a chase.':'');
+  }
   function peakPhases(points,style,travel='Classic'){
     if(style==='Wash')return points.map(()=>null);
     const spread=style==='Alternating'?.5:travel==='Quick'?.35:travel==='Long'?.85:.65;
@@ -231,6 +243,6 @@ const Bench=(()=>{
       return base+(1-base)*wave**exponent;
     });
   }
-  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,depthAt,steps,peakPhases,look};
+  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,depthAt,steps,chaseHint,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;
