@@ -470,19 +470,46 @@ const DeskLive=(()=>{
     picks.forEach((p,i)=>{
       for(const name of groups.Single)p.add(new Option(name,name));
       p.value=['Red','Blue',''][i];
-      p.onchange=draft;
+      p.onchange=()=>editDraft(picks.map(pick=>pick.value).filter(Boolean));
     });
-    function setDraft(tones){
+    const undoDraft=el('undoDraft'),redoDraft=el('redoDraft');
+    const past=[],future=[];
+    let draftTones=picks.map(p=>p.value).filter(Boolean);
+    const snapshotDraft=()=>({tones:draftTones,position:slide.value});
+    function restoreDraft({tones,position}){
+      draftTones=tones;
+      undoDraft.disabled=!past.length;
+      redoDraft.disabled=!future.length;
       picks.forEach((pick,i)=>{pick.value=tones[i]||''});
       draft();
+      // Restore the scrubber after the new stop count sets its range.
+      slide.value=position;
+      if(!el('draftPreview').hidden)previewDraft();
     }
+    function editDraft(tones,position=slide.value){
+      const before=snapshotDraft();
+      if(tones.join(' ')===draftTones.join(' ')&&String(position)===before.position)return;
+      past.push(before);
+      if(past.length>32)past.shift();
+      future.length=0;
+      restoreDraft({tones,position});
+    }
+    undoDraft.onclick=()=>{
+      if(!past.length)return;
+      future.push(snapshotDraft());
+      restoreDraft(past.pop());
+    };
+    redoDraft.onclick=()=>{
+      if(!future.length)return;
+      past.push(snapshotDraft());
+      restoreDraft(future.pop());
+    };
     function copyToBuilder(value){
       const tones=value.split(' ');
       // Keep the chosen accent for a solid unless it duplicates the base.
       if(tones.length===1)tones.push(picks[1].value!==tones[0]?picks[1].value:
         groups.Single.find(name=>name!==tones[0]));
-      slide.value=0;
-      setDraft(tones);
+      editDraft(tones,0);
     }
     el('copyPalette').onclick=()=>copyToBuilder(selected());
     el('copyStar').onclick=()=>{
@@ -493,9 +520,9 @@ const DeskLive=(()=>{
     };
     el('rotatePalette').onclick=()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
-      setDraft([...tones.slice(1),tones[0]]);
+      editDraft([...tones.slice(1),tones[0]]);
     };
-    el('reversePalette').onclick=()=>setDraft(picks.map(p=>p.value).reverse());
+    el('reversePalette').onclick=()=>editDraft(picks.map(p=>p.value).reverse());
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     const size=el('savedSize'),toneFilter=el('savedTone');
     for(const name of groups.Single)toneFilter.add(new Option(name,name));

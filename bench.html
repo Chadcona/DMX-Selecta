@@ -339,6 +339,10 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="reversePalette" hidden data-tip="Swap the first and last colours of this trio. The middle colour and live playback stay the same.">Reverse</button>
 </div>
 <div id="mixStops"><label>First<select id="mixFirst"></select></label><label>Next<select id="mixNext"></select></label><label>Third<select id="mixThird"><option value="">None</option></select></label></div>
+<div class="row">
+<button id="undoDraft" disabled data-tip="Restore the previous draft colours and preview position. Saved palettes and playback stay unchanged.">Undo edit</button>
+<button id="redoDraft" disabled data-tip="Reapply a draft edit. A new colour edit clears redo.">Redo edit</button>
+</div>
 <div id="draftPreview">
 <label for="draftSlide">Preview only <span id="draftLeg"></span></label>
 <select id="draftLayout" aria-label="Draft colour layout" data-tip="Compare colour layouts on seven sample lights. Applying or saving uses only the palette."></select>
