@@ -238,7 +238,8 @@ summary{cursor:pointer;color:var(--mint)}
 </details>
 </section>
 <section data-panel="live" hidden><div class="title"><h2>Timing</h2></div>
-<select id="sync" aria-label="Chase timing"><option value="free">Free · 5 seconds</option><option value="music">Beat sync</option></select>
+<select id="sync" aria-label="Chase timing"><option value="free">Free</option><option value="music">Beat sync</option></select>
+<label id="freeSetting">Seconds per chase<select id="cycleSeconds"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
 <label id="cycleSetting" hidden>Beats per chase<select id="cycleBeats"><option>8</option><option selected>16</option><option>32</option></select></label>
 <small id="syncHint">Connect audio in Setup to sync.</small>
 <button data-go="rig">Back to Rig</button></section>

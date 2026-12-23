@@ -42,6 +42,7 @@
     device:'Select the camera facing the rig. Stop the current camera to switch devices.',
     camera:'Start or stop local video capture. No video leaves the browser.',
     refresh:'Update the list after connecting a camera or enabling Continuity Camera.',
+    cycleSeconds:'Set the time for one full chase. The palette keeps its own fade time.',
     cycleBeats:'One chase takes this many beats. During synced playback the new length starts at the next cycle.',
     pulseWidth:'Narrow isolates each peak. Wide overlaps adjacent lights without changing the tempo.',
     floor:'Keep a low glow between peaks. Zero allows full darkness at the bottom of the pulse.',
@@ -619,10 +620,10 @@
   };
   el('play').onclick=()=>{
     if(!session||scanning||!points.length)return;
-    previewLevels=points.map(()=>0);live.start();playing=true;session.start=performance.now();controls();message('Playing mapped lamps. Esc disarms output.');
+    previewLevels=points.map(()=>0);live.start();playing=true;controls();message('Playing mapped lamps. Esc disarms output.');
   };
   function render(s){
-    const {colour,ms,level}=live.frame(performance.now(),s.start,palette[el('colour').value]);
+    const {colour,ms,level}=live.frame(performance.now(),palette[el('colour').value]);
     const levels=Bench.look(spatialPoints(),ms,pattern.value,widthControl.value,Number(floorControl.value)/100).map(x=>x*level);
     previewLevels=levels;
     if(auto()){

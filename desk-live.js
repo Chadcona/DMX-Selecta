@@ -14,6 +14,15 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return !!sample && age<350 && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  function freeClock(){
+    let origin=0,offset=0,seconds=5;
+    function read(now){return offset+(now-origin)*5/seconds}
+    function set(now,duration,position=read(now)){
+      offset=position%5000;origin=now;
+      seconds=[3,5,10,20].includes(duration)?duration:5;
+    }
+    return {read,set};
+  }
   // Apply length changes at the next completed cycle, even when a packet
   // arrives just past the boundary. The tracker owns the beat clock.
   function chaseClock(){
@@ -73,6 +82,8 @@ const DeskLive=(()=>{
   function create(el,readPreview){
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     const cycle=chaseClock(),beats=el('cycleBeats');
+    const free=freeClock(),speed=el('cycleSeconds');
+    speed.onchange=()=>free.set(performance.now(),Number(speed.value));
     let progress=null;
     function clearCycle(){cycle.reset();progress=null}
     let phase=0,last=null,locked=false,stops=[],input,clock,received=0;
@@ -260,18 +271,22 @@ const DeskLive=(()=>{
         if(el('signalWarning').textContent!==warning)el('signalWarning').textContent=warning;
       }
       el('cycleSetting').hidden=sync.value==='free';
+      el('freeSetting').hidden=sync.value!=='free';
       const queued=progress&&progress.length!==Number(beats.value);
       const detail=progress?'Beat '+progress.position+' / '+progress.length+
         (queued?' · '+beats.value+' next cycle':''):hint;
-      const help=sync.value==='free'?'Fixed speed · audio optional':
+      const help=sync.value==='free'?'Independent of audio · speed changes keep position':
         timing(sample,age)?detail:hint+' · playback dark';
       if(el('syncHint').textContent!==help)el('syncHint').textContent=help;
     }
-    sync.onchange=()=>{clearCycle();updateMonitor()};
+    sync.onchange=()=>{
+      if(sync.value==='free'&&progress)free.set(performance.now(),Number(speed.value),progress.ms);
+      clearCycle();updateMonitor();
+    };
     beats.onchange=updateMonitor;
     setInterval(updateMonitor,125);
     reset();
-    function frame(now,start,solid){
+    function frame(now,solid){
       const sample=clock?.read(),music=sync.value==='music';
       const active=!music||timing(sample,now-received);
       if(music&&active)progress=cycle.read(sample.beat,Number(beats.value));
@@ -287,11 +302,11 @@ const DeskLive=(()=>{
         previewColour='rgb('+colour.map(c=>Math.round(c*255)).join(',')+')';
         el('ribbon').style.background=previewColour;
       }
-      return {colour,ms:progress?progress.ms:now-start,
+      return {colour,ms:progress?progress.ms:free.read(now),
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle()},stop:clearCycle};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop:clearCycle};
   }
-  return {blend,leg,timing,chaseClock,monitor,readStars,beamRow,create};
+  return {blend,leg,timing,freeClock,chaseClock,monitor,readStars,beamRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

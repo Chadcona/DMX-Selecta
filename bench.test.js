@@ -330,3 +330,19 @@ assert.equal(Bench.depthAt(NaN,160),null);
     assert.equal(ms,beat*5000/16%5000);
   }
 }
+
+// Free speed changes retain phase, including after many completed cycles.
+{
+  const clock=desk.freeClock();
+  clock.set(100,5,0);
+  assert.equal(clock.read(11350)%5000,1250);
+  clock.set(11350,10);
+  assert.equal(clock.read(11350),1250);
+  assert.equal(clock.read(13850),2500);
+  clock.set(13850,20);
+  assert.equal(clock.read(23850)%5000,0);
+  clock.set(23850,3,2500);
+  assert.equal(clock.read(25350),5000);
+  clock.set(25350,0,0);
+  assert.equal(clock.read(26350),1000);
+}
