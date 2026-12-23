@@ -191,12 +191,24 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseCards span{font:11px var(--mono);color:var(--muted)}
 #chaseCards [aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 @media(max-width:1050px){#chaseCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#liveJump{display:none}
+@media(max-width:740px){
+  body[data-page=live] #liveJump{display:flex;width:95%;margin:auto;gap:4px;padding-bottom:6px}
+  #liveJump button{flex:1;padding:0 2px;font-size:12px;min-height:38px}
+}
 </style>
 <header><div class="bar">
 <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Lighting desk</span></div>
 <span id="state">Demo · disarmed</span>
 <button id="help" aria-pressed="false">? Help</button>
 <button id="dark"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1" fill="currentColor"/></svg>Blackout <kbd>Esc</kbd></button>
+</div>
+<div id="liveJump" role="group" aria-label="Jump to Live controls">
+<button data-jump="top">Top</button>
+<button data-jump="levelStrip">Palette</button>
+<button data-jump="patterns">Chases</button>
+<button data-jump="beams">Beams</button>
+<button data-jump="timingPanel">Timing</button>
 </div></header>
 <div id="tip" role="tooltip" hidden></div>
 <nav aria-label="Workspace"><button data-page="setup">Setup</button><button data-page="rig">Rig</button><button data-page="live">Live</button></nav>
@@ -268,7 +280,7 @@ summary{cursor:pointer;color:var(--mint)}
 <label>Fade time<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
 </details>
 </section>
-<section data-panel="live" hidden><div class="title"><h2>Timing</h2></div>
+<section id="timingPanel" data-panel="live" hidden><div class="title"><h2>Timing</h2></div>
 <select id="sync" aria-label="Chase timing"><option value="free">Free</option><option value="music">Beat sync</option></select>
 <label id="freeSetting">Seconds per chase<select id="cycleSeconds"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
 <label id="cycleSetting" hidden>Beats per chase<select id="cycleBeats"><option>8</option><option selected>16</option><option>32</option></select></label>

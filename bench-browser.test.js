@@ -85,7 +85,16 @@ async function test(){
     }
     await page.setViewportSize({width:375,height:812});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await page.locator('#beams summary').click();
+    for(const id of ['levelStrip','timingPanel','patterns','top','beams']){
+      await page.locator('[data-jump="'+id+'"]').click();
+      assert(await page.evaluate(id=>{
+        const target=id==='top'?document.querySelector('nav'):document.getElementById(id);
+        const y=target.getBoundingClientRect().top;
+        return target.contains(document.activeElement)&&y>=document.querySelector('header').getBoundingClientRect().bottom-1&&y<innerHeight;
+      },id));
+      assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+      assert.match(await page.textContent('#state'),/playing/);
+    }
     for(const name of ['Wings','Wave']){
       await choose(name);
       assert.deepEqual(await page.locator('#beamChoices [aria-pressed=true]').allTextContents(),[name]);

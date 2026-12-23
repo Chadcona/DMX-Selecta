@@ -349,6 +349,20 @@
     window.scrollTo(0,0);
   }
   for(const b of document.querySelectorAll('[data-page],[data-go]'))b.onclick=()=>page(b.dataset.page||b.dataset.go);
+  // Mobile shortcuts move focus without clicking a preset or restarting Live.
+  for(const button of el('liveJump').children)button.onclick=()=>{
+    const id=button.dataset.jump;
+    if(id==='top'){
+      document.querySelector('nav [data-page="live"]').focus({preventScroll:true});
+      window.scrollTo(0,0);
+      return;
+    }
+    const target=el(id);
+    if(id==='beams')target.open=true;
+    target.querySelector('summary,input,button,select').focus({preventScroll:true});
+    const top=target.getBoundingClientRect().top-document.querySelector('body > header').getBoundingClientRect().bottom;
+    window.scrollBy(0,top-12);
+  };
   page('setup');
   const storageKey='selecta.bench.lastRig.v1';
   function readRig(){
