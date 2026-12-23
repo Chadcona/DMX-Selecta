@@ -369,6 +369,11 @@ async function test(){
     await click('trussRoom');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
     assert(await page.isHidden('#roomPeaks'));
+    await choose('To walls');
+    assert.equal(await page.textContent('#roomOrder'),'To walls · 7 → 1 + 4');
+    await choose('To centre');
+    assert.equal(await page.textContent('#roomOrder'),'To centre · 1 + 4 → 7');
+    await choose('To rear');
     await click('rearRoom');
     assert.deepEqual(await peakLabels.allTextContents(),['0%','65%']);
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');

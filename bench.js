@@ -56,6 +56,8 @@
     saveRoom:'Remember demo heights and depths in this browser. No camera or output settings are saved.',
     undoRoom:'Restore the last saved room, or the initial example if none was saved.',
     defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
+    'To walls':'Start along the room centre line and spread toward both side walls.',
+    'To centre':'Sweep inward from both walls, pairing mounts equally far from the centre line.',
     Expand:'Pulse from the nearest mount to the farthest, measured from stage centre at floor level.',
     Contract:'Pulse from the farthest mount back toward stage centre.',
     'Rear left':'Sweep from the right at the stage to the left at the rear of the floor plan.',
@@ -197,7 +199,7 @@
     }catch{roomWarning='Could not save this room. Changes are temporary.'}
     roomStatus();
   };
-  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left','Expand','Contract','Rear right','Stage left','Rear left','Stage right'];
+  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left','To walls','To centre','Expand','Contract','Rear right','Stage left','Rear left','Stage right'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];
@@ -502,7 +504,7 @@
   const opposite=new Map([
     ['Horizontal','Reverse'],['Vertical','Upward'],['Pairs','Inward'],
     ['To rear','To stage'],['Rise','Fall'],['Rear climb','Stage dive'],
-    ['To right','To left'],['Expand','Contract'],['Rear right','Stage left'],
+    ['To right','To left'],['Expand','Contract'],['To walls','To centre'],['Rear right','Stage left'],
     ['Rear left','Stage right']
   ].flatMap(([a,b])=>[[a,b],[b,a]]));
   const flipChase=el('flipChase');
@@ -567,7 +569,7 @@
   const arrows=['↖','↑','↗','←',null,'→','↙','↓','↘'];
   function selectPattern(effect){
     pattern.value=effect;
-    if(directions.includes(effect))roomView(false);
+    if(directions.includes(effect)||effect==='To walls'||effect==='To centre')roomView(false);
     else if(effect==='Rise'||effect==='Fall')roomView(true);
   }
   const floorButtons=new Map();
