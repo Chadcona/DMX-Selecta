@@ -219,10 +219,10 @@ const Bench=(()=>{
       const ascending=style==='Expand'||style==='To right'||style==='To rear'||style==='Rise'||style==='Rear climb';
       return distances.map(d=>(ascending?d-near:far-d)/(far-near));
     }
-    const axis=style==='Vertical'?'y':'x';
+    const axis=(style==='Vertical'||style==='Upward')?'y':'x';
     const shifts=phases(points.map(p=>p[axis]),style==='Pairs'||style==='Inward');
     if(style==='Pulse')return shifts.map(()=>0);
-    if(style==='Reverse'||style==='Inward'){
+    if(style==='Reverse'||style==='Upward'||style==='Inward'){
       // Reversing a single group must leave it on the cycle downbeat.
       return shifts.every(v=>v===0)?shifts:shifts.map(v=>1-v);
     }
@@ -244,7 +244,7 @@ const Bench=(()=>{
     const travels=name=>new Set(steps(points,name)).size>1;
     if(travels(style))return '';
     const alternative=['Horizontal','Vertical'].find(travels);
-    const reason=style==='Vertical'?'The spots share one row.':
+    const reason=(style==='Vertical'||style==='Upward')?'The spots share one row.':
       style==='Pairs'||style==='Inward'?'The mirrored lights form one group.':
       ['Horizontal','Reverse','Alternating'].includes(style)?'The spots share one column.':
       'The lights line up along this direction.';

@@ -65,6 +65,7 @@
     'To rear':'Travel from the nearest row to the back of the room. Demo only.',
     'To stage':'Travel from the farthest row toward the stage. Demo only.',
     Horizontal:'Move a soft pulse across the rig from left to right.',
+    Upward:'Move the pulse from the bottom of the camera view up.',
     Vertical:'Move the pulse from the top of the camera view down.',
     Pairs:'Move from the centre towards both edges in mirrored pairs.',
     Wash:'Keep the mapped fixtures at a steady level.'

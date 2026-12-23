@@ -103,7 +103,7 @@ for(const style of ['Horizontal','Vertical']){
 console.log('Camera jitter keeps adjacent rows and columns together without flattening distinct distances');
 const stage=[{x:128,y:47},{x:30,y:55},{x:77,y:28}];
 const originalStage=JSON.stringify(stage);
-for(const [style,expected] of Object.entries({Horizontal:[3,1,2],Vertical:[2,3,1],Pairs:[2,2,1],Wash:[0,0,0]})){
+for(const [style,expected] of Object.entries({Horizontal:[3,1,2],Vertical:[2,3,1],Upward:[2,1,3],Pairs:[2,2,1],Wash:[0,0,0]})){
   assert.deepEqual(Bench.steps(stage,style),expected);
   assert.equal(JSON.stringify(stage),originalStage);
 }
@@ -371,6 +371,8 @@ assert.equal(Bench.depthAt(NaN,160),null);
 
 {
   const flat=[{x:0,y:10},{x:30,y:12}];
+  assert.match(Bench.chaseHint(flat,'Upward'),/one row.*Try Horizontal/);
+  assert.deepEqual(Bench.look(flat,0,'Upward'),Bench.look(flat,0,'Vertical'));
   assert.match(Bench.chaseHint(flat,'Vertical'),/one row.*Try Horizontal/);
   assert.match(Bench.chaseHint(flat,'Inward'),/mirrored.*Try Horizontal/);
   assert.match(Bench.chaseHint([{x:1,y:1},{x:2,y:20}],'Reverse'),/Try Vertical/);

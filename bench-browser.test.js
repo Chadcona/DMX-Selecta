@@ -110,6 +110,10 @@ async function test(){
     await click('star');await choose('Saved');
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
+    await choose('Upward');
+    assert.equal(await page.inputValue('#effect'),'Upward');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    assert.match(await page.textContent('#state'),/playing/);
     await choose('Inward');await choose('Trio');
     await page.locator('#chaseLooks summary').click();
     const beforePreview=await page.inputValue('#effect');
