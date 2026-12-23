@@ -36,8 +36,17 @@ async function test(){
     assert.match(await page.textContent('#legName'),/^Holding /);
     await click('hold');
     assert(await page.isDisabled('#dwell'));
+    assert(await page.isDisabled('#fadeNow'));
     await click('hold');
+    assert.equal(await page.textContent('#fadeNow'),'Start fade to Blue');
+    await click('fadeNow');
+    assert.equal(await page.textContent('#legName'),'Red → Blue');
+    assert.equal(await page.inputValue('#dwell'),'120');
+    assert(await page.isDisabled('#fadeNow'));
+    await looks.first().click();
+    assert.equal(await page.textContent('#legName'),'Holding Red');
     await page.selectOption('#dwell','0');
+    assert(await page.isHidden('#fadeNow'));
     await page.locator('details:has(#dwell) summary').click();
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='1%');
     await click('hold');

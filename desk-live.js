@@ -262,8 +262,17 @@ const DeskLive=(()=>{
     }
     setInterval(paint,50);
     let names=[],lastLegend='';
+    const fadeNow=el('fadeNow');
+    fadeNow.onclick=()=>{
+      if(locked||remaining<=0||names.length<2)return;
+      remaining=0;
+      last=null;
+      legend();
+    };
     function legend(){
       el('leg').hidden=names.length<2;
+      const hidden=names.length<2||Number(dwell.value)===0;
+      if(fadeNow.hidden!==hidden)fadeNow.hidden=hidden;
       if(names.length<2)return;
       const step=leg(names,phase,Number(el('duration').value));
       const label=remaining>0?'Holding '+step.from:step.from+' → '+step.to;
@@ -271,6 +280,8 @@ const DeskLive=(()=>{
       const key=label+':'+step.percent+':'+step.seconds+':'+locked;
       if(lastLegend===key)return;
       lastLegend=key;
+      fadeNow.disabled=locked||remaining<=0;
+      fadeNow.textContent=(remaining>0?'Start fade to ':'Fade target · ')+step.to;
       el('legName').textContent=label;
       el('legTime').textContent=step.seconds+'s left';
       el('phase').textContent=locked?'Locked':remaining>0?'Hold':step.percent+'%';
