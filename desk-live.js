@@ -14,6 +14,29 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return !!sample && age<350 && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  // Apply length changes at the next completed cycle, even when a packet
+  // arrives just past the boundary. The tracker owns the beat clock.
+  function chaseClock(){
+    let origin=null,length=16,previous=null;
+    function reset(){origin=previous=null}
+    function read(beat,requested){
+      const target=[8,16,32].includes(requested)?requested:16;
+      if(!Number.isFinite(beat)){reset();return null}
+      if(origin===null||beat<previous){
+        origin=Math.floor(beat/target)*target;
+        length=target;
+      }
+      previous=beat;
+      if(beat-origin>=length){
+        origin+=length;
+        length=target;
+        origin+=Math.floor((beat-origin)/length)*length;
+      }
+      const elapsed=beat-origin;
+      return {ms:elapsed*5000/length,length,position:Math.floor(elapsed)+1};
+    }
+    return {read,reset};
+  }
   function monitor(sample,age,levels){
     const fresh=!!sample&&age>=0&&age<350;
     const meters=[0,1].map(i=>{
@@ -49,6 +72,9 @@ const DeskLive=(()=>{
   }
   function create(el,readPreview){
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
+    const cycle=chaseClock(),beats=el('cycleBeats');
+    let progress=null;
+    function clearCycle(){cycle.reset();progress=null}
     let phase=0,last=null,locked=false,stops=[],input,clock,received=0;
     const status=text=>{el('audioStatus').hidden=false;el('audioStatus').textContent=text};
     const groups={Single:Mood.decks.Solo,Duo:[...Mood.decks.Duo,'Amber Cyan','Blue White','Red Amber'],
@@ -185,7 +211,7 @@ const DeskLive=(()=>{
     };
     el('master').oninput=()=>el('percent').textContent=el('master').value+'%';
     function disconnect(reason){
-      input?.close();input=clock=null;received=0;
+      input?.close();input=clock=null;received=0;clearCycle();
       listen.textContent='Connect audio';
       el('audioDevice').disabled=false;status(reason);updateMonitor();
     }
@@ -233,15 +259,23 @@ const DeskLive=(()=>{
         });
         if(el('signalWarning').textContent!==warning)el('signalWarning').textContent=warning;
       }
-      const help=sync.value==='free'?'Fixed speed · audio optional':hint+(timing(sample,age)?'':' · playback dark');
+      el('cycleSetting').hidden=sync.value==='free';
+      const queued=progress&&progress.length!==Number(beats.value);
+      const detail=progress?'Beat '+progress.position+' / '+progress.length+
+        (queued?' · '+beats.value+' next cycle':''):hint;
+      const help=sync.value==='free'?'Fixed speed · audio optional':
+        timing(sample,age)?detail:hint+' · playback dark';
       if(el('syncHint').textContent!==help)el('syncHint').textContent=help;
     }
-    sync.onchange=updateMonitor;
+    sync.onchange=()=>{clearCycle();updateMonitor()};
+    beats.onchange=updateMonitor;
     setInterval(updateMonitor,125);
     reset();
     function frame(now,start,solid){
       const sample=clock?.read(),music=sync.value==='music';
       const active=!music||timing(sample,now-received);
+      if(music&&active)progress=cycle.read(sample.beat,Number(beats.value));
+      else clearCycle();
       const delta=last===null?0:Math.max(0,now-last);
       last=now;
       if(active&&!locked&&stops.length){
@@ -253,11 +287,11 @@ const DeskLive=(()=>{
         previewColour='rgb('+colour.map(c=>Math.round(c*255)).join(',')+')';
         el('ribbon').style.background=previewColour;
       }
-      return {colour,ms:music&&active?sample.beat*5000/16:now-start,
+      return {colour,ms:progress?progress.ms:now-start,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null}};
+    return {frame,start(){last=null;clearCycle()},stop:clearCycle};
   }
-  return {blend,leg,timing,monitor,readStars,beamRow,create};
+  return {blend,leg,timing,chaseClock,monitor,readStars,beamRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

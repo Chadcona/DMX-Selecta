@@ -308,3 +308,25 @@ assert.equal(Bench.depthAt(NaN,160),null);
   assert.match(desk.monitor({...state,aligning:true},10).hint,/Aligning/);
   assert.match(desk.monitor(state,0).hint,/Following/);
 }
+
+// Tempo division changes land at cycle boundaries, not at the button press.
+{
+  const cycle=desk.chaseClock();
+  assert.deepEqual(cycle.read(4,16),{ms:1250,length:16,position:5});
+  assert.equal(cycle.read(8,8).ms,2500);
+  assert.equal(cycle.read(15.5,32).length,16);
+  assert.deepEqual(cycle.read(16.25,32),{ms:39.0625,length:32,position:1});
+  assert.equal(cycle.read(47,8).length,32);
+  assert.equal(cycle.read(48,8).ms,0);
+  assert.equal(cycle.read(66,8).ms,1250);
+  cycle.reset();
+  assert.equal(cycle.read(66,16).ms,625);
+  assert.equal(cycle.read(2,32).length,32);
+  assert.equal(cycle.read(NaN,16),null);
+  assert.equal(cycle.read(10,0).length,16);
+  const fallback=desk.chaseClock();
+  for(const beat of [0,.5,16,31.5,129.75]){
+    const {ms}=fallback.read(beat,16);
+    assert.equal(ms,beat*5000/16%5000);
+  }
+}

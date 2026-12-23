@@ -42,6 +42,7 @@
     device:'Select the camera facing the rig. Stop the current camera to switch devices.',
     camera:'Start or stop local video capture. No video leaves the browser.',
     refresh:'Update the list after connecting a camera or enabling Continuity Camera.',
+    cycleBeats:'One chase takes this many beats. During synced playback the new length starts at the next cycle.',
     pulseWidth:'Narrow isolates each peak. Wide overlaps adjacent lights without changing the tempo.',
     floor:'Keep a low glow between peaks. Zero allows full darkness at the bottom of the pulse.',
     resetChase:'Restore Classic width and 8% background without changing the pattern or colours.',
@@ -329,7 +330,7 @@
   function dark(reason='Disarmed. Check the lamps are dark.'){
     dismiss();epoch++;
     const old=session;
-    session=null;playing=scanning=false;el('approved').checked=false;
+    live.stop();session=null;playing=scanning=false;el('approved').checked=false;
     if(old?.key||pending&&real())post('/dark',{},true).catch(()=>message('Cannot reach sender. Use independent blackout.'));
     message(reason);controls();
   }
