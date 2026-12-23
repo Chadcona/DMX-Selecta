@@ -375,18 +375,22 @@ const DeskLive=(()=>{
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     const size=el('savedSize'),toneFilter=el('savedTone');
     for(const name of groups.Single)toneFilter.add(new Option(name,name));
-    size.onchange=toneFilter.onchange=()=>bank('Saved');
+    size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     function bank(name){
+      if(name!==visibleBank)size.value=toneFilter.value='';
       visibleBank=name;
       const savedBank=name==='Saved'&&stars.length>0;
-      el('savedFilters').hidden=!savedBank;
-      if(!savedBank)size.value=toneFilter.value='';
-      const visible=savedBank?stars.filter(value=>{
+      const blends=name==='Duo'||name==='Trio';
+      el('savedFilters').hidden=!savedBank&&!blends;
+      size.hidden=!savedBank;
+      if(!savedBank&&!blends)size.value=toneFilter.value='';
+      const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
         return (!size.value||tones.length===Number(size.value))&&(!toneFilter.value||tones.includes(toneFilter.value));
-      }):groups[name];
-      el('filterCount').textContent=!savedBank?'':visible.length?
-        visible.length+' of '+stars.length+' saved':'No matches. Try All sizes or Any colour.';
+      });
+      el('filterCount').textContent=savedBank?
+        (visible.length?visible.length+' of '+stars.length+' saved':'No matches. Try All sizes or Any colour.'):
+        !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
       el('manageStars').hidden=!savedBank;
       if(el('manageStars').hidden)el('manageStars').open=false;
       else refreshChoice();

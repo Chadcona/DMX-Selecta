@@ -441,6 +441,16 @@ async function test(){
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    for(const bank of ['Duo','Trio']){
+      await choose(bank);
+      assert(await page.isHidden('#savedSize'));
+      assert.equal(await page.inputValue('#savedTone'),'');
+      const all=await looks.allTextContents();
+      await page.selectOption('#savedTone','Blue');
+      assert.deepEqual(await looks.allTextContents(),all.filter(label=>label.includes('Blue')));
+      assert(await looks.first().isDisabled());
+      assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    }
     await choose('Single');await choose('Saved');
     assert.equal(await looks.count(),3);
     await page.locator('#manageStars summary').click();
