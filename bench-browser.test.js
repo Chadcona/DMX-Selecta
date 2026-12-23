@@ -253,6 +253,12 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     await click('defaultRoom');
     await click('heightView');
+    await choose('Rear left');
+    assert.equal(await page.getAttribute('#planView','aria-pressed'),'true');
+    assert.equal(await page.textContent('#roomOrder'),'Rear left · 1 → 4 → 7');
+    await choose('Stage right');
+    assert.equal(await page.textContent('#roomOrder'),'Stage right · 7 → 4 → 1');
+    await click('heightView');
     await choose('Rear right');
     assert.equal(await page.getAttribute('#planView','aria-pressed'),'true');
     assert.equal(await page.textContent('#roomOrder'),'Rear right · 4 → 1 → 7');

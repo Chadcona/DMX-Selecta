@@ -373,7 +373,7 @@ summary{cursor:pointer;color:var(--mint)}
 </article>
 <article class="deck" data-panel="live" hidden>
 <div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
-<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Reverse</option><option>Wash</option><option>Vertical</option><option>Upward</option><option>Pulse</option><option>Pairs</option><option>Inward</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option><option>Rear climb</option><option>Stage dive</option><option>To right</option><option>To left</option><option>Expand</option><option>Contract</option><option>Rear right</option><option>Stage left</option></select>
+<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Reverse</option><option>Wash</option><option>Vertical</option><option>Upward</option><option>Pulse</option><option>Pairs</option><option>Inward</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option><option>Rear climb</option><option>Stage dive</option><option>To right</option><option>To left</option><option>Expand</option><option>Contract</option><option>Rear right</option><option>Stage left</option><option>Rear left</option><option>Stage right</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" aria-describedby="playHint" class="primary" disabled>Play mapped lights</button></div>
 <div id="cycleReadout" hidden><span id="cycleLabel"></span><progress id="cycleBar" value="0" max="1" aria-label="Chase cycle position"></progress></div>
@@ -411,7 +411,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small>Mirror the outer mount’s height and depth across the room and centre the middle light. Save room to keep the change.</small>
 <div class="row"><button id="mirrorLeft">Left → right</button><button id="mirrorRight">Right → left</button></div>
 <small id="mirrorHint"></small></details><div id="depthPatterns" class="row"></div>
-<small>Rear right and Stage left sweep diagonally across the floor plan. Rear climb sweeps up and back. Stage dive reverses it. Expand and Contract use 3D distance from stage centre at floor level.</small>
+<small>Choose a corner to sweep diagonally toward it. Left and right follow the floor plan. Rear climb sweeps up and back. Stage dive reverses it. Expand and Contract use 3D distance from stage centre at floor level.</small>
 <div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
 <small id="roomStatus" role="status"></small>
 </details>

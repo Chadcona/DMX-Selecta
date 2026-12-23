@@ -58,6 +58,8 @@
     defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
     Expand:'Pulse from the nearest mount to the farthest, measured from stage centre at floor level.',
     Contract:'Pulse from the farthest mount back toward stage centre.',
+    'Rear left':'Sweep from the right at the stage to the left at the rear of the floor plan.',
+    'Stage right':'Sweep from the left at the rear to the right at the stage on the floor plan.',
     'Rear right':'Sweep across the floor plan from the left at the stage toward the right at the rear.',
     'Stage left':'Reverse the floor sweep from the right at the rear toward the left at the stage.',
     'Rear climb':'Sweep diagonally up toward the rear using depth and height together.',
@@ -167,7 +169,7 @@
     }catch{roomWarning='Could not save this room. Changes are temporary.'}
     roomStatus();
   };
-  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left','Expand','Contract','Rear right','Stage left'];
+  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left','Expand','Contract','Rear right','Stage left','Rear left','Stage right'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];
@@ -465,7 +467,7 @@
     b.dataset.tip=tips[b.value];
     b.onclick=()=>{
       pattern.value=b.value;
-      if(['Rise','Fall','To rear','To stage','Rear right','Stage left'].includes(b.value))roomView(b.value==='Rise'||b.value==='Fall');
+      if(['Rise','Fall','To rear','To stage','Rear right','Stage left','Rear left','Stage right'].includes(b.value))roomView(b.value==='Rise'||b.value==='Fall');
       syncPattern();
     };
     el(roomPatterns.includes(b.value)?'depthPatterns':'patterns').append(b);
