@@ -158,7 +158,7 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow').count(),0);
-    await page.locator('#depthDemo summary').click();
+    await page.locator('#depthDemo > summary').click();
     assert.match(await page.textContent('#orderHint'),/Mapped lights/);
     await choose('To rear');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
@@ -170,6 +170,13 @@ async function test(){
     assert.equal(await page.inputValue('#effect'),'To rear');
     await click('defaultRoom');
     assert(await page.isHidden('#chaseHint'));
+    await page.locator('#mounts summary').click();
+    await page.locator('#mountRows input').first().press('Home');
+    await choose('To right');
+    assert.equal(await page.textContent('#roomOrder'),'To right · 1 → 4 → 7');
+    await choose('Horizontal');
+    assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
+    await click('defaultRoom');
     await click('heightView');
     for(const direction of ['Rear climb','Stage dive']){
       await choose(direction);

@@ -170,14 +170,16 @@ const Bench=(()=>{
   }
   // Demo room data never carries an output address, approval or transport.
   function demoRoom(raw){
-    const defaults=[[1,0,3],[4,4,6],[7,12,1]];
+    const defaults=[[1,0,3,8],[4,4,6,2],[7,12,1,5]];
     if(raw===undefined)return defaults;
     try{
       const data=JSON.parse(raw);
       if(!Array.isArray(data)||data.length!==defaults.length)return null;
       const valid=(n,max)=>typeof n==='number'&&Number.isInteger(n*2)&&n>=0&&n<=max;
-      return data.every((row,i)=>Array.isArray(row)&&row.length===3&&
-        row[0]===defaults[i][0]&&valid(row[1],20)&&valid(row[2],10))?data:null;
+      const legacy=data.every(row=>Array.isArray(row)&&row.length===3);
+      if(!data.every((row,i)=>Array.isArray(row)&&row.length===(legacy?3:4)&&
+        row[0]===defaults[i][0]&&valid(row[1],20)&&valid(row[2],10)&&(legacy||valid(row[3],10))))return null;
+      return legacy?data.map((row,i)=>[...row,defaults[i][3]]):data;
     }catch{return null}
   }
   function depthAt(y,height,metres=20){
@@ -187,17 +189,18 @@ const Bench=(()=>{
   function offsets(points,style){
     const elevation=style==='Rise'||style==='Fall';
     const diagonal=style==='Rear climb'||style==='Stage dive';
-    if(diagonal||elevation||style==='To rear'||style==='To stage'){
+    const lateral=style==='To left'||style==='To right';
+    if(lateral||diagonal||elevation||style==='To rear'||style==='To stage'){
       // Room coordinates are supplied in metres. Camera jitter grouping only
       // applies to image coordinates. Never infer depth from wall spots.
       // A 45-degree wavefront gives a metre of height and depth equal weight.
       if(diagonal&&!points.every(p=>[p.depth,p.height].every(v=>Number.isFinite(v)&&v>=0)))
         return points.map(()=>0);
-      const distances=points.map(p=>diagonal?p.depth+p.height:elevation?p.height:p.depth);
+      const distances=points.map(p=>lateral?p.across:diagonal?p.depth+p.height:elevation?p.height:p.depth);
       if(!distances.every(v=>Number.isFinite(v)&&v>=0))return points.map(()=>0);
       const near=Math.min(...distances),far=Math.max(...distances);
       if(near===far)return points.map(()=>0);
-      const ascending=style==='To rear'||style==='Rise'||style==='Rear climb';
+      const ascending=style==='To right'||style==='To rear'||style==='Rise'||style==='Rear climb';
       return distances.map(d=>(ascending?d-near:far-d)/(far-near));
     }
     const axis=style==='Vertical'?'y':'x';

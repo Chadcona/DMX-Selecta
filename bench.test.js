@@ -396,7 +396,15 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
 // Demo room recall accepts only the known three fixtures and half-metre grid.
 {
   const layout=[[1,20,0],[4,0,10],[7,12.5,2.5]];
-  assert.deepEqual(Bench.demoRoom(JSON.stringify(layout)),layout);
+  const upgraded=[[1,20,0,8],[4,0,10,2],[7,12.5,2.5,5]];
+  assert.deepEqual(Bench.demoRoom(JSON.stringify(layout)),upgraded);
+  assert.deepEqual(Bench.demoRoom(JSON.stringify(upgraded)),upgraded);
+  assert.equal(Bench.demoRoom(JSON.stringify([[1,20,0,11],...upgraded.slice(1)])),null);
+  const mounts=[{x:10,across:10},{x:50,across:2},{x:90,across:0}];
+  assert.deepEqual(Bench.steps(mounts,'Horizontal'),[1,2,3]);
+  assert.deepEqual(Bench.steps(mounts,'To right'),[3,2,1]);
+  assert.deepEqual(Bench.steps(mounts,'To left'),[1,2,3]);
+  assert.equal(Bench.look(mounts,650,'To right')[1],1);
   assert.notEqual(Bench.demoRoom(),Bench.demoRoom());
   for(const invalid of [null,'x','[]','{"armed":true}',[...layout,[9,1,1]],
     ...[[4,1,1],[1,-1,0],[1,20.5,0],[1,0,10.5],[1,0,.25],[1,'5',0],[1,2,3,4]]

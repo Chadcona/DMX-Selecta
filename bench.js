@@ -111,8 +111,9 @@
   const initialRoom=savedRoom||Bench.demoRoom();
   const depthByAddress=new Map(initialRoom.map(([id,d])=>[id,d]));
   const heightByAddress=new Map(initialRoom.map(([id,,h])=>[id,h]));
+  const acrossByAddress=new Map(initialRoom.map(([id,,,x])=>[id,x]));
   function roomData(){
-    return [...depthByAddress].map(([id,d])=>[id,d,heightByAddress.get(id)]);
+    return [...depthByAddress].map(([id,d])=>[id,d,heightByAddress.get(id),acrossByAddress.get(id)]);
   }
   function roomStatus(){
     const data=JSON.stringify(roomData()),example=JSON.stringify(Bench.demoRoom());
@@ -124,7 +125,7 @@
     el('saveRoom').disabled=!!savedRoom&&!changed;
   }
   function setRoom(rows){
-    for(const [id,d,h] of rows){depthByAddress.set(id,d);heightByAddress.set(id,h)}
+    for(const [id,d,h,x] of rows){acrossByAddress.set(id,x);depthByAddress.set(id,d);heightByAddress.set(id,h)}
     roomView(elevation);showSteps();roomStatus();
   }
   el('defaultRoom').onclick=()=>setRoom(Bench.demoRoom());
@@ -137,7 +138,7 @@
     }catch{roomWarning='Could not save this room. Changes are temporary.'}
     roomStatus();
   };
-  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive'];
+  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];
@@ -155,7 +156,7 @@
   el('planView').onclick=()=>roomView(false);
   function spatialPoints(source=points){
     if(real()||!roomPattern())return source;
-    return source.map(p=>({...p,depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
+    return source.map(p=>({...p,across:acrossByAddress.get(p.start),depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
   }
   const floorLanes=el('floorLanes'),markers=new Map();
   for(const address of depthByAddress.keys()){
@@ -165,7 +166,20 @@
     marker.type='button';marker.textContent=address;
     marker.setAttribute('role','slider');marker.setAttribute('aria-orientation','vertical');
     marker.setAttribute('aria-valuemin','0');
-    marker.style.left=demo.find(f=>f.start===address).x/160*100+'%';
+    const mount=document.createElement('label'),across=document.createElement('input'),distance=document.createElement('output');
+    across.type='range';across.min=0;across.max=10;across.step=.5;
+    across.setAttribute('aria-label','Light '+address+' metres from left wall');
+    mount.append('Light '+address,across,distance);el('mountRows').append(mount);
+    function place(){
+      across.value=acrossByAddress.get(address);
+      distance.textContent=across.value+' m';
+      marker.style.left='calc('+across.value*10+'% + '+(20-4*across.value)+'px)';
+    }
+    refreshRows.push(place);
+    across.oninput=()=>{
+      acrossByAddress.set(address,Number(across.value));
+      place();showSteps();roomStatus();
+    };
     markers.set(address,marker);floorLanes.append(marker);
     function position(){
       (elevation?heightByAddress:depthByAddress).set(address,Number(slider.value));
