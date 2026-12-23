@@ -184,14 +184,24 @@ async function test(){
     }
     for(const [title,shape,width,colours] of [['Tide','Wave','breathe','travel'],['Lattice','Cross','tight','alternate'],['Canopy','Fan','open','mirror']]){
       await choose(title);
+      assert.deepEqual(await page.locator('#beamLooks [aria-pressed=true]').allTextContents(),[title]);
       assert.equal(await page.textContent('#beamChoices [aria-pressed=true]'),shape);
       assert.equal(await page.inputValue('#beamZoom'),width);
       assert.equal(await page.inputValue('#beamColours'),colours);
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
+    const activeLook=page.locator('#beamLooks [aria-pressed=true]');
+    await page.selectOption('#beamZoom','tight');
+    assert.equal(await activeLook.count(),0);
+    await page.selectOption('#beamZoom','open');
+    assert.equal(await activeLook.textContent(),'Canopy');
+    await page.selectOption('#beamColours','together');
+    assert.equal(await activeLook.count(),0);
+    await choose('Canopy');
     for(const name of ['Wings','Wave']){
       await choose(name);
+      assert.equal(await activeLook.count(),0);
       assert.deepEqual(await page.locator('#beamChoices [aria-pressed=true]').allTextContents(),[name]);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }

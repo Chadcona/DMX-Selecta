@@ -326,6 +326,7 @@ const DeskLive=(()=>{
     useLayout.onclick=()=>{
       beamColours.value=layout.value;
       updateLayoutButton();
+      markBeamLook();
     };
     for(let i=0;i<7;i++)row.append(document.createElement('i'));
     layout.onchange=previewDraft;
@@ -457,8 +458,18 @@ const DeskLive=(()=>{
     bank('Single');
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
     let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
+    const beamLooks=[];
+    function markBeamLook(){
+      for(const {button,shape,width,colours} of beamLooks){
+        const matches=beam===shape&&el('beamZoom').value===width&&beamColours.value===colours;
+        button.setAttribute('aria-pressed',String(matches));
+      }
+    }
+    el('beamZoom').addEventListener('change',markBeamLook);
+    beamColours.addEventListener('change',markBeamLook);
     function selectBeam(name){
       beam=name;
+      markBeamLook();
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
     }
     for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
@@ -476,13 +487,15 @@ const DeskLive=(()=>{
       button.textContent=title;
       button.dataset.tip=tip;
       button.onclick=()=>{
-        selectBeam(shape);
         el('beamZoom').value=width;
         beamColours.value=colours;
+        selectBeam(shape);
         updateLayoutButton();
       };
+      beamLooks.push({button,shape,width,colours});
       el('beamLooks').append(button);
     }
+    markBeamLook();
     const beamRate=el('beamRate'),pose=el('beamPose');
     beamRate.onchange=()=>{el('beamPoseControl').hidden=beamRate.value!=='-1'};
     // This preview has no reference to the DMX transport or detector frames.

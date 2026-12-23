@@ -172,7 +172,8 @@ summary{cursor:pointer;color:var(--mint)}
 #beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
 #beamLooks{gap:5px}
-#beamLooks button{padding:4px;color:var(--mint);background:#183632;border-color:#34675d}
+#beamLooks button{padding:4px}
+#beamLooks button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#09271e}
 @media(max-width:740px){body[data-page=live] main{display:flex}body[data-page=live] main>div{order:-1}body[data-page=live] .monitor{max-width:100%}#patterns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:741px){
   body[data-page=live] #view{height:clamp(160px,30vh,390px);object-fit:contain}
