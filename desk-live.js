@@ -74,6 +74,14 @@ const DeskLive=(()=>{
       timing(sample,age)?'Following the beat':'Finding tempo · check the range in Setup';
     return {meters,warning,hint,fresh};
   }
+  function paletteNames(tones){
+    const names=[...tones];
+    for(const a of tones)for(const b of tones)if(a!==b){
+      names.push(a+' '+b);
+      for(const c of tones)if(c!==a&&c!==b)names.push(a+' '+b+' '+c);
+    }
+    return names;
+  }
   function readStars(raw,allowed){
     try{
       const data=JSON.parse(raw);
@@ -121,7 +129,7 @@ const DeskLive=(()=>{
     // Save palette names only. Recalling a colour never restores output state.
     const star=el('star'),key='selecta.live.paletteStars.v1';
     let visibleBank,stars=[],temporary=false;
-    try{stars=readStars(localStorage.getItem(key),Object.values(groups).flat())}
+    try{stars=readStars(localStorage.getItem(key),paletteNames(groups.Single))}
     catch{temporary=true}
     groups.Saved=stars;
     star.onclick=()=>{
@@ -145,6 +153,36 @@ const DeskLive=(()=>{
         b.disabled=locked;
       }
     }
+    function applyPalette(value){
+      if(locked)return;
+      if(!value.includes(' ')){
+        el('colour').value=value;
+        journey.value='';
+      }else{
+        journey.value=value;
+        if(!journey.value){
+          journey.add(new Option(value.split(' ').join(' → '),value));
+          journey.value=value;
+        }
+      }
+      reset();
+    }
+    const picks=['mixFirst','mixNext','mixThird'].map(el);
+    function draft(){
+      const tones=picks.map(p=>p.value).filter(Boolean);
+      const repeat=new Set(tones).size!==tones.length;
+      for(const p of picks)p.style.borderTopColor=Mood.colours[p.value]||'';
+      el('applyMix').disabled=locked||repeat;
+      el('applyMix').textContent='Apply '+tones.join(' → ');
+      el('mixHint').textContent=locked?'Unlock colour to apply.':repeat?
+        'Choose different colours for each stop.':'Leave Third empty for a duo. Star after applying to save.';
+    }
+    picks.forEach((p,i)=>{
+      for(const name of groups.Single)p.add(new Option(name,name));
+      p.value=['Red','Blue',''][i];
+      p.onchange=draft;
+    });
+    el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     function bank(name){
       visibleBank=name;
       el('noStars').hidden=name!=='Saved'||stars.length>0;
@@ -160,12 +198,7 @@ const DeskLive=(()=>{
         }
         b.append(strip,names.join(' · '));
         b.dataset.tip=names.length===1?'Hold a single colour.':'Blend through these colours in order. Change duration in Fine tune.';
-        b.onclick=()=>{
-          if(locked)return;
-          if(names.length===1)el('colour').value=value;
-          journey.value=names.length===1?'':value;
-          reset();
-        };
+        b.onclick=()=>applyPalette(value);
         el('looks').append(b);
       }
       mark();
@@ -238,6 +271,7 @@ const DeskLive=(()=>{
     function showLock(){
       mark();
       const solid=!stops.length;
+      draft();
       dwell.disabled=locked;
       hold.setAttribute('aria-pressed',String(locked));
       hold.textContent=locked?(solid?'Unlock colour':'Resume colour'):'Lock colour';
@@ -348,6 +382,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop:clearCycle};
   }
-  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,readStars,beamRow,beamTarget,create};
+  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

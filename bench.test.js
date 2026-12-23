@@ -197,6 +197,9 @@ for(const u of [0,32769,2.5,NaN])assert.match(Bench.setupIssue('192.168.0.112',u
 }
 
 const allowedPalettes=['Red','Red Blue','Blue Cyan White'];
+const combinations=desk.paletteNames(['Red','Blue','Green']);
+assert.equal(new Set(combinations).size,15);
+assert.deepEqual(desk.readStars('["Green Blue Red","Red Red","Green Blue","Green Blue Red Blue"]',combinations),['Green Blue Red','Green Blue']);
 assert.deepEqual(desk.readStars('["Red Blue","Red Blue",null,"Unknown","Red"]',allowedPalettes),['Red Blue','Red']);
 for(const bad of [null,'invalid','{}','"Red"','[{"armed":true}]'])
   assert.deepEqual(desk.readStars(bad,allowedPalettes),[]);

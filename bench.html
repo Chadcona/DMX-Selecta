@@ -130,6 +130,8 @@ summary{cursor:pointer;color:var(--mint)}
 #banks,#beamChoices{display:flex;gap:4px}
 #banks button,#beamChoices button{flex:1;padding:0 6px;min-width:0;margin:0!important}
 #banks [aria-pressed=true],#beamChoices [aria-pressed=true]{background:#234038;border-color:#40806d;color:var(--mint)}
+#mixStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#mixStops select{padding:6px;font-size:13px;border-top:5px solid var(--edge)}
 #looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
 #looks button{margin:0!important;display:grid;gap:7px;justify-items:start;justify-content:stretch;padding:9px;border-radius:9px;background:#12161c;font-size:12px}
 #looks button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#1b302e}
@@ -235,6 +237,11 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="starWarning" role="status" hidden>Saved palettes are temporary. Browser storage is unavailable.</small>
 <small id="noStars" hidden>Choose a palette, then tap the star beside Palette to keep it here.</small>
 <div id="looks" role="group" aria-label="Colour looks"></div>
+<details id="mix"><summary>Build a palette</summary>
+<div id="mixStops"><label>First<select id="mixFirst"></select></label><label>Next<select id="mixNext"></select></label><label>Third<select id="mixThird"><option value="">None</option></select></label></div>
+<button id="applyMix">Apply palette</button>
+<small id="mixHint"></small>
+</details>
 <select hidden id="journey" aria-label="Palette"><option value="">Solid colour</option></select>
 <div id="leg" hidden><strong id="legName"></strong><span id="legTime"></span></div>
 <div id="ribbon"></div>
