@@ -182,10 +182,15 @@ const Bench=(()=>{
     const order=[...new Set(delays)].sort((a,b)=>a-b);
     return delays.map(delay=>order.indexOf(delay)+1);
   }
-  function look(points,ms,style){
+  function look(points,ms,style,shape='Classic',floor=.08){
     if(style==='Wash')return points.map(()=>.7);
+    // Shape changes the shoulders of the pulse while preserving its peak time.
+    const exponent=shape==='Wide'?1:shape==='Narrow'?6:3;
+    const base=Number.isFinite(floor)?Math.min(.4,Math.max(0,floor)):.08;
+    const spread=style==='Alternating'?.5:.65;
     return offsets(points,style).map(shift=>{
-      return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-(style==='Alternating'?.5:.65)*shift)))**3;
+      const wave=.5+.5*Math.cos(2*Math.PI*(ms/5000-spread*shift));
+      return base+(1-base)*wave**exponent;
     });
   }
   return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,steps,look};

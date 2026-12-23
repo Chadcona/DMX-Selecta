@@ -147,6 +147,11 @@ summary{cursor:pointer;color:var(--mint)}
   .deck{margin-top:12px}
 }
 #looks button{overflow-wrap:anywhere}
+#chaseTune{margin-top:12px}
+#chaseTune .row{align-items:end;flex-wrap:wrap}
+#chaseTune label{flex:1 1 145px}
+#chaseTune input{accent-color:var(--mint)}
+#chaseTune button{margin-top:10px}
 </style>
 <header><div class="bar">
 <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Lighting desk</span></div>
@@ -235,6 +240,15 @@ summary{cursor:pointer;color:var(--mint)}
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
 <small id="playHint"></small>
+<details id="chaseTune">
+<summary>Fine tune chase</summary>
+<div class="row">
+<label>Pulse width<select id="pulseWidth"><option>Narrow</option><option selected>Classic</option><option>Wide</option></select></label>
+<label>Background <output id="floorValue">8%</output><input id="floor" type="range" min="0" max="40" value="8" step="1"></label>
+<button id="resetChase">Reset chase</button>
+</div>
+<small>Width changes how long each light glows. Background sets the minimum between peaks, before master brightness.</small>
+</details>
 <details id="beams"><summary>Beam effects · preview only</summary>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams"></canvas>
 <div id="beamChoices" role="group" aria-label="Beam preview"></div>

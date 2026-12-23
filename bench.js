@@ -42,6 +42,9 @@
     device:'Select the camera facing the rig. Stop the current camera to switch devices.',
     camera:'Start or stop local video capture. No video leaves the browser.',
     refresh:'Update the list after connecting a camera or enabling Continuity Camera.',
+    pulseWidth:'Narrow isolates each peak. Wide overlaps adjacent lights without changing the tempo.',
+    floor:'Keep a low glow between peaks. Zero allows full darkness at the bottom of the pulse.',
+    resetChase:'Restore Classic width and 8% background without changing the pattern or colours.',
     play:'Review the map first. Start the selected look and change colour or pattern while playing.',
     Reverse:'Sweep from right to left.',
     Inward:'Both edges move toward the centre.',
@@ -91,7 +94,13 @@
     el('results').prepend(...entries);
   }
   const pattern=el('effect');
+  const widthControl=el('pulseWidth'),floorControl=el('floor');
+  floorControl.oninput=()=>el('floorValue').textContent=floorControl.value+'%';
+  el('resetChase').onclick=()=>{
+    widthControl.value='Classic';floorControl.value='8';floorControl.oninput();
+  };
   function syncPattern(){
+    el('chaseTune').hidden=pattern.value==='Wash';
     showSteps();
     for(const b of el('patterns').children)b.setAttribute('aria-pressed',String(b.value===pattern.value));
   }
@@ -485,7 +494,7 @@
   };
   function render(s){
     const {colour,ms,level}=live.frame(performance.now(),s.start,palette[el('colour').value]);
-    const levels=Bench.look(points,ms,el('effect').value).map(x=>x*level);
+    const levels=Bench.look(points,ms,pattern.value,widthControl.value,Number(floorControl.value)/100).map(x=>x*level);
     if(auto()){
       const slots=Bench.frame(points,levels,colour);
       s.levels=s.lamps.map(f=>slots[f.start-1]/Bench.cap);

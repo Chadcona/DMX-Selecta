@@ -208,3 +208,24 @@ assert.deepEqual(desk.leg(trioNames,1.5,10),{from:'Purple',to:'Blue',percent:50,
 assert.deepEqual(desk.leg(trioNames,2.999,300),{from:'Blue',to:'Red',percent:99,seconds:1});
 assert.deepEqual(desk.leg(trioNames,3,60),desk.leg(trioNames,0,60));
 assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent:25,seconds:225});
+
+// Pulse width and background affect the envelope only, never spatial phase.
+{
+  const row=[{x:0},{x:50},{x:100}];
+  for(const shape of ['Narrow','Classic','Wide']){
+    for(const [index,ms] of [0,1625,3250].entries()){
+      assert.equal(Bench.look(row,ms,'Horizontal',shape,.25)[index],1);
+      assert.equal(Bench.look(row,ms+2500,'Horizontal',shape,.25)[index],.25);
+      assert.equal(Bench.look(row,ms+2500,'Horizontal',shape,0)[index],0);
+    }
+    assert.deepEqual(Bench.look(row,250,'Wash',shape,.4),[.7,.7,.7]);
+    for(const background of [-1,0,.2,.4,1,NaN]){
+      for(const level of Bench.look(row,1250,'Pairs',shape,background))
+        assert(level>=0&&level<=1);
+    }
+  }
+  const sample=shape=>Bench.look(row,1250,'Pulse',shape)[0];
+  assert(sample('Narrow')<sample('Classic')&&sample('Classic')<sample('Wide'));
+  assert.equal(sample('Classic'),.08+.92*.5**3);
+  assert.equal(sample('unknown'),sample('Classic'));
+}
