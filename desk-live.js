@@ -114,7 +114,10 @@ const DeskLive=(()=>{
     const hint=!sample?'Connect audio in Setup':!fresh?'Waiting for audio packets':
       !sample.gain?'No usable signal · check input levels':sample.aligning?'Aligning beat':
       timing(sample,age)?'Following the beat':'Finding tempo · check the range in Setup';
-    return {meters,warning,hint,fresh};
+    const known=fresh&&(sample.detectedBpm||sample.manual||sample.tempoLocked)&&Number.isFinite(sample.bpm);
+    const tempoText=!fresh?'Waiting for input':(known?Math.round(sample.bpm)+' BPM · ':'')+
+      sample.tempoState+(sample.tempoLocked&&!sample.gain?' · No signal':'');
+    return {meters,warning,hint,fresh,tempoText};
   }
   function paletteNames(tones){
     const names=[...tones];
@@ -649,7 +652,7 @@ const DeskLive=(()=>{
     });
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
-      const {meters,warning,hint,fresh}=monitor(sample,age,clock?.inputLevels());
+      const {meters,warning,hint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
       if(el('drumMonitor').open&&document.body.dataset.page==='live'){
         drumLevels(sample,age).forEach(({count,level},i)=>{
           drumBars[i].bar.value=level;
@@ -668,8 +671,7 @@ const DeskLive=(()=>{
       }
       el('meters').hidden=!sample;
       if(sample){
-        const text=fresh?(sample.detectedBpm?Math.round(sample.bpm)+' BPM · ':'')+sample.tempoState:'Waiting for input';
-        if(el('audioStatus').textContent!==text)status(text);
+        if(el('audioStatus').textContent!==tempoText)status(tempoText);
         meters.forEach(({db,percent,full},i)=>{
           const bar=el('meter'+i),readout=el('peak'+i);
           bar.value=percent;
