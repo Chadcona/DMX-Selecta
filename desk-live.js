@@ -192,10 +192,26 @@ const DeskLive=(()=>{
       reset();
     }
     const picks=['mixFirst','mixNext','mixThird'].map(el);
+    const slide=el('draftSlide');
+    function previewDraft(){
+      const tones=picks.map(p=>p.value).filter(Boolean);
+      slide.max=100*tones.length;
+      const position=Number(slide.value)/100;
+      const rgb=blend(tones.map(name=>Mood.rgb(name)),position).map(Math.round);
+      const step=leg(tones,position,1);
+      const label=position===tones.length?tones[0]+' · return':
+        step.from+' → '+step.to+' · '+(Number(slide.value)%100)+'%';
+      el('draftSample').style.backgroundColor='rgb('+rgb.join(',')+')';
+      el('draftLeg').textContent=label;
+      slide.setAttribute('aria-valuetext',label);
+    }
+    slide.oninput=previewDraft;
     function draft(){
       const tones=picks.map(p=>p.value).filter(Boolean);
       const repeat=new Set(tones).size!==tones.length;
       for(const p of picks)p.style.borderTopColor=Mood.colours[p.value]||'';
+      el('draftPreview').hidden=repeat;
+      if(!repeat)previewDraft();
       el('applyMix').disabled=locked||repeat;
       el('applyMix').textContent='Apply '+tones.join(' → ');
       el('mixHint').textContent=locked?'Unlock colour to apply.':repeat?

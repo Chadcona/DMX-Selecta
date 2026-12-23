@@ -137,6 +137,10 @@ summary{cursor:pointer;color:var(--mint)}
 #banks,#beamChoices{display:flex;gap:4px}
 #banks button,#beamChoices button{flex:1;padding:0 6px;min-width:0;margin:0!important}
 #banks [aria-pressed=true],#beamChoices [aria-pressed=true]{background:#234038;border-color:#40806d;color:var(--mint)}
+#draftPreview{margin-top:10px}
+#draftPreview label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#draftSlide{width:100%;padding:0;accent-color:var(--mint)}
+#draftSample{height:28px;border-radius:6px;border:1px solid #ffffff30;margin-top:6px}
 #mixStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #mixStops select{padding:6px;font-size:13px;border-top:5px solid var(--edge)}
 #looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
@@ -271,6 +275,11 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="rotatePalette" data-tip="Move the first colour to the end of the draft. Playback changes only when you apply.">Rotate</button>
 </div>
 <div id="mixStops"><label>First<select id="mixFirst"></select></label><label>Next<select id="mixNext"></select></label><label>Third<select id="mixThird"><option value="">None</option></select></label></div>
+<div id="draftPreview">
+<label for="draftSlide">Preview only <span id="draftLeg"></span></label>
+<div id="draftSample" aria-hidden="true"></div>
+<input type="range" id="draftSlide" min="0" max="200" value="0" data-tip="Scrub every fade including the return to the first colour. Does not change playback.">
+</div>
 <button id="applyMix">Apply palette</button>
 <small id="mixHint"></small>
 </details>
