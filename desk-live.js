@@ -375,7 +375,8 @@ const DeskLive=(()=>{
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     const size=el('savedSize'),toneFilter=el('savedTone');
     for(const name of groups.Single)toneFilter.add(new Option(name,name));
-    size.onchange=toneFilter.onchange=()=>bank(visibleBank);
+    const startTone=el('startTone');
+    startTone.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     function bank(name){
       if(name!==visibleBank)size.value=toneFilter.value='';
       visibleBank=name;
@@ -388,6 +389,10 @@ const DeskLive=(()=>{
         const tones=value.split(' ');
         return (!size.value||tones.length===Number(size.value))&&(!toneFilter.value||tones.includes(toneFilter.value));
       });
+      const canRotate=blends&&toneFilter.value&&visible.length;
+      el('startToneRow').hidden=!canRotate;
+      if(!canRotate)startTone.checked=false;
+      el('startToneLabel').textContent='Start with '+toneFilter.value;
       el('filterCount').textContent=savedBank?
         (visible.length?visible.length+' of '+stars.length+' saved':'No matches. Try All sizes or Any colour.'):
         !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
@@ -397,10 +402,13 @@ const DeskLive=(()=>{
       el('noStars').hidden=name!=='Saved'||stars.length>0;
       for(const b of el('banks').children)b.setAttribute('aria-pressed',String(b.textContent===name));
       el('looks').replaceChildren();
-      for(const value of visible){
+      for(const original of visible){
         const b=document.createElement('button'),strip=document.createElement('i');
+        const tones=original.split(' ');
+        const first=startTone.checked?tones.indexOf(toneFilter.value):0;
+        const names=tones.slice(first).concat(tones.slice(0,first));
+        const value=names.join(' ');
         b.value=value;
-        const names=value.split(' ');
         for(const tone of names){
           const chip=document.createElement('span');
           chip.style.background=Mood.colours[tone];strip.append(chip);

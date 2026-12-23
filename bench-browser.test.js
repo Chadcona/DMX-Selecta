@@ -77,6 +77,15 @@ async function test(){
     await looks.first().evaluate(button=>button.click());
     assert.equal(await page.textContent('#colourName'),'Blue');
     await click('hold');
+    await page.selectOption('#savedTone','Blue');
+    await page.check('#startTone');
+    assert.equal(await page.textContent('#colourName'),'Blue');
+    assert.equal(await looks.first().textContent(),'Blue · Red');
+    await looks.first().click();
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    await page.selectOption('#savedTone','');
+    assert(await page.isHidden('#startTone'));
+    assert.equal(await looks.first().textContent(),'Red · Blue');
     await page.locator('details:has(#dwell) summary').click();
     await page.selectOption('#paletteEnd','once');
     await page.selectOption('#duration','10');
@@ -448,6 +457,8 @@ async function test(){
       const all=await looks.allTextContents();
       await page.selectOption('#savedTone','Blue');
       assert.deepEqual(await looks.allTextContents(),all.filter(label=>label.includes('Blue')));
+      await page.check('#startTone');
+      assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
       assert(await looks.first().isDisabled());
       assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     }
