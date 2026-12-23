@@ -33,6 +33,24 @@ async function test(){
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
     await choose('Inward');await choose('Trio');
+    await page.locator('#chaseLooks summary').click();
+    await page.selectOption('#cycleSeconds','10');
+    for(const card of await page.locator('#chaseCards button').all()){
+      await card.click();
+      assert.equal(await card.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),1);
+      assert.equal(await page.inputValue('#cycleSeconds'),'10');
+      assert.equal(await page.inputValue('#master'),'100');
+    }
+    await page.setViewportSize({width:375,height:812});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await choose('Breath');
+    assert.equal(await page.inputValue('#effect'),'Pulse');
+    assert.equal(await page.inputValue('#pulseWidth'),'Wide');
+    assert.equal(await page.inputValue('#floor'),'25');
+    await page.locator('#chaseTune summary').click();
+    await click('resetChase');
+    assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),0);
     assert.equal(await page.locator('#looks button:enabled').count(),0);
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     assert.match(await page.textContent('#state'),/playing/);

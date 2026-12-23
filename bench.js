@@ -210,11 +210,46 @@
   }
   const pattern=el('effect');
   const widthControl=el('pulseWidth'),floorControl=el('floor');
-  floorControl.oninput=()=>el('floorValue').textContent=floorControl.value+'%';
+  // These recipes never include colour, timing, transport or master controls.
+  const recipes=[
+    ['Glide','Horizontal','Wide',15],
+    ['Pinpoint','Reverse','Narrow',0],
+    ['Open out','Pairs','Classic',5],
+    ['Close in','Inward','Narrow',8],
+    ['Breath','Pulse','Wide',25],
+    ['Split','Alternating','Classic',0],
+    ['Cascade','Vertical','Wide',10],
+    ['Ripple','Horizontal','Narrow',12]
+  ];
+  const cards=el('chaseCards');
+  function markRecipe(){
+    recipes.forEach(([,effect,width,base],i)=>{
+      const active=pattern.value===effect&&widthControl.value===width&&Number(floorControl.value)===base;
+      cards.children[i].setAttribute('aria-pressed',String(active));
+    });
+  }
+  for(const [name,effect,width,base] of recipes){
+    const button=document.createElement('button'),detail=document.createElement('span');
+    detail.append(effect,document.createElement('br'),width+' · '+base+'% base');
+    button.append(name,detail);
+    button.setAttribute('aria-label',name);
+    button.title=button.dataset.tip=effect+' · '+width+' pulse · '+base+'% background';
+    button.onclick=()=>{
+      pattern.value=effect;widthControl.value=width;floorControl.value=base;
+      floorControl.oninput();syncPattern();
+    };
+    cards.append(button);
+  }
+  floorControl.oninput=()=>{
+    el('floorValue').textContent=floorControl.value+'%';
+    markRecipe();
+  };
+  widthControl.onchange=markRecipe;
   el('resetChase').onclick=()=>{
     widthControl.value='Classic';floorControl.value='8';floorControl.oninput();
   };
   function syncPattern(){
+    markRecipe();
     el('chaseTune').hidden=pattern.value==='Wash';
     showSteps();
     for(const b of document.querySelectorAll('#patterns button,#depthPatterns button'))b.setAttribute('aria-pressed',String(b.value===pattern.value));
