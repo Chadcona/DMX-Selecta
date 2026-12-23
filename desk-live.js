@@ -403,6 +403,7 @@ const DeskLive=(()=>{
     }
     beamColours.addEventListener('change',updateLayoutButton);
     useLayout.onclick=()=>{
+      setBoost(false);
       beamColours.value=layout.value;
       updateLayoutButton();
       markBeamLook();
@@ -543,6 +544,15 @@ const DeskLive=(()=>{
     bank('Single');
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
     let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
+    const boost=el('beamBoost');
+    let boosted=false,boostNames=[];
+    function setBoost(active){
+      boosted=active;
+      boost.setAttribute('aria-pressed',String(active));
+      boost.textContent=active?'End boost · '+boostNames.join(' / '):'Trio boost';
+    }
+    boost.onclick=()=>setBoost(!boosted);
+    beamColours.addEventListener('change',()=>setBoost(false));
     const beamLooks=[];
     function beamSummary(){
       el('beamSummary').textContent=[beamColours,el('beamZoom'),el('beamRate')]
@@ -577,6 +587,7 @@ const DeskLive=(()=>{
       button.textContent=title;
       button.dataset.tip=tip;
       button.onclick=()=>{
+        setBoost(false);
         el('beamZoom').value=width;
         beamColours.value=colours;
         selectBeam(shape);
@@ -619,7 +630,7 @@ const DeskLive=(()=>{
         const x=450+offset*276;
         const end=beamTarget(beam,offset,angle);
         const g=ctx.createLinearGradient(0,18,0,210);
-        g.addColorStop(0,beamColour(distribution,rank,heads.length,stops,phase,previewColour));
+        g.addColorStop(0,boosted?Mood.colours[boostNames[rank%3]]:beamColour(distribution,rank,heads.length,stops,phase,previewColour));
         g.addColorStop(1,'transparent');
         const intensity=amplitudes?amplitudes[rank]:level;
         ctx.globalAlpha=intensity;
@@ -714,6 +725,8 @@ const DeskLive=(()=>{
       legend();
     }
     function reset(resume=null){
+      boostNames=[...new Set([...selected().split(' '),'Purple','Cyan','Amber'])].slice(0,3);
+      setBoost(false);
       previewColour=Mood.colours[selected().split(' ')[0]];
       names=journey.value?journey.value.split(' '):[];
       stops=names.map(name=>Mood.rgb(name).map(x=>x/255));
@@ -887,7 +900,7 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){setBoost(false);el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
