@@ -168,6 +168,8 @@ summary{cursor:pointer;color:var(--mint)}
 #patterns{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #patterns button{min-width:0;padding:0;font-size:12px}
 #beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
+#beamTune{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
+#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
 #beamView{border-radius:9px;margin:10px 0}
 #beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
@@ -449,12 +451,13 @@ summary{cursor:pointer;color:var(--mint)}
 <option value="kick">Kick · all beams</option><option value="snare">Snare · all beams</option><option value="hat">Hi-hat · all beams</option>
 <option value="split">Kick / snare / hi-hat · repeat</option></select></label>
 <small>Audio previews work before Play. Drum estimates repeat left to right or pulse all beams. No audio preview controls DMX. Blackout restores Follow playback.</small>
+<details id="beamTune"><summary>Fine tune beams<span id="beamSummary">Colours, width and motion</span></summary>
 <label>Beam colours<select id="beamColours"><option value="together">Together</option><option value="alternate">Alternate · left to right</option><option value="mirror">Mirror · edges inward</option><option value="travel">Fade · left to right</option><option value="reverse">Fade · right to left</option><option value="converge">Fade · edges inward</option><option value="outward">Fade · centre out</option></select></label>
 <small>Try Duo or Trio to preview different colours across heads. Physical lights keep the shared colour.</small>
 <label>Beam width<select id="beamZoom"><option value="open">Open</option><option value="tight">Tight</option><option value="breathe">Breathe · tight to open</option></select></label>
 <label>Beam motion<select id="beamRate"><option value="0">Independent</option><option value="1">Once per chase</option><option value="2">Twice per chase</option><option value="-1">Manual position</option></select></label>
 <label id="beamPoseControl" hidden>Motion cycle<input id="beamPose" type="range" min="0" max="100" value="25" data-tip="Inspect beam aim and breathing width at any point in the cycle. Brightness and colour keep following their sources."></label>
-<small>Fan and Cross hold their aim. Breathe changes width on the same clock as motion.</small>
+<small>Fan and Cross hold their aim. Breathe changes width on the same clock as motion.</small></details>
 <small>Virtual row in camera order, left to right. Beam controls affect only this preview.</small></details>
 </article>
 </div></main>

@@ -191,6 +191,10 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
+    const tuneBeams=page.locator('#beamTune summary');
+    assert(await page.isHidden('#beamZoom'));
+    assert.match(await tuneBeams.textContent(),/Mirror.*Open.*Independent/);
+    await tuneBeams.click();
     const activeLook=page.locator('#beamLooks [aria-pressed=true]');
     await page.selectOption('#beamZoom','tight');
     assert.equal(await activeLook.count(),0);
@@ -229,6 +233,11 @@ async function test(){
     }
     await page.selectOption('#beamRate','-1');
     await page.locator('#beamPose').press('ArrowRight');
+    await tuneBeams.click();
+    assert.match(await tuneBeams.textContent(),/Breathe.*Manual position/);
+    assert(await page.isVisible('#beamView'));
+    await tuneBeams.click();
+    assert.equal(await page.inputValue('#beamPose'),'26');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Manual · 26%'));
     assert.match(await page.textContent('#state'),/playing/);
     await page.selectOption('#beamRate','2');

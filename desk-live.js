@@ -468,7 +468,12 @@ const DeskLive=(()=>{
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
     let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
     const beamLooks=[];
+    function beamSummary(){
+      el('beamSummary').textContent=[beamColours,el('beamZoom'),el('beamRate')]
+        .map(menu=>menu.selectedOptions[0].textContent).join(' / ');
+    }
     function markBeamLook(){
+      beamSummary();
       for(const {button,shape,width,colours} of beamLooks){
         const matches=beam===shape&&el('beamZoom').value===width&&beamColours.value===colours;
         button.setAttribute('aria-pressed',String(matches));
@@ -506,7 +511,10 @@ const DeskLive=(()=>{
     }
     markBeamLook();
     const beamRate=el('beamRate'),pose=el('beamPose');
-    beamRate.onchange=()=>{el('beamPoseControl').hidden=beamRate.value!=='-1'};
+    beamRate.onchange=()=>{
+      el('beamPoseControl').hidden=beamRate.value!=='-1';
+      beamSummary();
+    };
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
