@@ -262,21 +262,30 @@ const DeskLive=(()=>{
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),10000);
     };
+    const undoImport=el('undoImport');
+    let importedCount=0;
+    undoImport.onclick=()=>{
+      if(!importedCount)return;
+      stars.splice(-importedCount);
+      persistStars();
+      transfer.textContent='Import undone. Previous favourites restored.';
+      fileInput.focus();
+    };
     fileInput.onchange=async()=>{
       const file=fileInput.files[0];
       if(!file)return;
-      fileInput.disabled=true;
+      fileInput.disabled=undoImport.disabled=true;
       try{
         if(file.size>32768)throw Error('Too large');
         const values=paletteFile(await file.text(),paletteNames(groups.Single));
         const additions=values.filter(value=>!stars.includes(value));
         if(additions.length){
           stars.push(...additions);
-          persistStars();
+          persistStars(null,additions.length);
         }
         transfer.textContent=additions.length?'Added '+additions.length+' to Saved.':'All palettes already saved.';
       }catch{transfer.textContent='Choose a Selecta palette file up to 32 KB.'}
-      finally{fileInput.value='';fileInput.disabled=false}
+      finally{fileInput.value='';fileInput.disabled=undoImport.disabled=false}
     };
     const choice=el('savedChoice');
     function refreshChoice(){
@@ -318,7 +327,12 @@ const DeskLive=(()=>{
       else return;
       persistStars(index>=0?{value,index}:null);
     }
-    function persistStars(lastRemoval=null){
+    function persistStars(lastRemoval=null,added=0){
+      // Imports append only. Any other bank mutation invalidates this range.
+      importedCount=added;
+      undoImport.hidden=!added;
+      undoImport.textContent=added?'Undo import · '+added+' added':'';
+      transfer.textContent='';
       removed=lastRemoval;
       undoUnsave.hidden=!removed;
       undoUnsave.textContent=removed?'Undo removal · '+removed.value.split(' ').join(' → '):'';
