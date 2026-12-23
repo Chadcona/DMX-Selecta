@@ -294,7 +294,14 @@ async function test(){
     assert.equal(outward[3],forward[0]);
     assert.equal(outward[0],forward[6]);
     assert.equal(await page.inputValue('#beamColours'),'converge');
+    await click('useBeamLayout');
+    assert.equal(await page.inputValue('#beamColours'),'outward');
+    assert(await page.isDisabled('#useBeamLayout'));
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     await page.selectOption('#draftLayout','mirror');
+    assert(await page.isEnabled('#useBeamLayout'));
+    assert.equal(await page.inputValue('#beamColours'),'outward');
     assert.equal(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
     await slide.press('Home');
     await page.selectOption('#draftLayout','together');

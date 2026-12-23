@@ -293,10 +293,22 @@ const DeskLive=(()=>{
     }
     const picks=['mixFirst','mixNext','mixThird'].map(el);
     const slide=el('draftSlide'),layout=el('draftLayout'),row=el('draftRow');
-    for(const option of el('beamColours').options)layout.add(option.cloneNode(true));
+    const beamColours=el('beamColours'),useLayout=el('useBeamLayout');
+    for(const option of beamColours.options)layout.add(option.cloneNode(true));
+    function updateLayoutButton(){
+      const matches=beamColours.value===layout.value;
+      useLayout.disabled=matches;
+      useLayout.textContent=matches?'Layout active on virtual beams':'Use layout on virtual beams';
+    }
+    beamColours.addEventListener('change',updateLayoutButton);
+    useLayout.onclick=()=>{
+      beamColours.value=layout.value;
+      updateLayoutButton();
+    };
     for(let i=0;i<7;i++)row.append(document.createElement('i'));
     layout.onchange=previewDraft;
     function previewDraft(){
+      updateLayoutButton();
       const tones=picks.map(p=>p.value).filter(Boolean);
       const once=el('paletteEnd').value==='once';
       const last=once?tones.length-1:tones.length;
