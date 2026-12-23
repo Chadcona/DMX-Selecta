@@ -191,7 +191,12 @@ summary{cursor:pointer;color:var(--mint)}
 #roomViews,#roomFiles{margin-top:12px}
 #roomFiles{flex-wrap:wrap}
 #roomFiles button{padding:0 5px}
-#depthPatterns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#depthPatterns{display:grid;gap:10px}
+#floorDirections,#spaceDirections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#floorDirections{grid-template-columns:repeat(3,minmax(0,1fr))}
+#floorDirections button{flex-direction:column;gap:2px;padding:6px 2px}
+#floorDirections span{font:16px var(--mono);color:var(--mint)}
+#floorDirections small{align-self:center;text-align:center;margin:0}
 #roomOrder{display:block;color:var(--mint);font:600 14px var(--mono);margin-top:12px}
 #floorPlan{margin:12px 0;background:#0e121a;border:1px solid #353e4d;border-radius:10px;padding:10px 12px}
 #floorPlan header,#floorPlan footer{position:static;display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0}
@@ -410,7 +415,10 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="mountRows"></div>
 <small>Mirror the outer mount’s height and depth across the room and centre the middle light. Save room to keep the change.</small>
 <div class="row"><button id="mirrorLeft">Left → right</button><button id="mirrorRight">Right → left</button></div>
-<small id="mirrorHint"></small></details><div id="depthPatterns" class="row"></div>
+<small id="mirrorHint"></small></details><div id="depthPatterns">
+<div id="floorDirections" role="group" aria-label="Floor chase destinations"></div>
+<div id="spaceDirections" role="group" aria-label="Height and radial chases"></div>
+</div>
 <small>Choose a corner to sweep diagonally toward it. Left and right follow the floor plan. Rear climb sweeps up and back. Stage dive reverses it. Expand and Contract use 3D distance from stage centre at floor level.</small>
 <div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
 <small id="roomStatus" role="status"></small>

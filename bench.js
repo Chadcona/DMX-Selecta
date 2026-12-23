@@ -461,17 +461,33 @@
     showSteps();
     for(const b of document.querySelectorAll('#patterns button,#depthPatterns button'))b.setAttribute('aria-pressed',String(b.value===pattern.value));
   }
+  // Keep keyboard order aligned with the stage at the top of the plan.
+  const directions=['Stage left','To stage','Stage right','To left',null,'To right','Rear left','To rear','Rear right'];
+  const arrows=['↖','↑','↗','←',null,'→','↙','↓','↘'];
+  const floorButtons=new Map();
   for(const option of pattern.options){
     const b=document.createElement('button');
     b.value=b.textContent=option.value;
     b.dataset.tip=tips[b.value];
     b.onclick=()=>{
       pattern.value=b.value;
-      if(['Rise','Fall','To rear','To stage','Rear right','Stage left','Rear left','Stage right'].includes(b.value))roomView(b.value==='Rise'||b.value==='Fall');
+      if(directions.includes(b.value))roomView(false);
+      else if(['Rise','Fall'].includes(b.value))roomView(true);
       syncPattern();
     };
-    el(roomPatterns.includes(b.value)?'depthPatterns':'patterns').append(b);
+    if(directions.includes(b.value))floorButtons.set(b.value,b);
+    else el(roomPatterns.includes(b.value)?'spaceDirections':'patterns').append(b);
   }
+  directions.forEach((name,index)=>{
+    const cell=name?floorButtons.get(name):document.createElement('small');
+    if(name){
+      const arrow=document.createElement('span');
+      arrow.setAttribute('aria-hidden','true');
+      arrow.textContent=arrows[index];
+      cell.prepend(arrow);
+    }else cell.textContent='Floor plan';
+    el('floorDirections').append(cell);
+  });
   syncPattern();
   if(typeof DeskLive==='undefined'||typeof Mood==='undefined'){
     message('Older sender detected. Disarm any other open desk and confirm darkness before restarting the server.');

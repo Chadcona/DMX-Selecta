@@ -247,7 +247,11 @@ async function test(){
     await click('heightView');
     assert.equal(await page.locator('#depthRows input').first().inputValue(),'3');
     assert.equal(await mount.inputValue(),'0');
+    assert.deepEqual(await page.locator('#floorDirections button').evaluateAll(items=>items.map(b=>b.value)),
+      ['Stage left','To stage','Stage right','To left','To right','Rear left','To rear','Rear right']);
     await choose('To right');
+    assert.equal(await page.getAttribute('#planView','aria-pressed'),'true');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.equal(await page.textContent('#roomOrder'),'To right · 1 → 4 → 7');
     await choose('Horizontal');
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
