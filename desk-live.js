@@ -368,7 +368,17 @@ const DeskLive=(()=>{
       if(value!==selected()){
         previousPalette={value:selected(),phase,remaining,dwell:dwell.value,fade:el('duration').value,ending:ending.value};
         returnPalette.hidden=false;
-        returnPalette.textContent='Return to '+previousPalette.value.split(' ').join(' → ');
+        el('returnName').textContent='Return to '+previousPalette.value.split(' ').join(' → ');
+        el('returnChip').style.backgroundColor=previewColour;
+        const position=el('returnPosition');
+        position.hidden=names.length<2;
+        if(names.length>1){
+          const step=leg(names,phase,Number(previousPalette.fade));
+          const final=previousPalette.ending==='once'&&phase%names.length===names.length-1;
+          position.textContent=final?'Final colour · '+step.from:
+            remaining>0?step.from+' · '+Math.ceil(remaining)+'s hold left':
+            step.from+' → '+step.to+' · '+step.percent+'%';
+        }
       }
       if(!value.includes(' ')){
         el('colour').value=value;
