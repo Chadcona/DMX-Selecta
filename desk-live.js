@@ -253,12 +253,15 @@ const DeskLive=(()=>{
     catch{temporary=true}
     groups.Saved=stars;
     const transfer=el('transferStatus'),fileInput=el('importStars');
-    el('exportStars').onclick=()=>{
+    const exportMatches=el('exportMatches');
+    el('exportStars').onclick=()=>exportBank(stars,'selecta-palettes.json');
+    function exportBank(palettes,filename){
+      if(!palettes.length)return;
       const link=document.createElement('a');
-      const json=JSON.stringify({format:'selecta-palettes',version:1,palettes:stars},null,2);
+      const json=JSON.stringify({format:'selecta-palettes',version:1,palettes},null,2);
       const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
       link.href=url;
-      link.download='selecta-palettes.json';
+      link.download=filename;
       link.click();
       setTimeout(()=>URL.revokeObjectURL(url),10000);
     };
@@ -485,6 +488,10 @@ const DeskLive=(()=>{
         !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
       el('paletteFiles').hidden=name!=='Saved';
       el('exportStars').disabled=!stars.length;
+      exportMatches.hidden=!savedBank||visible.length===stars.length;
+      exportMatches.disabled=!visible.length;
+      exportMatches.textContent='Export matches ('+visible.length+')';
+      exportMatches.onclick=savedBank?()=>exportBank(visible,'selecta-selection.json'):null;
       el('manageStars').hidden=!savedBank;
       if(el('manageStars').hidden)el('manageStars').open=false;
       else refreshChoice();

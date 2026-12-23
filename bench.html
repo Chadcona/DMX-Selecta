@@ -312,7 +312,8 @@ summary{cursor:pointer;color:var(--mint)}
 </div>
 <details id="paletteFiles" hidden><summary>Transfer palettes</summary>
 <small>Export Saved in order or add missing palettes from another desk. Only colour names are transferred. Playback stays the same.</small>
-<button id="exportStars">Export Saved</button>
+<button id="exportStars">Export all Saved</button>
+<button id="exportMatches" hidden data-tip="Export only the Saved palettes matching the size and colour filters, in the displayed order."></button>
 <label>Add from file<input id="importStars" type="file" accept=".json,application/json"></label>
 <button id="undoImport" hidden data-tip="Remove only the palettes added by the last import, before another Saved change or reload."></button>
 <small id="transferStatus" role="status"></small>

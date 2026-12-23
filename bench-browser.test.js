@@ -551,7 +551,17 @@ async function test(){
     await page.selectOption('#savedTone','Pink');
     assert.equal(await looks.count(),0);
     assert.match(await page.textContent('#filterCount'),/No matches/);
+    await page.locator('#paletteFiles summary').click();
+    assert(await page.isDisabled('#exportMatches'));
     await page.selectOption('#savedSize','3');
+    assert.equal(await page.textContent('#exportMatches'),'Export matches (1)');
+    const selectionDownload=page.waitForEvent('download');
+    await click('exportMatches');
+    const selection=await selectionDownload;
+    assert.equal(selection.suggestedFilename(),'selecta-selection.json');
+    const selectionFile=await require('node:fs/promises').readFile(await selection.path(),'utf8');
+    assert.deepEqual(JSON.parse(selectionFile).palettes,['Amber Green Pink']);
+    await page.locator('#paletteFiles summary').click();
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
@@ -603,6 +613,7 @@ async function test(){
     assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     assert.match(await page.textContent('#state'),/disarmed/);
     await page.locator('#paletteFiles summary').click();
+    assert(await page.isHidden('#exportMatches'));
     const savedDownload=page.waitForEvent('download');
     await click('exportStars');
     const backup=await savedDownload;
