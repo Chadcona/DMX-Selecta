@@ -408,10 +408,11 @@ const DeskLive=(()=>{
     const slide=el('draftSlide'),layout=el('draftLayout'),row=el('draftRow');
     const beamColours=el('beamColours'),useLayout=el('useBeamLayout');
     for(const option of beamColours.options)layout.add(option.cloneNode(true));
+    let boosted=false,boostNames=[];
     function updateLayoutButton(){
-      const matches=beamColours.value===layout.value;
+      const matches=!boosted&&beamColours.value===layout.value;
       useLayout.disabled=matches;
-      useLayout.textContent=matches?'Layout active on virtual beams':'Use layout on virtual beams';
+      useLayout.textContent=boosted?'End boost and use layout on virtual beams':matches?'Layout active on virtual beams':'Use layout on virtual beams';
     }
     beamColours.addEventListener('change',updateLayoutButton);
     useLayout.onclick=()=>{
@@ -570,7 +571,6 @@ const DeskLive=(()=>{
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
     let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
     const boost=el('beamBoost');
-    let boosted=false,boostNames=[];
     const saveBoost=el('saveBoost');
     function updateBoostSave(){
       saveBoost.hidden=!boosted;
@@ -582,6 +582,8 @@ const DeskLive=(()=>{
     };
     function setBoost(active){
       boosted=active;
+      updateLayoutButton();
+      beamSummary();
       updateBoostSave();
       boost.setAttribute('aria-pressed',String(active));
       boost.textContent=active?'End boost · '+boostNames.join(' / '):'Trio boost';
@@ -601,8 +603,9 @@ const DeskLive=(()=>{
     }
     swapBeam.onclick=()=>{if(previousBeam)auditionBeam(previousBeam)};
     function beamSummary(){
-      el('beamSummary').textContent=[beamColours,el('beamZoom'),el('beamRate')]
-        .map(menu=>menu.selectedOptions[0].textContent).join(' / ');
+      const colours=boosted?'Trio boost':beamColours.selectedOptions[0].textContent;
+      el('beamSummary').textContent=[colours,el('beamZoom').selectedOptions[0].textContent,
+        el('beamRate').selectedOptions[0].textContent].join(' / ');
     }
     function markBeamLook(){
       beamSummary();

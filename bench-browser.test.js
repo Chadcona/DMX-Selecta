@@ -556,6 +556,14 @@ async function test(){
     await click('useBeamLayout');
     assert.equal(await page.inputValue('#beamColours'),'outward');
     assert(await page.isDisabled('#useBeamLayout'));
+    await click('beamBoost');
+    assert.match(await page.textContent('#beamSummary'),/^Trio boost/);
+    assert.match(await page.textContent('#useBeamLayout'),/^End boost/);
+    await click('useBeamLayout');
+    assert.equal(await page.getAttribute('#beamBoost','aria-pressed'),'false');
+    assert.match(await page.textContent('#beamSummary'),/centre out/);
+    assert(await page.isDisabled('#useBeamLayout'));
+    assert.equal(await page.inputValue('#beamColours'),'outward');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     await page.selectOption('#draftLayout','mirror');
