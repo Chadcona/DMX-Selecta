@@ -361,10 +361,16 @@ async function test(){
     assert.match(await page.textContent('#orderHint'),/Mapped lights/);
     await choose('To rear');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
+    const peakLabels=page.locator('#roomPeaks span');
+    assert.equal(await peakLabels.count(),3);
+    assert.equal(await peakLabels.first().textContent(),'0%');
+    assert.equal(await peakLabels.last().textContent(),'65%');
     await page.locator('#roomTemplates summary').click();
     await click('trussRoom');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
+    assert(await page.isHidden('#roomPeaks'));
     await click('rearRoom');
+    assert.deepEqual(await peakLabels.allTextContents(),['0%','65%']);
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');
     await click('towerRoom');
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');

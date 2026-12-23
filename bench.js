@@ -312,6 +312,20 @@
     const groups=[];
     steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
     const order=groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
+    const timeline=el('roomPeaks');
+    timeline.hidden=order.length<2;
+    timeline.replaceChildren();
+    if(!timeline.hidden){
+      const peaks=Bench.peakPhases(rig,style,travel.value);
+      order.forEach((addresses,index)=>{
+        const peak=Math.round(peaks[steps.indexOf(index+1)]*1000)/10+'%';
+        const lane=document.createElement('div'),track=document.createElement('i'),label=document.createElement('span');
+        track.style.setProperty('--peak',peak);
+        label.textContent=peak;
+        lane.append(addresses,track,label);
+        timeline.append(lane);
+      });
+    }
     const suggestion=el('tryRoomChase');
     const alternative=roomPattern()&&order.length===1?Bench.chaseAlternative(rig,true):null;
     suggestion.hidden=!alternative;
@@ -320,7 +334,7 @@
     el('roomOrder').textContent=style+' · '+order.join(' → ');
     el('orderHint').textContent=(points.length?'Mapped lights':'Example lights')+' · '+
       (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
-        order.length<rig.length?'Joined lights pulse together':'Peak order by address');
+        order.length<rig.length?'Joined lights pulse together':'Addresses in peak order')+(timeline.hidden?'':' · % of cycle');
   }
   el('tryRoomChase').onclick=()=>{
     const target=el('tryRoomChase').value;

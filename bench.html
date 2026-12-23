@@ -205,6 +205,11 @@ summary{cursor:pointer;color:var(--mint)}
 #floorDirections button{flex-direction:column;gap:2px;padding:6px 2px}
 #floorDirections span{font:16px var(--mono);color:var(--mint)}
 #floorDirections small{align-self:center;text-align:center;margin:0}
+#roomPeaks{margin-top:8px}
+#roomPeaks div{display:grid;grid-template-columns:5em 1fr 5em;gap:9px;align-items:center;font:12px/1.7 var(--mono)}
+#roomPeaks i{height:4px;border-radius:4px;background:var(--edge)}
+#roomPeaks i::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:var(--mint);margin-left:var(--peak);transform:translate(-50%,-2px)}
+#roomPeaks span{text-align:right}
 #roomOrder{display:block;color:var(--mint);font:600 14px var(--mono);margin-top:12px}
 #floorPlan{margin:12px 0;background:#0e121a;border:1px solid #353e4d;border-radius:10px;padding:10px 12px}
 #floorPlan header,#floorPlan footer{position:static;display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0}
@@ -453,6 +458,7 @@ summary{cursor:pointer;color:var(--mint)}
 </div>
 <small id="roomOverlap" role="status" hidden></small>
 <strong id="roomOrder"></strong><small id="orderHint"></small>
+<div id="roomPeaks" role="group" aria-label="Peak position in the chase cycle" hidden></div>
 <button id="tryRoomChase" hidden data-tip="Switch to a direction that separates these demo mounts. Keep colour, brightness and chase speed."></button>
 <div class="row"><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="redoMove" disabled data-tip="Reapply an undone room edit. A new edit clears Redo.">Redo</button></div>
 <div id="depthRows"></div>
