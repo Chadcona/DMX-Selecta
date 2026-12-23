@@ -4,6 +4,17 @@ This supervised prototype can output one real Art-Net universe. The normal desk,
 
 Returning with a mapped rig? Use the [three-light playback checklist](#three-light-playback-checklist).
 
+## Rehearse a look without hardware
+
+Open the local [bench.html](bench.html) file in Chrome. Keep **Demo** selected. This walkthrough uses no camera, microphone or controller.
+
+1. In **Rig**, choose **Arm in dark** and **Scan**. Expect three simulated lights ordered 4, 7, 1 from left to right.
+2. In **Live**, keep timing on **Free**. Open **Chase presets**, choose **Preview all chases** and tick **Use mapped positions**. Compare Glide and Close in. The previews run independently. Clicking a card applies it.
+3. Choose **Glide**, then **Duo → Red · Blue**. In the palette’s **Fine tune**, leave the hold off and set a 10-second fade. Press **Play mapped lights**.
+4. Near purple, press **Lock colour**. Try **Close in**. The ends should peak together before the centre while purple holds. Press **Resume colour**.
+5. In **Beam effects**, try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. The virtual beams show separate colours while the simulated wall spots retain one shared colour.
+6. Press **Escape**. Confirm the status reads **Demo · disarmed**. The beam illustration can remain visible after playback stops.
+
 ## One desk, three tabs
 
 1. **Setup** selects Demo or Art-Net, camera and optional audio. Demo and Art-Net each have a separate saved rig. Select the matching mode before using Restore rig or Forget. Saving a demo leaves your physical patch intact. Restore recalls the controller, universe and patch for review, including older saves from the same mode. First-time users with an older JSON file should select the matching mode, enter the verified controller details and use Load patch in Rig.
