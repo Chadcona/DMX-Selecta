@@ -156,6 +156,13 @@ assert.deepEqual(desk.cycleReadout(6250,10),{position:.25,label:'Next cycle · 7
 assert.equal(desk.cycleReadout(4999,3).label,'Next cycle · 0.1s');
 assert.equal(desk.cycleReadout(5000,3).label,'Next cycle · 3.0s');
 assert.equal(desk.cycleReadout(2500,3,{position:9,length:16}).label,'Beat 9 / 16');
+const bands={gain:1,spectrum:[.9,.2,.1,.3,.1,.6,.2,.2,.3,.8]};
+assert.deepEqual(desk.spectrumRow(bands,0,3),[.9,.6,.8]);
+assert.deepEqual(desk.spectrumRow(bands,1,1),[.9]);
+assert.deepEqual(desk.spectrumRow(bands,349,20).slice(-2),[.8,.8]);
+for(const age of [-1,350])assert.deepEqual(desk.spectrumRow(bands,age,3),[0,0,0]);
+assert.deepEqual(desk.spectrumRow({...bands,gain:0},0,3),[0,0,0]);
+assert.deepEqual(desk.spectrumRow({gain:1,spectrum:[NaN,-1,2]},0,3),[0,0,1]);
 const percussion={gain:1,held:true,hits:[{count:2,age:.01,pulse:.8},{count:0,age:Infinity,pulse:0},{count:1,age:.03,pulse:.4}]};
 assert.deepEqual(desk.drumLevels(percussion,10),[{count:2,level:.8},{count:0,level:0},{count:1,level:.4}]);
 assert(desk.drumLevels({...percussion,gain:0},20).every(h=>h.level===0));

@@ -154,6 +154,9 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await page.selectOption('#beamZoom','tight');
     await page.selectOption('#beamZoom','breathe');
+    await page.selectOption('#beamSource','spectrum');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
+    assert.match(await page.textContent('#state'),/playing/);
     await page.selectOption('#beamRate','2');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('2× chase'));
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
@@ -308,6 +311,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.keyboard.press('Escape');
     assert(await page.isHidden('#cycleReadout'));
+    assert.equal(await page.inputValue('#beamSource'),'playback');
     assert.match(await page.textContent('#state'),/disarmed/);
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Waiting for chase'));
     await choose('Rig');

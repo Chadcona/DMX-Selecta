@@ -145,6 +145,18 @@ const DeskLive=(()=>{
     const rgb=blend(stops,phase+step).map(v=>Math.round(v*255));
     return 'rgb('+rgb.join(',')+')';
   }
+  // Cover all input bands even on a short row. Larger rows repeat bands.
+  function spectrumRow(sample,age,count){
+    const bands=sample?.spectrum;
+    if(!freshPacket(sample,age)||!(sample.gain>0)||!bands?.length)return Array(count).fill(0);
+    return Array.from({length:count},(_,i)=>{
+      const first=Math.floor(i*bands.length/count);
+      const end=Math.max(first+1,Math.floor((i+1)*bands.length/count));
+      let value=0;
+      for(let j=first;j<end;j++)if(Number.isFinite(bands[j]))value=Math.max(value,bands[j]);
+      return Math.min(1,value);
+    });
+  }
   function beamRadius(count,zoom,angle){
     const open=Math.min(40,310/count);
     const tight=Math.max(4,open*.2);
@@ -381,8 +393,12 @@ const DeskLive=(()=>{
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
       const {points,levels}=readPreview();
+      const spectrum=el('beamSource').value==='spectrum';
+      const sample=spectrum?clock?.read():null,age=performance.now()-received;
       const heads=beamRow(points,levels);
-      const source=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      const amplitudes=spectrum?spectrumRow(sample,age,heads.length):null;
+      const source=spectrum?(!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
+        sample.gain>0?'Spectrum · lows → highs':'Spectrum · quiet input'):points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
       const label=status?source+' · '+status:source;
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
       const radius=beamRadius(heads.length,el('beamZoom').value,angle);
@@ -393,11 +409,12 @@ const DeskLive=(()=>{
         const g=ctx.createLinearGradient(0,18,0,210);
         g.addColorStop(0,beamColour(distribution,rank,heads.length,stops,phase,previewColour));
         g.addColorStop(1,'transparent');
-        ctx.globalAlpha=level;
+        const intensity=amplitudes?amplitudes[rank]:level;
+        ctx.globalAlpha=intensity;
         ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-4,18);ctx.lineTo(x+4,18);
         ctx.lineTo(end+radius,210);ctx.lineTo(end-radius,210);ctx.fill();
         ctx.globalAlpha=1;
-        ctx.fillStyle=level>.1?'#eef8ff':'#596475';ctx.fillRect(x-6,13,12,6);
+        ctx.fillStyle=intensity>.1?'#eef8ff':'#596475';ctx.fillRect(x-6,13,12,6);
         if(start&&heads.length<=10){
           ctx.fillStyle='#c7d3e4';ctx.textAlign='center';ctx.font='20px monospace';
           ctx.fillText(String(start),x,201);
@@ -606,8 +623,8 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
