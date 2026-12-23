@@ -130,7 +130,11 @@ Run each pass with an isolated, supervised LED rig and separated wall spots. Kee
 
 ### Pass 2 — hold a mood across a pattern change
 
-Re-arm in **Rig** after checking the setup again. Verify darkness. In **Live**, select **Duo → Red · Blue**, open **Fine tune**, choose **10 seconds · test** and play Horizontal. Near purple, press **Lock colour**. Switch to Inward and browse Trio. The colour and countdown should hold while the chase continues. Press **Resume colour**. Confirm the fade continues from purple, reaches blue and returns toward red. Black out and verify all lamps are dark.
+Re-arm in **Rig** after checking the setup again. Verify darkness. In **Live**, open Palette → **Fine tune**. Set **Palette ending** to **Loop**, **Hold before each fade** to **Off · continuous** and **Fade time** to **10 seconds · test**. In Duo, clear the filter with **Any colour**. Select **Red · Blue** and play Horizontal. Near purple, press **Lock colour**. Switch to Inward and browse Trio. The colour and countdown should hold while the chase continues. Press **Resume colour**. Confirm the fade continues from purple, reaches blue and returns toward red. Black out and verify all lamps are dark.
+
+#### Optional rehearsal in Demo — finish on blue
+
+With the physical sender disarmed, use Demo and repeat the same setup. Choose **Hold last colour** before starting playback. After ten seconds the desk should read **Holding Blue** and **Done**. Watch another full chase cycle. All three spots should stay blue as their brightness changes. Switch to **Loop** and check that blue fades toward red without restarting the chase. Black out before leaving Demo.
 
 ### Pass 3 — mixer timing
 
