@@ -414,8 +414,10 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="beamStatus"></small>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams"></canvas>
 <div id="beamChoices" role="group" aria-label="Beam preview"></div>
-<label>Preview brightness<select id="beamSource"><option value="playback">Follow playback</option><option value="spectrum">Audio spectrum · low to high</option></select></label>
-<small>Spectrum uses connected audio even before Play. It affects only this preview. Blackout restores Follow playback.</small>
+<label>Preview brightness<select id="beamSource"><option value="playback">Follow playback</option><option value="spectrum">Audio spectrum · low to high</option>
+<option value="kick">Kick · all beams</option><option value="snare">Snare · all beams</option><option value="hat">Hi-hat · all beams</option>
+<option value="split">Kick / snare / hi-hat · repeat</option></select></label>
+<small>Audio previews work before Play. Drum estimates repeat left to right or pulse all beams. No audio preview controls DMX. Blackout restores Follow playback.</small>
 <label>Beam colours<select id="beamColours"><option value="together">Together</option><option value="alternate">Alternate · left to right</option><option value="mirror">Mirror · edges inward</option><option value="travel">Fade · left to right</option><option value="converge">Fade · edges inward</option></select></label>
 <small>Try Duo or Trio to preview different colours across heads. Physical lights keep the shared colour.</small>
 <label>Beam width<select id="beamZoom"><option value="open">Open</option><option value="tight">Tight</option><option value="breathe">Breathe · tight to open</option></select></label>

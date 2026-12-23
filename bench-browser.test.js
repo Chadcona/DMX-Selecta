@@ -157,6 +157,11 @@ async function test(){
     await page.selectOption('#beamSource','spectrum');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
     assert.match(await page.textContent('#state'),/playing/);
+    for(const feed of ['kick','snare','hat','split']){
+      await page.selectOption('#beamSource',feed);
+      assert.equal(await page.inputValue('#sync'),'free');
+      assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    }
     await page.selectOption('#beamRate','2');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('2× chase'));
     assert.equal(await page.inputValue('#cycleSeconds'),'10');

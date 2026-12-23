@@ -145,7 +145,16 @@ const DeskLive=(()=>{
     const rgb=blend(stops,phase+step).map(v=>Math.round(v*255));
     return 'rgb('+rgb.join(',')+')';
   }
-  // Cover all input bands even on a short row. Larger rows repeat bands.
+  function drumRow(sample,age,count,source){
+    const hits=drumLevels(sample,age).map(hit=>hit.level);
+    const solo=['kick','snare','hat'].indexOf(source);
+    if(solo>=0)return Array(count).fill(hits[solo]);
+    // A three-light rig gets a distinct drum per head. Repeat the
+    // assignment in camera order and combine lanes only on smaller rigs.
+    const row=Array(count).fill(0);
+    for(let i=0;i<Math.max(count,3);i++)row[i%count]=Math.max(row[i%count],hits[i%3]);
+    return row;
+  }
   function spectrumRow(sample,age,count){
     const bands=sample?.spectrum;
     if(!freshPacket(sample,age)||!(sample.gain>0)||!bands?.length)return Array(count).fill(0);
@@ -393,12 +402,16 @@ const DeskLive=(()=>{
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
       const {points,levels}=readPreview();
-      const spectrum=el('beamSource').value==='spectrum';
-      const sample=spectrum?clock?.read():null,age=performance.now()-received;
       const heads=beamRow(points,levels);
-      const amplitudes=spectrum?spectrumRow(sample,age,heads.length):null;
-      const source=spectrum?(!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
-        sample.gain>0?'Spectrum · lows → highs':'Spectrum · quiet input'):points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      const feed=el('beamSource').value;
+      let amplitudes=null;
+      let source=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      if(feed!=='playback'){
+        const sample=clock?.read(),age=performance.now()-received;
+        amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed);
+        source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
+          sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
+      }
       const label=status?source+' · '+status:source;
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
       const radius=beamRadius(heads.length,el('beamZoom').value,angle);
@@ -625,6 +638,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
