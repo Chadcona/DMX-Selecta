@@ -113,6 +113,9 @@ async function test(){
     }
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
     assert.equal(await page.inputValue('#beamZoom'),'open');
+    await page.selectOption('#beamColours','alternate');
+    await page.selectOption('#beamColours','mirror');
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await page.selectOption('#beamZoom','tight');
     await page.selectOption('#beamZoom','breathe');
     await page.selectOption('#beamRate','2');

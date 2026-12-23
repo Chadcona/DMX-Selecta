@@ -118,6 +118,15 @@ const DeskLive=(()=>{
         level:levels?Math.max(0,Math.min(1,levels[index]||0)):1
       }));
   }
+  // Shift only the virtual heads. The palette phase remains shared so
+  // locking colour also freezes the accents during a fade.
+  function beamColour(mode,rank,count,stops,phase,base){
+    if(stops.length<2||count<2)return base;
+    const step=mode==='alternate'?rank:mode==='mirror'?Math.min(rank,count-1-rank):0;
+    if(step%stops.length===0)return base;
+    const rgb=blend(stops,phase+step).map(v=>Math.round(v*255));
+    return 'rgb('+rgb.join(',')+')';
+  }
   function beamRadius(count,zoom,angle){
     const open=Math.min(40,310/count);
     const tight=Math.max(4,open*.2);
@@ -335,11 +344,13 @@ const DeskLive=(()=>{
       const label=status?source+' · '+status:source;
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
       const radius=beamRadius(heads.length,el('beamZoom').value,angle);
-      for(const {offset,level,start} of heads){
+      const distribution=el('beamColours').value;
+      for(const [rank,{offset,level,start}] of heads.entries()){
         const x=450+offset*276;
         const end=beamTarget(beam,offset,angle);
         const g=ctx.createLinearGradient(0,18,0,210);
-        g.addColorStop(0,previewColour);g.addColorStop(1,'transparent');
+        g.addColorStop(0,beamColour(distribution,rank,heads.length,stops,phase,previewColour));
+        g.addColorStop(1,'transparent');
         ctx.globalAlpha=level;
         ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-4,18);ctx.lineTo(x+4,18);
         ctx.lineTo(end+radius,210);ctx.lineTo(end-radius,210);ctx.fill();
@@ -540,6 +551,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

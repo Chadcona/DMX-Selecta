@@ -289,6 +289,14 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
     const half=desk.beamMotion(0,1250,2,false);
     assert.equal(desk.beamRadius(count,'breathe',half.angle),open);
   }
+  const stops=[[1,0,0],[0,1,0],[0,0,1]];
+  const colours=(mode,n,phase=0)=>Array.from({length:n},(_,i)=>desk.beamColour(mode,i,n,stops,phase,'base'));
+  assert.deepEqual(colours('together',3),['base','base','base']);
+  assert.deepEqual(colours('alternate',4),['base','rgb(0,255,0)','rgb(0,0,255)','base']);
+  assert.deepEqual(colours('mirror',5),['base','rgb(0,255,0)','rgb(0,0,255)','rgb(0,255,0)','base']);
+  assert.deepEqual(colours('mirror',4,.5),['base','rgb(0,128,128)','rgb(0,128,128)','base']);
+  assert.equal(desk.beamColour('alternate',1,3,[],0,'solid'),'solid');
+  assert.equal(desk.beamColour('alternate',1,3,[[1,0,0],[0,0,1]],1,'blue'),'rgb(255,0,0)');
   const row=desk.beamRow(spots,[.25,.5,1]);
   assert.deepEqual(row.map(h=>h.start),[151,145,169]);
   assert.deepEqual(row.map(h=>h.level),[.5,1,.25]);
