@@ -56,6 +56,8 @@
     saveRoom:'Remember demo heights and depths in this browser. No camera or output settings are saved.',
     undoRoom:'Restore the last saved room, or the initial example if none was saved.',
     defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
+    Expand:'Pulse from the nearest mount to the farthest, measured from stage centre at floor level.',
+    Contract:'Pulse from the farthest mount back toward stage centre.',
     'Rear climb':'Sweep diagonally up toward the rear using depth and height together.',
     'Stage dive':'Reverse the diagonal sweep down toward the stage.',
     Rise:'Pulse from low to high using simulated mounting heights.',
@@ -138,7 +140,7 @@
     }catch{roomWarning='Could not save this room. Changes are temporary.'}
     roomStatus();
   };
-  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left'];
+  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left','Expand','Contract'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];

@@ -369,6 +369,18 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
   }
 }
 
+// Equal radii must peak together even on different axes and at different heights.
+{
+  const room=[{across:5,depth:0,height:0},{across:2,depth:0,height:4},
+    {across:8,depth:4,height:0},{across:5,depth:12,height:0}];
+  assert.deepEqual(Bench.steps(room,'Expand'),[1,2,2,3]);
+  assert.deepEqual(Bench.steps(room,'Contract'),[3,2,2,1]);
+  assert.equal(Bench.look(room,3250*5/12,'Expand')[1],1);
+  assert.equal(Bench.look(room,3250*7/12,'Contract')[2],1);
+  assert.deepEqual(Bench.peakPhases(room.slice(1,3),'Contract'),[0,0]);
+  assert.deepEqual(Bench.peakPhases([room[0],{height:2,depth:3}],'Expand'),[0,0]);
+}
+
 // Diagonal planes group fixtures even across different rows and heights.
 {
   const diagonal=[{depth:0,height:3},{depth:2,height:1},{depth:1,height:4},{depth:9,height:2}];

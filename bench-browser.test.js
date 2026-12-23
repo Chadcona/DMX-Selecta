@@ -193,10 +193,10 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     await click('defaultRoom');
     await click('heightView');
-    for(const direction of ['Rear climb','Stage dive']){
+    for(const direction of ['Rear climb','Stage dive','Expand','Contract']){
       await choose(direction);
       assert.equal(await page.inputValue('#effect'),direction);
-      assert.equal(await page.textContent('#roomOrder'),direction+' · '+(direction==='Rear climb'?'1 → 4 → 7':'7 → 4 → 1'));
+      assert.equal(await page.textContent('#roomOrder'),direction+' · '+(['Rear climb','Expand'].includes(direction)?'1 → 4 → 7':'7 → 4 → 1'));
       assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     }

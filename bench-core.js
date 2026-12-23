@@ -190,17 +190,23 @@ const Bench=(()=>{
     const elevation=style==='Rise'||style==='Fall';
     const diagonal=style==='Rear climb'||style==='Stage dive';
     const lateral=style==='To left'||style==='To right';
-    if(lateral||diagonal||elevation||style==='To rear'||style==='To stage'){
+    const radial=style==='Expand'||style==='Contract';
+    if(radial||lateral||diagonal||elevation||style==='To rear'||style==='To stage'){
       // Room coordinates are supplied in metres. Camera jitter grouping only
       // applies to image coordinates. Never infer depth from wall spots.
-      // A 45-degree wavefront gives a metre of height and depth equal weight.
-      if(diagonal&&!points.every(p=>[p.depth,p.height].every(v=>Number.isFinite(v)&&v>=0)))
-        return points.map(()=>0);
-      const distances=points.map(p=>lateral?p.across:diagonal?p.depth+p.height:elevation?p.height:p.depth);
+      const axes=radial?['across','depth','height']:diagonal?['depth','height']:
+        [lateral?'across':elevation?'height':'depth'];
+      if(!points.every(p=>axes.every(key=>Number.isFinite(p[key])&&p[key]>=0)))return points.map(()=>0);
+      const distances=points.map(p=>{
+        // Stage centre at floor level in the 10 m wide demo room.
+        if(radial)return Math.sqrt((p.across-5)**2+p.depth**2+p.height**2);
+        if(diagonal)return p.depth+p.height;
+        return p[axes[0]];
+      });
       if(!distances.every(v=>Number.isFinite(v)&&v>=0))return points.map(()=>0);
       const near=Math.min(...distances),far=Math.max(...distances);
       if(near===far)return points.map(()=>0);
-      const ascending=style==='To right'||style==='To rear'||style==='Rise'||style==='Rear climb';
+      const ascending=style==='Expand'||style==='To right'||style==='To rear'||style==='Rise'||style==='Rear climb';
       return distances.map(d=>(ascending?d-near:far-d)/(far-near));
     }
     const axis=style==='Vertical'?'y':'x';
