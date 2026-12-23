@@ -25,14 +25,22 @@ async function test(){
     assert(await page.isDisabled('#holdBpm'));
     await page.selectOption('#sync','free');
     assert(await page.isHidden('#holdBpm'));
-    await choose('Rig');await click('arm');await click('scan');
+    await click('rigShortcut');
+    assert(await page.isEnabled('#arm'));
+    await click('arm');
+    assert.match(await page.textContent('#guide'),/simulated lamps/);
+    await choose('Live');
+    assert.equal(await page.textContent('#rigShortcut'),'Go to scan →');
+    await click('rigShortcut');
+    assert.match(await page.textContent('#state'),/armed/);
+    await click('scan');
     await page.waitForFunction(()=>document.querySelector('#count').textContent==='3 mapped');
     // A demo save or forget must never overwrite an older physical patch.
     const legacyKey='selecta.bench.lastRig.v1';
     const physical=JSON.stringify({map:{format:'selecta-camera-patch',version:1,mode:'real',
       fixtures:[{start:1,map:'RGB',x:10,y:10}]},host:'192.168.1.2',universe:'1'});
     await page.evaluate(([key,value])=>localStorage.setItem(key,value),[legacyKey,physical]);
-    await choose('Live');await click('play');
+    await choose('Live');assert(await page.isHidden('#rigShortcut'));await click('play');
     await page.waitForSelector('#cycleReadout');
     assert.match(await page.textContent('#cycleLabel'),/Next cycle/);
     await choose('Wash');

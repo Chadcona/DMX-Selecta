@@ -347,9 +347,10 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
 <div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option><option>Rear climb</option><option>Stage dive</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
-<button id="play" class="primary" disabled>Play mapped lights</button></div>
+<button id="play" aria-describedby="playHint" class="primary" disabled>Play mapped lights</button></div>
 <div id="cycleReadout" hidden><span id="cycleLabel"></span><progress id="cycleBar" value="0" max="1" aria-label="Chase cycle position"></progress></div>
 <small id="playHint"></small>
+<button id="rigShortcut" data-go="rig" hidden>Review rig →</button>
 <small id="chaseHint" role="status" hidden></small>
 <details id="chaseLooks">
 <summary>Chase presets</summary>

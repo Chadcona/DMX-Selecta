@@ -483,9 +483,12 @@
     el('arm').disabled=!!session||pending||loading||!!issue;
     el('guide').textContent=playing?'Blackout to edit the rig.':scanning?'Working · Escape stops output.':
       pending?'Arming in dark…':loading?'Reading saved patch…':
-      session?(points.length?'Review the positions, then open Live.':'Check darkness by eye, then '+el('scan').textContent+'.'):
+      session?(points.length?'Review the positions, then open Live.':real()?'Check by eye. If all fixtures are dark, choose '+el('scan').textContent+'. Otherwise use Blackout.':'Choose '+el('scan').textContent+' to map the simulated lamps.'):
       issue||'Arm in dark to enable '+el('scan').textContent+'.';
-    el('playHint').textContent=playing?'Playing · Escape disarms output.':!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
+    const shortcut=el('rigShortcut');
+    shortcut.hidden=playing||pending||scanning||loading||!!(session&&points.length);
+    shortcut.textContent=!session?'Review rig →':reference?'Review saved positions →':'Go to scan →';
+    el('playHint').textContent=pending?'Arming in dark…':loading?'Reading patch…':scanning?'Scan in progress…':playing?'Playing · Escape disarms output.':!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
   }
   el('approved').onchange=guidance;
   function controls(){
@@ -652,8 +655,8 @@
         if(id!==epoch||!cameraOK()){await post('/dark',{});return}
       }
       session={...link,lamps,levels:lamps.map(()=>0),colour:palette.White};
-      if(reference)message('Confirm darkness and choose Check positions to locate each lamp again.');
-      else message(link.key?'Sending dark frames via '+link.local+'. Confirm dark before scanning.':'Demo armed. Press Scan.');
+      if(reference)message(real()?'Look at the fixtures. If all are dark, click Check positions. Otherwise use Blackout.':'Click Check positions to recheck the simulated lamps.');
+      else message(link.key?'Sending dark frames via '+link.local+'. If every fixture stays dark, click Scan. Otherwise use Blackout.':'Demo armed. Press Scan.');
     }catch(error){message(error.message)}
     finally{pending=false;controls()}
   };
