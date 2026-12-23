@@ -178,7 +178,7 @@
     refreshRows.push(place);
     across.oninput=()=>{
       acrossByAddress.set(address,Number(across.value));
-      place();showSteps();roomStatus();
+      place();position();showSteps();roomStatus();
     };
     markers.set(address,marker);floorLanes.append(marker);
     function position(){
@@ -186,7 +186,7 @@
       value.textContent=slider.value+' m';
       marker.style.top=(elevation?100-Number(slider.value)*10:Number(slider.value)*5)+'%';
       marker.setAttribute('aria-valuenow',slider.value);
-      marker.setAttribute('aria-valuetext',slider.value+(elevation?' metres above floor':' metres from stage'));
+      marker.setAttribute('aria-valuetext',slider.value+(elevation?' metres above floor':' metres from stage')+', '+across.value+' metres from left wall');
     }
     refreshRows.push(()=>{
       const description='Light '+address+(elevation?' height above floor':' distance from stage');
@@ -201,13 +201,16 @@
     marker.onkeydown=e=>{
       const step={ArrowUp:elevation?.5:-.5,ArrowDown:elevation?-.5:.5,ArrowLeft:-.5,ArrowRight:.5,Home:-20,End:20}[e.key];
       if(typeof step!=='number')return;
-      e.preventDefault();slider.value=Number(slider.value)+step;slider.oninput();
+      e.preventDefault();
+      const target=e.key==='ArrowLeft'||e.key==='ArrowRight'?across:slider;
+      target.value=Number(target.value)+step;target.oninput();
     };
-    let grab=0;
+    let grab=0,grabX=0;
     marker.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0)return;
       const rect=marker.getBoundingClientRect();
       grab=e.clientY-rect.top-rect.height/2;
+      grabX=e.clientX-rect.left-rect.width/2;
       marker.setPointerCapture(e.pointerId);
     };
     marker.onpointermove=e=>{
@@ -215,8 +218,11 @@
       const rect=floorLanes.getBoundingClientRect();
       const y=e.clientY-grab-rect.top;
       const depth=Bench.depthAt(elevation?rect.height-y:y,rect.height,elevation?10:20);
-      if(depth===null||depth===Number(slider.value))return;
-      slider.value=depth;slider.oninput();
+      // Invert the same 20px edge inset used to keep markers in view.
+      const x=Bench.depthAt(e.clientX-grabX-rect.left-20,rect.width-40,10);
+      if(depth===null||x===null||(depth===Number(slider.value)&&x===Number(across.value)))return;
+      slider.value=depth;across.value=x;
+      across.oninput();
     };
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
