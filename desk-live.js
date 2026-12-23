@@ -358,8 +358,18 @@ const DeskLive=(()=>{
         b.disabled=locked;
       }
     }
-    function applyPalette(value){
+    const returnPalette=el('returnPalette');
+    let previousPalette=null;
+    returnPalette.onclick=()=>{
+      if(previousPalette)applyPalette(previousPalette.value,previousPalette);
+    };
+    function applyPalette(value,resume=null){
       if(locked)return;
+      if(value!==selected()){
+        previousPalette={value:selected(),phase,remaining,dwell:dwell.value,fade:el('duration').value,ending:ending.value};
+        returnPalette.hidden=false;
+        returnPalette.textContent='Return to '+previousPalette.value.split(' ').join(' → ');
+      }
       if(!value.includes(' ')){
         el('colour').value=value;
         journey.value='';
@@ -370,7 +380,7 @@ const DeskLive=(()=>{
           journey.value=value;
         }
       }
-      reset();
+      reset(resume);
     }
     const picks=['mixFirst','mixNext','mixThird'].map(el);
     const slide=el('draftSlide'),layout=el('draftLayout'),row=el('draftRow');
@@ -681,7 +691,7 @@ const DeskLive=(()=>{
       mark();
       const solid=!stops.length;
       draft();
-      el('duration').disabled=dwell.disabled=ending.disabled=locked;
+      returnPalette.disabled=el('duration').disabled=dwell.disabled=ending.disabled=locked;
       for(const button of paces)button.disabled=locked;
       el('timingLockNote').hidden=!locked;
       el('timingLockNote').textContent=(solid?'Unlock':'Resume')+' colour to edit palette timing.';
@@ -693,16 +703,22 @@ const DeskLive=(()=>{
       if(solid)el('phase').textContent=locked?'Locked':'Solid';
       legend();
     }
-    function reset(){
+    function reset(resume=null){
       previewColour=Mood.colours[selected().split(' ')[0]];
       names=journey.value?journey.value.split(' '):[];
       stops=names.map(name=>Mood.rgb(name).map(x=>x/255));
       phase=0;remaining=Number(dwell.value);last=null;locked=false;
+      if(resume){
+        phase=resume.phase;remaining=resume.remaining;
+        dwell.value=resume.dwell;ending.value=resume.ending;el('duration').value=resume.fade;
+        if(stops.length)previewColour='rgb('+blend(stops,phase).map(c=>Math.round(c*255)).join(',')+')';
+      }
       lastLegend='';showLock();showPalettePlan();
       el('colourName').textContent=selected().split(' ').join(' → ');
       el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
+      if(resume)el('ribbon').style.background=previewColour;
     }
-    journey.onchange=reset;
+    journey.onchange=()=>reset();
     hold.onclick=()=>{
       locked=!locked;last=null;
       showLock();

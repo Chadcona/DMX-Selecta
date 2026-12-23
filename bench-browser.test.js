@@ -117,6 +117,15 @@ async function test(){
     assert.equal(await page.textContent('#palettePlan'),'10s fade · 10s to final colour');
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
+    await looks.nth(1).click();
+    await choose('Linger');
+    await page.selectOption('#paletteEnd','loop');
+    await click('returnPalette');
+    assert.equal(await page.textContent('#phase'),'Done');
+    assert.equal(await page.textContent('#legName'),'Holding Blue');
+    assert.equal(await page.inputValue('#duration'),'10');
+    assert.equal(await page.inputValue('#dwell'),'0');
+    assert.equal(await page.inputValue('#paletteEnd'),'once');
     assert.match(await page.textContent('#state'),/playing/);
     await page.selectOption('#paletteEnd','loop');
     assert.equal(await page.textContent('#legName'),'Blue → Red');
@@ -127,6 +136,7 @@ async function test(){
     assert.equal(await page.textContent('#palettePlan'),'2m hold · 1m fade · 6m loop');
     assert.match(await page.textContent('#legName'),/^Holding /);
     await click('hold');
+    assert(await page.isDisabled('#returnPalette'));
     assert(await page.isDisabled('#dwell'));
     assert.equal(await page.locator('#palettePace button:enabled').count(),0);
     assert.equal(await page.locator('#palettePace [aria-pressed=true]').count(),0);
