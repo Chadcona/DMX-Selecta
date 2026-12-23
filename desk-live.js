@@ -341,6 +341,7 @@ const DeskLive=(()=>{
       undoUnsave.textContent=removed?'Undo removal · '+removed.value.split(' ').join(' → '):'';
       try{localStorage.setItem(key,JSON.stringify(stars));temporary=false}
       catch{temporary=true}
+      updateBoostSave();
       if(visibleBank==='Saved')bank('Saved');
       else mark();
       draft();
@@ -546,8 +547,18 @@ const DeskLive=(()=>{
     let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
     const boost=el('beamBoost');
     let boosted=false,boostNames=[];
+    const saveBoost=el('saveBoost');
+    function updateBoostSave(){
+      saveBoost.hidden=!boosted;
+      saveBoost.disabled=stars.includes(boostNames.join(' '));
+      saveBoost.textContent=saveBoost.disabled?(temporary?'★ Saved this session':'★ In Saved'):'☆ Save trio colours';
+    }
+    saveBoost.onclick=()=>{
+      if(boosted)updateStars(boostNames.join(' '));
+    };
     function setBoost(active){
       boosted=active;
+      updateBoostSave();
       boost.setAttribute('aria-pressed',String(active));
       boost.textContent=active?'End boost · '+boostNames.join(' / '):'Trio boost';
     }

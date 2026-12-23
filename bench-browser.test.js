@@ -671,6 +671,20 @@ async function test(){
     assert.match(await page.textContent('#state'),/armed/);
     assert.doesNotMatch(await page.textContent('#state'),/playing/);
     await page.keyboard.press('Escape');
+    await choose('Live');
+    await choose('Saved');
+    await click('hold');
+    await page.locator('#beams > summary').click();
+    await click('beamBoost');
+    await click('saveBoost');
+    assert(await page.isDisabled('#saveBoost'));
+    assert.equal(await page.getAttribute('#beamBoost','aria-pressed'),'true');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
+    assert.equal(await page.textContent('#colourName'),'Blue');
+    assert.equal(await looks.first().textContent(),'Blue · Purple · Cyan');
+    await click('beamBoost');
+    assert(await page.isHidden('#saveBoost'));
+    assert.match(await page.textContent('#state'),/disarmed/);
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}
