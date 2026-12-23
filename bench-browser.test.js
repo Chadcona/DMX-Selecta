@@ -544,7 +544,13 @@ async function test(){
     await page.fill('#moreStarts','151, 150');
     assert(await page.isDisabled('#appendFixtures'));
     assert.equal(await page.inputValue('#patch'),'145 RGBWA-');
+    await click('cancelStarts');
+    assert.equal(await page.inputValue('#patch'),'145 RGBWA-');
+    assert(await page.isEnabled('#arm'));
+    assert(await page.isHidden('#cancelStarts'));
     await page.fill('#moreStarts','151, 169');
+    assert.match(await page.textContent('#repeatHint'),/RGBWA- at slots 151–156, 169–174/);
+    assert.match(await page.textContent('#pendingStarts'),/2 pending/);
     assert(await page.isDisabled('#arm'));
     await click('appendFixtures');
     assert(await page.isEnabled('#arm'));

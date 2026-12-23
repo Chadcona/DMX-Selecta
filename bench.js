@@ -630,6 +630,8 @@
   function reviewAddition(){
     const raw=el('moreStarts').value.trim();
     const add=el('appendFixtures');
+    el('cancelStarts').hidden=!raw;
+    el('pendingStarts').textContent=raw?'· pending':'';
     add.disabled=true;
     if(auto()||el('patch').disabled||el('repeatFixture').hidden)return;
     try{
@@ -640,12 +642,20 @@
       const starts=raw.split(/[,\s]+/);
       if(starts.some(v=>!/^\d{1,3}$/.test(v)))throw Error('Separate starting addresses with commas or spaces.');
       const result=[text,...starts.map(v=>v+' '+map)].join('\n');
-      Bench.patch(result);
+      const additions=Bench.patch(result).slice(-starts.length);
+      const ranges=additions.map(({start})=>map.length===1?start:start+'–'+(start+map.length-1));
+      el('repeatHint').textContent='Add '+map+' at slots '+ranges.join(', ')+'. Verify matching modes. Adding clears mapped positions.';
+      el('pendingStarts').textContent='· '+additions.length+' pending';
       add.disabled=false;
       return result;
     }catch(error){el('repeatHint').textContent=error.message}
   }
   el('moreStarts').oninput=()=>{el('approved').checked=false;guidance()};
+  el('cancelStarts').onclick=()=>{
+    el('moreStarts').value='';
+    el('moreStarts').oninput();
+    el('moreStarts').focus();
+  };
   el('appendFixtures').onclick=()=>{
     const next=reviewAddition();
     if(!next)return;
