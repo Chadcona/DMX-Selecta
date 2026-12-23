@@ -309,7 +309,7 @@
         order.length<rig.length?'Joined lights pulse together':'Peak order by address');
   }
   function explainChase(){
-    const hint=Bench.chaseHint(spatialPoints(),el('effect').value);
+    const hint=Bench.chaseHint(spatialPoints(),el('effect').value,roomPattern());
     el('chaseHint').hidden=!hint;
     el('chaseHint').textContent=hint;
   }

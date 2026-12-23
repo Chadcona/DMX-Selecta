@@ -323,6 +323,7 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Rise · 1 → 4 → 7');
     await choose('To rear');
     assert.match(await page.textContent('#roomOverlap'),/Check Height/);
+    assert.match(await page.textContent('#chaseHint'),/Try Rise/);
     for(let i=0;i<3;i++)await click('undoMove');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
@@ -331,7 +332,7 @@ async function test(){
     await marker.press('Home');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 → 7');
     await page.locator('#floorLanes button').filter({hasText:'7'}).press('Home');
-    assert.match(await page.textContent('#chaseHint'),/Try Horizontal/);
+    assert.match(await page.textContent('#chaseHint'),/Try To right/);
     assert.equal(await page.inputValue('#effect'),'To rear');
     await click('defaultRoom');
     assert(await page.isHidden('#chaseHint'));

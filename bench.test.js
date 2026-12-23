@@ -420,6 +420,9 @@ assert.equal(Bench.depthAt(NaN,160),null);
   assert.match(Bench.chaseHint(flat.slice(0,1),'Horizontal'),/One light/);
   for(const style of ['Wash','Pulse','Horizontal','Alternating'])assert.equal(Bench.chaseHint(flat,style),'');
   assert.equal(Bench.chaseHint([],'Vertical'),'');
+  const mounts=[0,1,2].map(i=>({x:10*i,y:0,depth:0,height:i,across:i%2}));
+  assert.match(Bench.chaseHint(mounts,'To rear',true),/Try Rise/);
+  assert.match(Bench.chaseHint([mounts[0],mounts[0]],'To rear',true),/Move a light/);
 }
 
 // A single camera column or mirrored pair has no direction to reverse.

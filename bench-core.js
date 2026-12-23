@@ -263,12 +263,15 @@ const Bench=(()=>{
     const order=[...new Set(delays)].sort((a,b)=>a-b);
     return delays.map(delay=>order.indexOf(delay)+1);
   }
-  function chaseHint(points,style){
+  function chaseHint(points,style,room=false){
     if(!points.length||style==='Wash'||style==='Pulse')return '';
     if(points.length===1)return 'One light pulses in place. Map another light for a chase.';
-    const travels=name=>new Set(steps(points,name)).size>1;
-    if(travels(style))return '';
-    const alternative=['Horizontal','Vertical'].find(travels);
+    const groups=name=>new Set(steps(points,name)).size;
+    if(groups(style)>1)return '';
+    const candidates=room?['To right','To rear','Rise']:['Horizontal','Vertical'];
+    const alternative=candidates.map(name=>({name,count:groups(name)}))
+      .filter(item=>item.count>1).sort((a,b)=>b.count-a.count)[0]?.name;
+    if(room&&!alternative)return 'All mounts share one position. Move a light on the room map to create a chase.';
     const reason=(style==='Vertical'||style==='Upward')?'The spots share one row.':
       style==='Pairs'||style==='Inward'?'The mirrored lights form one group.':
       ['Horizontal','Reverse','Alternating'].includes(style)?'The spots share one column.':
