@@ -222,6 +222,38 @@
     ['Ripple','Horizontal','Narrow',12]
   ];
   const cards=el('chaseCards');
+  // Sample the same intensity curves as playback on an isolated seven-light rig.
+  // Animations exist only while the preview is visible.
+  const previewChases=el('previewChases'),drawer=el('chaseLooks');
+  const samplePoints=Array.from({length:7},(_,i)=>({x:i*12,y:i*12}));
+  function previewCards(){
+    const enabled=previewChases.getAttribute('aria-pressed')==='true';
+    previewChases.textContent=enabled?'Hide previews':'Preview all chases';
+    el('previewHint').hidden=!enabled;
+    for(const row of cards.querySelectorAll('.sampleRow')){
+      for(const animation of row.getAnimations({subtree:true}))animation.cancel();
+      row.remove();
+    }
+    if(!enabled||!drawer.open||document.hidden||document.body.dataset.page!=='live')return;
+    recipes.forEach(([,effect,width,base],index)=>{
+      const row=document.createElement('span');
+      row.className='sampleRow';row.setAttribute('aria-hidden','true');
+      const frames=Array.from({length:51},(_,i)=>Bench.look(samplePoints,i*100,effect,width,base/100));
+      samplePoints.forEach((_,i)=>{
+        const dot=document.createElement('i');
+        row.append(dot);
+        dot.animate(frames.map(levels=>({opacity:.1+.9*levels[i]})),{duration:5000,iterations:Infinity});
+      });
+      cards.children[index].append(row);
+    });
+  }
+  previewChases.onclick=()=>{
+    previewChases.setAttribute('aria-pressed',String(previewChases.getAttribute('aria-pressed')!=='true'));
+    previewCards();
+  };
+  drawer.addEventListener('toggle',previewCards);
+  document.addEventListener('visibilitychange',previewCards);
+  new MutationObserver(previewCards).observe(document.body,{attributes:true,attributeFilter:['data-page']});
   function markRecipe(){
     recipes.forEach(([,effect,width,base],i)=>{
       const active=pattern.value===effect&&widthControl.value===width&&Number(floorControl.value)===base;

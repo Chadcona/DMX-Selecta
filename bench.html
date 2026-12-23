@@ -179,6 +179,8 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseLooks{margin-top:12px}
 #chaseCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 #chaseCards button{display:grid;text-align:left;justify-content:start;gap:5px;padding:10px;font-size:13px}
+#chaseCards .sampleRow{display:flex;gap:4px}
+.sampleRow i{width:9px;height:9px;border-radius:50%;background:var(--mint)}
 #chaseCards span{font:11px var(--mono);color:var(--muted)}
 #chaseCards [aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 @media(max-width:1050px){#chaseCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -286,6 +288,8 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="playHint"></small>
 <details id="chaseLooks">
 <summary>Chase presets</summary>
+<button id="previewChases" aria-pressed="false">Preview all chases</button>
+<small id="previewHint" hidden>Seven virtual lights per card · 5 seconds per cycle. Cascade reads top to bottom from the left. Tap a card to apply it live.</small>
 <div id="chaseCards" role="group" aria-label="Chase presets"></div>
 <small>Changes pattern, width and background together. Keeps your colours, speed and master level.</small>
 </details>

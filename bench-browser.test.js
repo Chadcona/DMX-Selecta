@@ -43,6 +43,16 @@ async function test(){
     assert(await looks.first().isDisabled());
     await choose('Inward');await choose('Trio');
     await page.locator('#chaseLooks summary').click();
+    const beforePreview=await page.inputValue('#effect');
+    await click('previewChases');
+    assert.equal(await page.locator('.sampleRow i').count(),56);
+    assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),56);
+    assert.equal(await page.inputValue('#effect'),beforePreview);
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await page.locator('#chaseLooks summary').click();
+    await page.waitForSelector('.sampleRow',{state:'detached'});
+    await page.locator('#chaseLooks summary').click();
+    await page.waitForSelector('.sampleRow');
     await page.selectOption('#cycleSeconds','10');
     for(const card of await page.locator('#chaseCards button').all()){
       await card.click();
@@ -60,6 +70,8 @@ async function test(){
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    await click('previewChases');
+    assert.equal(await page.locator('.sampleRow').count(),0);
     await choose('Breath');
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Wide');
