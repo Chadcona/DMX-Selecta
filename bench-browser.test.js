@@ -20,6 +20,16 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     assert.match(await page.textContent('#orderHint'),/Example lights/);
     assert(await page.isDisabled('#play'));
+    await click('help');
+    await page.locator('#play').hover();
+    assert.equal(await page.textContent('#tip'),await page.textContent('#playHint'));
+    assert.equal(await page.getAttribute('#play','aria-describedby'),'playHint tip');
+    await page.locator('#master').focus();
+    assert.equal(await page.getAttribute('#master','aria-describedby'),'levelHint tip');
+    assert.equal(await page.getAttribute('#play','aria-describedby'),'playHint');
+    await click('help');
+    assert.equal(await page.getAttribute('#master','aria-describedby'),'levelHint');
+    assert(await page.isHidden('#tip'));
     await page.selectOption('#sync','music');
     assert(await page.isVisible('#holdBpm'));
     assert(await page.isDisabled('#holdBpm'));

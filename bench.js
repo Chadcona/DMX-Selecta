@@ -70,15 +70,22 @@
   const tip=el('tip'),help=el('help');
   let activeTip;
   function dismiss(){
-    if(activeTip)activeTip.removeAttribute('aria-describedby');
+    if(activeTip){
+      const ids=(activeTip.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!=='tip');
+      if(ids.length)activeTip.setAttribute('aria-describedby',ids.join(' '));
+      else activeTip.removeAttribute('aria-describedby');
+    }
     activeTip=null;tip.hidden=true;
   }
   function explain(event){
     const target=event.target.closest('button,input,select,textarea');
     if(!target||help.getAttribute('aria-pressed')!=='true')return;
-    const detail=target.dataset.tip||tips[target.id];
+    const reason=target.disabled&&({play:'playHint',arm:'guide',scan:'guide'})[target.id];
+    const detail=reason?el(reason).textContent:target.dataset.tip||tips[target.id];
     if(!detail)return;
-    dismiss();activeTip=target;target.setAttribute('aria-describedby','tip');
+    dismiss();activeTip=target;
+    const description=target.getAttribute('aria-describedby');
+    target.setAttribute('aria-describedby',description?description+' tip':'tip');
     tip.textContent=detail;tip.hidden=false;
     const rect=target.getBoundingClientRect();
     tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left))+'px';
