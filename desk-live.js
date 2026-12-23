@@ -32,6 +32,13 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return freshPacket(sample,age) && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  function cycleReadout(ms,seconds,beat){
+    if(!Number.isFinite(ms)||ms<0)return null;
+    const position=(ms%5000)/5000;
+    const label=beat?'Beat '+beat.position+' / '+beat.length:
+      'Next cycle · '+((Math.ceil((5000-ms%5000)*seconds/500))/10).toFixed(1)+'s';
+    return {position,label};
+  }
   function freeClock(){
     let origin=0,offset=0,seconds=5;
     function read(now){return offset+(now-origin)*5/seconds}
@@ -364,6 +371,13 @@ const DeskLive=(()=>{
     };
     el('tempo').onchange=()=>clock?.setTempoRange(Number(el('tempo').value));
     window.addEventListener('pagehide',()=>disconnect('Audio disconnected'));
+    function showCycle(value){
+      const wrap=el('cycleReadout');
+      if(wrap.hidden!==!value)wrap.hidden=!value;
+      if(!value)return;
+      el('cycleBar').value=value.position;
+      if(el('cycleLabel').textContent!==value.label)el('cycleLabel').textContent=value.label;
+    }
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint,fresh}=monitor(sample,age,clock?.inputLevels());
@@ -381,6 +395,8 @@ const DeskLive=(()=>{
       }
       el('cycleSetting').hidden=sync.value==='free';
       el('freeSetting').hidden=sync.value!=='free';
+      const valid=sync.value==='free'||(progress&&timing(sample,age));
+      showCycle(valid&&el('effect').value!=='Wash'?cycleReadout(chaseMs,Number(speed.value),progress):null);
       const queued=progress&&progress.length!==Number(beats.value);
       const detail=progress?'Beat '+progress.position+' / '+progress.length+
         (queued?' · '+beats.value+' next cycle':''):hint;
@@ -416,8 +432,8 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle()}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

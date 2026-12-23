@@ -23,6 +23,12 @@ async function test(){
     await choose('Rig');await click('arm');await click('scan');
     await page.waitForFunction(()=>document.querySelector('#count').textContent==='3 mapped');
     await choose('Live');await click('play');
+    await page.waitForSelector('#cycleReadout');
+    assert.match(await page.textContent('#cycleLabel'),/Next cycle/);
+    await choose('Wash');
+    await page.waitForSelector('#cycleReadout',{state:'hidden'});
+    await choose('Horizontal');
+    await page.waitForSelector('#cycleReadout');
     const brightness=page.locator('#master');
     assert(await brightness.isVisible());
     await brightness.press('Home');
@@ -158,6 +164,7 @@ async function test(){
     await click('applyMix');await click('star');
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.keyboard.press('Escape');
+    assert(await page.isHidden('#cycleReadout'));
     assert.match(await page.textContent('#state'),/disarmed/);
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Waiting for chase'));
     await page.reload();assert(await page.locator('#recallChase').evaluate(b=>b.hidden));await choose('Live');await choose('Saved');

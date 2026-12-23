@@ -58,6 +58,8 @@ label input,textarea{margin-top:5px;color:var(--text)}
 #message{font-size:13px;color:#d9dfea}
 .notice{display:flex;align-items:center;min-height:52px;padding:12px 18px;gap:10px}
 .notice:before{content:"";display:block;width:3px;height:18px;flex-shrink:0;border-radius:2px;background:var(--mint)}
+#cycleReadout{display:flex;align-items:center;gap:10px;margin:10px 0;font:12px var(--mono);color:var(--mint)}
+#cycleBar{flex:1;min-width:0;height:7px;accent-color:var(--mint)}
 #progress{display:block;appearance:none;width:100%;height:3px;border:none;accent-color:var(--mint)}
 #progress::-webkit-progress-bar{background:#29323a}
 #progress::-webkit-progress-value{background:var(--mint)}
@@ -309,6 +311,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option><option>Rear climb</option><option>Stage dive</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
+<div id="cycleReadout" hidden><span id="cycleLabel"></span><progress id="cycleBar" value="0" max="1" aria-label="Chase cycle position"></progress></div>
 <small id="playHint"></small>
 <details id="chaseLooks">
 <summary>Chase presets</summary>

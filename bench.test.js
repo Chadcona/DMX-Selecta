@@ -148,6 +148,11 @@ assert.deepEqual(desk.blend(duo,0),duo[0]);
 assert.deepEqual(desk.blend(duo,.5),[.5,0,.5]);
 assert.deepEqual(desk.blend(duo,1),duo[1]);
 assert.deepEqual(desk.blend(duo,2),duo[0]);
+assert.equal(desk.cycleReadout(null,5),null);
+assert.deepEqual(desk.cycleReadout(6250,10),{position:.25,label:'Next cycle · 7.5s'});
+assert.equal(desk.cycleReadout(4999,3).label,'Next cycle · 0.1s');
+assert.equal(desk.cycleReadout(5000,3).label,'Next cycle · 3.0s');
+assert.equal(desk.cycleReadout(2500,3,{position:9,length:16}).label,'Beat 9 / 16');
 const tracked={gain:.6,held:false,aligning:false,beat:8};
 assert(desk.timing(tracked,10));
 for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
