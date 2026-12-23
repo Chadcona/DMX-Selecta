@@ -171,11 +171,11 @@ summary{cursor:pointer;color:var(--mint)}
 #beamTune{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
 #palettePlan,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
 #beamView{border-radius:9px;margin:10px 0}
-#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#palettePace,#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
-#beamLooks{gap:5px}
-#beamLooks button{padding:4px}
-#beamLooks button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#09271e}
+#palettePace,#beamLooks{gap:5px}
+#palettePace button,#beamLooks button{padding:4px}
+#palettePace button[aria-pressed=true],#beamLooks button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#09271e}
 @media(max-width:740px){body[data-page=live] main{display:flex}body[data-page=live] main>div{order:-1}body[data-page=live] .monitor{max-width:100%}#patterns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:741px){
   body[data-page=live] #view{height:clamp(160px,30vh,390px);object-fit:contain}
@@ -342,6 +342,11 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="fadeNow" hidden disabled data-tip="Skip only this hold. The next colour keeps its scheduled hold.">Start fade</button>
 <small id="lockHint">Lock protects the current colour while the chase continues.</small>
 <details><summary>Fine tune <small id="palettePlan"></small></summary>
+<div id="palettePace" role="group" aria-label="Palette pace">
+<button data-hold="0" data-fade="10" data-tip="Fade continuously over ten seconds per colour.">Quick</button>
+<button data-hold="0" data-fade="60" data-tip="Fade continuously over one minute per colour.">Drift</button>
+<button data-hold="300" data-fade="60" data-tip="Hold each colour for five minutes before a one-minute fade.">Linger</button>
+</div>
 <small id="timingLockNote" hidden></small>
 <label>Palette ending<select id="paletteEnd"><option value="loop">Loop</option><option value="once">Hold last colour</option></select></label>
 <small>Hold last colour stops the blend when it next reaches the final colour. The chase continues.</small>
