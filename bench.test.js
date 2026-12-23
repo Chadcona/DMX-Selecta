@@ -186,3 +186,12 @@ for(const ip of ['10.0.0.2','172.16.0.1','172.31.254.1','192.168.0.112','169.254
 for(const ip of ['', '192.168.00.1','10.256.1.1','10.1.1','172.32.1.2','127.0.0.1','8.8.8.8'])
   assert.match(Bench.setupIssue(ip,1),/Node IP/);
 for(const u of [0,32769,2.5,NaN])assert.match(Bench.setupIssue('192.168.0.112',u),/universe/);
+
+{
+  const row=[{x:138},{x:16},{x:73}];
+  assert.deepEqual(Bench.steps(row,'Reverse'),[1,3,2]);
+  assert.deepEqual(Bench.steps(row,'Inward'),[1,1,2]);
+  assert.deepEqual(Bench.steps(row,'Alternating'),[1,1,2]);
+  assert.deepEqual(Bench.steps(row,'Pulse'),[1,1,1]);
+  assert.deepEqual(Bench.look(row,2500,'Alternating'),[.08,.08,1]);
+}

@@ -11,22 +11,83 @@ const DeskLive=(()=>{
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     let phase=0,last=null,locked=false,stops=[],input,clock,received=0;
     const status=text=>{el('audioStatus').hidden=false;el('audioStatus').textContent=text};
-    for(const name of [...Mood.decks.Duo,...Mood.decks.Trio])
+    const groups={Single:Mood.decks.Solo,Duo:[...Mood.decks.Duo,'Amber Cyan','Blue White','Red Amber'],
+      Trio:[...Mood.decks.Trio,'Blue Purple Pink','Amber Pink Purple','Green Cyan Blue']};
+    for(const name of [...groups.Duo,...groups.Trio])
       journey.add(new Option(name.split(' ').join(' → '),name));
+    const selected=()=>journey.value||el('colour').value;
+    function mark(){
+      for(const b of el('looks').children)b.setAttribute('aria-pressed',String(b.value===selected()));
+    }
+    function bank(name){
+      for(const b of el('banks').children)b.setAttribute('aria-pressed',String(b.textContent===name));
+      el('looks').replaceChildren();
+      for(const value of groups[name]){
+        const b=document.createElement('button'),strip=document.createElement('i');
+        b.value=value;
+        const names=value.split(' ');
+        for(const tone of names){
+          const chip=document.createElement('span');
+          chip.style.background=Mood.colours[tone];strip.append(chip);
+        }
+        b.append(strip,names.join(' · '));
+        b.dataset.tip=names.length===1?'Hold a single colour.':'Blend through these colours in order. Change duration in Fine tune.';
+        b.onclick=()=>{
+          if(names.length===1)el('colour').value=value;
+          journey.value=names.length===1?'':value;
+          reset();
+        };
+        el('looks').append(b);
+      }
+      mark();
+    }
+    for(const name of Object.keys(groups)){
+      const b=document.createElement('button');b.textContent=name;
+      b.onclick=()=>bank(name);el('banks').append(b);
+    }
+    bank('Single');
+    const canvas=el('beamView'),ctx=canvas.getContext('2d');
+    let beam='Fan',previewColour=Mood.colours.Blue;
+    for(const name of ['Fan','Cross','Sweep','Focus']){
+      const b=document.createElement('button');b.textContent=name;
+      b.setAttribute('aria-pressed',String(name===beam));
+      b.onclick=()=>{
+        beam=name;
+        for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(b===item));
+      };
+      el('beamChoices').append(b);
+    }
+    // This preview has no reference to the DMX transport or detector frames.
+    function paint(){
+      if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
+      const angle=matchMedia('(prefers-reduced-motion: reduce)').matches?1:performance.now()/1500;
+      ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
+      ctx.save();ctx.globalCompositeOperation='lighter';
+      for(let i=-3;i<=3;i++){
+        const x=450+i*92;
+        const end=beam==='Fan'?450+i*131:beam==='Cross'?450-i*105:
+          beam==='Sweep'?x+122*Math.sin(angle):450+65*Math.sin(angle);
+        const g=ctx.createLinearGradient(0,18,0,210);
+        g.addColorStop(0,previewColour);g.addColorStop(1,'transparent');
+        ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-4,18);ctx.lineTo(x+4,18);
+        ctx.lineTo(end+40,210);ctx.lineTo(end-40,210);ctx.fill();
+        ctx.fillStyle='#eef8ff';ctx.fillRect(x-6,13,12,6);
+      }
+      ctx.restore();
+    }
+    setInterval(paint,50);
     function reset(){
+      mark();
+      previewColour=Mood.colours[selected().split(' ')[0]];
       stops=journey.value?journey.value.split(' ').map(name=>Mood.rgb(name).map(x=>x/255)):[];
       phase=0;last=null;locked=false;
       hold.disabled=!stops.length;
       hold.setAttribute('aria-pressed','false');hold.textContent='Lock colour';
       el('phase').textContent=stops.length?'Ready':'Solid';
-      el('colourName').textContent=journey.value?'Blend':el('colour').value;
+      el('colourName').textContent=selected().split(' ').join(' → ');
       el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
-      for(const b of el('swatches').children)b.setAttribute('aria-pressed',String(!stops.length&&b.value===el('colour').value));
     }
     journey.onchange=reset;
-    el('swatches').addEventListener('click',e=>{
-      if(e.target.closest('button')){journey.value='';reset()}
-    });
     hold.onclick=()=>{
       locked=!locked;last=null;
       hold.setAttribute('aria-pressed',String(locked));
@@ -85,7 +146,10 @@ const DeskLive=(()=>{
         el('phase').textContent=Math.floor(phase%1*100)+'%';
       }
       const colour=stops.length?blend(stops,phase):solid;
-      if(stops.length)el('ribbon').style.background='rgb('+colour.map(c=>Math.round(c*255)).join(',')+')';
+      if(stops.length){
+        previewColour='rgb('+colour.map(c=>Math.round(c*255)).join(',')+')';
+        el('ribbon').style.background=previewColour;
+      }
       return {colour,ms:music&&active?sample.beat*5000/16:now-start,
         level:active?Number(el('master').value)/100:0};
     }

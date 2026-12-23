@@ -43,6 +43,10 @@
     camera:'Start or stop local video capture. No video leaves the browser.',
     refresh:'Update the list after connecting a camera or enabling Continuity Camera.',
     play:'Review the map first. Start the selected look and change colour or pattern while playing.',
+    Reverse:'Sweep from right to left.',
+    Inward:'Both edges move toward the centre.',
+    Pulse:'All mapped lamps breathe together.',
+    Alternating:'Odd and even columns take turns.',
     Horizontal:'Move a soft pulse across the rig from left to right.',
     Vertical:'Move the pulse from the top of the camera view down.',
     Pairs:'Move from the centre towards both edges in mirrored pairs.',
@@ -86,37 +90,28 @@
     entries.sort((a,b)=>steps[a.dataset.index]-steps[b.dataset.index]);
     el('results').prepend(...entries);
   }
-  const chips={Blue:'#5792ff',Green:'#58e5a2',Red:'#fc687d',White:'#edf2ff'};
-  for(const [id,group] of [['effect','patterns'],['colour','swatches']]){
-    const field=el(id),parent=el(group);
-    function sync(){
-      if(id==='colour')el('colourName').textContent=field.value;
-      else showSteps();
-      for(const b of parent.children)b.setAttribute('aria-pressed',String(b.value===field.value));
-    }
-    for(const option of field.options){
-      const b=document.createElement('button'),value=option.value;
-      b.value=value;
-      b.setAttribute('aria-label',value);
-      if(id==='colour'){
-        b.style.setProperty('--chip',chips[value]);
-        b.dataset.tip='Use '+value.toLowerCase()+' on mapped RGB lamps. White dimmers follow brightness.';
-      }else{
-        b.textContent=value;b.dataset.tip=tips[value];
-      }
-      b.onclick=()=>{field.value=value;sync()};
-      parent.append(b);
-    }
-    field.onchange=sync;sync();
+  const pattern=el('effect');
+  function syncPattern(){
+    showSteps();
+    for(const b of el('patterns').children)b.setAttribute('aria-pressed',String(b.value===pattern.value));
   }
+  for(const option of pattern.options){
+    const b=document.createElement('button');
+    b.value=b.textContent=option.value;
+    b.dataset.tip=tips[b.value];
+    b.onclick=()=>{pattern.value=b.value;syncPattern()};
+    el('patterns').append(b);
+  }
+  syncPattern();
   if(typeof DeskLive==='undefined'||typeof Mood==='undefined'){
     message('Older sender detected. Disarm any other open desk and confirm darkness before restarting the server.');
     for(const button of document.querySelectorAll('button'))button.disabled=true;
     return;
   }
+  for(const name of Mood.decks.Solo)palette[name]??=Mood.rgb(name).map(v=>v/255);
   const live=DeskLive.create(el);
   function page(name){
-    dismiss();
+    dismiss();document.body.dataset.page=name;
     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;
     for(const tab of document.querySelectorAll('[data-page]'))tab.setAttribute('aria-pressed',String(tab.dataset.page===name));
     window.scrollTo(0,0);

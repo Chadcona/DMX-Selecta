@@ -73,12 +73,9 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 .deck{margin-top:16px;padding:18px 20px}
 .deck .title{margin-bottom:12px}
 .lights{flex-wrap:wrap;gap:12px}
-#patterns,#swatches{display:flex;gap:5px}
+#patterns{display:flex;gap:5px}
 #patterns button{padding:0 10px}
 #patterns button[aria-pressed=true],#help[aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
-#swatches button{width:35px;min-height:38px;background:transparent;border-color:transparent;padding:4px}
-#swatches button:before{content:"";border-radius:50%;height:22px;width:22px;background:var(--chip);box-shadow:inset 0 0 0 1px #ffffff2e}
-#swatches button[aria-pressed=true]{border-color:#a0aabc;background:#242a35}
 #play{margin-left:auto;min-width:150px}
 #tip{position:fixed;z-index:10;padding:11px 14px;border:1px solid #4f586c;border-radius:9px;background:#262d39;color:#eff4ff;box-shadow:0 10px 34px #0008;width:min(290px,90vw);font-size:13px;pointer-events:none}
 @media(min-width:741px){
@@ -97,7 +94,7 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 }
 @media(max-width:1120px){#patterns{width:100%}#patterns button{flex:1}}
 @media(max-width:870px){.brand span{display:none}main{gap:12px;grid-template-columns:292px minmax(0,1fr)}section,.deck{padding:14px}#patterns{flex-wrap:wrap}#patterns button{flex:1 1 40%}}
-@media(max-width:740px){main{display:flex;flex-direction:column;gap:12px;padding-top:12px}main>*{width:100%}.bar{min-height:58px;flex-wrap:wrap;padding:8px 0;gap:6px}.brand{font-size:16px;gap:6px}.brand svg{width:24px}#state{order:4;width:100%;font-size:10px}kbd{display:none}.bar button{min-height:38px}#play{flex:auto}#swatches{gap:2px}#patterns button{min-height:42px}.deck{margin-top:12px}#actions{grid-template-columns:1fr 1fr 1fr}#scan{grid-column:auto}#actions button{padding:6px}#cameraPanel{margin:12px}.files button{min-height:38px}}
+@media(max-width:740px){main{display:flex;flex-direction:column;gap:12px;padding-top:12px}main>*{width:100%}.bar{min-height:58px;flex-wrap:wrap;padding:8px 0;gap:6px}.brand{font-size:16px;gap:6px}.brand svg{width:24px}#state{order:4;width:100%;font-size:10px}kbd{display:none}.bar button{min-height:38px}#play{flex:auto}#patterns button{min-height:42px}.deck{margin-top:12px}#actions{grid-template-columns:1fr 1fr 1fr}#scan{grid-column:auto}#actions button{padding:6px}#cameraPanel{margin:12px}.files button{min-height:38px}}
 @media(max-width:740px){
   main>article{display:contents}
   section{width:100%;border-radius:14px;background:var(--panel);border:1px solid var(--edge)}
@@ -120,6 +117,31 @@ summary{cursor:pointer;color:var(--mint)}
 #guide,#setupIssue{color:var(--mint)}
 #audioStatus{font:12px var(--mono)}
 @media(max-width:740px){#rail{display:flex;flex-direction:column;gap:10px;background:none;border:0}#rail section:last-child{order:0}}
+
+#banks,#beamChoices{display:flex;gap:4px}
+#banks button,#beamChoices button{flex:1;padding:0 6px;min-width:0;margin:0!important}
+#banks [aria-pressed=true],#beamChoices [aria-pressed=true]{background:#234038;border-color:#40806d;color:var(--mint)}
+#looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+#looks button{margin:0!important;display:grid;gap:7px;justify-items:start;justify-content:stretch;padding:9px;border-radius:9px;background:#12161c;font-size:12px}
+#looks button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#1b302e}
+#looks button:hover{border-color:#b9c9de}
+#looks i{width:100%;display:flex;height:13px;border-radius:4px;overflow:hidden;gap:2px}
+#looks i span{flex:1}
+#ribbon{margin:0 0 10px}
+#rail #hold{margin:0;width:100%}
+#patterns{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#patterns button{min-width:0;padding:0;font-size:12px}
+#beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
+#beamView{border-radius:9px;margin:10px 0}
+#beamChoices{flex-wrap:wrap}
+#beamChoices button{min-width:65px}
+@media(max-width:740px){body[data-page=live] main{display:flex}body[data-page=live] main>div{order:-1}body[data-page=live] .monitor{max-width:100%}#patterns{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:741px){
+  body[data-page=live] #view{height:clamp(160px,30vh,390px);object-fit:contain}
+  body[data-page=live] main{padding-top:12px}
+  .deck{margin-top:12px}
+}
+#looks button{overflow-wrap:anywhere}
 </style>
 <header><div class="bar">
 <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Lighting desk</span></div>
@@ -171,10 +193,12 @@ summary{cursor:pointer;color:var(--mint)}
 <section data-panel="rig" hidden><button data-go="live" class="primary">Open Live →</button></section>
 <section data-panel="live" hidden>
 <div class="title"><h2>Palette</h2><span class="tag" id="phase">Solid</span></div>
-<select id="journey" aria-label="Palette"><option value="">Solid colour</option></select>
+<div id="banks" role="group" aria-label="Colour count"></div>
+<div id="looks" role="group" aria-label="Colour looks"></div>
+<select hidden id="journey" aria-label="Palette"><option value="">Solid colour</option></select>
 <div id="ribbon"></div>
 <button id="hold" aria-pressed="false" disabled>Lock colour</button>
-<small>Lock freezes the blend while the chase continues. A swatch returns to solid colour.</small>
+<small>Lock holds the colour while the chase continues.</small>
 <details><summary>Fine tune</summary>
 <label>Time per colour<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
 <label>Brightness <output id="percent">100%</output> of test limit<input type="range" id="master" min="0" max="100" value="100"></label>
@@ -199,10 +223,14 @@ summary{cursor:pointer;color:var(--mint)}
 </article>
 <article class="deck" data-panel="live" hidden>
 <div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
-<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><div id="swatches" role="group" aria-label="Colour"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option></select>
-<select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option></select>
+<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option></select>
+<select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
 <small id="playHint"></small>
+<details id="beams"><summary>Beam effects · preview only</summary>
+<canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams"></canvas>
+<div id="beamChoices" role="group" aria-label="Beam preview"></div>
+<small>Virtual heads only. No movement commands are sent to your rig.</small></details>
 </article>
 </div></main>
 <script src="bench-core.js"></script><script src="mood.js"></script><script src="tempo-grid.js"></script><script src="reactive.js"></script><script src="stream-analysis.js"></script><script src="live-input.js"></script><script src="desk-live.js"></script><script src="bench.js"></script>

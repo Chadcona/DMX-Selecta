@@ -167,7 +167,14 @@ const Bench=(()=>{
   }
   function offsets(points,style){
     const axis=style==='Vertical'?'y':'x';
-    return phases(points.map(p=>p[axis]),style==='Pairs');
+    const shifts=phases(points.map(p=>p[axis]),style==='Pairs'||style==='Inward');
+    if(style==='Pulse')return shifts.map(()=>0);
+    if(style==='Reverse'||style==='Inward')return shifts.map(v=>1-v);
+    if(style==='Alternating'){
+      const columns=[...new Set(shifts)].sort((a,b)=>a-b);
+      return shifts.map(v=>columns.indexOf(v)%2);
+    }
+    return shifts;
   }
   function steps(points,style){
     if(style==='Wash')return points.map(()=>0);
@@ -178,7 +185,7 @@ const Bench=(()=>{
   function look(points,ms,style){
     if(style==='Wash')return points.map(()=>.7);
     return offsets(points,style).map(shift=>{
-      return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
+      return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-(style==='Alternating'?.5:.65)*shift)))**3;
     });
   }
   return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,steps,look};
