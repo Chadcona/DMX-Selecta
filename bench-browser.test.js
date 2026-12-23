@@ -16,6 +16,10 @@ async function test(){
     const looks=page.locator('#looks button');
     await page.goto(pathToFileURL(__dirname+'/bench.html').href);
     assert.equal(await page.inputValue('#mode'),'demo');
+    await choose('Live');
+    assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
+    assert.match(await page.textContent('#orderHint'),/Example lights/);
+    assert(await page.isDisabled('#play'));
     await choose('Rig');await click('arm');await click('scan');
     await page.waitForFunction(()=>document.querySelector('#count').textContent==='3 mapped');
     await choose('Live');await click('play');
@@ -76,10 +80,18 @@ async function test(){
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow').count(),0);
     await page.locator('#depthDemo summary').click();
+    assert.match(await page.textContent('#orderHint'),/Mapped lights/);
+    await choose('To rear');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
+    const marker=page.locator('#floorLanes button').filter({hasText:'4'});
+    await marker.press('Home');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 → 7');
+    await click('defaultRoom');
     await click('heightView');
     for(const direction of ['Rear climb','Stage dive']){
       await choose(direction);
       assert.equal(await page.inputValue('#effect'),direction);
+      assert.equal(await page.textContent('#roomOrder'),direction+' · '+(direction==='Rear climb'?'1 → 4 → 7':'7 → 4 → 1'));
       assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     }

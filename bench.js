@@ -145,9 +145,9 @@
   }
   el('heightView').onclick=()=>roomView(true);
   el('planView').onclick=()=>roomView(false);
-  function spatialPoints(){
-    if(real()||!roomPattern())return points;
-    return points.map(p=>({...p,depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
+  function spatialPoints(source=points){
+    if(real()||!roomPattern())return source;
+    return source.map(p=>({...p,depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
   }
   const floorLanes=el('floorLanes'),markers=new Map();
   for(const address of depthByAddress.keys()){
@@ -199,7 +199,22 @@
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
   roomView(false);roomStatus();
+  // The room editor can audition an order before a scan. Keep its example
+  // fixtures local to this readout, never in the playback patch.
+  function roomOrder(){
+    if(real())return;
+    const rig=spatialPoints(points.length?points:demo);
+    const style=el('effect').value,steps=Bench.steps(rig,style);
+    const groups=[];
+    steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
+    const order=groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
+    el('roomOrder').textContent=style+' · '+order.join(' → ');
+    el('orderHint').textContent=(points.length?'Mapped lights':'Example lights')+' · '+
+      (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
+        order.length<rig.length?'Joined lights pulse together':'Peak order by address');
+  }
   function showSteps(){
+    roomOrder();
     const steps=Bench.steps(spatialPoints(),el('effect').value);
     const entries=[...el('results').querySelectorAll('.point')];
     entries.forEach(entry=>{
@@ -375,6 +390,7 @@
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
     el('depthDemo').hidden=real();
+    roomOrder();
     if(real()&&roomPattern()){pattern.value='Horizontal';syncPattern()}
     el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
     el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';

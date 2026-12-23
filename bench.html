@@ -170,6 +170,7 @@ summary{cursor:pointer;color:var(--mint)}
 #roomViews,#roomFiles{margin-top:12px}
 #roomFiles button{padding:0 5px}
 #depthPatterns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#roomOrder{display:block;color:var(--mint);font:600 14px var(--mono);margin-top:12px}
 #floorPlan{margin:12px 0;background:#0e121a;border:1px solid #353e4d;border-radius:10px;padding:10px 12px}
 #floorPlan header,#floorPlan footer{position:static;display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0}
 #floorPlan header{color:var(--mint)}
@@ -302,6 +303,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="floorLanes" role="group" aria-label="Virtual floor plan"></div>
 <footer><span id="bottomEdge">REAR</span><span id="bottomValue">20 m</span></footer>
 </div>
+<strong id="roomOrder"></strong><small id="orderHint"></small>
 <div id="depthRows"></div><div id="depthPatterns" class="row"></div>
 <small>Rear climb sweeps up and back. Stage dive reverses it. Both use depth and height together.</small>
 <div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
