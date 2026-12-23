@@ -399,6 +399,7 @@
   let pausedCards=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cardAnimations=()=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches('.sampleRow i'));
   function scrubCards(){
+    showCardTime();
     for(const animation of cardAnimations()){
       animation.pause();
       animation.currentTime=Number(cardPhase.value)*50;
@@ -418,9 +419,20 @@
     cardControls();
   };
   let musicSeconds=null;
-  function cardTiming(){
+  const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
+  function showCardTime(){
+    if(!pausedCards)return;
     const free=el('sync').value==='free';
-    const seconds=free?Number(el('cycleSeconds').value):(musicSeconds??5);
+    const seconds=cardSeconds(free);
+    const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(2);
+    const text=cardPhase.value+'% · '+(free?'':musicSeconds?'≈ ':'sample ')+elapsed+'s';
+    el('cardTime').textContent=text;
+    cardPhase.setAttribute('aria-valuetext',text);
+  }
+  function cardTiming(){
+    showCardTime();
+    const free=el('sync').value==='free';
+    const seconds=cardSeconds(free);
     // Keep the five-second animation timeline so paused scrubbing stays normalized.
     for(const animation of cardAnimations())animation.updatePlaybackRate(5/seconds);
     const mapped=points.length>0&&el('mappedPreview').checked;
