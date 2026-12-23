@@ -183,6 +183,12 @@ const quietLock={...beatSample,tempoLocked:true,gain:0};
 assert(!desk.timing(quietLock,0));
 assert.deepEqual(desk.tempoControl(quietLock,0),{locked:true,disabled:false,label:'Release 174 BPM'});
 assert(desk.timing(tracked,10));
+const previewBeat={...tracked,bpm:120.1};
+assert.equal(desk.previewSeconds(previewBeat,10,16),8);
+assert.equal(desk.previewSeconds(previewBeat,350,16),null);
+assert.equal(desk.previewSeconds({...previewBeat,aligning:true},10,16),null);
+assert.equal(desk.previewSeconds({...previewBeat,bpm:0},10,16),null);
+assert.equal(desk.previewSeconds(previewBeat,10,8),4);
 for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
   assert(!desk.timing({...tracked,...change},10));
 assert(desk.timing(tracked,349.99));

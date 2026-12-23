@@ -41,6 +41,10 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return freshPacket(sample,age) && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  function previewSeconds(sample,age,beats){
+    if(!timing(sample,age)||!Number.isFinite(sample.bpm)||Math.round(sample.bpm)<1)return null;
+    return beats*60/Math.round(sample.bpm);
+  }
   function tempoControl(sample,age){
     const locked=!!sample?.tempoLocked;
     const available=timing(sample,age)&&Number.isFinite(sample.bpm);
@@ -205,7 +209,8 @@ const DeskLive=(()=>{
       case 'Wave':return x+122*Math.sin(angle-offset*Math.PI);
     }
   }
-  function create(el,readPreview){
+  function create(el,readPreview,onPreviewSpeed=()=>{}){
+    let previousSpeed=null;
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     const cycle=chaseClock(),beats=el('cycleBeats');
     const free=freeClock(),speed=el('cycleSeconds');
@@ -672,6 +677,11 @@ const DeskLive=(()=>{
       }
       el('cycleSetting').hidden=sync.value==='free';
       el('freeSetting').hidden=sync.value!=='free';
+      const cardSeconds=sync.value==='music'?previewSeconds(sample,age,progress?.length??Number(beats.value)):null;
+      if(previousSpeed!==cardSeconds){
+        previousSpeed=cardSeconds;
+        onPreviewSpeed(cardSeconds);
+      }
       const valid=sync.value==='free'||(progress&&timing(sample,age));
       showCycle(valid&&el('effect').value!=='Wash'?cycleReadout(chaseMs,Number(speed.value),progress):null);
       const queued=progress&&progress.length!==Number(beats.value);
@@ -712,6 +722,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

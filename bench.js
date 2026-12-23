@@ -342,16 +342,17 @@
     }else for(const animation of cardAnimations())animation.play();
     cardControls();
   };
+  let musicSeconds=null;
   function cardTiming(){
     const free=el('sync').value==='free';
-    const seconds=free?Number(el('cycleSeconds').value):5;
+    const seconds=free?Number(el('cycleSeconds').value):(musicSeconds??5);
     // Keep the five-second animation timeline so paused scrubbing stays normalized.
     for(const animation of cardAnimations())animation.updatePlaybackRate(5/seconds);
     const mapped=points.length>0&&el('mappedPreview').checked;
     const layout=mapped?points.length+' mapped spots in camera view.':
       'Seven sample lights. Cascade reads top to bottom from the left.';
-    el('previewHint').textContent=layout+' '+seconds+' seconds per cycle'+
-      (free?' · Free speed.':' · preview only, independent of music.')+' Tap a card to apply it live.';
+    el('previewHint').textContent=layout+' '+Number(seconds.toFixed(2))+' seconds per cycle'+
+      (free?' · Free speed.':musicSeconds?' · music speed, independent phase.':' · sample speed while waiting for music.')+' Tap a card to apply it live.';
   }
   el('sync').addEventListener('change',cardTiming);
   el('cycleSeconds').addEventListener('change',cardTiming);
@@ -522,7 +523,10 @@
   }
   for(const name of Mood.decks.Solo)palette[name]??=Mood.rgb(name).map(v=>v/255);
   let previewLevels=null;
-  const live=DeskLive.create(el,()=>({points,levels:playing?previewLevels:null}));
+  const live=DeskLive.create(el,()=>({points,levels:playing?previewLevels:null}),seconds=>{
+    musicSeconds=seconds;
+    if(drawer.open&&!el('previewTransport').hidden)cardTiming();
+  });
   function page(name){
     dismiss();document.body.dataset.page=name;
     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;
