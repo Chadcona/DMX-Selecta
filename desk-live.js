@@ -224,7 +224,7 @@ const DeskLive=(()=>{
       case 'Wave':return x+122*Math.sin(angle-offset*Math.PI);
     }
   }
-  function create(el,readPreview,onPreviewSpeed=()=>{}){
+  function create(el,readPreview,onPreviewSpeed=()=>{},onPlaybackReason=()=>{}){
     let previousSpeed=null,previousBeat=null;
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     const cycle=chaseClock(),beats=el('cycleBeats');
@@ -771,6 +771,9 @@ const DeskLive=(()=>{
         (queued?' · '+beats.value+' next cycle':''):hint;
       const help=sync.value==='free'?'Independent of audio · speed changes keep position':
         timing(sample,age)?detail:hint+' · playback dark';
+      const reason=Number(master.value)===0?'Brightness at zero':
+        sync.value==='music'&&!timing(sample,age)?hint:'';
+      onPlaybackReason(reason);
       if(el('syncHint').textContent!==help)el('syncHint').textContent=help;
     }
     sync.onchange=()=>{

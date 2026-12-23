@@ -532,9 +532,15 @@
     }
     return {points,levels:playing?previewLevels:null};
   }
+  let playbackReason='';
+  const playbackHint=()=> (playbackReason?'Armed · '+playbackReason:'Playing')+' · Escape disarms output.';
   const live=DeskLive.create(el,readBeamPreview,seconds=>{
     musicSeconds=seconds;
     if(drawer.open&&!el('previewTransport').hidden)cardTiming();
+  },reason=>{
+    if(reason===playbackReason)return;
+    playbackReason=reason;
+    if(playing)el('playHint').textContent=playbackHint();
   });
   function page(name){
     dismiss();document.body.dataset.page=name;
@@ -659,7 +665,7 @@
     const shortcut=el('rigShortcut');
     shortcut.hidden=playing||pending||scanning||loading||!!(session&&points.length);
     shortcut.textContent=!session?'Review rig →':reference?'Review saved positions →':'Go to scan →';
-    el('playHint').textContent=pending?'Arming in dark…':loading?'Reading patch…':scanning?'Scan in progress…':playing?'Playing · Escape disarms output.':!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
+    el('playHint').textContent=pending?'Arming in dark…':loading?'Reading patch…':scanning?'Scan in progress…':playing?playbackHint():!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
   }
   el('approved').onchange=guidance;
   function canQuickDemo(){

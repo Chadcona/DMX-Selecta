@@ -67,7 +67,13 @@ async function test(){
     assert.equal(await page.textContent('#percent'),'0%');
     assert.match(await page.textContent('#levelHint'),/Blackout to disarm/);
     assert.match(await page.textContent('#state'),/playing/);
+    await page.waitForFunction(()=>document.querySelector('#playHint').textContent.includes('Brightness at zero'));
     await brightness.press('End');
+    await page.selectOption('#sync','music');
+    await page.waitForFunction(()=>document.querySelector('#playHint').textContent.includes('Connect audio in Setup'));
+    assert.match(await page.textContent('#playHint'),/Escape disarms/);
+    await page.selectOption('#sync','free');
+    await page.waitForFunction(()=>document.querySelector('#playHint').textContent.startsWith('Playing'));
     assert.equal(await brightness.getAttribute('aria-valuetext'),'100% of test limit');
     assert.doesNotMatch(await page.textContent('#levelHint'),/Blackout/);
     await click('hold');
