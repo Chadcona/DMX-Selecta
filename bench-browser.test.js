@@ -268,6 +268,7 @@ async function test(){
     await click('hold');
     await page.locator('#mix summary').click();
     await click('copyPalette');
+    assert(await page.isHidden('#reversePalette'));
     await click('rotatePalette');
     assert.equal(await page.inputValue('#mixFirst'),'Blue');
     assert.equal(await page.inputValue('#mixNext'),'Red');
@@ -300,6 +301,12 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),liveTone);
     await page.selectOption('#mixFirst','Amber');
     await page.selectOption('#mixThird','Pink');
+    await click('reversePalette');
+    assert.equal(await page.textContent('#applyMix'),'Apply Pink → Red → Amber');
+    assert.equal(await page.getAttribute('#ribbon','style'),liveTone);
+    assert(await page.isDisabled('#applyMix'));
+    await click('reversePalette');
+    assert.equal(await page.textContent('#applyMix'),'Apply Amber → Red → Pink');
     assert(await page.isDisabled('#applyMix'));
     await click('hold');
     await page.selectOption('#mixNext','Pink');

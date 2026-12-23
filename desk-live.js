@@ -319,6 +319,7 @@ const DeskLive=(()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
       const repeat=new Set(tones).size!==tones.length;
       for(const p of picks)p.style.borderTopColor=Mood.colours[p.value]||'';
+      el('reversePalette').hidden=tones.length!==3;
       el('draftPreview').hidden=repeat;
       if(!repeat)previewDraft();
       el('applyMix').disabled=locked||repeat;
@@ -353,6 +354,7 @@ const DeskLive=(()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
       setDraft([...tones.slice(1),tones[0]]);
     };
+    el('reversePalette').onclick=()=>setDraft(picks.map(p=>p.value).reverse());
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     const size=el('savedSize'),toneFilter=el('savedTone');
     for(const name of groups.Single)toneFilter.add(new Option(name,name));

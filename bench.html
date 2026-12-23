@@ -149,6 +149,8 @@ summary{cursor:pointer;color:var(--mint)}
 #draftRow i{height:18px;flex:1;border-radius:4px}
 #draftSample{height:28px;border-radius:6px;border:1px solid #ffffff30;margin-top:6px}
 #savedFilters{margin-top:10px}
+#mixActions{flex-wrap:wrap;gap:6px}
+#mixActions button{flex:1 0 auto;padding-inline:8px}
 #mixStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #mixStops select{padding:6px;font-size:13px;border-top:5px solid var(--edge)}
 #looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
@@ -303,6 +305,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="row" id="mixActions">
 <button id="copyPalette" data-tip="Replace this draft with the selected palette. A solid keeps its colour first and adds a second colour.">Copy active</button>
 <button id="rotatePalette" data-tip="Move the first colour to the end of the draft. Playback changes only when you apply.">Rotate</button>
+<button id="reversePalette" hidden data-tip="Swap the first and last colours of this trio. The middle colour and live playback stay the same.">Reverse</button>
 </div>
 <div id="mixStops"><label>First<select id="mixFirst"></select></label><label>Next<select id="mixNext"></select></label><label>Third<select id="mixThird"><option value="">None</option></select></label></div>
 <div id="draftPreview">
