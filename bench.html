@@ -266,6 +266,10 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="noStars" hidden>Choose a palette, then tap the star beside Palette to keep it here.</small>
 <div id="looks" role="group" aria-label="Colour looks"></div>
 <details id="mix"><summary>Build a palette</summary>
+<div class="row" id="mixActions">
+<button id="copyPalette" data-tip="Replace this draft with the selected palette. A solid keeps its colour first and adds a second colour.">Copy active</button>
+<button id="rotatePalette" data-tip="Move the first colour to the end of the draft. Playback changes only when you apply.">Rotate</button>
+</div>
 <div id="mixStops"><label>First<select id="mixFirst"></select></label><label>Next<select id="mixNext"></select></label><label>Third<select id="mixThird"><option value="">None</option></select></label></div>
 <button id="applyMix">Apply palette</button>
 <small id="mixHint"></small>

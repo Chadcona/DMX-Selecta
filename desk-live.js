@@ -206,6 +206,21 @@ const DeskLive=(()=>{
       p.value=['Red','Blue',''][i];
       p.onchange=draft;
     });
+    function setDraft(tones){
+      picks.forEach((pick,i)=>{pick.value=tones[i]||''});
+      draft();
+    }
+    el('copyPalette').onclick=()=>{
+      const tones=selected().split(' ');
+      // Keep the chosen accent for a solid unless it duplicates the base.
+      if(tones.length===1)tones.push(picks[1].value!==tones[0]?picks[1].value:
+        groups.Single.find(name=>name!==tones[0]));
+      setDraft(tones);
+    };
+    el('rotatePalette').onclick=()=>{
+      const tones=picks.map(p=>p.value).filter(Boolean);
+      setDraft([...tones.slice(1),tones[0]]);
+    };
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     function bank(name){
       visibleBank=name;
