@@ -540,8 +540,24 @@
   },reason=>{
     if(reason===playbackReason)return;
     playbackReason=reason;
-    if(playing)el('playHint').textContent=playbackHint();
+    if(playing){
+      el('playHint').textContent=playbackHint();
+      playbackShortcut();
+    }
   });
+  function playbackShortcut(){
+    const button=el('playShortcut');
+    button.hidden=!playing||!playbackReason;
+    button.textContent=Number(el('master').value)===0?'Review brightness →':'Review music input →';
+  }
+  el('playShortcut').onclick=()=>{
+    if(!playing||!playbackReason)return;
+    const level=Number(el('master').value)===0;
+    if(!level)page('setup');
+    const target=el(level?'master':'audioHeading');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
   function page(name){
     dismiss();document.body.dataset.page=name;
     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;
@@ -662,6 +678,7 @@
       pending?'Arming in dark…':loading?'Reading saved patch…':
       session?(points.length?'Review the positions, then open Live.':real()?'Check by eye. If all fixtures are dark, choose '+el('scan').textContent+'. Otherwise use Blackout.':'Choose '+el('scan').textContent+' to map the simulated lamps.'):
       issue||'Arm in dark to enable '+el('scan').textContent+'.';
+    playbackShortcut();
     const shortcut=el('rigShortcut');
     shortcut.hidden=playing||pending||scanning||loading||!!(session&&points.length);
     shortcut.textContent=!session?'Review rig →':reference?'Review saved positions →':'Go to scan →';
