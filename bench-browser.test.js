@@ -184,6 +184,10 @@ async function test(){
     await page.mouse.up();
     assert.equal(await mount.inputValue(),'0');
     assert.equal(await page.locator('#depthRows input').first().inputValue(),'10');
+    await click('undoMove');
+    assert.equal(await mount.inputValue(),'7.5');
+    assert.equal(await page.locator('#depthRows input').first().inputValue(),'0');
+    await mount.press('Home');
     await click('heightView');
     assert.equal(await page.locator('#depthRows input').first().inputValue(),'3');
     assert.equal(await mount.inputValue(),'0');
@@ -204,6 +208,9 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 1 + 4');
     assert(await page.isDisabled('#mirrorRight'));
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await click('undoMove');
+    assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 4 → 1');
+    await click('mirrorLeft');
     await click('undoRoom');
     assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 4 → 1');
     await click('pinChase');

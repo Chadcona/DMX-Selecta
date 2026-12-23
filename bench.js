@@ -117,7 +117,16 @@
   function roomData(){
     return [...depthByAddress].map(([id,d])=>[id,d,heightByAddress.get(id),acrossByAddress.get(id)]);
   }
+  const roomHistory=[];
+  let dragSource=null,dragRecorded=false;
+  function rememberRoom(){
+    if(dragSource&&dragRecorded)return;
+    roomHistory.push(roomData());
+    if(roomHistory.length>20)roomHistory.shift();
+    if(dragSource)dragRecorded=true;
+  }
   function roomStatus(){
+    el('undoMove').disabled=!roomHistory.length;
     const data=JSON.stringify(roomData()),example=JSON.stringify(Bench.demoRoom());
     const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
     if(savedRoom&&!changed)roomWarning='';
@@ -131,7 +140,8 @@
     el('defaultRoom').disabled=data===example;
     el('saveRoom').disabled=!!savedRoom&&!changed;
   }
-  function setRoom(rows){
+  function setRoom(rows,record=true){
+    if(record)rememberRoom();
     for(const [id,d,h,x] of rows){acrossByAddress.set(id,x);depthByAddress.set(id,d);heightByAddress.set(id,h)}
     roomView(elevation);showSteps();roomStatus();
   }
@@ -141,6 +151,9 @@
       if(mirrored&&!real())setRoom(mirrored);
     };
   }
+  el('undoMove').onclick=()=>{
+    if(!real()&&roomHistory.length)setRoom(roomHistory.pop(),false);
+  };
   el('defaultRoom').onclick=()=>setRoom(Bench.demoRoom());
   el('undoRoom').onclick=()=>setRoom(savedRoom||Bench.demoRoom());
   el('saveRoom').onclick=()=>{
@@ -190,6 +203,7 @@
     }
     refreshRows.push(place);
     across.oninput=()=>{
+      rememberRoom();
       acrossByAddress.set(address,Number(across.value));
       place();position();showSteps();roomStatus();
     };
@@ -210,13 +224,22 @@
       marker.setAttribute('aria-valuemax',slider.max);
       position();
     });
-    slider.oninput=()=>{position();showSteps();roomStatus()};
+    // Collapse pointer movement into one edit while retaining keyboard steps.
+    for(const source of [across,slider,marker]){
+      source.addEventListener('pointerdown',e=>{
+        if(!e.isPrimary||e.button!==0)return;
+        dragSource=source;dragRecorded=false;
+      });
+    }
+    slider.oninput=()=>{rememberRoom();position();showSteps();roomStatus()};
     marker.onkeydown=e=>{
       const step={ArrowUp:elevation?.5:-.5,ArrowDown:elevation?-.5:.5,ArrowLeft:-.5,ArrowRight:.5,Home:-20,End:20}[e.key];
       if(typeof step!=='number')return;
       e.preventDefault();
       const target=e.key==='ArrowLeft'||e.key==='ArrowRight'?across:slider;
-      target.value=Number(target.value)+step;target.oninput();
+      const before=target.value;
+      target.value=Number(before)+step;
+      if(target.value!==before)target.oninput();
     };
     let grab=0,grabX=0;
     marker.onpointerdown=e=>{
@@ -239,6 +262,7 @@
     };
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
+  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{dragSource=null});
   roomView(false);roomStatus();
   // The room editor can audition an order before a scan. Keep its example
   // fixtures local to this readout, never in the playback patch.

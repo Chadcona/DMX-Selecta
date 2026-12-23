@@ -183,6 +183,7 @@ summary{cursor:pointer;color:var(--mint)}
 #depthDemo output{text-align:right;font:12px var(--mono)}
 #depthDemo .row button{flex:1}
 #roomViews,#roomFiles{margin-top:12px}
+#roomFiles{flex-wrap:wrap}
 #roomFiles button{padding:0 5px}
 #depthPatterns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #roomOrder{display:block;color:var(--mint);font:600 14px var(--mono);margin-top:12px}
@@ -381,7 +382,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="row"><button id="mirrorLeft">Left → right</button><button id="mirrorRight">Right → left</button></div>
 <small id="mirrorHint"></small></details><div id="depthPatterns" class="row"></div>
 <small>Rear climb sweeps up and back. Stage dive reverses it. Expand and Contract use 3D distance from stage centre at floor level.</small>
-<div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
+<div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
 <small id="roomStatus" role="status"></small>
 </details>
 <details id="chaseTune">
