@@ -402,7 +402,15 @@
   new MutationObserver(previewCards).observe(document.body,{attributes:true,attributeFilter:['data-page']});
   // Session-only recipe. Never capture playback, patch, timing or colour.
   const pinChase=el('pinChase'),recallChase=el('recallChase');
-  let pinned=null;
+  let pinned=null,previousPin=null;
+  const undoPin=el('undoPin');
+  undoPin.onclick=()=>{
+    if(!previousPin)return;
+    pinned=previousPin;
+    previousPin=null;
+    markRecipe();
+    if(!recallChase.disabled)recallChase.focus();
+  };
   const usesTravel=effect=>!['Alternating','Pulse','Wash'].includes(effect);
   function applyChase(effect,width,base,spacing){
     if(real()&&roomPatterns.includes(effect))return;
@@ -414,6 +422,7 @@
     floorControl.oninput();syncPattern();
   }
   pinChase.onclick=()=>{
+    previousPin=pinned;
     pinned=[pattern.value,widthControl.value,Number(floorControl.value),usesTravel(pattern.value)?travel.value:null];
     markRecipe();
   };
@@ -421,6 +430,8 @@
   function markRecipe(){
     const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value)
       &&(!pinned[3]||pinned[3]===travel.value);
+    undoPin.hidden=!previousPin;
+    undoPin.textContent=previousPin?'Undo replacement · '+previousPin[0]:'';
     pinChase.disabled=!!current;
     pinChase.textContent=current?'Pinned':pinned?'Replace pin':'Pin current chase';
     recallChase.hidden=!pinned;
@@ -732,7 +743,7 @@
     else clearMap();
   };
   el('mode').onchange=()=>{
-    pinned=null;markRecipe();
+    previousPin=pinned=null;markRecipe();
     closeCamera();clearMap();
     el('patch').value='';el('method').value='auto';
     el('first').value=real()?'':1;el('last').value=real()?'':9;controls();

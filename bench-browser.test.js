@@ -276,6 +276,11 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Stage left · 7 → 1 → 4');
     await choose('Fall');
     await click('pinChase');
+    await click('undoPin');
+    assert.equal(await page.inputValue('#effect'),'Fall');
+    assert.equal(await page.textContent('#recallChase'),'Recall Stage left');
+    assert(await page.isHidden('#undoPin'));
+    await click('pinChase');
     await choose('To rear');
     await click('recallChase');
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
