@@ -216,11 +216,12 @@
   }
   function showSteps(){
     roomOrder();
-    const steps=Bench.steps(spatialPoints(),el('effect').value);
+    const rig=spatialPoints(),style=el('effect').value;
+    const steps=Bench.steps(rig,style),peaks=Bench.peakPhases(rig,style,travel.value);
     const entries=[...el('results').querySelectorAll('.point')];
     entries.forEach(entry=>{
-      const step=steps[Number(entry.dataset.index)];
-      entry.firstElementChild.textContent=step?'Step '+step+' · ':'Steady · ';
+      const i=Number(entry.dataset.index),step=steps[i];
+      entry.firstElementChild.textContent=step?'Step '+step+' · peak '+Math.round(peaks[i]*1000)/10+'% · ':'Steady · ';
     });
     // Reorder the display only. Output and saved patches retain slot order.
     entries.sort((a,b)=>steps[a.dataset.index]-steps[b.dataset.index]);
@@ -314,9 +315,9 @@
     markRecipe();
   };
   widthControl.onchange=markRecipe;
-  travel.onchange=previewCards;
+  travel.onchange=()=>{previewCards();showSteps()};
   el('resetChase').onclick=()=>{
-    travel.value='Classic';previewCards();
+    travel.value='Classic';travel.onchange();
     widthControl.value='Classic';floorControl.value='8';floorControl.oninput();
   };
   function syncPattern(){

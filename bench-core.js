@@ -200,7 +200,10 @@ const Bench=(()=>{
     const axis=style==='Vertical'?'y':'x';
     const shifts=phases(points.map(p=>p[axis]),style==='Pairs'||style==='Inward');
     if(style==='Pulse')return shifts.map(()=>0);
-    if(style==='Reverse'||style==='Inward')return shifts.map(v=>1-v);
+    if(style==='Reverse'||style==='Inward'){
+      // Reversing a single group must leave it on the cycle downbeat.
+      return shifts.every(v=>v===0)?shifts:shifts.map(v=>1-v);
+    }
     if(style==='Alternating'){
       const columns=[...new Set(shifts)].sort((a,b)=>a-b);
       return shifts.map(v=>columns.indexOf(v)%2);
@@ -213,18 +216,21 @@ const Bench=(()=>{
     const order=[...new Set(delays)].sort((a,b)=>a-b);
     return delays.map(delay=>order.indexOf(delay)+1);
   }
+  function peakPhases(points,style,travel='Classic'){
+    if(style==='Wash')return points.map(()=>null);
+    const spread=style==='Alternating'?.5:travel==='Quick'?.35:travel==='Long'?.85:.65;
+    return offsets(points,style).map(shift=>spread*shift);
+  }
   function look(points,ms,style,shape='Classic',floor=.08,travel='Classic'){
     if(style==='Wash')return points.map(()=>.7);
     // Shape changes the shoulders of the pulse while preserving its peak time.
     const exponent=shape==='Wide'?1:shape==='Narrow'?6:3;
     const base=Number.isFinite(floor)?Math.min(.4,Math.max(0,floor)):.08;
-    // Keep alternating columns half a cycle apart at all travel settings.
-    const spread=style==='Alternating'?.5:travel==='Quick'?.35:travel==='Long'?.85:.65;
-    return offsets(points,style).map(shift=>{
-      const wave=.5+.5*Math.cos(2*Math.PI*(ms/5000-spread*shift));
+    return peakPhases(points,style,travel).map(peak=>{
+      const wave=.5+.5*Math.cos(2*Math.PI*(ms/5000-peak));
       return base+(1-base)*wave**exponent;
     });
   }
-  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,depthAt,steps,look};
+  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,depthAt,steps,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

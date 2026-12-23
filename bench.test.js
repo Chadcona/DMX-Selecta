@@ -334,11 +334,20 @@ assert.equal(Bench.depthAt(170,160),20);
 assert.equal(Bench.depthAt(100,0),null);
 assert.equal(Bench.depthAt(NaN,160),null);
 
+// A single camera column or mirrored pair has no direction to reverse.
+for(const style of ['Reverse','Inward']){
+  const rig=style==='Reverse'?[{x:8},{x:9}]:[{x:8},{x:90}];
+  assert.deepEqual(Bench.peakPhases(rig,style,'Long'),[0,0]);
+  assert.deepEqual(Bench.look(rig,0,style),[1,1]);
+}
+assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
+
 // Travel changes peak spacing without moving the start of the next cycle.
 {
   const pair=[{x:0},{x:90}];
   for(const [travel,peak] of [['Quick',1750],['Classic',3250],['Long',4250],['unknown',3250]]){
     const look=(ms,style='Horizontal')=>Bench.look(pair,ms,style,'Narrow',0,travel);
+    assert.equal(Bench.peakPhases(pair,'Horizontal',travel)[1]*5000,peak);
     assert.equal(look(peak)[1],1);
     assert.equal(look(peak,'Reverse')[0],1);
     assert.equal(look(5000)[0],1);

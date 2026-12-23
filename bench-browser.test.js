@@ -148,6 +148,7 @@ async function test(){
     await page.locator('#chaseTune summary').click();
     await page.selectOption('#travel','Long');
     await choose('Glide');
+    assert.match(await page.locator('#results .point').last().textContent(),/peak 85%/);
     assert.equal(await page.inputValue('#travel'),'Long');
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
     await choose('Breath');
@@ -157,6 +158,7 @@ async function test(){
     assert.equal(await page.inputValue('#floor'),'25');
     await click('resetChase');
     assert.equal(await page.inputValue('#travel'),'Classic');
+    assert.match(await page.locator('#results .point').last().textContent(),/peak 0%/);
     assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),0);
     await page.selectOption('#pulseWidth','Narrow');
     await click('pinChase');
