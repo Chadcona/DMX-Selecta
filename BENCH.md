@@ -12,7 +12,7 @@ Open the local [bench.html](bench.html) file in Chrome. Keep **Demo** selected. 
 2. In **Live**, keep timing on **Free**. Open **Chase presets**, choose **Preview all chases** and tick **Use mapped positions**. Compare Glide and Close in. The previews run independently. Clicking a card applies it.
 3. Choose **Glide**, then **Duo → Red · Blue**. In the palette’s **Fine tune**, leave the hold off and set a 10-second fade. Press **Play mapped lights**.
 4. Near purple, press **Lock colour**. Try **Close in**. The ends should peak together before the centre while purple holds. Press **Resume colour**.
-5. In **Beam effects**, try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. Choose **Manual position** under Beam motion to inspect aim and width with the slider, even with reduced motion enabled. Colour and brightness keep updating. The virtual beams show separate colours while the simulated wall spots retain one shared colour.
+5. In **Beam effects**, tap **Canopy** for a wide mirrored fan, **Lattice** for narrow alternating crosses or **Tide** for a breathing wave. All three keep the preview brightness source, motion timing and live palette. For manual control try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. Choose **Manual position** under Beam motion to inspect aim and width with the slider, even with reduced motion enabled. Colour and brightness keep updating. The virtual beams show separate colours while the simulated wall spots retain one shared colour.
 6. Press **Escape**. Confirm the status reads **Demo · disarmed**. The beam illustration can remain visible after playback stops.
 
 ## One desk, three tabs

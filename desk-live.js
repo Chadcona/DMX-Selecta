@@ -457,14 +457,31 @@ const DeskLive=(()=>{
     bank('Single');
     const canvas=el('beamView'),ctx=canvas.getContext('2d');
     let chaseMs=null,beam='Fan',previewColour=Mood.colours.Blue;
+    function selectBeam(name){
+      beam=name;
+      for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
+    }
     for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
       const b=document.createElement('button');b.textContent=name;
       b.setAttribute('aria-pressed',String(name===beam));
-      b.onclick=()=>{
-        beam=name;
-        for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(b===item));
-      };
+      b.onclick=()=>selectBeam(name);
       el('beamChoices').append(b);
+    }
+    for(const [title,shape,width,colours,tip] of [
+      ['Canopy','Fan','open','mirror','Wide fan with colours mirrored from both edges.'],
+      ['Lattice','Cross','tight','alternate','Tight crossed beams with alternating colours.'],
+      ['Tide','Wave','breathe','travel','A breathing wave with colour fades travelling left to right.']
+    ]){
+      const button=document.createElement('button');
+      button.textContent=title;
+      button.dataset.tip=tip;
+      button.onclick=()=>{
+        selectBeam(shape);
+        el('beamZoom').value=width;
+        beamColours.value=colours;
+        updateLayoutButton();
+      };
+      el('beamLooks').append(button);
     }
     const beamRate=el('beamRate'),pose=el('beamPose');
     beamRate.onchange=()=>{el('beamPoseControl').hidden=beamRate.value!=='-1'};

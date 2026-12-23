@@ -182,6 +182,14 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
+    for(const [title,shape,width,colours] of [['Tide','Wave','breathe','travel'],['Lattice','Cross','tight','alternate'],['Canopy','Fan','open','mirror']]){
+      await choose(title);
+      assert.equal(await page.textContent('#beamChoices [aria-pressed=true]'),shape);
+      assert.equal(await page.inputValue('#beamZoom'),width);
+      assert.equal(await page.inputValue('#beamColours'),colours);
+      assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+      assert.match(await page.textContent('#state'),/playing/);
+    }
     for(const name of ['Wings','Wave']){
       await choose(name);
       assert.deepEqual(await page.locator('#beamChoices [aria-pressed=true]').allTextContents(),[name]);

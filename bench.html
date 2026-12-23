@@ -169,8 +169,10 @@ summary{cursor:pointer;color:var(--mint)}
 #patterns button{min-width:0;padding:0;font-size:12px}
 #beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
 #beamView{border-radius:9px;margin:10px 0}
-#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
+#beamLooks{gap:5px}
+#beamLooks button{padding:4px;color:var(--mint);background:#183632;border-color:#34675d}
 @media(max-width:740px){body[data-page=live] main{display:flex}body[data-page=live] main>div{order:-1}body[data-page=live] .monitor{max-width:100%}#patterns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:741px){
   body[data-page=live] #view{height:clamp(160px,30vh,390px);object-fit:contain}
@@ -437,6 +439,9 @@ summary{cursor:pointer;color:var(--mint)}
 <details id="beams"><summary>Beam effects · preview only</summary>
 <small id="beamStatus"></small>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams"></canvas>
+<small>Quick looks · shape, width and colour layout</small>
+<div id="beamLooks" role="group" aria-label="Beam quick looks"></div>
+<small>Shape</small>
 <div id="beamChoices" role="group" aria-label="Beam preview"></div>
 <label>Preview brightness<select id="beamSource"><option value="playback">Follow playback</option><option value="spectrum">Audio spectrum · low to high</option>
 <option value="kick">Kick · all beams</option><option value="snare">Snare · all beams</option><option value="hat">Hi-hat · all beams</option>
