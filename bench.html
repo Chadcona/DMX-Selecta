@@ -172,7 +172,7 @@ summary{cursor:pointer;color:var(--mint)}
 #patterns button{min-width:0;padding:0;font-size:12px}
 #beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
 #beamTune{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
-#palettePlan,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
+#palettePlan,#chasePlan,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
 #beamView{border-radius:9px;margin:10px 0}
 #palettePace,#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
@@ -460,7 +460,8 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="roomStatus" role="status"></small>
 </details>
 <details id="chaseTune">
-<summary>Fine tune chase</summary>
+<summary>Fine tune chase<small id="chasePlan"></small></summary>
+<button id="flipChase" data-tip="Switch to the opposite direction with the same timing, width, background and palette."></button>
 <div class="row">
 <label id="travelSetting">Chase travel<select id="travel"><option value="Quick">Quick · 35%</option><option value="Classic" selected>Classic · 65%</option><option value="Long">Long · 85%</option></select></label>
 <label>Pulse width<select id="pulseWidth"><option>Narrow</option><option selected>Classic</option><option>Wide</option></select></label>

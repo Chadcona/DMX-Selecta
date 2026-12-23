@@ -485,7 +485,25 @@
     markRecipe();
   };
   recallChase.onclick=()=>{if(pinned)applyChase(...pinned)};
+  const opposite=new Map([
+    ['Horizontal','Reverse'],['Vertical','Upward'],['Pairs','Inward'],
+    ['To rear','To stage'],['Rise','Fall'],['Rear climb','Stage dive'],
+    ['To right','To left'],['Expand','Contract'],['Rear right','Stage left'],
+    ['Rear left','Stage right']
+  ].flatMap(([a,b])=>[[a,b],[b,a]]));
+  const flipChase=el('flipChase');
+  flipChase.onclick=()=>{
+    const next=opposite.get(pattern.value);
+    if(!next||real()&&roomPatterns.includes(next))return;
+    selectPattern(next);
+    syncPattern();
+  };
   function markRecipe(){
+    const next=opposite.get(pattern.value);
+    flipChase.hidden=!next;
+    flipChase.textContent=next?'Flip direction · '+next:'';
+    const spacing=usesTravel(pattern.value)?travel.value+' travel · ':'';
+    el('chasePlan').textContent=spacing+widthControl.value+' pulse · '+floorControl.value+'% background';
     const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value)
       &&(!pinned[3]||pinned[3]===travel.value);
     undoPin.hidden=!previousPin;

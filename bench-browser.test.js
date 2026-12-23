@@ -451,7 +451,17 @@ async function test(){
     assert.match(await page.locator('#results .point').last().textContent(),/peak 85%/);
     assert.equal(await page.inputValue('#travel'),'Long');
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    const chasePlan='Long travel · Wide pulse · 15% background';
+    assert.equal(await page.textContent('#chasePlan'),chasePlan);
+    await click('flipChase');
+    assert.equal(await page.inputValue('#effect'),'Reverse');
+    assert.equal(await page.textContent('#chasePlan'),chasePlan);
+    assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    await click('flipChase');
+    assert.equal(await page.inputValue('#effect'),'Horizontal');
     await choose('Breath');
+    assert(await page.isHidden('#flipChase'));
+    assert.equal(await page.textContent('#chasePlan'),'Wide pulse · 25% background');
     assert(await page.isHidden('#travel'));
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Wide');
