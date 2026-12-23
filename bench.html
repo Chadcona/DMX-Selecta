@@ -194,8 +194,10 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseLooks{margin-top:12px}
 #pinActions{flex-wrap:wrap}
 #chaseCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
-#chaseCards button{display:grid;text-align:left;justify-content:start;gap:5px;padding:10px;font-size:13px}
+#chaseCards button{display:grid;grid-template-columns:minmax(0,1fr);text-align:left;justify-content:start;gap:5px;padding:10px;font-size:13px}
 #chaseCards .sampleRow{display:flex;gap:4px}
+#chaseCards .sampleRow.mapped{position:relative;width:100%;height:60px;border-radius:6px;background:#101419}
+.mapped.sampleRow i{position:absolute;transform:translate(-50%,-50%);width:7px;height:7px}
 .sampleRow i{width:9px;height:9px;border-radius:50%;background:var(--mint)}
 #chaseCards span{font:11px var(--mono);color:var(--muted)}
 #chaseCards [aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
@@ -345,6 +347,7 @@ summary{cursor:pointer;color:var(--mint)}
 <details id="chaseLooks">
 <summary>Chase presets</summary>
 <button id="previewChases" aria-pressed="false">Preview all chases</button>
+<label id="mappedPreviewSetting" hidden><input type="checkbox" id="mappedPreview"> Use mapped positions</label>
 <small id="previewHint" hidden>Seven virtual lights per card · 5 seconds per cycle. Cascade reads top to bottom from the left. Tap a card to apply it live.</small>
 <div id="chaseCards" role="group" aria-label="Chase presets"></div>
 <div class="row" id="pinActions"><button id="pinChase">Pin current chase</button><button id="recallChase" hidden>Recall</button></div>

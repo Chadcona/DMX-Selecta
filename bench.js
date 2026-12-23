@@ -247,7 +247,7 @@
     ['Ripple','Horizontal','Narrow',12]
   ];
   const cards=el('chaseCards');
-  // Sample the same intensity curves as playback on an isolated seven-light rig.
+  // Evaluate playback curves on example or mapped points without changing output.
   // Animations exist only while the preview is visible.
   const previewChases=el('previewChases'),drawer=el('chaseLooks');
   const samplePoints=Array.from({length:7},(_,i)=>({x:i*12,y:i*12}));
@@ -255,6 +255,11 @@
     const enabled=previewChases.getAttribute('aria-pressed')==='true';
     previewChases.textContent=enabled?'Hide previews':'Preview all chases';
     el('previewHint').hidden=!enabled;
+    el('mappedPreviewSetting').hidden=!enabled||!points.length;
+    const mapped=points.length>0&&el('mappedPreview').checked;
+    const layout=mapped?points:samplePoints;
+    el('previewHint').textContent=(mapped?points.length+' mapped spots in camera view.':
+      'Seven sample lights. Cascade reads top to bottom from the left.')+' 5 seconds per cycle. Tap a card to apply it live.';
     for(const row of cards.querySelectorAll('.sampleRow')){
       for(const animation of row.getAnimations({subtree:true}))animation.cancel();
       row.remove();
@@ -263,15 +268,22 @@
     recipes.forEach(([,effect,width,base],index)=>{
       const row=document.createElement('span');
       row.className='sampleRow';row.setAttribute('aria-hidden','true');
-      const frames=Array.from({length:51},(_,i)=>Bench.look(samplePoints,i*100,effect,width,base/100,travel.value));
-      samplePoints.forEach((_,i)=>{
+      row.classList.toggle('mapped',mapped);
+      const frames=Array.from({length:51},(_,i)=>Bench.look(layout,i*100,effect,width,base/100,travel.value));
+      layout.forEach((point,i)=>{
         const dot=document.createElement('i');
+        if(mapped){
+          dot.style.left=(5+90*point.x/Bench.width)+'%';
+          dot.style.top=(8+84*point.y/Bench.height)+'%';
+          dot.title='Address '+point.start;
+        }
         row.append(dot);
         dot.animate(frames.map(levels=>({opacity:.1+.9*levels[i]})),{duration:5000,iterations:Infinity});
       });
       cards.children[index].append(row);
     });
   }
+  el('mappedPreview').onchange=previewCards;
   previewChases.onclick=()=>{
     previewChases.setAttribute('aria-pressed',String(previewChases.getAttribute('aria-pressed')!=='true'));
     previewCards();
@@ -438,6 +450,9 @@
     roomOrder();
     if(real()&&roomPattern()){pattern.value='Horizontal';syncPattern()}
     el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
+    if(!points.length&&el('mappedPreview').checked){
+      el('mappedPreview').checked=false;previewCards();
+    }
     el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';
     if(!scanning)el('progress').hidden=true;
     const locked=!!session||pending||loading;

@@ -80,12 +80,19 @@ async function test(){
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow i').count(),56);
     assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),56);
+    await page.check('#mappedPreview');
+    assert.equal(await page.locator('.sampleRow.mapped i').count(),24);
+    const map=await page.locator('#chaseCards button').first().locator('i').evaluateAll(dots=>
+      dots.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)).map(d=>d.title));
+    assert.deepEqual(map,['Address 4','Address 7','Address 1']);
     assert.equal(await page.inputValue('#effect'),beforePreview);
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.locator('#chaseLooks summary').click();
     await page.waitForSelector('.sampleRow',{state:'detached'});
     await page.locator('#chaseLooks summary').click();
-    await page.waitForSelector('.sampleRow');
+    await page.waitForSelector('.sampleRow.mapped');
+    await page.uncheck('#mappedPreview');
+    assert.equal(await page.locator('.sampleRow i').count(),56);
     await page.selectOption('#cycleSeconds','10');
     for(const card of await page.locator('#chaseCards button').all()){
       await card.click();
