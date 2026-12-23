@@ -307,6 +307,16 @@ async function test(){
     assert(await slide.isHidden());
     assert(await page.isDisabled('#saveDraft'));
     await page.selectOption('#mixNext','Green');
+    await page.locator('details:has(#paletteEnd) > summary').click();
+    await page.selectOption('#paletteEnd','once');
+    assert.equal(await slide.getAttribute('max'),'200');
+    await slide.press('End');
+    assert.equal(await slide.getAttribute('aria-valuetext'),'Pink · hold');
+    await page.selectOption('#mixThird','');
+    assert.equal(await slide.inputValue(),'100');
+    assert.equal(await slide.getAttribute('aria-valuetext'),'Green · hold');
+    await page.selectOption('#mixThird','Pink');
+    await page.selectOption('#paletteEnd','loop');
     assert.equal(await slide.getAttribute('max'),'300');
     await slide.press('End');
     await slide.press('ArrowLeft');

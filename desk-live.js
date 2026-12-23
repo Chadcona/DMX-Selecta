@@ -293,11 +293,13 @@ const DeskLive=(()=>{
     layout.onchange=previewDraft;
     function previewDraft(){
       const tones=picks.map(p=>p.value).filter(Boolean);
-      slide.max=100*tones.length;
+      const once=el('paletteEnd').value==='once';
+      const last=once?tones.length-1:tones.length;
+      slide.max=100*last;
       const position=Number(slide.value)/100;
       const rgb=blend(tones.map(name=>Mood.rgb(name)),position).map(Math.round);
       const step=leg(tones,position,1);
-      const label=position===tones.length?tones[0]+' · return':
+      const label=position===last?(once?tones.at(-1)+' · hold':tones[0]+' · return'):
         step.from+' → '+step.to+' · '+(Number(slide.value)%100)+'%';
       const base='rgb('+rgb.join(',')+')';
       el('draftSample').style.backgroundColor=base;
@@ -447,7 +449,7 @@ const DeskLive=(()=>{
     setInterval(paint,50);
     let names=[],lastLegend='';
     const fadeNow=el('fadeNow'),ending=el('paletteEnd');
-    ending.onchange=()=>{lastLegend='';legend()};
+    ending.onchange=()=>{lastLegend='';legend();draft()};
     fadeNow.onclick=()=>{
       if(locked||remaining<=0||names.length<2)return;
       remaining=0;
