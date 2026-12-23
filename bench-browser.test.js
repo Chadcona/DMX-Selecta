@@ -90,6 +90,7 @@ async function test(){
     await page.selectOption('#paletteEnd','once');
     await page.selectOption('#duration','10');
     await looks.first().click();
+    assert.equal(await page.textContent('#palettePlan'),'10s fade · 10s to final colour');
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
     assert.match(await page.textContent('#state'),/playing/);
@@ -98,6 +99,7 @@ async function test(){
     await page.selectOption('#duration','60');
     await page.selectOption('#dwell','120');
     await looks.first().click();
+    assert.equal(await page.textContent('#palettePlan'),'2m hold · 1m fade · 6m loop');
     assert.match(await page.textContent('#legName'),/^Holding /);
     await click('hold');
     assert(await page.isDisabled('#dwell'));

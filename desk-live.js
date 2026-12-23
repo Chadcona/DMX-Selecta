@@ -561,7 +561,16 @@ const DeskLive=(()=>{
     setInterval(paint,50);
     let names=[],lastLegend='';
     const fadeNow=el('fadeNow'),ending=el('paletteEnd');
-    ending.onchange=()=>{lastLegend='';legend();draft()};
+    function showPalettePlan(){
+      const fade=Number(el('duration').value),hold=Number(el('dwell').value);
+      const once=ending.value==='once';
+      const time=s=>s%60===0?s/60+'m':s<60?s+'s':Math.floor(s/60)+'m '+s%60+'s';
+      const total=(fade+hold)*(names.length-(once?1:0));
+      const plan=el('palettePlan');
+      plan.textContent=names.length<2?'':(hold?time(hold)+' hold · ':'')+time(fade)+' fade · '+
+        time(total)+(once?' to final colour':' loop');
+    }
+    ending.onchange=()=>{lastLegend='';legend();draft();showPalettePlan()};
     fadeNow.onclick=()=>{
       if(locked||remaining<=0||names.length<2)return;
       remaining=0;
@@ -595,9 +604,10 @@ const DeskLive=(()=>{
       el('legTime').textContent=step.seconds+'s left';
       el('phase').textContent=locked?'Locked':remaining>0?'Hold':step.percent+'%';
     }
-    el('duration').onchange=legend;
+    el('duration').onchange=()=>{legend();showPalettePlan()};
     const dwell=el('dwell');
     dwell.onchange=()=>{
+      showPalettePlan();
       if(Number.isInteger(phase))remaining=Number(dwell.value);
       legend();
     };
@@ -619,7 +629,7 @@ const DeskLive=(()=>{
       names=journey.value?journey.value.split(' '):[];
       stops=names.map(name=>Mood.rgb(name).map(x=>x/255));
       phase=0;remaining=Number(dwell.value);last=null;locked=false;
-      lastLegend='';showLock();
+      lastLegend='';showLock();showPalettePlan();
       el('colourName').textContent=selected().split(' ').join(' → ');
       el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
     }
