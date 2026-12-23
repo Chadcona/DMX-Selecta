@@ -87,7 +87,7 @@
     activeTip=null;tip.hidden=true;
   }
   function explain(event){
-    const target=event.target.closest('button,input,select,textarea');
+    const target=event.target.closest('button,input,select,textarea,[data-tip]');
     if(!target||help.getAttribute('aria-pressed')!=='true')return;
     const reason=target.disabled&&({play:'playHint',arm:'guide',scan:'guide'})[target.id];
     const detail=reason?el(reason).textContent:target.dataset.tip||tips[target.id];

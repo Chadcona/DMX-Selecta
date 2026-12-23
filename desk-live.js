@@ -61,11 +61,15 @@ const DeskLive=(()=>{
     return {locked,disabled:!locked&&!available,
       label:locked?'Release '+Math.round(sample.bpm)+' BPM':available?'Lock '+Math.round(sample.bpm)+' BPM':'Lock BPM'};
   }
-  function cycleReadout(ms,seconds,beat){
+  function cycleReadout(ms,seconds,beat,secondsPerBeat=null){
     if(!Number.isFinite(ms)||ms<0)return null;
     const position=(ms%5000)/5000;
-    const label=beat?'Beat '+beat.position+' / '+beat.length:
-      'Next cycle · '+((Math.ceil((5000-ms%5000)*seconds/500))/10).toFixed(1)+'s';
+    // Keep the countdown on the current division until the next downbeat.
+    const duration=beat?secondsPerBeat*beat.length:seconds;
+    const countdown=Number.isFinite(duration)&&duration>0?
+      (Math.ceil((5000-ms%5000)*duration/500)/10).toFixed(1)+'s':'';
+    const label=beat?'Beat '+beat.position+' / '+beat.length+(countdown?' · ≈ '+countdown:''):
+      'Next cycle · '+countdown;
     return {position,label};
   }
   function freeClock(){
@@ -980,7 +984,7 @@ const DeskLive=(()=>{
         onPreviewSpeed(cardSeconds);
       }
       const valid=sync.value==='free'||(progress&&timing(sample,age));
-      showCycle(valid&&el('effect').value!=='Wash'?cycleReadout(chaseMs,Number(speed.value),progress):null);
+      showCycle(valid&&el('effect').value!=='Wash'?cycleReadout(chaseMs,Number(speed.value),progress,secondsPerBeat):null);
       const queued=progress&&progress.length!==Number(beats.value);
       const detail=progress?'Beat '+progress.position+' / '+progress.length+
         (queued?' · '+beats.value+' next cycle':''):hint;

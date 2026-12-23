@@ -61,6 +61,10 @@ async function test(){
     await page.evaluate(([key,value])=>localStorage.setItem(key,value),[legacyKey,physical]);
     await choose('Live');assert(await page.isHidden('#rigShortcut'));await click('play');
     await page.waitForSelector('#cycleReadout');
+    await click('help');
+    await page.locator('#cycleReadout').focus();
+    assert.match(await page.textContent('#tip'),/next chase cycle/);
+    await click('help');
     assert.match(await page.textContent('#cycleLabel'),/Next cycle/);
     await choose('Wash');
     await page.waitForSelector('#cycleReadout',{state:'hidden'});

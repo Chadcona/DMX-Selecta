@@ -557,6 +557,13 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
 
 // Tempo division changes land at cycle boundaries, not at the button press.
 {
+  const queued=desk.chaseClock();
+  queued.read(0,16);
+  const readout=beat=>desk.cycleReadout(beat.ms,20,beat,.5).label;
+  assert.equal(readout(queued.read(8,32)),'Beat 9 / 16 · ≈ 4.0s');
+  assert.equal(readout(queued.read(15.99,32)),'Beat 16 / 16 · ≈ 0.1s');
+  assert.equal(readout(queued.read(16,32)),'Beat 1 / 32 · ≈ 16.0s');
+  assert.equal(readout(queued.read(48,8)),'Beat 1 / 8 · ≈ 4.0s');
   const cycle=desk.chaseClock();
   assert.deepEqual(cycle.read(4,16),{ms:1250,length:16,position:5});
   assert.equal(cycle.read(8,8).ms,2500);

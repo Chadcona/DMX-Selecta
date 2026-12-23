@@ -427,7 +427,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Reverse</option><option>Wash</option><option>Vertical</option><option>Upward</option><option>Pulse</option><option>Pairs</option><option>Inward</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option><option>Rear climb</option><option>Stage dive</option><option>To right</option><option>To left</option><option>To walls</option><option>To centre</option><option>Expand</option><option>Contract</option><option>Rear right</option><option>Stage left</option><option>Rear left</option><option>Stage right</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" aria-describedby="playHint" class="primary" disabled>Play mapped lights</button></div>
-<div id="cycleReadout" hidden><span id="cycleLabel"></span><progress id="cycleBar" value="0" max="1" aria-label="Chase cycle position"></progress></div>
+<div id="cycleReadout" hidden tabindex="0" data-tip="Time until the next chase cycle. Beat sync estimates seconds from the current tempo, even when a different length is queued."><span id="cycleLabel"></span><progress id="cycleBar" value="0" max="1" aria-label="Chase cycle position"></progress></div>
 <small id="playHint"></small>
 <button id="playShortcut" hidden></button>
 <button id="rigShortcut" data-go="rig" hidden>Review rig →</button>
