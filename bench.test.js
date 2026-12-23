@@ -418,6 +418,11 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
 // Diagonal planes group fixtures even across different rows and heights.
 {
   const diagonal=[{depth:0,height:3},{depth:2,height:1},{depth:1,height:4},{depth:9,height:2}];
+  const corners=[{across:0,depth:0},{across:4,depth:0},{across:0,depth:4},{across:8,depth:8}];
+  assert.deepEqual(Bench.steps(corners,'Rear right'),[1,2,2,3]);
+  assert.deepEqual(Bench.steps(corners,'Stage left'),[3,2,2,1]);
+  assert.deepEqual(Bench.peakPhases(corners,'Rear right'),[0,.1625,.1625,.65]);
+  assert.deepEqual(Bench.steps([{depth:2},corners[0]],'Rear right'),[1,1]);
   assert.deepEqual(Bench.steps(diagonal,'Rear climb'),[1,1,2,3]);
   assert.deepEqual(Bench.steps(diagonal,'Stage dive'),[3,3,2,1]);
   assert.equal(Bench.look(diagonal,812.5,'Rear climb')[2],1);
