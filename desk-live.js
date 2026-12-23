@@ -9,7 +9,16 @@ const DeskLive=(()=>{
   }
   // Spend active seconds at the stop first. Carry excess frame time into
   // the next stop, even if a delayed frame spans several whole fades.
-  function advancePalette(phase,remaining,seconds,fade,dwell){
+  function advancePalette(phase,remaining,seconds,fade,dwell,stopCount=0){
+    const next=advanceLoop(phase,remaining,seconds,fade,dwell);
+    if(stopCount>=2){
+      // During the return fade, finish that leg and stop on the next pass.
+      const end=Math.ceil((phase+1)/stopCount)*stopCount-1;
+      if(next.phase>=end)return {phase:end,remaining:0};
+    }
+    return next;
+  }
+  function advanceLoop(phase,remaining,seconds,fade,dwell){
     if(seconds<remaining)return {phase,remaining:remaining-seconds};
     const index=Math.floor(phase);
     const elapsed=seconds-remaining;
@@ -437,7 +446,8 @@ const DeskLive=(()=>{
     }
     setInterval(paint,50);
     let names=[],lastLegend='';
-    const fadeNow=el('fadeNow');
+    const fadeNow=el('fadeNow'),ending=el('paletteEnd');
+    ending.onchange=()=>{lastLegend='';legend()};
     fadeNow.onclick=()=>{
       if(locked||remaining<=0||names.length<2)return;
       remaining=0;
@@ -446,9 +456,19 @@ const DeskLive=(()=>{
     };
     function legend(){
       el('leg').hidden=names.length<2;
-      const hidden=names.length<2||Number(dwell.value)===0;
+      const finished=ending.value==='once'&&phase%names.length===names.length-1;
+      const hidden=finished||names.length<2||Number(dwell.value)===0;
       if(fadeNow.hidden!==hidden)fadeNow.hidden=hidden;
       if(names.length<2)return;
+      if(finished){
+        const key='finished'+locked;
+        if(lastLegend===key)return;
+        lastLegend=key;
+        el('legName').textContent='Holding '+names.at(-1);
+        el('legTime').textContent='Final colour';
+        el('phase').textContent=locked?'Locked':'Done';
+        return;
+      }
       const step=leg(names,phase,Number(el('duration').value));
       const label=remaining>0?'Holding '+step.from:step.from+' → '+step.to;
       if(remaining>0)step.seconds=Math.ceil(remaining);
@@ -471,7 +491,7 @@ const DeskLive=(()=>{
       mark();
       const solid=!stops.length;
       draft();
-      dwell.disabled=locked;
+      dwell.disabled=ending.disabled=locked;
       hold.setAttribute('aria-pressed',String(locked));
       hold.textContent=locked?(solid?'Unlock colour':'Resume colour'):'Lock colour';
       el('lockHint').textContent=locked?
@@ -623,7 +643,7 @@ const DeskLive=(()=>{
       const delta=last===null?0:Math.max(0,now-last);
       last=now;
       if(active&&!locked&&stops.length){
-        ({phase,remaining}=advancePalette(phase,remaining,delta/1000,Number(el('duration').value),Number(dwell.value)));
+        ({phase,remaining}=advancePalette(phase,remaining,delta/1000,Number(el('duration').value),Number(dwell.value),ending.value==='once'?stops.length:0));
         legend();
       }
       const colour=stops.length?blend(stops,phase):solid;

@@ -78,6 +78,15 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Blue');
     await click('hold');
     await page.locator('details:has(#dwell) summary').click();
+    await page.selectOption('#paletteEnd','once');
+    await page.selectOption('#duration','10');
+    await looks.first().click();
+    await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
+    assert.equal(await page.textContent('#legName'),'Holding Blue');
+    assert.match(await page.textContent('#state'),/playing/);
+    await page.selectOption('#paletteEnd','loop');
+    assert.equal(await page.textContent('#legName'),'Blue → Red');
+    await page.selectOption('#duration','60');
     await page.selectOption('#dwell','120');
     await looks.first().click();
     assert.match(await page.textContent('#legName'),/^Holding /);

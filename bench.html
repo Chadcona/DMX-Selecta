@@ -323,6 +323,8 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="fadeNow" hidden disabled data-tip="Skip only this hold. The next colour keeps its scheduled hold.">Start fade</button>
 <small id="lockHint">Lock protects the current colour while the chase continues.</small>
 <details><summary>Fine tune</summary>
+<label>Palette ending<select id="paletteEnd"><option value="loop">Loop</option><option value="once">Hold last colour</option></select></label>
+<small>Hold last colour stops the blend when it next reaches the final colour. The chase continues.</small>
 <label>Hold before each fade<select id="dwell"><option value="0">Off · continuous</option><option value="30">30 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
 <small>For Duo and Trio. During a fade, changes start at the next colour.</small>
 <label>Fade time<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>

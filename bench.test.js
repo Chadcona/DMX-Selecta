@@ -243,6 +243,11 @@ for(const bad of [null,'invalid','{}','"Red"','[{"armed":true}]'])
 
 // Indicate the actual colour pair even on the return leg of a loop.
 const trioNames=['Red','Purple','Blue'];
+assert.deepEqual(desk.advancePalette(0,30,121,10,30,3),{phase:2,remaining:0});
+assert.deepEqual(desk.advancePalette(2,0,40,10,30,3),{phase:2,remaining:0});
+assert.deepEqual(desk.advancePalette(2.5,0,6,10,0,3),{phase:3.1,remaining:0});
+assert.deepEqual(desk.advancePalette(2.5,0,99,10,0,3),{phase:5,remaining:0});
+assert.deepEqual(desk.advancePalette(.9,0,2,10,0,2),{phase:1,remaining:0});
 assert.deepEqual(desk.advancePalette(0,30,25,10,30),{phase:0,remaining:5});
 assert.deepEqual(desk.advancePalette(0,5,10,10,30),{phase:.5,remaining:0});
 assert.deepEqual(desk.advancePalette(.5,0,5,10,120),{phase:1,remaining:120});
