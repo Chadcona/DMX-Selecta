@@ -997,6 +997,25 @@ const DeskLive=(()=>{
       clearCycle();updateMonitor();
     };
     beats.onchange=updateMonitor;
+    // Use the same change handlers as the menus for phase and preview timing.
+    const paceMenu=()=>sync.value==='music'?beats:speed;
+    const steps=[['slowerChase','Slower',1],['fasterChase','Faster',-1]];
+    function showPaceSteps(){
+      const menu=paceMenu(),unit=menu===beats?' beats':'s';
+      for(const [id,label,delta] of steps){
+        const button=el(id),target=menu.options[menu.selectedIndex+delta];
+        button.disabled=!target;
+        button.textContent=target?label+' · '+target.value+unit:label;
+      }
+    }
+    for(const [id,,delta] of steps)el(id).onclick=()=>{
+      const menu=paceMenu(),next=menu.selectedIndex+delta;
+      if(!menu.options[next])return;
+      menu.selectedIndex=next;
+      menu.dispatchEvent(new Event('change',{bubbles:true}));
+    };
+    for(const menu of [speed,beats,sync])menu.addEventListener('change',showPaceSteps);
+    showPaceSteps();
     setInterval(updateMonitor,125);
     reset();
     function frame(now,solid){

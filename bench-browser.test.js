@@ -31,6 +31,11 @@ async function test(){
     assert.equal(await page.getAttribute('#master','aria-describedby'),'levelHint');
     assert(await page.isHidden('#tip'));
     await page.selectOption('#sync','music');
+    await choose('Faster · 8 beats');
+    assert(await page.isDisabled('#fasterChase'));
+    assert.equal(await page.inputValue('#cycleBeats'),'8');
+    await choose('Slower · 16 beats');
+    assert.equal(await page.inputValue('#cycleSeconds'),'5');
     assert(await page.isVisible('#holdBpm'));
     assert(await page.isDisabled('#holdBpm'));
     await page.selectOption('#sync','free');
@@ -229,7 +234,11 @@ async function test(){
     assert.equal(await page.locator('.mappedSteps').count(),0);
     assert.equal(await page.locator('#chaseCards button[aria-describedby]').count(),0);
     assert.equal(await page.locator('.sampleRow i').count(),56);
-    await page.selectOption('#cycleSeconds','10');
+    await choose('Slower · 10s');
+    await choose('Slower · 20s');
+    assert(await page.isDisabled('#slowerChase'));
+    await choose('Faster · 10s');
+    assert.equal(await page.inputValue('#cycleBeats'),'16');
     await page.waitForFunction(()=>[...document.querySelectorAll('.sampleRow i')].every(dot=>dot.getAnimations()[0].playbackRate===.5));
     assert.match(await page.textContent('#previewHint'),/10 seconds per cycle/);
     assert.equal(await page.inputValue('#effect'),beforePreview);
