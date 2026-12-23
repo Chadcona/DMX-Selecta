@@ -118,6 +118,13 @@ const DeskLive=(()=>{
         level:levels?Math.max(0,Math.min(1,levels[index]||0)):1
       }));
   }
+  function beamRadius(count,zoom,angle){
+    const open=Math.min(40,310/count);
+    const tight=Math.max(4,open*.2);
+    if(zoom==='tight')return tight;
+    if(zoom==='breathe')return tight+(open-tight)*(.5-.5*Math.cos(angle));
+    return open;
+  }
   function beamMotion(now,ms,rate,reduced){
     if(reduced)return {angle:1,status:'Reduced motion'};
     if(rate!==1&&rate!==2)return {angle:now/1500,status:''};
@@ -327,7 +334,7 @@ const DeskLive=(()=>{
       const source=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
       const label=status?source+' · '+status:source;
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
-      const radius=Math.min(40,310/heads.length);
+      const radius=beamRadius(heads.length,el('beamZoom').value,angle);
       for(const {offset,level,start} of heads){
         const x=450+offset*276;
         const end=beamTarget(beam,offset,angle);
@@ -533,6 +540,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,tempoControl,cycleReadout,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

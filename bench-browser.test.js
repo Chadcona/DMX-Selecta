@@ -112,9 +112,15 @@ async function test(){
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    assert.equal(await page.inputValue('#beamZoom'),'open');
+    await page.selectOption('#beamZoom','tight');
+    await page.selectOption('#beamZoom','breathe');
     await page.selectOption('#beamRate','2');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('2× chase'));
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    assert.equal(await page.inputValue('#beamZoom'),'breathe');
+    assert.equal(await page.inputValue('#master'),'100');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow').count(),0);
     await page.locator('#depthDemo summary').click();

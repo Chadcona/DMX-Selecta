@@ -279,6 +279,16 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.equal(desk.beamMotion(3000,5000,2,false).angle,0);
   assert.equal(desk.beamMotion(3000,null,1,false).status,'Waiting for chase');
   assert.equal(desk.beamMotion(3000,6250,2,true).angle,1);
+  for(const count of [1,3,7,25]){
+    const open=desk.beamRadius(count,'open',0),tight=desk.beamRadius(count,'tight',0);
+    assert.equal(open,Math.min(40,310/count));
+    assert(tight>=4&&tight<open);
+    assert.equal(desk.beamRadius(count,'breathe',0),tight);
+    assert.equal(desk.beamRadius(count,'breathe',Math.PI),open);
+    assert.equal(desk.beamRadius(count,'breathe',2*Math.PI),tight);
+    const half=desk.beamMotion(0,1250,2,false);
+    assert.equal(desk.beamRadius(count,'breathe',half.angle),open);
+  }
   const row=desk.beamRow(spots,[.25,.5,1]);
   assert.deepEqual(row.map(h=>h.start),[151,145,169]);
   assert.deepEqual(row.map(h=>h.level),[.5,1,.25]);
