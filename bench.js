@@ -1066,10 +1066,12 @@
       for(const [i,f] of s.lamps.entries()){
         checking=(auto()?'Slot ':'Fixture ')+f.start+(auto()?'':' · '+f.map);
         message(checking+' · '+(i+1)+' of '+s.lamps.length);
-        const read=async()=>Bench.locate(await capture(-1),await capture(i));
+        let rejection='';
+        const read=async()=>Bench.locate(await capture(-1),await capture(i),reason=>{rejection ||= reason});
         const first=await read(),second=await read();
         s.levels.fill(0);
         if(auto()&&(!first||!second||first.tone!==second.tone)){skipped.push(f.start);continue}
+        if(rejection)throw Error(rejection);
         const point=Bench.confirm(first,second,auto()?[]:readings);
         readings.push({...point,...f,tone:first.tone});
       }

@@ -58,7 +58,7 @@ const Bench=(()=>{
     return slots;
   }
   // Locate a dominant connected region in a pair of RGBA camera exposures.
-  function locate(off,on){
+  function locate(off,on,onReject){
     const n=width*height;
     if(off.length!==n*4||on.length!==n*4)throw Error('Unexpected camera resolution');
     const mask=new Uint8Array(n),regions=[];
@@ -86,7 +86,14 @@ const Bench=(()=>{
     }
     regions.sort((a,b)=>b.sum-a.sum);
     const [a,b]=regions;
-    if(!a||a.size>n*.18||a.sum<140||b&&b.sum>.4*a.sum)return null;
+    function reject(reason){
+      onReject?.(reason);
+      return null;
+    }
+    if(!a)return reject('No clear spot appeared. Check the address and frame the wall spot.');
+    if(a.size>n*.18)return reject('The bright area covers over 18% of the view. Frame more wall and let exposure settle.');
+    if(a.sum<140)return reject('The spot is too faint. Check exposure and reduce ambient light.');
+    if(b&&b.sum>.4*a.sum)return reject('Multiple bright areas appeared. Check reflections and separate the spots.');
     const rgb=[0,0,0];
     for(let y=Math.max(0,Math.round(a.y)-3);y<=Math.min(height-1,Math.round(a.y)+3);y++){
       for(let x=Math.max(0,Math.round(a.x)-3);x<=Math.min(width-1,Math.round(a.x)+3);x++){
@@ -103,7 +110,8 @@ const Bench=(()=>{
   }
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   function confirm(first,second,others){
-    if(!first||!second||distance(first,second)>5)throw Error('Weak or ambiguous response. Check the map, exposure and reflections.');
+    if(!first||!second)throw Error('Weak or ambiguous response. Check the map, exposure and reflections.');
+    if(distance(first,second)>5)throw Error('The spot moved between pulses. Keep the camera and fixture still.');
     const point={x:(first.x+second.x)/2,y:(first.y+second.y)/2};
     if(others.some(p=>distance(p,point)<5))throw Error('Two lamps appear in the same place. Separate their spots and check addressing.');
     return point;

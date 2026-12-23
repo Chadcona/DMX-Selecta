@@ -43,7 +43,14 @@ assert.equal(Bench.locate(blank,first).tone,'R');
 assert.equal(Bench.locate(blank,second).tone,'G');
 assert.equal(Bench.locate(blank,blank),null);
 assert.equal(Bench.locate(blank,first.map((v,i)=>v+second[i])),null);
-assert.throws(()=>Bench.confirm({x:10,y:12},{x:21,y:12},[]));
+const faint=blank.slice();
+faint[0]=faint[4]=faint[8]=25;
+for(const [image,expected] of [[blank,/No clear/],[faint,/too faint/],[blank.map(()=>255),/18%/],[first.map((v,i)=>v+second[i]),/Multiple bright/]]){
+  let reason='';
+  assert.equal(Bench.locate(blank,image,text=>{reason=text}),null);
+  assert.match(reason,expected);
+}
+assert.throws(()=>Bench.confirm({x:10,y:12},{x:21,y:12},[]),/moved between pulses/);
 const responses=[...'GBRWRRGB'].map((tone,i)=>({start:i+1,x:i<4?80:15,y:12,tone}));
 const {valid,rejected}=Bench.discover(responses);
 assert.equal(valid[0].map,'GBRW');

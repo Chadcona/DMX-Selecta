@@ -607,7 +607,7 @@ async function test(){
     await click('arm');
     await click('scan');
     await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('disarmed'));
-    assert.match(await page.textContent('#message'),/Fixture 145 · RGBWA-.*Weak or ambiguous.*Verify blackout/);
+    assert.match(await page.textContent('#message'),/Fixture 145 · RGBWA-.*No clear spot.*Verify blackout/);
     assert(await page.isDisabled('#play'));
     await page.fill('#patch','145 RGBWA-\n150 RGB');
     assert.match(await page.textContent('#patchReview'),/Line 2 · Slot 150 overlaps line 1/);
