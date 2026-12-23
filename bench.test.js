@@ -200,3 +200,11 @@ const allowedPalettes=['Red','Red Blue','Blue Cyan White'];
 assert.deepEqual(desk.readStars('["Red Blue","Red Blue",null,"Unknown","Red"]',allowedPalettes),['Red Blue','Red']);
 for(const bad of [null,'invalid','{}','"Red"','[{"armed":true}]'])
   assert.deepEqual(desk.readStars(bad,allowedPalettes),[]);
+
+// Indicate the actual colour pair even on the return leg of a loop.
+const trioNames=['Red','Purple','Blue'];
+assert.deepEqual(desk.leg(trioNames,0,60),{from:'Red',to:'Purple',percent:0,seconds:60});
+assert.deepEqual(desk.leg(trioNames,1.5,10),{from:'Purple',to:'Blue',percent:50,seconds:5});
+assert.deepEqual(desk.leg(trioNames,2.999,300),{from:'Blue',to:'Red',percent:99,seconds:1});
+assert.deepEqual(desk.leg(trioNames,3,60),desk.leg(trioNames,0,60));
+assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent:25,seconds:225});

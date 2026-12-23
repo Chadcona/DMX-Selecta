@@ -1,5 +1,12 @@
 'use strict';
 const DeskLive=(()=>{
+  // The legend follows the same cyclic index as the blend, including the
+  // return leg. Remaining time counts only active, unlocked playback.
+  function leg(names,phase,duration){
+    const index=Math.floor(phase),progress=phase-index;
+    return {from:names[index%names.length],to:names[(index+1)%names.length],
+      percent:Math.floor(progress*100),seconds:Math.ceil((1-progress)*duration)};
+  }
   function blend(stops,phase){
     const i=Math.floor(phase),t=phase-i,w=t*t*(3-2*t);
     return stops[i%stops.length].map((v,k)=>v*(1-w)+stops[(i+1)%stops.length][k]*w);
@@ -105,14 +112,29 @@ const DeskLive=(()=>{
       ctx.restore();
     }
     setInterval(paint,50);
+    let names=[],lastLegend='';
+    function legend(){
+      el('leg').hidden=names.length<2;
+      if(names.length<2)return;
+      const step=leg(names,phase,Number(el('duration').value));
+      const label=step.from+' → '+step.to;
+      const key=label+':'+step.percent+':'+step.seconds+':'+locked;
+      if(lastLegend===key)return;
+      lastLegend=key;
+      el('legName').textContent=label;
+      el('legTime').textContent=step.seconds+'s left';
+      el('phase').textContent=locked?'Locked':step.percent+'%';
+    }
+    el('duration').onchange=legend;
     function reset(){
       mark();
       previewColour=Mood.colours[selected().split(' ')[0]];
-      stops=journey.value?journey.value.split(' ').map(name=>Mood.rgb(name).map(x=>x/255)):[];
+      names=journey.value?journey.value.split(' '):[];
+      stops=names.map(name=>Mood.rgb(name).map(x=>x/255));
       phase=0;last=null;locked=false;
       hold.disabled=!stops.length;
       hold.setAttribute('aria-pressed','false');hold.textContent='Lock colour';
-      el('phase').textContent=stops.length?'Ready':'Solid';
+      el('phase').textContent='Solid';lastLegend='';legend();
       el('colourName').textContent=selected().split(' ').join(' → ');
       el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
     }
@@ -121,7 +143,7 @@ const DeskLive=(()=>{
       locked=!locked;last=null;
       hold.setAttribute('aria-pressed',String(locked));
       hold.textContent=locked?'Resume colour':'Lock colour';
-      el('phase').textContent=locked?'Locked':'Blending';
+      legend();
     };
     el('master').oninput=()=>el('percent').textContent=el('master').value+'%';
     function disconnect(reason){
@@ -172,7 +194,7 @@ const DeskLive=(()=>{
       last=now;
       if(active&&!locked&&stops.length){
         phase+=delta/(1000*Number(el('duration').value));
-        el('phase').textContent=Math.floor(phase%1*100)+'%';
+        legend();
       }
       const colour=stops.length?blend(stops,phase):solid;
       if(stops.length){
@@ -184,6 +206,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null}};
   }
-  return {blend,timing,readStars,create};
+  return {blend,leg,timing,readStars,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
