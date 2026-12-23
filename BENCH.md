@@ -12,8 +12,38 @@ Open the local [bench.html](bench.html) file in Chrome. Keep **Demo** selected. 
 2. In **Live**, keep timing on **Free**. Open **Chase presets**, choose **Preview all chases** and tick **Use mapped positions**. Compare Glide and Close in. The previews run independently. Clicking a card applies it.
 3. Choose **Glide**, then **Duo → Red · Blue**. In the palette’s **Fine tune**, leave the hold off and set a 10-second fade. Press **Play mapped lights**.
 4. Near purple, press **Lock colour**. Try **Close in**. The ends should peak together before the centre while purple holds. Press **Resume colour**.
-5. In **Beam effects**, tap **Canopy** for a wide mirrored fan, **Lattice** for narrow alternating crosses or **Tide** for a breathing wave. Try **Curtain** for a broad sweep, **Prism** for a tight moving focus or **Bloom** for mirrored wings. A Duo or Trio shows the colour travel best. These looks only affect the virtual beams. **Trio boost** repeats three solid colours across virtual heads, adding accents to a Single or Duo. Use **Save trio colours** to keep that colour order as a sequential palette without applying it. The split itself stays in the preview. Tap the boost again to reveal the ongoing palette. Selecting another palette, layout or quick look clears the boost, as does Blackout. All three quick looks keep the preview brightness source, motion timing and live palette. Open **Fine tune beams** for colours, width and motion. Closing it keeps the settings and shows a summary. For manual control try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. Use **Preview row** to compare 3, 7, 12 or 24 virtual heads. Follow playback spreads camera patterns across the entire virtual row, with vertical sweeps shown left to right or reversed. Room effects repeat the nearest mapped brightness. Return to **Mapped lights** for fixture addresses. Choose **Manual position** under Beam motion to inspect aim and width with the slider, even with reduced motion enabled. Colour and brightness keep updating. The virtual beams show separate colours while the simulated wall spots retain one shared colour.
+5. Open **Beam effects**. Set **Preview brightness** to **Steady · all beams** so the chase leaves every virtual head visible. Tap **Canopy**, then **Lattice**. Use **Swap back** to compare them. The three demo spots should keep chasing.
 6. Press **Escape**. Confirm the status reads **Demo · disarmed**. The beam illustration can remain visible after playback stops.
+
+## Live rehearsal reference
+
+Stay in **Demo** for these exercises. You can try each independently after the demo scan. The numbers below are simulated addresses.
+
+| Try this | Controls | What to look for |
+| --- | --- | --- |
+| Check the chase order | In **Chase presets**, enable previews and mapped positions. Pause the previews and drag **Preview cycle** to 0%. | Glide peaks at 4, Pinpoint at 1 and Breath on all three. The cards show brightness before the master level. Scrubbing leaves playback alone. |
+| Reverse the chase | Choose **Glide**, then **Fine tune chase → Flip direction**. | The sweep runs the other way with the same width, background and timing. **Faster** and **Slower** in Timing change the chase independently of the palette. |
+| Keep a blue mood | Choose **Single → Blue**, then **Duo → Browse from Blue**. Switch to **Trio**. | Both banks offer blends beginning with blue. **Clear filters** restores the full bank. Choosing a card applies it immediately when unlocked. |
+| Audition an accent | Choose **Single → Blue**, then **Duo → Browse from Blue → Blue · Red**. Open **Build a palette → Copy active** and tap **+ Purple**. | The draft previews the third stop. **Undo edit** returns to the duo. Save a draft without applying it, even while colour is locked. |
+| Fade out and back | In palette **Fine tune**, choose **Quick** and **Hold last colour**. Choose a duo and press **Play mapped lights** if stopped. Let it run for 10 seconds. | At the final colour, **Fade back** retraces the palette. It skips the first hold and leaves the chase running. |
+| Test room symmetry | In **Room map · demo → Try a room layout**, choose **Stage row**, then **To walls**. Switch to **To centre**. | Address 7 peaks first, followed by 1 and 4 together. The reverse starts with the pair. **Undo** restores your previous layout if it changed. |
+
+### Virtual beams
+
+All six quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
+
+| Look | Motion and colour layout |
+| --- | --- |
+| Canopy | Wide fan with mirrored colours |
+| Lattice | Narrow crosses with alternating colours |
+| Tide | Breathing wave with a left-to-right fade |
+| Curtain | Broad sweep with a right-to-left fade |
+| Prism | Tight moving focus with colours flowing inward |
+| Bloom | Breathing wings with colours spreading from the centre |
+
+- **Trio boost** repeats three solid colours across the heads. **Save trio colours** stores their order as a sequential palette. Tap the boost again to reveal the ongoing palette. Selecting another palette, layout or quick look clears the boost, as does Blackout.
+- **Preview row** compares 3, 7, 12 or 24 virtual heads. **Follow playback** spreads camera patterns across the row. Vertical sweeps run horizontally in this view. Room effects repeat the nearest mapped brightness. Return to **Mapped lights** to see addresses.
+- **Fine tune beams** keeps your settings when closed. Try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. Choose **Manual position** under Beam motion to inspect aim and width with the slider, even with reduced motion enabled. Colour and brightness keep updating.
 
 ## One desk, three tabs
 
