@@ -118,7 +118,8 @@
     return;
   }
   for(const name of Mood.decks.Solo)palette[name]??=Mood.rgb(name).map(v=>v/255);
-  const live=DeskLive.create(el);
+  let previewLevels=null;
+  const live=DeskLive.create(el,()=>({points,levels:playing?previewLevels:null}));
   function page(name){
     dismiss();document.body.dataset.page=name;
     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;
@@ -490,11 +491,12 @@
   };
   el('play').onclick=()=>{
     if(!session||scanning||!points.length)return;
-    live.start();playing=true;session.start=performance.now();controls();message('Playing mapped lamps. Esc disarms output.');
+    previewLevels=points.map(()=>0);live.start();playing=true;session.start=performance.now();controls();message('Playing mapped lamps. Esc disarms output.');
   };
   function render(s){
     const {colour,ms,level}=live.frame(performance.now(),s.start,palette[el('colour').value]);
     const levels=Bench.look(points,ms,pattern.value,widthControl.value,Number(floorControl.value)/100).map(x=>x*level);
+    previewLevels=levels;
     if(auto()){
       const slots=Bench.frame(points,levels,colour);
       s.levels=s.lamps.map(f=>slots[f.start-1]/Bench.cap);

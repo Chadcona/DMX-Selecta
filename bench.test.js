@@ -229,3 +229,17 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.equal(sample('Classic'),.08+.92*.5**3);
   assert.equal(sample('unknown'),sample('Classic'));
 }
+
+// A virtual row must preserve the correct dimmer when camera order and
+// address order differ. No changes to the live patch are allowed.
+{
+  const spots=Object.freeze([{start:169,x:138,y:20},{start:151,x:16,y:9},{start:145,x:73,y:14}]);
+  const row=desk.beamRow(spots,[.25,.5,1]);
+  assert.deepEqual(row.map(h=>h.start),[151,145,169]);
+  assert.deepEqual(row.map(h=>h.level),[.5,1,.25]);
+  assert.deepEqual(row.map(h=>h.offset),[-1,0,1]);
+  assert.deepEqual(desk.beamRow([spots[0]],[0]),[{start:169,offset:0,level:0}]);
+  assert.equal(desk.beamRow([],null).length,7);
+  assert(desk.beamRow(spots,null).every(h=>h.level===1));
+  assert(desk.beamRow(spots,[NaN,0]).every(h=>h.level===0));
+}

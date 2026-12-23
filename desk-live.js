@@ -20,7 +20,19 @@ const DeskLive=(()=>{
       return Array.isArray(data)?[...new Set(data.filter(value=>allowed.includes(value)))]:[];
     }catch{return []}
   }
-  function create(el){
+  // Keep patch order intact. Each virtual head retains its playback level
+  // when sorted by the camera's horizontal axis for a single-row preview.
+  function beamRow(points,levels){
+    const count=points.length||7;
+    return Array.from({length:count},(_,i)=>i)
+      .sort((a,b)=>points.length?points[a].x-points[b].x||points[a].y-points[b].y||points[a].start-points[b].start:a-b)
+      .map((index,rank)=>({
+        start:points[index]?.start,
+        offset:count===1?0:rank/(count-1)*2-1,
+        level:levels?Math.max(0,Math.min(1,levels[index]||0)):1
+      }));
+  }
+  function create(el,readPreview){
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     let phase=0,last=null,locked=false,stops=[],input,clock,received=0;
     const status=text=>{el('audioStatus').hidden=false;el('audioStatus').textContent=text};
@@ -99,15 +111,26 @@ const DeskLive=(()=>{
       const angle=matchMedia('(prefers-reduced-motion: reduce)').matches?1:performance.now()/1500;
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
-      for(let i=-3;i<=3;i++){
-        const x=450+i*92;
-        const end=beam==='Fan'?450+i*131:beam==='Cross'?450-i*105:
+      const {points,levels}=readPreview();
+      const heads=beamRow(points,levels);
+      const label=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
+      const radius=Math.min(40,310/heads.length);
+      for(const {offset,level,start} of heads){
+        const x=450+offset*276;
+        const end=beam==='Fan'?450+offset*393:beam==='Cross'?450-offset*315:
           beam==='Sweep'?x+122*Math.sin(angle):450+65*Math.sin(angle);
         const g=ctx.createLinearGradient(0,18,0,210);
         g.addColorStop(0,previewColour);g.addColorStop(1,'transparent');
+        ctx.globalAlpha=level;
         ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-4,18);ctx.lineTo(x+4,18);
-        ctx.lineTo(end+40,210);ctx.lineTo(end-40,210);ctx.fill();
-        ctx.fillStyle='#eef8ff';ctx.fillRect(x-6,13,12,6);
+        ctx.lineTo(end+radius,210);ctx.lineTo(end-radius,210);ctx.fill();
+        ctx.globalAlpha=1;
+        ctx.fillStyle=level>.1?'#eef8ff':'#596475';ctx.fillRect(x-6,13,12,6);
+        if(start&&heads.length<=10){
+          ctx.fillStyle='#c7d3e4';ctx.textAlign='center';ctx.font='20px monospace';
+          ctx.fillText(String(start),x,201);
+        }
       }
       ctx.restore();
     }
@@ -206,6 +229,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null}};
   }
-  return {blend,leg,timing,readStars,create};
+  return {blend,leg,timing,readStars,beamRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
