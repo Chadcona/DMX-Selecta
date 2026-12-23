@@ -250,14 +250,25 @@ const DeskLive=(()=>{
         else el('banks').lastElementChild.focus();
       }
     };
+    const undoUnsave=el('undoUnsave');
+    let removed=null;
+    undoUnsave.onclick=()=>{
+      if(!removed)return;
+      stars.splice(removed.index,0,removed.value);
+      persistStars();
+      star.focus();
+    };
     function updateStars(value,remove=false){
       const index=stars.indexOf(value);
       if(index<0)stars.unshift(value);
       else if(remove)stars.splice(index,1);
       else return;
-      persistStars();
+      persistStars(index>=0?{value,index}:null);
     }
-    function persistStars(){
+    function persistStars(lastRemoval=null){
+      removed=lastRemoval;
+      undoUnsave.hidden=!removed;
+      undoUnsave.textContent=removed?'Undo removal · '+removed.value.split(' ').join(' → '):'';
       try{localStorage.setItem(key,JSON.stringify(stars));temporary=false}
       catch{temporary=true}
       if(visibleBank==='Saved')bank('Saved');
