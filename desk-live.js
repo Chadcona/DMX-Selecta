@@ -235,7 +235,7 @@ const DeskLive=(()=>{
     }
     choice.onchange=()=>{
       el('promoteStar').disabled=choice.selectedIndex<=1;
-      el('removeStar').disabled=!choice.value;
+      el('removeStar').disabled=el('copyStar').disabled=!choice.value;
     };
     el('promoteStar').onclick=()=>{
       const index=stars.indexOf(choice.value);
@@ -360,12 +360,20 @@ const DeskLive=(()=>{
       picks.forEach((pick,i)=>{pick.value=tones[i]||''});
       draft();
     }
-    el('copyPalette').onclick=()=>{
-      const tones=selected().split(' ');
+    function copyToBuilder(value){
+      const tones=value.split(' ');
       // Keep the chosen accent for a solid unless it duplicates the base.
       if(tones.length===1)tones.push(picks[1].value!==tones[0]?picks[1].value:
         groups.Single.find(name=>name!==tones[0]));
+      slide.value=0;
       setDraft(tones);
+    }
+    el('copyPalette').onclick=()=>copyToBuilder(selected());
+    el('copyStar').onclick=()=>{
+      if(!choice.value)return;
+      copyToBuilder(choice.value);
+      el('mix').open=true;
+      picks[0].focus();
     };
     el('rotatePalette').onclick=()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
