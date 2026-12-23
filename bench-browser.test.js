@@ -134,6 +134,9 @@ async function test(){
     assert(await page.isHidden('#cardPhase'));
     assert.equal(await page.locator('.sampleRow i').first().evaluate(dot=>dot.getAnimations()[0].playState),'running');
     assert.equal(await page.locator('.sampleRow.mapped i').count(),24);
+    assert.deepEqual(await page.locator('.mappedSteps').allTextContents(),
+      ['3 steps','3 steps','2 steps','2 steps','All together','2 steps','3 steps','3 steps']);
+    assert.equal(await page.locator('#chaseCards button').first().getAttribute('aria-describedby'),'mappedSteps0');
     const map=await page.locator('#chaseCards button').first().locator('i').evaluateAll(dots=>
       dots.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)).map(d=>d.title));
     assert.deepEqual(map,['Address 4','Address 7','Address 1']);
@@ -144,6 +147,8 @@ async function test(){
     await page.locator('#chaseLooks summary').click();
     await page.waitForSelector('.sampleRow.mapped');
     await page.uncheck('#mappedPreview');
+    assert.equal(await page.locator('.mappedSteps').count(),0);
+    assert.equal(await page.locator('#chaseCards button[aria-describedby]').count(),0);
     assert.equal(await page.locator('.sampleRow i').count(),56);
     await page.selectOption('#cycleSeconds','10');
     for(const card of await page.locator('#chaseCards button').all()){

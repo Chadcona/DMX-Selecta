@@ -349,6 +349,10 @@
     const layout=mapped?points:samplePoints;
     el('previewHint').textContent=(mapped?points.length+' mapped spots in camera view.':
       'Seven sample lights. Cascade reads top to bottom from the left.')+' 5 seconds per cycle. Tap a card to apply it live.';
+    for(const label of cards.querySelectorAll('.mappedSteps')){
+      label.parentElement.removeAttribute('aria-describedby');
+      label.remove();
+    }
     for(const row of cards.querySelectorAll('.sampleRow')){
       for(const animation of row.getAnimations({subtree:true}))animation.cancel();
       row.remove();
@@ -369,7 +373,18 @@
         row.append(dot);
         dot.animate(frames.map(levels=>({opacity:.1+.9*levels[i]})),{duration:5000,iterations:Infinity});
       });
-      cards.children[index].append(row);
+      const card=cards.children[index];
+      card.append(row);
+      if(mapped){
+        const count=new Set(Bench.steps(layout,effect)).size;
+        const label=document.createElement('span');
+        label.className='mappedSteps';
+        label.id='mappedSteps'+index;
+        label.textContent=count>1?count+' steps':layout.length===1?'One light':'All together';
+        if(count===1&&effect!=='Pulse')label.classList.add('stationary');
+        card.append(label);
+        card.setAttribute('aria-describedby',label.id);
+      }
     });
     if(pausedCards)scrubCards();
   }
