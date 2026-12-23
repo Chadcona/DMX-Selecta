@@ -522,8 +522,17 @@
     return;
   }
   for(const name of Mood.decks.Solo)palette[name]??=Mood.rgb(name).map(v=>v/255);
-  let previewLevels=null;
-  const live=DeskLive.create(el,()=>({points,levels:playing?previewLevels:null}),seconds=>{
+  let previewLevels=null,previewFrame=null;
+  function readBeamPreview(size){
+    const strip=playing&&previewFrame&&size&&!roomPattern();
+    if(strip){
+      const {ms,level}=previewFrame;
+      const levels=Bench.stripLook(size,ms,pattern.value,widthControl.value,Number(floorControl.value)/100,travel.value,level);
+      return {points,levels:previewLevels,stripLevels:levels};
+    }
+    return {points,levels:playing?previewLevels:null};
+  }
+  const live=DeskLive.create(el,readBeamPreview,seconds=>{
     musicSeconds=seconds;
     if(drawer.open&&!el('previewTransport').hidden)cardTiming();
   });
@@ -997,12 +1006,12 @@
   };
   el('play').onclick=()=>{
     if(!session||scanning||!points.length)return;
-    previewLevels=points.map(()=>0);live.start();playing=true;controls();message('Playing mapped lamps. Esc disarms output.');
+    previewFrame=null;previewLevels=points.map(()=>0);live.start();playing=true;controls();message('Playing mapped lamps. Esc disarms output.');
   };
   function render(s){
     const {colour,ms,level}=live.frame(performance.now(),palette[el('colour').value]);
     const levels=Bench.look(spatialPoints(),ms,pattern.value,widthControl.value,Number(floorControl.value)/100,travel.value).map(x=>x*level);
-    previewLevels=levels;
+    previewFrame={ms,level};previewLevels=levels;
     if(auto()){
       const slots=Bench.frame(points,levels,colour);
       s.levels=s.lamps.map(f=>slots[f.start-1]/Bench.cap);

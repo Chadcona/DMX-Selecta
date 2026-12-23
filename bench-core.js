@@ -268,6 +268,11 @@ const Bench=(()=>{
       return base+(1-base)*wave**exponent;
     });
   }
-  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,peakPhases,look};
+  // A virtual strip spans the full chase axis, including for vertical sweeps.
+  function stripLook(count,ms,style,shape,floor,travel,level){
+    const strip=Array.from({length:count},(_,i)=>({x:i*10,y:i*10}));
+    return look(strip,ms,style,shape,floor,travel).map(v=>v*level);
+  }
+  return {stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,mirrorRoom,depthAt,steps,chaseHint,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

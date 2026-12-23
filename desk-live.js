@@ -514,13 +514,13 @@ const DeskLive=(()=>{
         matchMedia('(prefers-reduced-motion: reduce)').matches,Number(pose.value));
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
-      const {points,levels}=readPreview();
       const size=Number(el('beamCount').value);
-      const heads=previewRow(points,levels,size);
       const feed=el('beamSource').value;
-      let amplitudes=null;
+      const {points,levels,stripLevels}=readPreview(feed==='playback'?size:0);
+      const heads=previewRow(points,levels,size);
+      let amplitudes=stripLevels;
       const rowLabel=size||!points.length?heads.length+' virtual':heads.length+' mapped';
-      let source=levels?'Following playback':'Preview';
+      let source=stripLevels?'Full row chase':levels?'Following playback':'Preview';
       if(feed!=='playback'){
         const sample=clock?.read(),age=performance.now()-received;
         amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed);

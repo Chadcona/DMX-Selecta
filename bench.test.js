@@ -360,6 +360,11 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.deepEqual(row.map(h=>h.offset),[-1,0,1]);
   assert.deepEqual(desk.beamRow([spots[0]],[0]),[{start:169,offset:0,level:0}]);
   assert.equal(desk.beamRow([],null).length,7);
+  const strip=Bench.stripLook(24,0,'Horizontal','Classic',0,'Classic',1);
+  assert.equal(strip[0],1);
+  assert(new Set(strip).size>20);
+  assert.deepEqual(Bench.stripLook(24,0,'Upward','Classic',0,'Classic',1).map(v=>v.toFixed(6)),strip.map(v=>v.toFixed(6)).reverse());
+  assert(Bench.stripLook(24,0,'Wash','Classic',0,'Classic',0).every(v=>v===0));
   const expanded=desk.previewRow(spots,[.25,.5,1],24);
   assert.equal(expanded.length,24);
   assert.equal(expanded[0].level,row[0].level);
