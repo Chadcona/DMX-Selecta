@@ -342,6 +342,19 @@
     }else for(const animation of cardAnimations())animation.play();
     cardControls();
   };
+  function cardTiming(){
+    const free=el('sync').value==='free';
+    const seconds=free?Number(el('cycleSeconds').value):5;
+    // Keep the five-second animation timeline so paused scrubbing stays normalized.
+    for(const animation of cardAnimations())animation.updatePlaybackRate(5/seconds);
+    const mapped=points.length>0&&el('mappedPreview').checked;
+    const layout=mapped?points.length+' mapped spots in camera view.':
+      'Seven sample lights. Cascade reads top to bottom from the left.';
+    el('previewHint').textContent=layout+' '+seconds+' seconds per cycle'+
+      (free?' · Free speed.':' · preview only, independent of music.')+' Tap a card to apply it live.';
+  }
+  el('sync').addEventListener('change',cardTiming);
+  el('cycleSeconds').addEventListener('change',cardTiming);
   function previewCards(){
     const enabled=previewChases.getAttribute('aria-pressed')==='true';
     previewChases.textContent=enabled?'Hide previews':'Preview all chases';
@@ -351,8 +364,6 @@
     el('mappedPreviewSetting').hidden=!enabled||!points.length;
     const mapped=points.length>0&&el('mappedPreview').checked;
     const layout=mapped?points:samplePoints;
-    el('previewHint').textContent=(mapped?points.length+' mapped spots in camera view.':
-      'Seven sample lights. Cascade reads top to bottom from the left.')+' 5 seconds per cycle. Tap a card to apply it live.';
     for(const label of cards.querySelectorAll('.mappedSteps')){
       label.parentElement.removeAttribute('aria-describedby');
       label.remove();
@@ -390,6 +401,7 @@
         card.setAttribute('aria-describedby',label.id);
       }
     });
+    cardTiming();
     if(pausedCards)scrubCards();
   }
   el('mappedPreview').onchange=previewCards;

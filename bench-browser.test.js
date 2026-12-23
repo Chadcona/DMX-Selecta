@@ -160,6 +160,9 @@ async function test(){
     assert.equal(await page.locator('#chaseCards button[aria-describedby]').count(),0);
     assert.equal(await page.locator('.sampleRow i').count(),56);
     await page.selectOption('#cycleSeconds','10');
+    await page.waitForFunction(()=>[...document.querySelectorAll('.sampleRow i')].every(dot=>dot.getAnimations()[0].playbackRate===.5));
+    assert.match(await page.textContent('#previewHint'),/10 seconds per cycle/);
+    assert.equal(await page.inputValue('#effect'),beforePreview);
     for(const card of await page.locator('#chaseCards button').all()){
       await card.click();
       assert.equal(await card.getAttribute('aria-pressed'),'true');
