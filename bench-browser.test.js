@@ -314,6 +314,19 @@ async function test(){
     await page.reload();await choose('Live');await choose('Saved');
     assert.equal(await looks.count(),2);
     assert.match(await looks.first().textContent(),/Blue · Red/);
+    await choose('Setup');
+    await click('quickDemo');
+    await page.waitForSelector('#progress');
+    await page.keyboard.press('Escape');
+    assert.match(await page.textContent('#state'),/disarmed/);
+    await choose('Setup');
+    await click('quickDemo');
+    await page.waitForSelector('#play:enabled');
+    assert.equal(await page.textContent('#count'),'3 mapped');
+    assert.equal(await page.inputValue('#mode'),'demo');
+    assert.match(await page.textContent('#state'),/armed/);
+    assert.doesNotMatch(await page.textContent('#state'),/playing/);
+    await page.keyboard.press('Escape');
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}

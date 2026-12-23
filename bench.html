@@ -227,6 +227,7 @@ summary{cursor:pointer;color:var(--mint)}
 <main><article id="rail">
 <section data-panel="setup"><div class="title"><h2>Test rig</h2><span class="eyebrow">01 / Setup</span></div>
 <select id="mode" aria-label="Test mode"><option value="demo">Demo · simulated lamps</option><option value="real">DMXking · Art-Net unicast</option></select>
+<button id="quickDemo" class="primary" hidden data-tip="Scan three simulated lights and open Live. Playback waits for you to press Play.">Scan demo &amp; open Live →</button>
 <div id="physical" hidden>
 <p>Isolated LED test rig only. Check that zero on every slot is safe and dark. Disconnect unrelated equipment and other controllers. Test an independent blackout first. A lost link may hold the last look.</p>
 <label>Node IP <input id="host" placeholder="Enter controller IP"></label>

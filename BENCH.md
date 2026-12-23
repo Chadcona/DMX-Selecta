@@ -8,7 +8,7 @@ Returning with a mapped rig? Use the [three-light playback checklist](#three-lig
 
 Open the local [bench.html](bench.html) file in Chrome. Keep **Demo** selected. This walkthrough uses no camera, microphone or controller.
 
-1. In **Rig**, choose **Arm in dark** and **Scan**. Expect three simulated lights ordered 4, 7, 1 from left to right.
+1. In **Setup**, choose **Scan demo & open Live**. This shortcut is available for the default unscanned demo only. It stops before playback. To walk through the scan yourself instead, open **Rig**, choose **Arm in dark** and **Scan**. Expect three simulated lights ordered 4, 7, 1 from left to right.
 2. In **Live**, keep timing on **Free**. Open **Chase presets**, choose **Preview all chases** and tick **Use mapped positions**. Compare Glide and Close in. The previews run independently. Clicking a card applies it.
 3. Choose **Glide**, then **Duo → Red · Blue**. In the palette’s **Fine tune**, leave the hold off and set a 10-second fade. Press **Play mapped lights**.
 4. Near purple, press **Lock colour**. Try **Close in**. The ends should peak together before the centre while purple holds. Press **Resume colour**.

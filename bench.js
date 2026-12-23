@@ -491,7 +491,12 @@
     el('playHint').textContent=pending?'Arming in dark…':loading?'Reading patch…':scanning?'Scan in progress…':playing?'Playing · Escape disarms output.':!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
   }
   el('approved').onchange=guidance;
+  function canQuickDemo(){
+    return !real()&&auto()&&!session&&!pending&&!loading&&!reference&&!points.length&&
+      el('first').value==='1'&&el('last').value==='9';
+  }
   function controls(){
+    el('quickDemo').hidden=!canQuickDemo();
     recallInfo();
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
@@ -815,6 +820,18 @@
       if(moved.length)message('Position changed at '+moved.map(p=>p.start).join(', ')+'. Review the new positions before playing or saving.');
       else message(points.length?'Review '+points.length+' detected positions and channel maps. Play only if correct.':'No confirmed lamps. Check exposure, routing and channel mode.');
     }catch(error){if(session===s)dark(error.message)}
+  };
+  el('quickDemo').onclick=async()=>{
+    if(!canQuickDemo()||document.hidden)return;
+    page('rig');
+    await el('arm').onclick();
+    const demoSession=session;
+    if(!demoSession||demoSession.key||real())return;
+    await el('scan').onclick();
+    if(session===demoSession&&!real()&&points.length===demo.length&&document.body.dataset.page==='rig'){
+      page('live');
+      message('Demo ready. Choose a palette and a chase, then press Play mapped lights.');
+    }
   };
   el('play').onclick=()=>{
     if(!session||scanning||!points.length)return;
