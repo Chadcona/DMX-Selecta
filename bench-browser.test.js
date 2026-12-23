@@ -129,6 +129,7 @@ async function test(){
     await click('hold');
     await choose('Linger');
     await choose('Fade back to Red');
+    assert.equal(await page.textContent('#palettePlan'),'5m hold · 1m fade · 1m to final colour');
     assert.equal(await page.textContent('#legName'),'Blue → Red');
     assert(await page.isHidden('#fadeBack'));
     assert.equal(await page.inputValue('#dwell'),'300');

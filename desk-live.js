@@ -9,11 +9,18 @@ const DeskLive=(()=>{
   }
   // Spend active seconds at the stop first. Carry excess frame time into
   // the next stop, even if a delayed frame spans several whole fades.
+  const finalPhase=(phase,count)=>Math.ceil((phase+1)/count)*count-1;
+  function secondsToFinal(phase,remaining,fade,dwell,count){
+    const end=finalPhase(phase,count);
+    if(phase===end)return 0;
+    const futureHolds=end-Math.floor(phase)-1;
+    return Math.ceil(remaining+(end-phase)*fade+futureHolds*dwell);
+  }
   function advancePalette(phase,remaining,seconds,fade,dwell,stopCount=0){
     const next=advanceLoop(phase,remaining,seconds,fade,dwell);
     if(stopCount>=2){
       // During the return fade, finish that leg and stop on the next pass.
-      const end=Math.ceil((phase+1)/stopCount)*stopCount-1;
+      const end=finalPhase(phase,stopCount);
       if(next.phase>=end)return {phase:end,remaining:0};
     }
     return next;
@@ -697,17 +704,18 @@ const DeskLive=(()=>{
       dwell.value=button.dataset.hold;
       dwell.onchange();
     };
-    function showPalettePlan(){
+    function showPalettePlan(refreshPace=true){
       const fade=Number(el('duration').value),hold=Number(el('dwell').value);
       const once=ending.value==='once';
       const time=s=>s%60===0?s/60+'m':s<60?s+'s':Math.floor(s/60)+'m '+s%60+'s';
-      const total=(fade+hold)*(names.length-(once?1:0));
-      for(const button of paces){
+      const total=once&&names.length>=2?secondsToFinal(phase,remaining,fade,hold,names.length):(fade+hold)*names.length;
+      if(refreshPace)for(const button of paces){
         button.setAttribute('aria-pressed',String(Number(button.dataset.hold)===hold&&Number(button.dataset.fade)===fade));
       }
       const plan=el('palettePlan');
-      plan.textContent=names.length<2?'':(hold?time(hold)+' hold · ':'')+time(fade)+' fade · '+
-        time(total)+(once?' to final colour':' loop');
+      const text=names.length<2?'':(hold?time(hold)+' hold · ':'')+time(fade)+' fade · '+
+        (once?(total?time(total)+' to final colour':'Final colour'):time(total)+' loop');
+      if(plan.textContent!==text)plan.textContent=text;
     }
     ending.onchange=()=>{lastLegend='';legend();draft();showPalettePlan()};
     fadeNow.onclick=()=>{
@@ -737,6 +745,7 @@ const DeskLive=(()=>{
         const key='finished'+locked;
         if(lastLegend===key)return;
         lastLegend=key;
+        showPalettePlan();
         fadeBack.disabled=locked;
         fadeBack.textContent='Fade back to '+names[0];
         el('legName').textContent='Holding '+names.at(-1);
@@ -750,6 +759,7 @@ const DeskLive=(()=>{
       const key=label+':'+step.percent+':'+step.seconds+':'+locked;
       if(lastLegend===key)return;
       lastLegend=key;
+      if(ending.value==='once')showPalettePlan(false);
       fadeNow.disabled=locked||remaining<=0;
       fadeNow.textContent=(remaining>0?'Start fade to ':'Fade target · ')+step.to;
       el('legName').textContent=label;
@@ -759,8 +769,8 @@ const DeskLive=(()=>{
     el('duration').onchange=()=>{legend();showPalettePlan()};
     const dwell=el('dwell');
     dwell.onchange=()=>{
-      showPalettePlan();
       if(Number.isInteger(phase))remaining=Number(dwell.value);
+      showPalettePlan();
       legend();
     };
     function showLock(){
@@ -957,6 +967,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){setBoost(false);el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
+  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
