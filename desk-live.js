@@ -115,7 +115,10 @@ const DeskLive=(()=>{
       star.setAttribute('aria-label',(saved?'Unsave ':'Save ')+selected()+' palette');
       star.title=star.dataset.tip=(saved?'Remove ':'Add ')+selected()+(saved?' from':' to')+' Saved palettes.';
       el('starWarning').hidden=!temporary;
-      for(const b of el('looks').children)b.setAttribute('aria-pressed',String(b.value===selected()));
+      for(const b of el('looks').children){
+        b.setAttribute('aria-pressed',String(b.value===selected()));
+        b.disabled=locked;
+      }
     }
     function bank(name){
       visibleBank=name;
@@ -133,6 +136,7 @@ const DeskLive=(()=>{
         b.append(strip,names.join(' · '));
         b.dataset.tip=names.length===1?'Hold a single colour.':'Blend through these colours in order. Change duration in Fine tune.';
         b.onclick=()=>{
+          if(locked)return;
           if(names.length===1)el('colour').value=value;
           journey.value=names.length===1?'':value;
           reset();
@@ -201,24 +205,30 @@ const DeskLive=(()=>{
       el('phase').textContent=locked?'Locked':step.percent+'%';
     }
     el('duration').onchange=legend;
-    function reset(){
+    function showLock(){
       mark();
+      const solid=!stops.length;
+      hold.setAttribute('aria-pressed',String(locked));
+      hold.textContent=locked?(solid?'Unlock colour':'Resume colour'):'Lock colour';
+      el('lockHint').textContent=locked?
+        'Unlock to change palettes. Chase controls stay available.':
+        'Lock protects the current colour while the chase continues.';
+      if(solid)el('phase').textContent=locked?'Locked':'Solid';
+      legend();
+    }
+    function reset(){
       previewColour=Mood.colours[selected().split(' ')[0]];
       names=journey.value?journey.value.split(' '):[];
       stops=names.map(name=>Mood.rgb(name).map(x=>x/255));
       phase=0;last=null;locked=false;
-      hold.disabled=!stops.length;
-      hold.setAttribute('aria-pressed','false');hold.textContent='Lock colour';
-      el('phase').textContent='Solid';lastLegend='';legend();
+      lastLegend='';showLock();
       el('colourName').textContent=selected().split(' ').join(' → ');
       el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
     }
     journey.onchange=reset;
     hold.onclick=()=>{
       locked=!locked;last=null;
-      hold.setAttribute('aria-pressed',String(locked));
-      hold.textContent=locked?'Resume colour':'Lock colour';
-      legend();
+      showLock();
     };
     el('master').oninput=()=>el('percent').textContent=el('master').value+'%';
     function disconnect(reason){

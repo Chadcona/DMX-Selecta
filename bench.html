@@ -133,7 +133,9 @@ summary{cursor:pointer;color:var(--mint)}
 #looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
 #looks button{margin:0!important;display:grid;gap:7px;justify-items:start;justify-content:stretch;padding:9px;border-radius:9px;background:#12161c;font-size:12px}
 #looks button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#1b302e}
-#looks button:hover{border-color:#b9c9de}
+#looks button:enabled:hover{border-color:#b9c9de}
+#looks button:disabled[aria-pressed=false]{opacity:.58}
+#looks button:disabled{cursor:default}
 #looks i{width:100%;display:flex;height:13px;border-radius:4px;overflow:hidden;gap:2px}
 #looks i span{flex:1}
 #leg{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:13px}
@@ -230,8 +232,8 @@ summary{cursor:pointer;color:var(--mint)}
 <select hidden id="journey" aria-label="Palette"><option value="">Solid colour</option></select>
 <div id="leg" hidden><strong id="legName"></strong><span id="legTime"></span></div>
 <div id="ribbon"></div>
-<button id="hold" aria-pressed="false" disabled>Lock colour</button>
-<small>Lock holds the colour while the chase continues.</small>
+<button id="hold" aria-pressed="false" aria-describedby="lockHint">Lock colour</button>
+<small id="lockHint">Lock protects the current colour while the chase continues.</small>
 <details><summary>Fine tune</summary>
 <label>Time per colour<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
 <label>Brightness <output id="percent">100%</output> of test limit<input type="range" id="master" min="0" max="100" value="100"></label>

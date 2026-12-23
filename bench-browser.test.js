@@ -1,0 +1,48 @@
+'use strict';
+// Optional UI regression check with playwright-core and Chrome. Only file
+// URLs in an isolated profile are needed. Never start the hardware server.
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core');
+
+async function test(){
+  const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream']});
+  try{
+    const page=await browser.newPage({offline:true});
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    const click=id=>page.locator('#'+id).click();
+    const choose=name=>page.getByRole('button',{name,exact:true}).click();
+    const looks=page.locator('#looks button');
+    await page.goto(pathToFileURL(__dirname+'/bench.html').href);
+    assert.equal(await page.inputValue('#mode'),'demo');
+    await choose('Rig');await click('arm');await click('scan');
+    await page.waitForFunction(()=>document.querySelector('#count').textContent==='3 mapped');
+    await choose('Live');await click('play');
+    await click('hold');
+    assert.equal(await page.textContent('#hold'),'Unlock colour');
+    await choose('Duo');
+    assert.equal(await page.locator('#looks button:enabled').count(),0);
+    await looks.first().evaluate(button=>button.click());
+    assert.equal(await page.textContent('#colourName'),'Blue');
+    await click('hold');await looks.first().click();
+    await page.waitForFunction(()=>document.querySelector('#phase').textContent==='1%');
+    await click('hold');
+    const frozen=await page.getAttribute('#ribbon','style');
+    await click('star');await choose('Saved');
+    assert.equal(await looks.count(),1);
+    assert(await looks.first().isDisabled());
+    await choose('Inward');await choose('Trio');
+    assert.equal(await page.locator('#looks button:enabled').count(),0);
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    assert.match(await page.textContent('#state'),/playing/);
+    await click('hold');
+    await page.waitForFunction(old=>document.querySelector('#ribbon').getAttribute('style')!==old,frozen);
+    assert(await looks.first().isEnabled());
+    await click('hold');await page.keyboard.press('Escape');
+    assert.match(await page.textContent('#state'),/disarmed/);
+    assert.deepEqual(errors,[]);
+    console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
+  }finally{await browser.close()}
+}
+test().catch(err=>{console.error(err);process.exitCode=1});
