@@ -156,9 +156,24 @@
     try{localStorage.removeItem(storageKey);recallInfo()}catch{message('Local storage unavailable.')}
   };
   function guidance(){
+    const setup=real()?Bench.setupIssue(el('host').value.trim(),Number(el('universe').value)):'';
+    el('setupIssue').textContent=setup;
+    el('setupIssue').hidden=!setup;
+    let issue=setup;
+    if(!issue&&real()&&!stream)issue='Start the camera in Setup.';
+    if(!issue){
+      try{
+        const text=patch();
+        if(!text.trim())issue='Enter a fixture address and channel order, or load a patch.';
+        else Bench.patch(text);
+      }catch(error){issue=error.message}
+    }
+    if(!issue&&real()&&!el('approved').checked)issue='Verify the rig and tick the box, then arm in dark.';
+    el('arm').disabled=!!session||pending||loading||!!issue;
     el('guide').textContent=playing?'Blackout to edit the rig.':scanning?'Working · Escape stops output.':
-      session?'Check darkness by eye, then '+el('scan').textContent+'.':
-      real()&&!stream?'Start the camera in Setup.':real()&&!el('approved').checked?'Verify the rig and tick the box, then arm in dark.':'Arm in dark to enable Scan.';
+      pending?'Arming in dark…':loading?'Reading saved patch…':
+      session?(points.length?'Review the positions, then open Live.':'Check darkness by eye, then '+el('scan').textContent+'.'):
+      issue||'Arm in dark to enable '+el('scan').textContent+'.';
     el('playHint').textContent=playing?'Playing · Escape disarms output.':!session?'Arm in Rig before playback.':!points.length?'Scan in Rig before playback.':'Review the mapped positions before playing.';
   }
   el('approved').onchange=guidance;
@@ -180,7 +195,6 @@
     for(const id of ['mode','method','patch','first','last','host','universe','approved','refresh'])el(id).disabled=locked;
     el('device').disabled=locked||!!stream;
     el('camera').disabled=locked;
-    el('arm').disabled=locked;
     el('probe').disabled=el('scan').disabled=!session||scanning||playing;
     guidance();
     el('play').disabled=!session||scanning||playing||!points.length;
@@ -257,8 +271,8 @@
   };
   el('mode').onchange=()=>{
     closeCamera();clearMap();
-    el('patch').value='';el('method').value='auto';controls();
-    el('first').value=real()?'':1;el('last').value=real()?'':9;
+    el('patch').value='';el('method').value='auto';
+    el('first').value=real()?'':1;el('last').value=real()?'':9;controls();
     el('hint').textContent=real()?'Use an isolated test line. UDP has no delivery acknowledgement.':'The demo simulates a scrambled three-light rig.';
     message(real()?'Start the camera before arming.':'Arm the demo and scan.');
     if(real())list();

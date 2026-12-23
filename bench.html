@@ -117,7 +117,7 @@ nav [aria-pressed=true],#hold[aria-pressed=true]{color:var(--mint);border-color:
 summary{cursor:pointer;color:var(--mint)}
 #ribbon{height:6px;border-radius:6px;margin:14px 0;background:#5792ff}
 #master{width:100%;accent-color:var(--mint)}
-#guide{color:var(--mint)}
+#guide,#setupIssue{color:var(--mint)}
 #audioStatus{font:12px var(--mono)}
 @media(max-width:740px){#rail{display:flex;flex-direction:column;gap:10px;background:none;border:0}#rail section:last-child{order:0}}
 </style>
@@ -134,8 +134,9 @@ summary{cursor:pointer;color:var(--mint)}
 <select id="mode" aria-label="Test mode"><option value="demo">Demo · simulated lamps</option><option value="real">DMXking · Art-Net unicast</option></select>
 <div id="physical" hidden>
 <p>Isolated LED test rig only. Check that zero on every slot is safe and dark. Disconnect unrelated equipment and other controllers. Test an independent blackout first. A lost link may hold the last look.</p>
-<label>Node IP <input id="host" placeholder="192.168.0.112"></label>
+<label>Node IP <input id="host" placeholder="Enter controller IP"></label>
 <label>DMXking universe <input type="number" id="universe" min="1" max="32768" value="1"></label>
+<small id="setupIssue" role="status" hidden></small>
 <small>Universe 1 sends to Art-Net 0. Verify DMX OUT and channel offset 0.</small>
 </div>
 <small id="hint">Three simulated lamps with shuffled channels.</small></section>
@@ -150,7 +151,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small>D = dimmer, RGBWA = emitters, - = verified zero. A separate master runs at 255 during a pulse. Other emitters are limited to 38/255. No motion or effect channels.</small>
 </div>
 <div id="consent" hidden><label><input type="checkbox" id="approved"> I checked the node, isolated the rig and verified every selected channel and zero value.</label></div>
-<small id="guide" aria-live="polite"></small><div id="actions"><button class="primary" id="arm">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
+<small id="guide" aria-live="polite"></small><div id="actions"><button class="primary" id="arm" aria-describedby="guide">Arm in dark</button><button id="probe" disabled>Test first · 2 s</button><button class="primary" id="scan" disabled>Scan</button></div>
 </section><section data-panel="rig" hidden><div class="title"><h2>Patch files</h2></div><div class="files"><button id="loadMap">Load patch</button><button id="saveMap" disabled>Save patch</button>
 <input type="file" id="patchFile" accept=".json,application/json" hidden></div>
 <small id="mapInfo">Save confirmed fixtures after a scan. Load while disarmed.</small>

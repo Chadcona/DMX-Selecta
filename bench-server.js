@@ -1,6 +1,6 @@
 'use strict';
 const http=require('node:http'),udp=require('node:dgram'),os=require('node:os');
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const Bench=require('./bench-core');
 const host='127.0.0.1:8794',origin='http://'+host;
 function packet(slots,universe,sequence){
@@ -17,7 +17,7 @@ function packet(slots,universe,sequence){
 }
 function localAddress(ip,interfaces=Object.values(os.networkInterfaces()).flat()){
   const number=s=>s.split('.').reduce((n,v)=>n*256+Number(v),0);
-  if(!net.isIPv4(ip)||! /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(ip))
+  if(typeof ip!=='string'||!Bench.privateNode(ip))
     throw Error('Enter the private IPv4 address of the node.');
   const a=number(ip);
   if(interfaces.some(i=>i.address===ip))throw Error('Choose the node address, not the Mac.');

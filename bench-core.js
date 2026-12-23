@@ -1,6 +1,18 @@
 'use strict';
 const Bench=(()=>{
   const width=160,height=90,cap=38;
+  function privateNode(ip){
+    const parts=ip.split('.');
+    if(parts.length!==4||parts.some(x=>! /^(0|[1-9]\d{0,2})$/.test(x)||Number(x)>255))return false;
+    const [a,b]=parts.map(Number);
+    return a===10||a===192&&b===168||a===172&&b>=16&&b<=31||a===169&&b===254;
+  }
+  function setupIssue(ip,universe){
+    if(!ip)return 'Enter the controller address in Setup → Node IP.';
+    if(!privateNode(ip))return 'Check Node IP in Setup. Use a private IPv4 address.';
+    if(!Number.isInteger(universe)||universe<1||universe>32768)return 'Choose a DMXking universe from 1 to 32768 in Setup.';
+    return '';
+  }
   function patch(text){
     const used=new Set();
     const lamps=text.trim().split(/\n/).map(line=>{
@@ -169,6 +181,6 @@ const Bench=(()=>{
       return .08+.92*(.5+.5*Math.cos(2*Math.PI*(ms/5000-.65*shift)))**3;
     });
   }
-  return {width,height,cap,patch,frame,locate,confirm,discover,snapshot,restore,steps,look};
+  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,steps,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;
