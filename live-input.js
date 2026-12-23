@@ -1,7 +1,7 @@
 'use strict';
 // One explicit capture request. The caller can cancel even while a browser
 // permission prompt is open. A late result must release every track.
-function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512},host=window){
+function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512,staleAfterMs=Infinity},host=window){
   const ctx=new host.AudioContext();
   let stream,node,timer,closed=false;
   function close(){
@@ -49,7 +49,9 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512},host=window
     let lastPacket;
     function active(now){
       if(!available(track))return false;
-      if(now-lastPacket>2000)lose('Audio packets stopped.');
+      const gap=now-lastPacket;
+      if(gap<0||gap>=staleAfterMs)lose('Audio stalled. Reconnect in Setup.');
+      else if(gap>2000)lose('Audio packets stopped.');
       return !closed;
     }
     node.port.onmessage=({data})=>{

@@ -152,7 +152,11 @@ const tracked={gain:.6,held:false,aligning:false,beat:8};
 assert(desk.timing(tracked,10));
 for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
   assert(!desk.timing({...tracked,...change},10));
-assert(!desk.timing(tracked,350));
+assert(desk.timing(tracked,349.99));
+for(const age of [-1,350,NaN,Infinity]){
+  assert(!desk.timing(tracked,age));
+  assert(!desk.monitor(tracked,age,[]).fresh);
+}
 assert(!desk.timing(null,0));
 
 // A fresh interface-specific socket per session, retained through blackout.

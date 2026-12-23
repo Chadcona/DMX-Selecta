@@ -24,8 +24,13 @@ const DeskLive=(()=>{
     const i=Math.floor(phase),t=phase-i,w=t*t*(3-2*t);
     return stops[i%stops.length].map((v,k)=>v*(1-w)+stops[(i+1)%stops.length][k]*w);
   }
+  // A queued packet cannot renew an expired beat clock after a UI stall.
+  const staleAfterMs=350;
+  function freshPacket(sample,age){
+    return !!sample&&Number.isFinite(age)&&age>=0&&age<staleAfterMs;
+  }
   function timing(sample,age){
-    return !!sample && age<350 && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
+    return freshPacket(sample,age) && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
   function freeClock(){
     let origin=0,offset=0,seconds=5;
@@ -60,7 +65,7 @@ const DeskLive=(()=>{
     return {read,reset};
   }
   function monitor(sample,age,levels){
-    const fresh=!!sample&&age>=0&&age<350;
+    const fresh=freshPacket(sample,age);
     const meters=[0,1].map(i=>{
       const level=fresh?levels?.[i]:null;
       const db=Number.isFinite(level?.db)?level.db:null;
@@ -323,7 +328,7 @@ const DeskLive=(()=>{
     listen.onclick=async()=>{
       if(input)return disconnect('Audio disconnected');
       try{
-        const capture=openLiveInput({deviceId:el('audioDevice').value,moduleURL:'./desk-capture.js',
+        const capture=openLiveInput({staleAfterMs,deviceId:el('audioDevice').value,moduleURL:'./desk-capture.js',
           onData:data=>{
             if(input!==capture)return;
             clock.push(data);received=performance.now();
@@ -392,6 +397,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){chaseMs=null;clearCycle()}};
   }
-  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,freeClock,chaseClock,monitor,paletteNames,readStars,beamRow,beamTarget,beamMotion,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

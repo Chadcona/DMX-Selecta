@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const open=require('./live-input');
-function setup(){
+function setup(staleAfterMs){
   const permission=Promise.withResolvers();
   const log={loss:[],packets:[],now:0,closed:0,stopped:0};
   const track={readyState:'live',label:'Test line',stop(){log.stopped++}};
@@ -31,11 +31,29 @@ function setup(){
       }
     }
   };
-  const session=open({deviceId:'line',moduleURL:'test',onData:data=>log.packets.push(data),
+  const session=open({staleAfterMs,deviceId:'line',moduleURL:'test',onData:data=>log.packets.push(data),
     onLoss:reason=>log.loss.push(reason)},host);
   return {session,track,log,allow:()=>permission.resolve(stream),deny:()=>permission.reject(Error('Denied'))};
 }
 (async()=>{
+  // The unified desk has a shorter freshness window than rehearsal.
+  for(const started of [false,true])for(const first of ['timer','packet']){
+    const {session,log,allow}=setup(require('./desk-live').staleAfterMs);
+    allow();await session.ready;
+    const send=log.node.port.onmessage;
+    if(started){
+      log.now=349;
+      send({data:1});
+    }
+    log.now+=350;
+    if(first==='timer')log.poll();
+    send({data:2});
+    send({data:3});
+    assert.deepEqual(log.packets,started?[1]:[]);
+    assert.deepEqual(log.loss,['Audio stalled. Reconnect in Setup.']);
+    assert.equal(log.closed,1);
+    assert.equal(log.stopped,1);
+  }
   const pending=setup();
   pending.session.close();
   pending.allow();
