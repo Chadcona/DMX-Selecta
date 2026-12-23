@@ -165,6 +165,10 @@ const Bench=(()=>{
       return (groups[i].centre-start)/span;
     });
   }
+  function depthAt(y,height){
+    if(!Number.isFinite(y)||!Number.isFinite(height)||height<=0)return null;
+    return Math.round(Math.min(1,Math.max(0,y/height))*40)/2;
+  }
   function offsets(points,style){
     if(style==='To rear'||style==='To stage'){
       // Depth is manually supplied in metres. Camera jitter grouping only
@@ -202,6 +206,6 @@ const Bench=(()=>{
       return base+(1-base)*wave**exponent;
     });
   }
-  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,steps,look};
+  return {width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,depthAt,steps,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

@@ -18,7 +18,7 @@ Turn on **Help** and hover over a control or use Tab to read its description. Du
 
 ## Room depth rehearsal in Demo
 
-Scan the three demo lamps and open Live → Room depth. Try To rear during playback. The example places light 1 at the stage, 4 four metres back and 7 twelve metres back. The second gap takes twice as long as the first. Select To stage to reverse the wave or drag the sliders to group lights at the same distance. The step labels follow depth while the camera view keeps its original geometry. Distances last for this page session only. Switching to physical mode removes the demo controls and resets any depth chase to Horizontal.
+Scan the three demo lamps and open Live → Room depth. Try To rear during playback. The floor plan shows the simulated light levels with the stage at the top. Drag a numbered light vertically or focus it and use the arrow keys in half-metre steps. Horizontal placement follows the demo image. The example places light 1 at the stage, 4 four metres back and 7 twelve metres back. The second gap takes twice as long as the first. Select To stage to reverse the wave or drag the sliders to group lights at the same distance. The step labels follow depth while the camera view keeps its original geometry. Distances last for this page session only. Switching to physical mode removes the demo controls and resets any depth chase to Horizontal.
 
 ## Before connecting lights
 

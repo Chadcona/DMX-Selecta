@@ -255,3 +255,10 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.deepEqual(Bench.steps([{depth:1},{depth:1}],'To stage'),[1,1]);
   assert.deepEqual(Bench.steps([{depth:1},{x:2}],'To stage'),[1,1]);
 }
+
+assert.equal(Bench.depthAt(-20,160),0);
+assert.equal(Bench.depthAt(80,160),10);
+assert.equal(Bench.depthAt(83,160),10.5);
+assert.equal(Bench.depthAt(170,160),20);
+assert.equal(Bench.depthAt(100,0),null);
+assert.equal(Bench.depthAt(NaN,160),null);

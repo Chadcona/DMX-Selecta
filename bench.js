@@ -90,15 +90,45 @@
     if(real()||!depthPattern())return points;
     return points.map(p=>({...p,depth:depthByAddress.get(p.start)}));
   }
+  const floorLanes=el('floorLanes'),markers=new Map();
   for(const [address,initial] of depthByAddress){
     const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output');
     slider.type='range';slider.min=0;slider.max=20;slider.step=.5;slider.value=initial;
     slider.setAttribute('aria-label','Light '+address+' distance from stage in metres');
-    value.textContent=initial+' m';
-    slider.oninput=()=>{
+    const marker=document.createElement('button');
+    marker.type='button';marker.textContent=address;
+    marker.setAttribute('role','slider');marker.setAttribute('aria-orientation','vertical');
+    marker.setAttribute('aria-label','Light '+address+' distance from stage');
+    marker.setAttribute('aria-valuemin','0');marker.setAttribute('aria-valuemax','20');
+    marker.style.left=demo.find(f=>f.start===address).x/160*100+'%';
+    markers.set(address,marker);floorLanes.append(marker);
+    function position(){
       depthByAddress.set(address,Number(slider.value));
       value.textContent=slider.value+' m';
-      showSteps();
+      marker.style.top=Number(slider.value)*5+'%';
+      marker.setAttribute('aria-valuenow',slider.value);
+      marker.setAttribute('aria-valuetext',slider.value+' metres from stage');
+    }
+    position();
+    slider.oninput=()=>{position();showSteps()};
+    marker.onkeydown=e=>{
+      const step={ArrowUp:-.5,ArrowDown:.5,ArrowLeft:-.5,ArrowRight:.5,Home:-20,End:20}[e.key];
+      if(typeof step!=='number')return;
+      e.preventDefault();slider.value=Number(slider.value)+step;slider.oninput();
+    };
+    let grab=0;
+    marker.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      const rect=marker.getBoundingClientRect();
+      grab=e.clientY-rect.top-rect.height/2;
+      marker.setPointerCapture(e.pointerId);
+    };
+    marker.onpointermove=e=>{
+      if(!marker.hasPointerCapture(e.pointerId)||real())return;
+      const rect=floorLanes.getBoundingClientRect();
+      const depth=Bench.depthAt(e.clientY-grab-rect.top,rect.height);
+      if(depth===null||depth===Number(slider.value))return;
+      slider.value=depth;slider.oninput();
     };
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
@@ -427,7 +457,15 @@
     if(!real()){
       view.drawImage(backdrop,0,0,640,360);
       const slots=session?Bench.frame(session.lamps,session.levels,session.colour):new Uint8Array(512);
-      for(const f of demo)lamp(f,slots);
+      for(const f of demo){
+        lamp(f,slots);
+        if(el('depthDemo').open&&document.body.dataset.page==='live'){
+          const channels=[...'RGB'].map(c=>Math.round(255*slots[f.start-1+f.map.indexOf(c)]/Bench.cap));
+          const colour=channels.some(Boolean)?'rgb('+channels.join(',')+')':'#263040';
+          const marker=markers.get(f.start);
+          if(marker.style.getPropertyValue('--light')!==colour)marker.style.setProperty('--light',colour);
+        }
+      }
     }else if(cameraOK())view.drawImage(video,0,0,640,360);
     else{
       view.clearRect(0,0,640,360);

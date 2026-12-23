@@ -157,6 +157,12 @@ summary{cursor:pointer;color:var(--mint)}
 #depthDemo input{accent-color:var(--mint)}
 #depthDemo output{text-align:right;font:12px var(--mono)}
 #depthDemo .row button{flex:1}
+#floorPlan{margin:12px 0;background:#0e121a;border:1px solid #353e4d;border-radius:10px;padding:10px 12px}
+#floorPlan header,#floorPlan footer{position:static;display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0}
+#floorPlan header{color:var(--mint)}
+#floorLanes{position:relative;margin:25px 0;height:160px;background:linear-gradient(#263140 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid #263140}
+#floorLanes button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;touch-action:none;cursor:ns-resize;user-select:none;font:600 14px var(--mono);color:white;background:radial-gradient(#10151d 46%,var(--light,#263040) 70%);box-shadow:0 0 22px var(--light,transparent)}
+#floorLanes button:active{border-color:var(--mint)}
 </style>
 <header><div class="bar">
 <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1 26 11 6h6L7 26zm9 0L20 6h6L16 26zm9 0 7-14 4 8-3 6z"/></svg>DMX Selecta<span>Lighting desk</span></div>
@@ -247,7 +253,12 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="playHint"></small>
 <details id="depthDemo">
 <summary>Room depth · demo</summary>
-<small>Set each virtual light’s distance from the stage. Equal distances pulse together. Depth stays separate from the camera patch.</small>
+<small>Drag lights up or down, or use the sliders. Equal distances pulse together. Only the demo changes.</small>
+<div id="floorPlan">
+<header><span>STAGE</span><span>0 m</span></header>
+<div id="floorLanes" role="group" aria-label="Virtual floor plan"></div>
+<footer><span>REAR</span><span>20 m</span></footer>
+</div>
 <div id="depthRows"></div><div id="depthPatterns" class="row"></div>
 </details>
 <details id="chaseTune">
