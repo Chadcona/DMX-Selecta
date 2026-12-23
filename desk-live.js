@@ -7,6 +7,19 @@ const DeskLive=(()=>{
     return {from:names[index%names.length],to:names[(index+1)%names.length],
       percent:Math.floor(progress*100),seconds:Math.ceil((1-progress)*duration)};
   }
+  // Spend active seconds at the stop first. Carry excess frame time into
+  // the next stop, even if a delayed frame spans several whole fades.
+  function advancePalette(phase,remaining,seconds,fade,dwell){
+    if(seconds<remaining)return {phase,remaining:remaining-seconds};
+    const index=Math.floor(phase);
+    const elapsed=seconds-remaining;
+    const untilNext=(1-(phase-index))*fade;
+    if(elapsed<untilNext)return {phase:phase+elapsed/fade,remaining:0};
+    const extra=elapsed-untilNext,period=dwell+fade;
+    const offset=extra%period;
+    return {phase:index+1+Math.floor(extra/period)+Math.max(0,offset-dwell)/fade,
+      remaining:Math.max(0,dwell-offset)};
+  }
   function blend(stops,phase){
     const i=Math.floor(phase),t=phase-i,w=t*t*(3-2*t);
     return stops[i%stops.length].map((v,k)=>v*(1-w)+stops[(i+1)%stops.length][k]*w);
@@ -86,7 +99,7 @@ const DeskLive=(()=>{
     speed.onchange=()=>free.set(performance.now(),Number(speed.value));
     let progress=null;
     function clearCycle(){cycle.reset();progress=null}
-    let phase=0,last=null,locked=false,stops=[],input,clock,received=0;
+    let phase=0,remaining=0,last=null,locked=false,stops=[],input,clock,received=0;
     const status=text=>{el('audioStatus').hidden=false;el('audioStatus').textContent=text};
     const groups={Single:Mood.decks.Solo,Duo:[...Mood.decks.Duo,'Amber Cyan','Blue White','Red Amber'],
       Trio:[...Mood.decks.Trio,'Blue Purple Pink','Amber Pink Purple','Green Cyan Blue']};
@@ -196,18 +209,25 @@ const DeskLive=(()=>{
       el('leg').hidden=names.length<2;
       if(names.length<2)return;
       const step=leg(names,phase,Number(el('duration').value));
-      const label=step.from+' → '+step.to;
+      const label=remaining>0?'Holding '+step.from:step.from+' → '+step.to;
+      if(remaining>0)step.seconds=Math.ceil(remaining);
       const key=label+':'+step.percent+':'+step.seconds+':'+locked;
       if(lastLegend===key)return;
       lastLegend=key;
       el('legName').textContent=label;
       el('legTime').textContent=step.seconds+'s left';
-      el('phase').textContent=locked?'Locked':step.percent+'%';
+      el('phase').textContent=locked?'Locked':remaining>0?'Hold':step.percent+'%';
     }
     el('duration').onchange=legend;
+    const dwell=el('dwell');
+    dwell.onchange=()=>{
+      if(Number.isInteger(phase))remaining=Number(dwell.value);
+      legend();
+    };
     function showLock(){
       mark();
       const solid=!stops.length;
+      dwell.disabled=locked;
       hold.setAttribute('aria-pressed',String(locked));
       hold.textContent=locked?(solid?'Unlock colour':'Resume colour'):'Lock colour';
       el('lockHint').textContent=locked?
@@ -220,7 +240,7 @@ const DeskLive=(()=>{
       previewColour=Mood.colours[selected().split(' ')[0]];
       names=journey.value?journey.value.split(' '):[];
       stops=names.map(name=>Mood.rgb(name).map(x=>x/255));
-      phase=0;last=null;locked=false;
+      phase=0;remaining=Number(dwell.value);last=null;locked=false;
       lastLegend='';showLock();
       el('colourName').textContent=selected().split(' ').join(' → ');
       el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
@@ -304,7 +324,7 @@ const DeskLive=(()=>{
       const delta=last===null?0:Math.max(0,now-last);
       last=now;
       if(active&&!locked&&stops.length){
-        phase+=delta/(1000*Number(el('duration').value));
+        ({phase,remaining}=advancePalette(phase,remaining,delta/1000,Number(el('duration').value),Number(dwell.value)));
         legend();
       }
       const colour=stops.length?blend(stops,phase):solid;
@@ -317,6 +337,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop:clearCycle};
   }
-  return {blend,leg,timing,freeClock,chaseClock,monitor,readStars,beamRow,create};
+  return {blend,leg,advancePalette,timing,freeClock,chaseClock,monitor,readStars,beamRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

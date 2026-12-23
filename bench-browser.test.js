@@ -25,7 +25,16 @@ async function test(){
     assert.equal(await page.locator('#looks button:enabled').count(),0);
     await looks.first().evaluate(button=>button.click());
     assert.equal(await page.textContent('#colourName'),'Blue');
-    await click('hold');await looks.first().click();
+    await click('hold');
+    await page.locator('details:has(#dwell) summary').click();
+    await page.selectOption('#dwell','120');
+    await looks.first().click();
+    assert.match(await page.textContent('#legName'),/^Holding /);
+    await click('hold');
+    assert(await page.isDisabled('#dwell'));
+    await click('hold');
+    await page.selectOption('#dwell','0');
+    await page.locator('details:has(#dwell) summary').click();
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='1%');
     await click('hold');
     const frozen=await page.getAttribute('#ribbon','style');
