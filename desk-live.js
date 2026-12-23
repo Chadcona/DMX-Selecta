@@ -489,14 +489,21 @@ const DeskLive=(()=>{
     for(const name of groups.Single)toneFilter.add(new Option(name,name));
     const startTone=el('startTone');
     startTone.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
+    const isBlendBank=name=>name==='Duo'||name==='Trio';
+    el('clearFilters').onclick=()=>{
+      size.value=toneFilter.value='';
+      bank(visibleBank);
+      (size.hidden?toneFilter:size).focus({preventScroll:true});
+    };
     function bank(name){
-      if(name!==visibleBank)size.value=toneFilter.value='';
+      const blends=isBlendBank(name);
+      if(name!==visibleBank&&!(blends&&isBlendBank(visibleBank)))size.value=toneFilter.value='';
       visibleBank=name;
       const savedBank=name==='Saved'&&stars.length>0;
-      const blends=name==='Duo'||name==='Trio';
       el('savedFilters').hidden=!savedBank&&!blends;
       size.hidden=!savedBank;
       if(!savedBank&&!blends)size.value=toneFilter.value='';
+      el('clearFilters').hidden=!size.value&&!toneFilter.value;
       const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
         return (!size.value||tones.length===Number(size.value))&&(!toneFilter.value||tones.includes(toneFilter.value));

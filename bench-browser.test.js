@@ -632,6 +632,11 @@ async function test(){
     assert.match(await page.textContent('#filterCount'),/No matches/);
     await page.locator('#paletteFiles summary').click();
     assert(await page.isDisabled('#exportMatches'));
+    await click('clearFilters');
+    assert.equal(await looks.count(),3);
+    assert(await page.isHidden('#exportMatches'));
+    assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    await page.selectOption('#savedTone','Pink');
     await page.selectOption('#savedSize','3');
     assert.equal(await page.textContent('#exportMatches'),'Export matches (1)');
     const selectionDownload=page.waitForEvent('download');
@@ -647,6 +652,14 @@ async function test(){
     for(const bank of ['Duo','Trio']){
       await choose(bank);
       assert(await page.isHidden('#savedSize'));
+      if(bank==='Trio'){
+        assert.equal(await page.inputValue('#savedTone'),'Blue');
+        assert(await page.isChecked('#startTone'));
+        assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
+        await click('clearFilters');
+        assert(await page.isHidden('#clearFilters'));
+        assert(!(await page.isChecked('#startTone')));
+      }
       assert.equal(await page.inputValue('#savedTone'),'');
       const all=await looks.allTextContents();
       await page.selectOption('#savedTone','Blue');
