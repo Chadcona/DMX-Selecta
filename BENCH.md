@@ -16,9 +16,9 @@ For a separate mixer and music timing check, use the [first mixer rehearsal](AUD
 
 Turn on **Help** and hover over a control or use Tab to read its description. During a scan, watch the progress bar below the preview. Once playback starts, select a pattern or colour to change the look. **Blackout** stays at the top as you scroll.
 
-## Room depth rehearsal in Demo
+## Room map rehearsal in Demo
 
-Scan the three demo lamps and open Live → Room depth. Try To rear during playback. The floor plan shows the simulated light levels with the stage at the top. Drag a numbered light vertically or focus it and use the arrow keys in half-metre steps. Horizontal placement follows the demo image. The example places light 1 at the stage, 4 four metres back and 7 twelve metres back. The second gap takes twice as long as the first. Select To stage to reverse the wave or drag the sliders to group lights at the same distance. The step labels follow depth while the camera view keeps its original geometry. Distances last for this page session only. Switching to physical mode removes the demo controls and resets any depth chase to Horizontal.
+Scan the three demo lamps and open Live → Room map. Depth shows a floor plan and Height shows a front view. Use Rise or Fall to sweep between mounting heights from floor to ceiling. Editing height preserves depth and camera coordinates. Switching views alone leaves the chase playing. Try To rear during playback. The floor plan shows the simulated light levels with the stage at the top. Drag a numbered light vertically or focus it and use the arrow keys in half-metre steps. Horizontal placement follows the demo image. The example places light 1 at the stage, 4 four metres back and 7 twelve metres back. The second gap takes twice as long as the first. Select To stage to reverse the wave or drag the sliders to group lights at the same distance. The step labels follow depth while the camera view keeps its original geometry. Distances last for this page session only. Switching to physical mode removes the demo controls and resets any room chase to Horizontal.
 
 ## Before connecting lights
 

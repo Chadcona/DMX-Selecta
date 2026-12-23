@@ -262,3 +262,16 @@ assert.equal(Bench.depthAt(83,160),10.5);
 assert.equal(Bench.depthAt(170,160),20);
 assert.equal(Bench.depthAt(100,0),null);
 assert.equal(Bench.depthAt(NaN,160),null);
+
+// Mount height is independent of the image and the stage-to-rear distance.
+{
+  const rig=[{height:3,y:1,depth:0},{height:6,y:40,depth:4},{height:1,y:9,depth:12}];
+  assert.deepEqual(Bench.steps(rig,'Rise'),[2,3,1]);
+  assert.deepEqual(Bench.steps(rig,'Fall'),[2,1,3]);
+  assert.deepEqual(Bench.steps(rig,'To rear'),[1,2,3]);
+  assert.deepEqual(Bench.steps(rig,'Vertical'),[1,3,2]);
+  assert.equal(Bench.look(rig,1300,'Rise')[0],1);
+  assert.equal(Bench.look(rig,1950,'Fall')[0],1);
+  assert.equal(Bench.depthAt(80,160,10),5);
+  assert.equal(Bench.depthAt(161,160,10),10);
+}

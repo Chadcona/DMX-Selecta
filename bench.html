@@ -75,7 +75,7 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 .lights{flex-wrap:wrap;gap:12px}
 #patterns{display:flex;gap:5px}
 #patterns button{padding:0 10px}
-#depthPatterns button[aria-pressed=true],#patterns button[aria-pressed=true],#help[aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
+#roomViews button[aria-pressed=true],#depthPatterns button[aria-pressed=true],#patterns button[aria-pressed=true],#help[aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 #play{margin-left:auto;min-width:150px}
 #tip{position:fixed;z-index:10;padding:11px 14px;border:1px solid #4f586c;border-radius:9px;background:#262d39;color:#eff4ff;box-shadow:0 10px 34px #0008;width:min(290px,90vw);font-size:13px;pointer-events:none}
 @media(min-width:741px){
@@ -157,6 +157,8 @@ summary{cursor:pointer;color:var(--mint)}
 #depthDemo input{accent-color:var(--mint)}
 #depthDemo output{text-align:right;font:12px var(--mono)}
 #depthDemo .row button{flex:1}
+#roomViews{margin-top:12px}
+#depthPatterns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #floorPlan{margin:12px 0;background:#0e121a;border:1px solid #353e4d;border-radius:10px;padding:10px 12px}
 #floorPlan header,#floorPlan footer{position:static;display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.08em;color:var(--muted);background:none;border:0;padding:0}
 #floorPlan header{color:var(--mint)}
@@ -247,17 +249,18 @@ summary{cursor:pointer;color:var(--mint)}
 </article>
 <article class="deck" data-panel="live" hidden>
 <div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
-<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option><option>To rear</option><option>To stage</option></select>
+<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
 <small id="playHint"></small>
 <details id="depthDemo">
-<summary>Room depth · demo</summary>
+<summary>Room map · demo</summary>
 <small>Drag lights up or down, or use the sliders. Equal distances pulse together. Only the demo changes.</small>
+<div class="row" id="roomViews"><button id="planView" aria-pressed="true">Depth</button><button id="heightView" aria-pressed="false">Height</button></div>
 <div id="floorPlan">
-<header><span>STAGE</span><span>0 m</span></header>
+<header><span id="topEdge">STAGE</span><span id="topValue">0 m</span></header>
 <div id="floorLanes" role="group" aria-label="Virtual floor plan"></div>
-<footer><span>REAR</span><span>20 m</span></footer>
+<footer><span id="bottomEdge">REAR</span><span id="bottomValue">20 m</span></footer>
 </div>
 <div id="depthRows"></div><div id="depthPatterns" class="row"></div>
 </details>

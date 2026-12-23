@@ -50,6 +50,8 @@
     Inward:'Both edges move toward the centre.',
     Pulse:'All mapped lamps breathe together.',
     Alternating:'Odd and even columns take turns.',
+    Rise:'Pulse from low to high using simulated mounting heights.',
+    Fall:'Pulse from high to low using simulated mounting heights.',
     'To rear':'Travel from the nearest row to the back of the room. Demo only.',
     'To stage':'Travel from the farthest row toward the stage. Demo only.',
     Horizontal:'Move a soft pulse across the rig from left to right.',
@@ -85,34 +87,56 @@
   window.addEventListener('scroll',dismiss,true);
   window.addEventListener('resize',dismiss);
   const depthByAddress=new Map([[1,0],[4,4],[7,12]]);
-  const depthPattern=()=>['To rear','To stage'].includes(el('effect').value);
+  const heightByAddress=new Map([[1,3],[4,6],[7,1]]);
+  const roomPatterns=['To rear','To stage','Rise','Fall'];
+  const roomPattern=()=>roomPatterns.includes(el('effect').value);
+  let elevation=false;
+  const refreshRows=[];
+  function roomView(up){
+    elevation=up;
+    el('planView').setAttribute('aria-pressed',String(!up));
+    el('heightView').setAttribute('aria-pressed',String(up));
+    el('topEdge').textContent=up?'CEILING':'STAGE';
+    el('bottomEdge').textContent=up?'FLOOR':'REAR';
+    el('topValue').textContent=up?'10 m':'0 m';
+    el('bottomValue').textContent=up?'0 m':'20 m';
+    for(const refresh of refreshRows)refresh();
+  }
+  el('heightView').onclick=()=>roomView(true);
+  el('planView').onclick=()=>roomView(false);
   function spatialPoints(){
-    if(real()||!depthPattern())return points;
-    return points.map(p=>({...p,depth:depthByAddress.get(p.start)}));
+    if(real()||!roomPattern())return points;
+    return points.map(p=>({...p,depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
   }
   const floorLanes=el('floorLanes'),markers=new Map();
-  for(const [address,initial] of depthByAddress){
+  for(const address of depthByAddress.keys()){
     const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output');
-    slider.type='range';slider.min=0;slider.max=20;slider.step=.5;slider.value=initial;
-    slider.setAttribute('aria-label','Light '+address+' distance from stage in metres');
+    slider.type='range';slider.min=0;slider.step=.5;
     const marker=document.createElement('button');
     marker.type='button';marker.textContent=address;
     marker.setAttribute('role','slider');marker.setAttribute('aria-orientation','vertical');
-    marker.setAttribute('aria-label','Light '+address+' distance from stage');
-    marker.setAttribute('aria-valuemin','0');marker.setAttribute('aria-valuemax','20');
+    marker.setAttribute('aria-valuemin','0');
     marker.style.left=demo.find(f=>f.start===address).x/160*100+'%';
     markers.set(address,marker);floorLanes.append(marker);
     function position(){
-      depthByAddress.set(address,Number(slider.value));
+      (elevation?heightByAddress:depthByAddress).set(address,Number(slider.value));
       value.textContent=slider.value+' m';
-      marker.style.top=Number(slider.value)*5+'%';
+      marker.style.top=(elevation?100-Number(slider.value)*10:Number(slider.value)*5)+'%';
       marker.setAttribute('aria-valuenow',slider.value);
-      marker.setAttribute('aria-valuetext',slider.value+' metres from stage');
+      marker.setAttribute('aria-valuetext',slider.value+(elevation?' metres above floor':' metres from stage'));
     }
-    position();
+    refreshRows.push(()=>{
+      const description='Light '+address+(elevation?' height above floor':' distance from stage');
+      slider.max=elevation?10:20;
+      slider.value=(elevation?heightByAddress:depthByAddress).get(address);
+      slider.setAttribute('aria-label',description+' in metres');
+      marker.setAttribute('aria-label',description);
+      marker.setAttribute('aria-valuemax',slider.max);
+      position();
+    });
     slider.oninput=()=>{position();showSteps()};
     marker.onkeydown=e=>{
-      const step={ArrowUp:-.5,ArrowDown:.5,ArrowLeft:-.5,ArrowRight:.5,Home:-20,End:20}[e.key];
+      const step={ArrowUp:elevation?.5:-.5,ArrowDown:elevation?-.5:.5,ArrowLeft:-.5,ArrowRight:.5,Home:-20,End:20}[e.key];
       if(typeof step!=='number')return;
       e.preventDefault();slider.value=Number(slider.value)+step;slider.oninput();
     };
@@ -126,12 +150,14 @@
     marker.onpointermove=e=>{
       if(!marker.hasPointerCapture(e.pointerId)||real())return;
       const rect=floorLanes.getBoundingClientRect();
-      const depth=Bench.depthAt(e.clientY-grab-rect.top,rect.height);
+      const y=e.clientY-grab-rect.top;
+      const depth=Bench.depthAt(elevation?rect.height-y:y,rect.height,elevation?10:20);
       if(depth===null||depth===Number(slider.value))return;
       slider.value=depth;slider.oninput();
     };
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
+  roomView(false);
   function showSteps(){
     const steps=Bench.steps(spatialPoints(),el('effect').value);
     const entries=[...el('results').querySelectorAll('.point')];
@@ -158,8 +184,12 @@
     const b=document.createElement('button');
     b.value=b.textContent=option.value;
     b.dataset.tip=tips[b.value];
-    b.onclick=()=>{pattern.value=b.value;syncPattern()};
-    el(['To rear','To stage'].includes(b.value)?'depthPatterns':'patterns').append(b);
+    b.onclick=()=>{
+      pattern.value=b.value;
+      if(roomPattern())roomView(b.value==='Rise'||b.value==='Fall');
+      syncPattern();
+    };
+    el(roomPatterns.includes(b.value)?'depthPatterns':'patterns').append(b);
   }
   syncPattern();
   if(typeof DeskLive==='undefined'||typeof Mood==='undefined'){
@@ -237,7 +267,7 @@
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;
     el('depthDemo').hidden=real();
-    if(real()&&depthPattern()){pattern.value='Horizontal';syncPattern()}
+    if(real()&&roomPattern()){pattern.value='Horizontal';syncPattern()}
     el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
     el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';
     if(!scanning)el('progress').hidden=true;
