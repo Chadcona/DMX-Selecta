@@ -55,6 +55,8 @@
     saveRoom:'Remember demo heights and depths in this browser. No camera or output settings are saved.',
     undoRoom:'Restore the last saved room, or the initial example if none was saved.',
     defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
+    'Rear climb':'Sweep diagonally up toward the rear using depth and height together.',
+    'Stage dive':'Reverse the diagonal sweep down toward the stage.',
     Rise:'Pulse from low to high using simulated mounting heights.',
     Fall:'Pulse from high to low using simulated mounting heights.',
     'To rear':'Travel from the nearest row to the back of the room. Demo only.',
@@ -127,7 +129,7 @@
     }catch{roomWarning='Could not save this room. Changes are temporary.'}
     roomStatus();
   };
-  const roomPatterns=['To rear','To stage','Rise','Fall'];
+  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];
@@ -292,7 +294,7 @@
     b.dataset.tip=tips[b.value];
     b.onclick=()=>{
       pattern.value=b.value;
-      if(roomPattern())roomView(b.value==='Rise'||b.value==='Fall');
+      if(['Rise','Fall','To rear','To stage'].includes(b.value))roomView(b.value==='Rise'||b.value==='Fall');
       syncPattern();
     };
     el(roomPatterns.includes(b.value)?'depthPatterns':'patterns').append(b);

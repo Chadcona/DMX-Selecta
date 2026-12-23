@@ -183,14 +183,18 @@ const Bench=(()=>{
   }
   function offsets(points,style){
     const elevation=style==='Rise'||style==='Fall';
-    if(elevation||style==='To rear'||style==='To stage'){
+    const diagonal=style==='Rear climb'||style==='Stage dive';
+    if(diagonal||elevation||style==='To rear'||style==='To stage'){
       // Room coordinates are supplied in metres. Camera jitter grouping only
       // applies to image coordinates. Never infer depth from wall spots.
-      const distances=points.map(p=>elevation?p.height:p.depth);
+      // A 45-degree wavefront gives a metre of height and depth equal weight.
+      if(diagonal&&!points.every(p=>[p.depth,p.height].every(v=>Number.isFinite(v)&&v>=0)))
+        return points.map(()=>0);
+      const distances=points.map(p=>diagonal?p.depth+p.height:elevation?p.height:p.depth);
       if(!distances.every(v=>Number.isFinite(v)&&v>=0))return points.map(()=>0);
       const near=Math.min(...distances),far=Math.max(...distances);
       if(near===far)return points.map(()=>0);
-      const ascending=style==='To rear'||style==='Rise';
+      const ascending=style==='To rear'||style==='Rise'||style==='Rear climb';
       return distances.map(d=>(ascending?d-near:far-d)/(far-near));
     }
     const axis=style==='Vertical'?'y':'x';

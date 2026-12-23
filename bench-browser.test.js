@@ -75,6 +75,14 @@ async function test(){
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
     await click('previewChases');
     assert.equal(await page.locator('.sampleRow').count(),0);
+    await page.locator('#depthDemo summary').click();
+    await click('heightView');
+    for(const direction of ['Rear climb','Stage dive']){
+      await choose(direction);
+      assert.equal(await page.inputValue('#effect'),direction);
+      assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
+      assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    }
     await choose('Breath');
     assert.equal(await page.inputValue('#effect'),'Pulse');
     assert.equal(await page.inputValue('#pulseWidth'),'Wide');

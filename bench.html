@@ -282,7 +282,7 @@ summary{cursor:pointer;color:var(--mint)}
 </article>
 <article class="deck" data-panel="live" hidden>
 <div class="title"><h2>Playback <span id="colourName" class="eyebrow"></span></h2><span id="count">No fixtures mapped</span></div>
-<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option></select>
+<div class="lights"><div id="patterns" role="group" aria-label="Pattern"></div><select hidden id="effect" aria-label="Lighting pattern"><option>Horizontal</option><option>Vertical</option><option>Pairs</option><option>Wash</option><option>Reverse</option><option>Inward</option><option>Pulse</option><option>Alternating</option><option>To rear</option><option>To stage</option><option>Rise</option><option>Fall</option><option>Rear climb</option><option>Stage dive</option></select>
 <select hidden id="colour" aria-label="Wash colour"><option>Blue</option><option>Red</option><option>Green</option><option>White</option><option>Purple</option><option>Amber</option><option>Cyan</option><option>Pink</option></select>
 <button id="play" class="primary" disabled>Play mapped lights</button></div>
 <small id="playHint"></small>
@@ -303,6 +303,7 @@ summary{cursor:pointer;color:var(--mint)}
 <footer><span id="bottomEdge">REAR</span><span id="bottomValue">20 m</span></footer>
 </div>
 <div id="depthRows"></div><div id="depthPatterns" class="row"></div>
+<small>Rear climb sweeps up and back. Stage dive reverses it. Both use depth and height together.</small>
 <div class="row" id="roomFiles"><button id="saveRoom">Save room</button><button id="undoRoom">Revert</button><button id="defaultRoom">Example</button></div>
 <small id="roomStatus" role="status"></small>
 </details>

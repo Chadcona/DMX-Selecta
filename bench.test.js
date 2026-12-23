@@ -291,6 +291,17 @@ assert.equal(Bench.depthAt(170,160),20);
 assert.equal(Bench.depthAt(100,0),null);
 assert.equal(Bench.depthAt(NaN,160),null);
 
+// Diagonal planes group fixtures even across different rows and heights.
+{
+  const diagonal=[{depth:0,height:3},{depth:2,height:1},{depth:1,height:4},{depth:9,height:2}];
+  assert.deepEqual(Bench.steps(diagonal,'Rear climb'),[1,1,2,3]);
+  assert.deepEqual(Bench.steps(diagonal,'Stage dive'),[3,3,2,1]);
+  assert.equal(Bench.look(diagonal,812.5,'Rear climb')[2],1);
+  assert.equal(Bench.look(diagonal,2437.5,'Stage dive')[2],1);
+  assert.deepEqual(Bench.steps(diagonal.slice(0,2),'Rear climb'),[1,1]);
+  assert.deepEqual(Bench.steps([...diagonal,{depth:1}],'Stage dive'),[1,1,1,1,1]);
+}
+
 // Mount height is independent of the image and the stage-to-rear distance.
 {
   const rig=[{height:3,y:1,depth:0},{height:6,y:40,depth:4},{height:1,y:9,depth:12}];
