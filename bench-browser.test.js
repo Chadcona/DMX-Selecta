@@ -214,6 +214,11 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await page.selectOption('#beamZoom','tight');
     await page.selectOption('#beamZoom','breathe');
+    await page.selectOption('#beamCount','24');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('24 virtual'));
+    assert.equal(await page.textContent('#count'),'3 mapped');
+    await page.selectOption('#beamCount','0');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
     await page.selectOption('#beamSource','spectrum');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
     assert.match(await page.textContent('#state'),/playing/);

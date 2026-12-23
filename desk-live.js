@@ -145,6 +145,15 @@ const DeskLive=(()=>{
         level:levels?Math.max(0,Math.min(1,levels[index]||0)):1
       }));
   }
+  function previewRow(points,levels,size){
+    const row=beamRow(points,levels);
+    if(![3,7,12,24].includes(size))return row;
+    // Repeat the nearest camera-ordered level without inventing DMX addresses.
+    return Array.from({length:size},(_,i)=>{
+      const position=i/(size-1);
+      return {offset:position*2-1,level:row[Math.round(position*(row.length-1))].level};
+    });
+  }
   // Shift only the virtual heads. The palette phase remains shared so
   // locking colour also freezes the accents during a fade.
   function beamColour(mode,rank,count,stops,phase,base){
@@ -506,17 +515,19 @@ const DeskLive=(()=>{
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
       const {points,levels}=readPreview();
-      const heads=beamRow(points,levels);
+      const size=Number(el('beamCount').value);
+      const heads=previewRow(points,levels,size);
       const feed=el('beamSource').value;
       let amplitudes=null;
-      let source=points.length?heads.length+' mapped · '+(levels?'Following playback':'Preview'):'Sample · 7 heads';
+      const rowLabel=size||!points.length?heads.length+' virtual':heads.length+' mapped';
+      let source=levels?'Following playback':'Preview';
       if(feed!=='playback'){
         const sample=clock?.read(),age=performance.now()-received;
         amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed);
         source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
           sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
       }
-      const label=status?source+' · '+status:source;
+      const label=rowLabel+' · '+source+(status?' · '+status:'');
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
       const radius=beamRadius(heads.length,el('beamZoom').value,angle);
       const distribution=el('beamColours').value;
@@ -762,6 +773,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
+  return {blend,leg,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
