@@ -106,6 +106,11 @@ for(const style of ['Horizontal','Vertical']){
   assert.deepEqual(line([],0),[]);
 }
 console.log('Camera jitter keeps adjacent rows and columns together without flattening distinct distances');
+const stacked=[[1,2,1,4],[4,2,5,4],[7,7,5,4]];
+assert.match(Bench.overlapHint(stacked,false),/1, 4.*Height/);
+assert.match(Bench.overlapHint(stacked,true),/4, 7.*Depth/);
+assert.match(Bench.overlapHint([[1,0,0,0],[4,0,0,0]],true),/share a mount/);
+assert.equal(Bench.overlapHint(Bench.demoRoom(),false),'');
 const stage=[{x:128,y:47},{x:30,y:55},{x:77,y:28}];
 const originalStage=JSON.stringify(stage);
 for(const [style,expected] of Object.entries({Horizontal:[3,1,2],Vertical:[2,3,1],Upward:[2,1,3],Pairs:[2,2,1],Wash:[0,0,0]})){

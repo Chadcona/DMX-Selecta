@@ -130,7 +130,13 @@
     if(roomHistory.length>20)roomHistory.shift();
     if(dragSource)dragRecorded=true;
   }
+  function showOverlap(){
+    const note=el('roomOverlap');
+    note.textContent=Bench.overlapHint(roomData(),elevation);
+    note.hidden=!note.textContent;
+  }
   function roomStatus(){
+    showOverlap();
     el('undoMove').disabled=!roomHistory.length;
     const data=JSON.stringify(roomData()),example=JSON.stringify(Bench.demoRoom());
     const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
@@ -182,6 +188,7 @@
     el('topValue').textContent=up?'10 m':'0 m';
     el('bottomValue').textContent=up?'0 m':'20 m';
     for(const refresh of refreshRows)refresh();
+    showOverlap();
   }
   el('heightView').onclick=()=>roomView(true);
   el('planView').onclick=()=>roomView(false);
