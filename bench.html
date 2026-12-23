@@ -211,6 +211,8 @@ summary{cursor:pointer;color:var(--mint)}
 #floorPlan header{color:var(--mint)}
 #floorLanes{position:relative;margin:25px 0;height:160px;background:linear-gradient(#263140 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid #263140}
 #floorLanes button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;touch-action:none;cursor:move;user-select:none;font:600 14px var(--mono);color:white;background:radial-gradient(#10151d 46%,var(--light,#263040) 70%);box-shadow:0 0 22px var(--light,transparent)}
+#floorLanes button.editingMount{z-index:1;outline:2px solid var(--mint);outline-offset:2px}
+#depthRows label.editingMount,#mountRows label.editingMount{color:var(--mint);background:#18332f;border-radius:5px}
 #floorLanes button:active{border-color:var(--mint)}
 #chaseLooks{margin-top:12px}
 #pinActions{flex-wrap:wrap}
@@ -428,7 +430,7 @@ summary{cursor:pointer;color:var(--mint)}
 </details>
 <details id="depthDemo">
 <summary>Room map · demo</summary>
-<small>Drag or use arrow keys. Left and right move the mount. Up and down change depth or height. Demo only.</small>
+<small>Drag or use arrow keys. Left and right move the mount. Up and down change depth or height. For overlapping lights, focus a slider to bring its marker forward. Demo only.</small>
 <div class="row" id="roomViews"><button id="planView" aria-pressed="true">Depth</button><button id="heightView" aria-pressed="false">Height</button></div>
 <div id="floorPlan">
 <header><span id="topEdge">STAGE</span><span id="topValue">0 m</span></header>

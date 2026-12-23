@@ -230,7 +230,12 @@
       position();
     });
     // Collapse pointer movement into one edit while retaining keyboard steps.
+    function highlightMount(active){
+      for(const item of [marker,label,mount])item.classList.toggle('editingMount',active);
+    }
     for(const source of [across,slider,marker]){
+      source.addEventListener('focus',()=>highlightMount(true));
+      source.addEventListener('blur',()=>highlightMount(false));
       source.addEventListener('pointerdown',e=>{
         if(!e.isPrimary||e.button!==0)return;
         dragSource=source;dragRecorded=false;

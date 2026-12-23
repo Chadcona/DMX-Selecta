@@ -323,6 +323,12 @@ async function test(){
     await page.locator('#mounts summary').click();
     const mount=page.locator('#mountRows input').first();
     const light=page.locator('#floorLanes button').filter({hasText:'1'});
+    await mount.focus();
+    assert.equal(await light.evaluate(item=>getComputedStyle(item).zIndex),'1');
+    assert.equal(await page.locator('#depthRows label.editingMount').count(),1);
+    await page.locator('#depthRows input').nth(1).focus();
+    assert.equal(await light.evaluate(item=>item.classList.contains('editingMount')),false);
+    assert.equal(await page.locator('#floorLanes .editingMount').textContent(),'4');
     await light.press('ArrowLeft');
     assert.equal(await mount.inputValue(),'7.5');
     assert.equal(await page.locator('#depthRows input').first().inputValue(),'0');
