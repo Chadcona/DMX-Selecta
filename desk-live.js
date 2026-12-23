@@ -448,8 +448,33 @@ const DeskLive=(()=>{
       slide.setAttribute('aria-valuetext',label);
     }
     slide.oninput=previewDraft;
+    function suggestAccents(tones){
+      const choices=el('accentChoices');
+      choices.replaceChildren();
+      if(tones.length===2&&tones[0]!==tones[1]){
+        const accents=new Set();
+        for(const trio of groups.Trio){
+          const names=trio.split(' ');
+          if(tones.every(name=>names.includes(name)))accents.add(names.find(name=>!tones.includes(name)));
+        }
+        for(const accent of accents){
+          const button=document.createElement('button');
+          button.textContent='+ '+accent;
+          button.style.borderTopColor=Mood.colours[accent];
+          button.dataset.tip='Add '+accent+' to the draft. Keep the first two colours in order and leave playback unchanged.';
+          button.onclick=()=>{
+            editDraft([...tones,accent],200);
+            picks[2].focus({preventScroll:true});
+          };
+          choices.append(button);
+        }
+      }
+      el('draftAccents').hidden=!choices.childElementCount;
+    }
     function draft(){
+
       const tones=picks.map(p=>p.value).filter(Boolean);
+      suggestAccents(tones);
       const repeat=new Set(tones).size!==tones.length;
       for(const p of picks)p.style.borderTopColor=Mood.colours[p.value]||'';
       el('reversePalette').hidden=tones.length!==3;

@@ -343,6 +343,10 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="undoDraft" disabled data-tip="Restore the previous draft colours and preview position. Saved palettes and playback stay unchanged.">Undo edit</button>
 <button id="redoDraft" disabled data-tip="Reapply a draft edit. A new colour edit clears redo.">Redo edit</button>
 </div>
+<div id="draftAccents" hidden>
+<small>Complete a Trio palette</small>
+<div class="row" id="accentChoices" role="group" aria-label="Suggested third colours"></div>
+</div>
 <div id="draftPreview">
 <label for="draftSlide">Preview only <span id="draftLeg"></span></label>
 <select id="draftLayout" aria-label="Draft colour layout" data-tip="Compare colour layouts on seven sample lights. Applying or saving uses only the palette."></select>

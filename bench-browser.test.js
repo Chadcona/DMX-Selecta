@@ -539,6 +539,16 @@ async function test(){
     assert.equal(await page.inputValue('#mixThird'),'');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     const sample=page.locator('#draftSample'),slide=page.locator('#draftSlide');
+    assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ Purple','+ White']);
+    await choose('+ Purple');
+    assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
+    assert.equal(await slide.inputValue(),'200');
+    assert(await page.isHidden('#draftAccents'));
+    assert(await page.isDisabled('#applyMix'));
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    await click('undoDraft');
+    assert.equal(await page.inputValue('#mixThird'),'');
+    assert.equal(await slide.inputValue(),'0');
     await page.selectOption('#draftLayout','travel');
     await slide.evaluate(input=>{input.value=50;input.dispatchEvent(new Event('input'))});
     const dots=page.locator('#draftRow i');
