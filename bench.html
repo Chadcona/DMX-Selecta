@@ -145,6 +145,7 @@ summary{cursor:pointer;color:var(--mint)}
 #draftRow{display:flex;gap:5px;margin-top:8px}
 #draftRow i{height:18px;flex:1;border-radius:4px}
 #draftSample{height:28px;border-radius:6px;border:1px solid #ffffff30;margin-top:6px}
+#savedFilters{margin-top:10px}
 #mixStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #mixStops select{padding:6px;font-size:13px;border-top:5px solid var(--edge)}
 #looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
@@ -282,6 +283,13 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="banks" role="group" aria-label="Palette banks"></div>
 <small id="starWarning" role="status" hidden>Saved palettes are temporary. Browser storage is unavailable.</small>
 <small id="noStars" hidden>Choose a palette, then tap the star beside Palette to keep it here.</small>
+<div id="savedFilters" hidden>
+<div class="row">
+<select id="savedSize" aria-label="Saved palette size"><option value="">All sizes</option><option value="1">Single</option><option value="2">Duo</option><option value="3">Trio</option></select>
+<select id="savedTone" aria-label="Contains colour"><option value="">Any colour</option></select>
+</div>
+<small id="filterCount" role="status"></small>
+</div>
 <details id="manageStars" hidden><summary>Organise Saved</summary>
 <select id="savedChoice" aria-label="Saved palette to organise"></select>
 <div class="row"><button id="promoteStar">Move to top</button><button id="removeStar">Remove</button></div>

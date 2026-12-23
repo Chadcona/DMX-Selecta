@@ -344,6 +344,17 @@ async function test(){
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('hold');
+    await page.selectOption('#savedSize','2');
+    assert.equal(await looks.count(),2);
+    await page.selectOption('#savedTone','Pink');
+    assert.equal(await looks.count(),0);
+    assert.match(await page.textContent('#filterCount'),/No matches/);
+    await page.selectOption('#savedSize','3');
+    assert.equal(await looks.count(),1);
+    assert(await looks.first().isDisabled());
+    assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    await choose('Single');await choose('Saved');
+    assert.equal(await looks.count(),3);
     await page.locator('#manageStars summary').click();
     await page.selectOption('#savedChoice','Blue Red');
     await click('promoteStar');

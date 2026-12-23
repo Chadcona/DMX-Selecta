@@ -314,15 +314,27 @@ const DeskLive=(()=>{
       setDraft([...tones.slice(1),tones[0]]);
     };
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
+    const size=el('savedSize'),toneFilter=el('savedTone');
+    for(const name of groups.Single)toneFilter.add(new Option(name,name));
+    size.onchange=toneFilter.onchange=()=>bank('Saved');
     function bank(name){
       visibleBank=name;
-      el('manageStars').hidden=name!=='Saved'||!stars.length;
+      const savedBank=name==='Saved'&&stars.length>0;
+      el('savedFilters').hidden=!savedBank;
+      if(!savedBank)size.value=toneFilter.value='';
+      const visible=savedBank?stars.filter(value=>{
+        const tones=value.split(' ');
+        return (!size.value||tones.length===Number(size.value))&&(!toneFilter.value||tones.includes(toneFilter.value));
+      }):groups[name];
+      el('filterCount').textContent=!savedBank?'':visible.length?
+        visible.length+' of '+stars.length+' saved':'No matches. Try All sizes or Any colour.';
+      el('manageStars').hidden=!savedBank;
       if(el('manageStars').hidden)el('manageStars').open=false;
       else refreshChoice();
       el('noStars').hidden=name!=='Saved'||stars.length>0;
       for(const b of el('banks').children)b.setAttribute('aria-pressed',String(b.textContent===name));
       el('looks').replaceChildren();
-      for(const value of groups[name]){
+      for(const value of visible){
         const b=document.createElement('button'),strip=document.createElement('i');
         b.value=value;
         const names=value.split(' ');
