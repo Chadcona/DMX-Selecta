@@ -118,6 +118,9 @@ summary{cursor:pointer;color:var(--mint)}
 #audioStatus{font:12px var(--mono)}
 @media(max-width:740px){#rail{display:flex;flex-direction:column;gap:10px;background:none;border:0}#rail section:last-child{order:0}}
 
+#rail #star{margin:0;min-height:36px;width:40px;padding:0;font-size:21px}
+#star[aria-pressed=true]{color:#ffda88;border-color:#896e36;background:#342c1b}
+#phase{margin-left:auto}
 #banks,#beamChoices{display:flex;gap:4px}
 #banks button,#beamChoices button{flex:1;padding:0 6px;min-width:0;margin:0!important}
 #banks [aria-pressed=true],#beamChoices [aria-pressed=true]{background:#234038;border-color:#40806d;color:var(--mint)}
@@ -192,8 +195,10 @@ summary{cursor:pointer;color:var(--mint)}
 </section>
 <section data-panel="rig" hidden><button data-go="live" class="primary">Open Live →</button></section>
 <section data-panel="live" hidden>
-<div class="title"><h2>Palette</h2><span class="tag" id="phase">Solid</span></div>
-<div id="banks" role="group" aria-label="Colour count"></div>
+<div class="title"><h2>Palette</h2><span class="tag" id="phase">Solid</span><button id="star" aria-label="Save palette">☆</button></div>
+<div id="banks" role="group" aria-label="Palette banks"></div>
+<small id="starWarning" role="status" hidden>Saved palettes are temporary. Browser storage is unavailable.</small>
+<small id="noStars" hidden>Choose a palette, then tap the star beside Palette to keep it here.</small>
 <div id="looks" role="group" aria-label="Colour looks"></div>
 <select hidden id="journey" aria-label="Palette"><option value="">Solid colour</option></select>
 <div id="ribbon"></div>

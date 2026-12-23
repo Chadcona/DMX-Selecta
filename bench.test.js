@@ -195,3 +195,8 @@ for(const u of [0,32769,2.5,NaN])assert.match(Bench.setupIssue('192.168.0.112',u
   assert.deepEqual(Bench.steps(row,'Pulse'),[1,1,1]);
   assert.deepEqual(Bench.look(row,2500,'Alternating'),[.08,.08,1]);
 }
+
+const allowedPalettes=['Red','Red Blue','Blue Cyan White'];
+assert.deepEqual(desk.readStars('["Red Blue","Red Blue",null,"Unknown","Red"]',allowedPalettes),['Red Blue','Red']);
+for(const bad of [null,'invalid','{}','"Red"','[{"armed":true}]'])
+  assert.deepEqual(desk.readStars(bad,allowedPalettes),[]);

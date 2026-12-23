@@ -7,6 +7,12 @@ const DeskLive=(()=>{
   function timing(sample,age){
     return !!sample && age<350 && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
+  function readStars(raw,allowed){
+    try{
+      const data=JSON.parse(raw);
+      return Array.isArray(data)?[...new Set(data.filter(value=>allowed.includes(value)))]:[];
+    }catch{return []}
+  }
   function create(el){
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     let phase=0,last=null,locked=false,stops=[],input,clock,received=0;
@@ -16,10 +22,33 @@ const DeskLive=(()=>{
     for(const name of [...groups.Duo,...groups.Trio])
       journey.add(new Option(name.split(' ').join(' → '),name));
     const selected=()=>journey.value||el('colour').value;
+    // Save palette names only. Recalling a colour never restores output state.
+    const star=el('star'),key='selecta.live.paletteStars.v1';
+    let visibleBank,stars=[],temporary=false;
+    try{stars=readStars(localStorage.getItem(key),Object.values(groups).flat())}
+    catch{temporary=true}
+    groups.Saved=stars;
+    star.onclick=()=>{
+      const value=selected(),index=stars.indexOf(value);
+      if(index<0)stars.unshift(value);
+      else stars.splice(index,1);
+      try{localStorage.setItem(key,JSON.stringify(stars));temporary=false}
+      catch{temporary=true}
+      if(visibleBank==='Saved')bank('Saved');
+      else mark();
+    };
     function mark(){
+      const saved=stars.includes(selected());
+      star.setAttribute('aria-pressed',String(saved));
+      star.textContent=saved?'★':'☆';
+      star.setAttribute('aria-label',(saved?'Unsave ':'Save ')+selected()+' palette');
+      star.title=star.dataset.tip=(saved?'Remove ':'Add ')+selected()+(saved?' from':' to')+' Saved palettes.';
+      el('starWarning').hidden=!temporary;
       for(const b of el('looks').children)b.setAttribute('aria-pressed',String(b.value===selected()));
     }
     function bank(name){
+      visibleBank=name;
+      el('noStars').hidden=name!=='Saved'||stars.length>0;
       for(const b of el('banks').children)b.setAttribute('aria-pressed',String(b.textContent===name));
       el('looks').replaceChildren();
       for(const value of groups[name]){
@@ -155,6 +184,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null}};
   }
-  return {blend,timing,create};
+  return {blend,timing,readStars,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
