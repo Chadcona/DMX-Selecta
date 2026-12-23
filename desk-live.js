@@ -249,7 +249,10 @@ const DeskLive=(()=>{
       reset();
     }
     const picks=['mixFirst','mixNext','mixThird'].map(el);
-    const slide=el('draftSlide');
+    const slide=el('draftSlide'),layout=el('draftLayout'),row=el('draftRow');
+    for(const option of el('beamColours').options)layout.add(option.cloneNode(true));
+    for(let i=0;i<7;i++)row.append(document.createElement('i'));
+    layout.onchange=previewDraft;
     function previewDraft(){
       const tones=picks.map(p=>p.value).filter(Boolean);
       slide.max=100*tones.length;
@@ -258,7 +261,16 @@ const DeskLive=(()=>{
       const step=leg(tones,position,1);
       const label=position===tones.length?tones[0]+' · return':
         step.from+' → '+step.to+' · '+(Number(slide.value)%100)+'%';
-      el('draftSample').style.backgroundColor='rgb('+rgb.join(',')+')';
+      const base='rgb('+rgb.join(',')+')';
+      el('draftSample').style.backgroundColor=base;
+      el('draftSample').hidden=layout.value!=='together';
+      row.hidden=!el('draftSample').hidden;
+      if(!row.hidden){
+        const colours=tones.map(name=>Mood.rgb(name).map(v=>v/255));
+        Array.from(row.children).forEach((dot,i)=>{
+          dot.style.backgroundColor=beamColour(layout.value,i,row.children.length,colours,position,base);
+        });
+      }
       el('draftLeg').textContent=label;
       slide.setAttribute('aria-valuetext',label);
     }

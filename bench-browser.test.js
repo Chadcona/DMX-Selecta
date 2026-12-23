@@ -176,6 +176,17 @@ async function test(){
     assert.equal(await page.inputValue('#mixThird'),'');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     const sample=page.locator('#draftSample'),slide=page.locator('#draftSlide');
+    await page.selectOption('#draftLayout','travel');
+    await slide.evaluate(input=>{input.value=50;input.dispatchEvent(new Event('input'))});
+    const dots=page.locator('#draftRow i');
+    assert.equal(await dots.count(),7);
+    assert.notEqual(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
+    assert.equal(await page.inputValue('#beamColours'),'converge');
+    await page.selectOption('#draftLayout','mirror');
+    assert.equal(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
+    await slide.press('Home');
+    await page.selectOption('#draftLayout','together');
+    assert(await sample.isVisible());
     const firstTone=await sample.evaluate(s=>s.style.backgroundColor);
     const liveTone=await page.getAttribute('#ribbon','style');
     await slide.press('PageUp');
