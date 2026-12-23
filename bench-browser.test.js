@@ -268,7 +268,19 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Rear right · 4 → 1 → 7');
     await choose('Stage left');
     assert.equal(await page.textContent('#roomOrder'),'Stage left · 7 → 1 → 4');
-    await click('heightView');
+    await click('pinChase');
+    await choose('Rise');
+    assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
+    await click('recallChase');
+    assert.equal(await page.getAttribute('#planView','aria-pressed'),'true');
+    assert.equal(await page.textContent('#roomOrder'),'Stage left · 7 → 1 → 4');
+    await choose('Fall');
+    await click('pinChase');
+    await choose('To rear');
+    await click('recallChase');
+    assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
+    assert.equal(await page.inputValue('#effect'),'Fall');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     for(const direction of ['Rear climb','Stage dive','Expand','Contract']){
       await choose(direction);
       assert.equal(await page.inputValue('#effect'),direction);

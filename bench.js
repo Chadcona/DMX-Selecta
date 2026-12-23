@@ -410,7 +410,7 @@
       travel.value=spacing;
       previewCards();
     }
-    pattern.value=effect;widthControl.value=width;floorControl.value=base;
+    selectPattern(effect);widthControl.value=width;floorControl.value=base;
     floorControl.oninput();syncPattern();
   }
   pinChase.onclick=()=>{
@@ -464,15 +464,18 @@
   // Keep keyboard order aligned with the stage at the top of the plan.
   const directions=['Stage left','To stage','Stage right','To left',null,'To right','Rear left','To rear','Rear right'];
   const arrows=['↖','↑','↗','←',null,'→','↙','↓','↘'];
+  function selectPattern(effect){
+    pattern.value=effect;
+    if(directions.includes(effect))roomView(false);
+    else if(effect==='Rise'||effect==='Fall')roomView(true);
+  }
   const floorButtons=new Map();
   for(const option of pattern.options){
     const b=document.createElement('button');
     b.value=b.textContent=option.value;
     b.dataset.tip=tips[b.value];
     b.onclick=()=>{
-      pattern.value=b.value;
-      if(directions.includes(b.value))roomView(false);
-      else if(['Rise','Fall'].includes(b.value))roomView(true);
+      selectPattern(b.value);
       syncPattern();
     };
     if(directions.includes(b.value))floorButtons.set(b.value,b);
