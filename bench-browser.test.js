@@ -124,6 +124,18 @@ async function test(){
     assert.equal(await page.textContent('#palettePlan'),'10s fade · 10s to final colour');
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
+    await click('hold');
+    assert(await page.isDisabled('#fadeBack'));
+    await click('hold');
+    await choose('Linger');
+    await choose('Fade back to Red');
+    assert.equal(await page.textContent('#legName'),'Blue → Red');
+    assert(await page.isHidden('#fadeBack'));
+    assert.equal(await page.inputValue('#dwell'),'300');
+    assert.equal(await page.inputValue('#paletteEnd'),'once');
+    await click('returnPalette');
+    await choose('Quick');
+    assert.equal(await page.textContent('#legName'),'Holding Blue');
     const priorBlue=await page.locator('#ribbon').evaluate(e=>e.style.backgroundColor);
     await looks.nth(1).click();
     assert.equal(await page.textContent('#returnPosition'),'Final colour · Blue');

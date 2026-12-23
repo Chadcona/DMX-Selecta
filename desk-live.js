@@ -716,9 +716,20 @@ const DeskLive=(()=>{
       last=null;
       legend();
     };
+    const fadeBack=el('fadeBack');
+    function atLastColour(){
+      return names.length>1&&ending.value==='once'&&phase%names.length===names.length-1;
+    }
+    fadeBack.onclick=()=>{
+      if(locked||!atLastColour())return;
+      applyPalette([...names].reverse().join(' '),{
+        phase:0,remaining:0,dwell:dwell.value,fade:el('duration').value,ending:'once'
+      });
+    };
     function legend(){
       el('leg').hidden=names.length<2;
-      const finished=ending.value==='once'&&phase%names.length===names.length-1;
+      const finished=atLastColour();
+      if(fadeBack.hidden !== !finished)fadeBack.hidden=!finished;
       const hidden=finished||names.length<2||Number(dwell.value)===0;
       if(fadeNow.hidden!==hidden)fadeNow.hidden=hidden;
       if(names.length<2)return;
@@ -726,6 +737,8 @@ const DeskLive=(()=>{
         const key='finished'+locked;
         if(lastLegend===key)return;
         lastLegend=key;
+        fadeBack.disabled=locked;
+        fadeBack.textContent='Fade back to '+names[0];
         el('legName').textContent='Holding '+names.at(-1);
         el('legTime').textContent='Final colour';
         el('phase').textContent=locked?'Locked':'Done';
