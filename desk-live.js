@@ -310,15 +310,21 @@ const DeskLive=(()=>{
       choice.onchange();
     }
     choice.onchange=()=>{
-      el('promoteStar').disabled=choice.selectedIndex<=1;
+      const position=choice.selectedIndex;
+      el('savedPosition').textContent=choice.value?'Position '+position+' of '+stars.length+' in all Saved':'';
+      el('earlierStar').disabled=el('promoteStar').disabled=position<=1;
+      el('laterStar').disabled=!choice.value||position===stars.length;
       el('removeStar').disabled=el('copyStar').disabled=!choice.value;
     };
-    el('promoteStar').onclick=()=>{
+    function moveStar(target){
       const index=stars.indexOf(choice.value);
-      if(index<=0)return;
-      stars.unshift(...stars.splice(index,1));
+      if(index<0||target<0||target>=stars.length||index===target)return;
+      stars.splice(target,0,...stars.splice(index,1));
       persistStars();
-    };
+    }
+    el('promoteStar').onclick=()=>moveStar(0);
+    el('earlierStar').onclick=()=>moveStar(choice.selectedIndex-2);
+    el('laterStar').onclick=()=>moveStar(choice.selectedIndex);
     el('removeStar').onclick=()=>{
       if(stars.includes(choice.value)){
         updateStars(choice.value,true);

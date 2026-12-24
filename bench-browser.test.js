@@ -840,6 +840,17 @@ async function test(){
     assert(await page.isDisabled('#promoteStar'));
     assert.match(await looks.first().textContent(),/Blue · Red/);
     const priorOrder=await looks.allTextContents();
+    assert(await page.isDisabled('#earlierStar'));
+    await click('laterStar');
+    assert.equal(await page.textContent('#savedPosition'),'Position 2 of 3 in all Saved');
+    assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[0],priorOrder[2]]);
+    await click('laterStar');
+    assert(await page.isDisabled('#laterStar'));
+    assert.equal(await page.inputValue('#savedChoice'),'Blue Red');
+    await click('earlierStar');
+    await click('earlierStar');
+    assert.deepEqual(await looks.allTextContents(),priorOrder);
+    assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.selectOption('#savedChoice','Red Blue');
     await click('removeStar');
     assert.match(await page.textContent('#undoUnsave'),/Red → Blue/);
