@@ -181,6 +181,16 @@ async function test(){
     await page.selectOption('#savedTone','');
     assert(await page.isHidden('#startTone'));
     assert.equal(await looks.first().textContent(),'Red · Blue');
+    await choose('Trio');
+    await choose('Build from Blue + Red');
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),'+ Purple');
+    assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red');
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    await click('undoDraft');
+    assert.equal(await page.textContent('#applyMix'),'Apply Red → Blue');
+    await page.locator('#mix summary').click();
+    await choose('Duo');
+    assert(await page.isHidden('#extendDuo'));
     await page.locator('details:has(#dwell) summary').click();
     await page.selectOption('#paletteEnd','once');
     await choose('Linger');

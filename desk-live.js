@@ -367,6 +367,9 @@ const DeskLive=(()=>{
     }
     star.onclick=()=>updateStars(selected(),stars.includes(selected()));
     function mark(){
+      const extend=el('extendDuo'),tones=selected().split(' ');
+      extend.hidden=visibleBank!=='Trio'||tones.length!==2;
+      if(!extend.hidden)extend.textContent='Build from '+tones.join(' + ');
       const match=el('matchSingle');
       match.hidden=!isBlendBank(visibleBank)||!!journey.value||
         (toneFilter.value===selected()&&startTone.checked);
@@ -549,6 +552,13 @@ const DeskLive=(()=>{
       editDraft(tones,0);
     }
     el('copyPalette').onclick=()=>copyToBuilder(selected());
+    el('extendDuo').onclick=()=>{
+      copyToBuilder(selected());
+      el('mix').open=true;
+      const target=el('accentChoices').firstElementChild||picks[2];
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+    };
     el('copyStar').onclick=()=>{
       if(!choice.value)return;
       copyToBuilder(choice.value);
