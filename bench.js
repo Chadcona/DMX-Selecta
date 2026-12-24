@@ -7,7 +7,7 @@
   const camera=buffer.getContext('2d',{willReadFrequently:true});
   const demo=[{start:1,map:'RGB',x:128,y:47},{start:4,map:'GRB',x:30,y:55},{start:7,map:'BRG',x:77,y:28}];
   const palette={Red:[1,0,0],Green:[0,1,0],Blue:[0,0,1],White:[1,1,1]};
-  let session=null,epoch=0,stream=null,cameraRequest=0,fresh=0,points=[],playing=false,scanning=false,pending=false;
+  let session=null,epoch=0,stream=null,cameraOpening=false,cameraRequest=0,fresh=0,points=[],playing=false,scanning=false,pending=false;
   let reference=null,loading=false;
   const message=text=>el('message').textContent=text;
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -890,9 +890,10 @@
     el('mapInfo').textContent=reference?
       'Loaded '+reference.length+' fixtures. Check channel order before arming. Amber boxes show saved positions.':
       'Save confirmed fixtures after a scan. Load while disarmed.';
-    for(const id of ['mode','method','patch','first','last','host','universe','approved','refresh'])el(id).disabled=locked;
-    el('device').disabled=locked||!!stream;
-    el('camera').disabled=locked||(!stream&&el('camera').textContent!=='Cancel'&&!!device.selectedOptions[0]?.disabled);
+    for(const id of ['mode','method','patch','first','last','host','universe','approved'])el(id).disabled=locked;
+    el('refresh').disabled=locked||cameraOpening;
+    device.disabled=locked||cameraOpening||!!stream;
+    el('camera').disabled=locked||(!stream&&!cameraOpening&&!!device.selectedOptions[0]?.disabled);
     el('probe').disabled=el('scan').disabled=!session||scanning||playing;
     guidance();
     el('play').disabled=!session||scanning||playing||!points.length;
@@ -911,7 +912,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape')dark()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&(session||pending))dark('Page hidden. Output disarmed.')});
   function closeCamera(){
-    cameraRequest++;
+    cameraRequest++;cameraOpening=false;
     stream?.getTracks().forEach(t=>t.stop());
     stream=null;video.srcObject=null;fresh=0;
     points=[];el('results').textContent='';el('approved').checked=false;
@@ -944,9 +945,10 @@
   }
   el('refresh').onclick=list;
   el('camera').onclick=async()=>{
-    if(stream||el('camera').textContent==='Cancel'){closeCamera();message('Camera stopped.');return}
+    if(stream||cameraOpening){closeCamera();message('Camera stopped.');return}
     const id=++cameraRequest;
-    el('camera').textContent='Cancel';
+    cameraListRequest++;cameraOpening=true;
+    el('camera').textContent='Cancel';controls();
     try{
       const videoOptions={width:{ideal:1280},height:{ideal:720}};
       if(device.value)videoOptions.deviceId={exact:device.value};
@@ -966,6 +968,7 @@
         video.requestVideoFrameCallback(presented);
       }
       video.requestVideoFrameCallback(presented);
+      cameraOpening=false;
       el('camera').textContent='Stop camera';
       message('Camera active. Confirm orientation and exposure before arming.');
       controls();list();

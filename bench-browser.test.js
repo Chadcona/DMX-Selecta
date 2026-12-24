@@ -32,6 +32,25 @@ async function test(){
     assert(await page.isDisabled('#camera'));
     await page.locator('#device').evaluate(menu=>{menu.value='';menu.dispatchEvent(new Event('change'))});
     assert(await page.isEnabled('#camera'));
+    // Replace the permission request entirely. Cancel before the fake reply.
+    const cancelled=await page.evaluate(async()=>{
+      const media=navigator.mediaDevices,original=media.getUserMedia;
+      let resolveRequest,stopped=0;
+      const camera=document.querySelector('#camera');
+      const locked=()=>['device','refresh'].every(id=>document.getElementById(id).disabled);
+      try{
+        media.getUserMedia=()=>new Promise(resolve=>{resolveRequest=resolve});
+        const request=camera.onclick();
+        const pending=locked()&&!camera.disabled;
+        await camera.onclick();
+        resolveRequest({getTracks:()=>[{stop:()=>stopped++}]});
+        await request;
+        return {pending,stopped,label:camera.textContent};
+      }finally{media.getUserMedia=original}
+    });
+    assert.deepEqual(cancelled,{pending:true,stopped:1,label:'Start camera'});
+    assert(await page.isEnabled('#device'));
+    assert(await page.isEnabled('#refresh'));
     await choose('Live');
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     assert.match(await page.textContent('#orderHint'),/Example lights/);
