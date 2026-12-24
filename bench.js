@@ -519,13 +519,20 @@
   // Session-only recipe. Never capture playback, patch, timing or colour.
   const pinChase=el('pinChase'),recallChase=el('recallChase');
   let pinned=null,previousPin=null;
-  const undoPin=el('undoPin');
+  const undoPin=el('undoPin'),removePin=el('removePin');
+  removePin.onclick=()=>{
+    if(!pinned)return;
+    previousPin=pinned;
+    pinned=null;
+    markRecipe();
+    undoPin.focus({preventScroll:true});
+  };
   undoPin.onclick=()=>{
     if(!previousPin)return;
     pinned=previousPin;
     previousPin=null;
     markRecipe();
-    if(!recallChase.disabled)recallChase.focus();
+    (recallChase.disabled?removePin:recallChase).focus({preventScroll:true});
   };
   const usesTravel=effect=>!['Alternating','Pulse','Wash'].includes(effect);
   function applyChase(effect,width,base,spacing){
@@ -570,8 +577,9 @@
     el('chasePlan').textContent=spacing+widthControl.value+' pulse · '+floorControl.value+'% background';
     const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value)
       &&(!pinned[3]||pinned[3]===travel.value);
+    removePin.hidden=!pinned;
     undoPin.hidden=!previousPin;
-    undoPin.textContent=previousPin?'Undo replacement · '+previousPin[0]:'';
+    undoPin.textContent=previousPin?(pinned?'Undo replacement · ':'Undo unpin · ')+previousPin[0]:'';
     pinChase.disabled=!!current;
     pinChase.textContent=current?'Pinned':pinned?'Replace pin':'Pin current chase';
     quickRecall.hidden=!pinned||!!current;

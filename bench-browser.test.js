@@ -515,6 +515,14 @@ async function test(){
     await choose('To rear');
     await click('recallChase');
     assert.equal(await page.textContent('#activeChase'),'Fall · Pinned');
+    await choose('Unpin');
+    assert.equal(await page.textContent('#activeChase'),'Fall');
+    assert(await page.isHidden('#recallChase'));
+    assert(await page.locator('#quickRecall').evaluate(b=>b.hidden));
+    await choose('Undo unpin · Fall');
+    assert.equal(await page.textContent('#activeChase'),'Fall · Pinned');
+    assert(await page.isHidden('#undoPin'));
+    assert.match(await page.textContent('#state'),/playing/);
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
     assert.equal(await page.inputValue('#effect'),'Fall');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
