@@ -299,6 +299,8 @@ summary{cursor:pointer;color:var(--mint)}
 <section data-panel="setup">
 <div class="title"><h2 id="audioHeading" tabindex="-1">Music input</h2><span class="tag">Optional</span></div>
 <select id="audioDevice" aria-label="Audio input"><option value="">Default mic / line</option></select>
+<button id="refreshInputs" data-tip="Update the list after plugging in a mixer. This does not start audio capture.">Refresh inputs</button>
+<small id="inputNotice" role="status"></small>
 <select id="tempo" aria-label="Tempo range"><option value="165">Drum &amp; bass · 165–185</option><option value="115">House · 115–135</option></select>
 <button id="listen">Connect audio</button><small>Local analysis only. Enable beat sync in Live.</small>
 <button id="openTiming" data-tip="Review chase timing without connecting audio or starting playback.">Live timing →</button>

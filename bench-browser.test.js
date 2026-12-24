@@ -86,6 +86,20 @@ async function test(){
     assert.match(await page.textContent('#playHint'),/Escape disarms/);
     await click('playShortcut');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'audioHeading');
+    await page.evaluate(()=>{
+      let count=0;
+      navigator.mediaDevices.enumerateDevices=async()=>++count===2?[]:[
+        {kind:'audioinput',deviceId:'mock',label:'Test mixer'}
+      ];
+    });
+    await click('refreshInputs');
+    await page.selectOption('#audioDevice','mock');
+    await click('refreshInputs');
+    assert(await page.isDisabled('#listen'));
+    assert.match(await page.textContent('#inputNotice'),/unavailable/);
+    await click('refreshInputs');
+    assert.equal(await page.inputValue('#audioDevice'),'mock');
+    assert(await page.isEnabled('#listen'));
     assert.equal(await page.textContent('#listen'),'Connect audio');
     assert.match(await page.textContent('#state'),/playing/);
     await click('openTiming');

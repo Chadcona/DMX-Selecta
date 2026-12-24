@@ -889,19 +889,39 @@ const DeskLive=(()=>{
     master.oninput();
     function disconnect(reason){
       input?.close();input=clock=null;received=0;clearCycle();
-      listen.textContent='Connect audio';
-      el('audioDevice').disabled=false;status(reason);updateMonitor();
+      listen.textContent='Connect audio';listen.disabled=!!el('audioDevice').selectedOptions[0]?.disabled;
+      el('audioDevice').disabled=false;refreshInputs.disabled=false;status(reason);updateMonitor();
     }
-    async function devices(){
+    const menu=el('audioDevice'),refreshInputs=el('refreshInputs'),notice=el('inputNotice');
+    let deviceRequest=0;
+    async function devices(manual=false){
+      const request=++deviceRequest;
+      refreshInputs.disabled=true;
+      if(manual)notice.textContent='Checking inputs…';
       try{
-        const menu=el('audioDevice'),selected=menu.value;
         const list=await navigator.mediaDevices.enumerateDevices();
+        if(request!==deviceRequest)return;
+        const selected=menu.value;
         menu.replaceChildren(new Option('Default mic / line',''));
         for(const d of list)if(d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='default')
           menu.add(new Option(d.label||'Input '+menu.length,d.deviceId));
-        if([...menu.options].some(o=>o.value===selected))menu.value=selected;
-      }catch{}
+        menu.value=selected;
+        if(menu.selectedIndex<0){
+          const missing=new Option('Unavailable input',selected);
+          missing.disabled=true;
+          menu.add(missing);
+          menu.value=selected;
+          notice.textContent='Selected input unavailable. Refresh or choose another input.';
+        }else notice.textContent=manual?'Input list updated.':'';
+        if(!input)listen.disabled=menu.selectedOptions[0].disabled;
+      }catch{
+        if(request===deviceRequest&&manual)notice.textContent='Could not refresh inputs. Check browser permissions.';
+      }finally{
+        if(request===deviceRequest)refreshInputs.disabled=!!input;
+      }
     }
+    menu.onchange=()=>{notice.textContent='';listen.disabled=false};
+    refreshInputs.onclick=()=>devices(true);
     devices();
     listen.onclick=async()=>{
       if(input)return disconnect('Audio disconnected');
@@ -911,7 +931,7 @@ const DeskLive=(()=>{
             if(input!==capture)return;
             clock.push(data);received=performance.now();
           },onLoss:reason=>{if(input===capture)disconnect(reason)}});
-        input=capture;
+        input=capture;refreshInputs.disabled=true;
         listen.textContent='Cancel audio';el('audioDevice').disabled=true;
         clock=createStreamClock(capture.rate,2,{minBpm:Number(el('tempo').value)});
         try{await capture.ready}catch(err){if(input===capture)disconnect(err.message);return}
