@@ -397,7 +397,7 @@ async function test(){
     await page.selectOption('#beamColours','together');
     assert.equal(await activeLook.count(),0);
     await choose('Canopy');
-    for(const name of ['Wings','Wave']){
+    for(const name of ['Scissor','Surge','Echo','Wings','Wave']){
       await choose(name);
       assert.equal(await activeLook.count(),0);
       assert.deepEqual(await page.locator('#beamChoices [aria-pressed=true]').allTextContents(),[name]);

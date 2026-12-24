@@ -231,7 +231,7 @@ const DeskLive=(()=>{
     return {angle:(ms%5000)/5000*2*Math.PI*rate,status:rate+'× chase'};
   }
   // Horizontal target on the 900px preview, leaving room for beam width.
-  function beamTarget(mode,offset,angle){
+  function beamTarget(mode,offset,angle,rank=0){
     const x=450+offset*276;
     switch(mode){
       case 'Fan':return 450+offset*393;
@@ -240,6 +240,13 @@ const DeskLive=(()=>{
       case 'Focus':return 450+65*Math.sin(angle);
       case 'Wings':return 450+offset*(105+290*Math.sin(angle));
       case 'Wave':return x+122*Math.sin(angle-offset*Math.PI);
+      case 'Scissor':return x+(rank%2?-122:122)*Math.sin(angle);
+      case 'Surge':
+      case 'Echo':{
+        // Keep the centre fixed and mirror the wave across the row.
+        const delay=(mode==='Surge'?Math.abs(offset):1-Math.abs(offset))*Math.PI;
+        return x+122*offset*Math.sin(angle-delay);
+      }
     }
   }
   function create(el,readPreview,onPreviewSpeed=()=>{},onPlaybackReason=()=>{}){
@@ -698,9 +705,15 @@ const DeskLive=(()=>{
       markBeamLook();
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
     }
-    for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
+    const motionTips={
+      Scissor:'Neighbouring beams sweep in opposite directions.',
+      Surge:'A mirrored wave travels from the centre to the edges.',
+      Echo:'A mirrored wave travels from both edges to the centre.'
+    };
+    for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave',...Object.keys(motionTips)]){
       const b=document.createElement('button');b.textContent=name;
       b.setAttribute('aria-pressed',String(name===beam));
+      if(motionTips[name])b.dataset.tip=motionTips[name];
       b.onclick=()=>selectBeam(name);
       el('beamChoices').append(b);
     }
@@ -777,7 +790,7 @@ const DeskLive=(()=>{
       const distribution=el('beamColours').value;
       for(const [rank,{offset,level,start}] of heads.entries()){
         const x=450+offset*276;
-        const end=beamTarget(beam,offset,angle);
+        const end=beamTarget(beam,offset,angle,rank);
         const g=ctx.createLinearGradient(0,18,0,210);
         g.addColorStop(0,boosted?Mood.colours[boostNames[rank%3]]:beamColour(distribution,rank,heads.length,stops,phase,previewColour));
         g.addColorStop(1,'transparent');

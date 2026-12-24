@@ -41,6 +41,7 @@ All six quick looks keep the brightness source, motion timing and active palette
 | Prism | Tight moving focus with colours flowing inward |
 | Bloom | Breathing wings with colours spreading from the centre |
 
+- Under **Shape**, try **Scissor** for alternating sweeps. Choose **7 virtual heads** or more to compare **Surge** moving outward with **Echo** moving inward. With three heads, the centre stays fixed and only the outer pair moves.
 - **Trio boost** repeats three solid colours across the heads. **Save trio colours** stores their order as a sequential palette. Tap the boost again to reveal the ongoing palette. Selecting another palette, layout or quick look clears the boost, as does Blackout.
 - **Preview row** compares 3, 7, 12 or 24 virtual heads. **Follow playback** spreads camera patterns across the row. Vertical sweeps run horizontally in this view. Room effects repeat the nearest mapped brightness. Return to **Mapped lights** to see addresses.
 - **Fine tune beams** keeps your settings when closed. Try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. Choose **Manual position** under Beam motion to inspect aim and width with the slider, even with reduced motion enabled. Colour and brightness keep updating.

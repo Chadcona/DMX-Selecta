@@ -327,14 +327,20 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   for(let i=0;i<=32;i++){
     const angle=i*Math.PI/16;
     for(const offset of [-1,-.5,0,.5,1]){
-      for(const mode of ['Fan','Cross','Sweep','Focus','Wings','Wave']){
+      for(const mode of ['Fan','Cross','Sweep','Focus','Wings','Wave','Scissor','Surge','Echo']){
         const target=desk.beamTarget(mode,offset,angle);
         assert(target>=40&&target<=860);
       }
-      assert.equal(desk.beamTarget('Wings',offset,angle)+desk.beamTarget('Wings',-offset,angle),900);
+      for(const shape of ['Wings','Surge','Echo']){
+        assert(Math.abs(desk.beamTarget(shape,offset,angle)+desk.beamTarget(shape,-offset,angle)-900)<1e-9);
+      }
     }
   }
   assert(desk.beamTarget('Wings',1,1.5*Math.PI)<450);
+  assert.equal(desk.beamTarget('Scissor',0,Math.PI/2,0),572);
+  assert.equal(desk.beamTarget('Scissor',0,Math.PI/2,1),328);
+  assert.equal(desk.beamTarget('Surge',1,Math.PI/2),604);
+  assert.equal(desk.beamTarget('Echo',1,Math.PI/2),848);
   assert.equal(desk.beamTarget('Wave',0,0),450);
   assert.equal(desk.beamTarget('Wave',.5,Math.PI/2),588);
   assert.equal(desk.beamTarget('Wave',.5,0),466);
