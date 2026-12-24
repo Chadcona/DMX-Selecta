@@ -397,6 +397,17 @@ async function test(){
     await page.selectOption('#beamColours','together');
     assert.equal(await activeLook.count(),0);
     await choose('Canopy');
+    await choose('Surge');
+    await choose('See wave on 7 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'7');
+    assert.equal(await page.textContent('#count'),'3 mapped');
+    await choose('Echo');
+    await choose('Return to mapped row');
+    assert.equal(await page.inputValue('#beamCount'),'0');
+    await choose('See wave on 7 virtual heads');
+    await page.selectOption('#beamCount','12');
+    assert(await page.isHidden('#compareWave'));
+    await page.selectOption('#beamCount','0');
     for(const name of ['Scissor','Surge','Echo','Wings','Wave']){
       await choose(name);
       assert.equal(await activeLook.count(),0);

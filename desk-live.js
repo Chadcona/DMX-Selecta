@@ -760,6 +760,19 @@ const DeskLive=(()=>{
       showMotion();
       paint();
     };
+    const compareWave=el('compareWave'),beamCount=el('beamCount');
+    let previousRow=null;
+    beamCount.onchange=()=>{previousRow=null;paint()};
+    compareWave.onclick=()=>{
+      if(previousRow===null){
+        previousRow=beamCount.value;
+        beamCount.value='7';
+      }else{
+        beamCount.value=previousRow;
+        previousRow=null;
+      }
+      paint();
+    };
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
@@ -769,10 +782,17 @@ const DeskLive=(()=>{
       if(capturePose.disabled)capturePose.disabled=false;
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
-      const size=Number(el('beamCount').value);
+      const size=Number(beamCount.value);
       const feed=el('beamSource').value;
       const {points,levels,stripLevels}=readPreview(feed==='playback'?size:0);
       const heads=previewRow(points,levels,size);
+      const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo');
+      const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':'3 virtual heads'):
+        smallWave?'See wave on 7 virtual heads':'';
+      if(compareWave.textContent!==action){
+        compareWave.textContent=action;
+        compareWave.hidden=!action;
+      }
       let amplitudes=stripLevels;
       const rowLabel=size||!points.length?heads.length+' virtual':heads.length+' mapped';
       let source=stripLevels?'Full row chase':levels?'Following playback':'Preview';
