@@ -575,10 +575,13 @@
       (pinned[0]==='Wash'?'Steady wash':pinned[0]+' · '+pinned[1]+' · '+pinned[2]+'% background')+
       (pinned[3]?' · '+pinned[3]+' travel':'')+' · this session':
       'Keep one chase here until you reload or change test mode.';
-    recipes.forEach(([,effect,width,base],i)=>{
+    let description=pattern.value;
+    recipes.forEach(([name,effect,width,base],i)=>{
       const active=pattern.value===effect&&widthControl.value===width&&Number(floorControl.value)===base;
+      if(active)description=name+' · '+effect;
       cards.children[i].setAttribute('aria-pressed',String(active));
     });
+    el('activeChase').textContent=description+(current?' · Pinned':'');
   }
   for(const [name,effect,width,base] of recipes){
     const button=document.createElement('button'),detail=document.createElement('span');

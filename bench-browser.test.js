@@ -258,6 +258,7 @@ async function test(){
     for(const card of await page.locator('#chaseCards button').all()){
       await card.click();
       assert.equal(await card.getAttribute('aria-pressed'),'true');
+      assert((await page.textContent('#activeChase')).startsWith(await card.getAttribute('aria-label')+' · '));
       assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),1);
       assert.equal(await page.inputValue('#cycleSeconds'),'10');
       assert.equal(await page.inputValue('#master'),'100');
@@ -502,10 +503,12 @@ async function test(){
     await click('undoPin');
     assert.equal(await page.inputValue('#effect'),'Fall');
     assert.equal(await page.textContent('#recallChase'),'Recall Stage left');
+    assert.equal(await page.textContent('#activeChase'),'Fall');
     assert(await page.isHidden('#undoPin'));
     await click('pinChase');
     await choose('To rear');
     await click('recallChase');
+    assert.equal(await page.textContent('#activeChase'),'Fall · Pinned');
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
     assert.equal(await page.inputValue('#effect'),'Fall');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
@@ -542,6 +545,7 @@ async function test(){
     assert.equal(await page.textContent('#chasePlan'),chasePlan);
     await click('flipChase');
     assert.equal(await page.inputValue('#effect'),'Reverse');
+    assert.equal(await page.textContent('#activeChase'),'Reverse');
     assert.equal(await page.textContent('#chasePlan'),chasePlan);
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
     await click('flipChase');

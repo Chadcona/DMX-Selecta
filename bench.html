@@ -172,7 +172,7 @@ summary{cursor:pointer;color:var(--mint)}
 #patterns button{min-width:0;padding:0;font-size:12px}
 #beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
 #beamTune{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
-#palettePlan,#chasePlan,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
+#palettePlan,#chasePlan,#activeChase,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
 #beamView{border-radius:9px;margin:10px 0}
 #palettePace,#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
@@ -434,7 +434,7 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="rigShortcut" data-go="rig" hidden>Review rig →</button>
 <small id="chaseHint" role="status" hidden></small>
 <details id="chaseLooks">
-<summary>Chase presets</summary>
+<summary>Chase presets<small id="activeChase"></small></summary>
 <button id="previewChases" aria-pressed="false">Preview all chases</button>
 <div id="previewTransport" hidden>
 <button id="pauseCards">Pause previews</button>
