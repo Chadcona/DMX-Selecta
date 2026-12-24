@@ -722,15 +722,38 @@ const DeskLive=(()=>{
     }
     markBeamLook();
     const beamRate=el('beamRate'),pose=el('beamPose');
-    beamRate.onchange=()=>{
-      el('beamPoseControl').hidden=beamRate.value!=='-1';
+    const capturePose=el('capturePose');
+    let drawnAngle=null,resumeRate=null;
+    function showMotion(){
+      const manual=beamRate.value==='-1';
+      el('beamPoseControl').hidden=!manual;
+      capturePose.hidden=manual&&resumeRate===null;
+      capturePose.textContent=manual?'Resume motion':'Capture position';
+      capturePose.disabled=!manual;
+      drawnAngle=null;
       beamSummary();
+    }
+    beamRate.onchange=()=>{resumeRate=null;showMotion()};
+    capturePose.onclick=()=>{
+      if(resumeRate!==null){
+        beamRate.value=resumeRate;
+        resumeRate=null;
+      }else{
+        if(drawnAngle===null||beamRate.value==='-1')return;
+        resumeRate=beamRate.value;
+        pose.value=Math.round((drawnAngle%(2*Math.PI))*50/Math.PI);
+        beamRate.value='-1';
+      }
+      showMotion();
+      paint();
     };
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
       const {angle,status}=beamMotion(performance.now(),chaseMs,Number(beamRate.value),
         matchMedia('(prefers-reduced-motion: reduce)').matches,Number(pose.value));
+      drawnAngle=angle;
+      if(capturePose.disabled)capturePose.disabled=false;
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);
       ctx.save();ctx.globalCompositeOperation='lighter';
       const size=Number(el('beamCount').value);
