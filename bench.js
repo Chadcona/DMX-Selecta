@@ -892,7 +892,7 @@
       'Save confirmed fixtures after a scan. Load while disarmed.';
     for(const id of ['mode','method','patch','first','last','host','universe','approved','refresh'])el(id).disabled=locked;
     el('device').disabled=locked||!!stream;
-    el('camera').disabled=locked;
+    el('camera').disabled=locked||(!stream&&el('camera').textContent!=='Cancel'&&!!device.selectedOptions[0]?.disabled);
     el('probe').disabled=el('scan').disabled=!session||scanning||playing;
     guidance();
     el('play').disabled=!session||scanning||playing||!points.length;
@@ -918,15 +918,29 @@
     el('camera').textContent='Start camera';controls();
   }
   window.addEventListener('pagehide',()=>{dark();closeCamera()});
+  let cameraListRequest=0;
+  function cameraSelection(){
+    el('missingCamera').hidden=!device.selectedOptions[0]?.disabled;
+    controls();
+  }
+  device.onchange=cameraSelection;
   async function list(){
+    const request=++cameraListRequest;
     try{
       const items=await navigator.mediaDevices.enumerateDevices();
+      if(request!==cameraListRequest)return;
       const selected=stream?.getVideoTracks()[0]?.getSettings().deviceId||device.value;
       device.replaceChildren(new Option('Default camera',''));
       for(const d of items)if(d.kind==='videoinput'&&d.deviceId)
         device.add(new Option(d.label||'Camera '+device.length,d.deviceId));
-      if([...device.options].some(o=>o.value===selected))device.value=selected;
-    }catch{message('Open the local bench in Chrome and check camera permissions.')}
+      if(selected&&![...device.options].some(o=>o.value===selected)){
+        const missing=new Option('Camera not listed',selected);
+        missing.disabled=true;
+        device.add(missing);
+      }
+      device.value=selected;
+      cameraSelection();
+    }catch{if(request===cameraListRequest)message('Open the local bench in Chrome and check camera permissions.')}
   }
   el('refresh').onclick=list;
   el('camera').onclick=async()=>{
@@ -970,6 +984,7 @@
     else clearMap();
   };
   el('mode').onchange=()=>{
+    cameraListRequest++;
     previousPin=pinned=null;markRecipe();
     closeCamera();clearMap();
     el('patch').value='';el('method').value='auto';

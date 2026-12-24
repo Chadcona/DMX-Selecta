@@ -16,6 +16,22 @@ async function test(){
     const looks=page.locator('#looks button');
     await page.goto(pathToFileURL(__dirname+'/bench.html').href);
     assert.equal(await page.inputValue('#mode'),'demo');
+    // Exercise the list only, with simulated devices and the desk still in Demo.
+    await page.evaluate(async()=>{
+      const media=navigator.mediaDevices,original=media.enumerateDevices;
+      const refresh=()=>document.querySelector('#refresh').onclick();
+      try{
+        media.enumerateDevices=async()=>[{kind:'videoinput',deviceId:'fixture-test',label:'Mock camera'}];
+        await refresh();
+        document.querySelector('#device').value='fixture-test';
+        media.enumerateDevices=async()=>[];
+        await refresh();
+      }finally{media.enumerateDevices=original}
+    });
+    assert.equal(await page.inputValue('#device'),'fixture-test');
+    assert(await page.isDisabled('#camera'));
+    await page.locator('#device').evaluate(menu=>{menu.value='';menu.dispatchEvent(new Event('change'))});
+    assert(await page.isEnabled('#camera'));
     await choose('Live');
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     assert.match(await page.textContent('#orderHint'),/Example lights/);

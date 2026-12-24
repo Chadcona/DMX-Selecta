@@ -422,6 +422,7 @@ summary{cursor:pointer;color:var(--mint)}
 <video id="video" playsinline muted hidden></video><canvas id="view" width="1280" height="720" aria-label="Camera preview and detected fixture labels"></canvas>
 <div data-panel="setup"><div id="cameraPanel" hidden>
 <select id="device" aria-label="Video input"><option value="">Default camera</option></select>
+<small id="missingCamera" role="status" hidden>Selected camera missing from the list. Refresh devices or choose another camera before starting.</small>
 <div class="row"><button id="camera">Start camera</button><button id="refresh">Refresh devices</button></div>
 <small>Use a webcam or iPhone via Continuity Camera. Keep the camera still and show separate, unsaturated spots on a wall. Video stays in this browser.</small>
 </div></div>
