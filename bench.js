@@ -543,6 +543,12 @@
     markRecipe();
   };
   recallChase.onclick=()=>{if(pinned)applyChase(...pinned)};
+  const quickRecall=el('quickRecall');
+  quickRecall.onclick=()=>{
+    if(!pinned||recallChase.disabled)return;
+    recallChase.click();
+    drawer.querySelector('summary').focus({preventScroll:true});
+  };
   const opposite=new Map([
     ['Horizontal','Reverse'],['Vertical','Upward'],['Pairs','Inward'],
     ['To rear','To stage'],['Rise','Fall'],['Rear climb','Stage dive'],
@@ -568,6 +574,8 @@
     undoPin.textContent=previousPin?'Undo replacement · '+previousPin[0]:'';
     pinChase.disabled=!!current;
     pinChase.textContent=current?'Pinned':pinned?'Replace pin':'Pin current chase';
+    quickRecall.hidden=!pinned||!!current;
+    quickRecall.textContent=pinned?'Recall pinned · '+pinned[0]:'';
     recallChase.hidden=!pinned;
     recallChase.disabled=!!current;
     recallChase.textContent=pinned?'Recall '+pinned[0]:'Recall';

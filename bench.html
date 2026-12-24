@@ -221,6 +221,7 @@ summary{cursor:pointer;color:var(--mint)}
 #floorLanes button:active{border-color:var(--mint)}
 #chaseLooks{margin-top:12px}
 #pinActions{flex-wrap:wrap}
+#chaseLooks[open]+#quickRecall{display:none}
 #chaseCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 #chaseCards button{display:grid;grid-template-columns:minmax(0,1fr);text-align:left;justify-content:start;gap:5px;padding:10px;font-size:13px}
 #chaseCards .sampleRow{display:flex;gap:4px}
@@ -448,6 +449,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="pinInfo">Keep one chase here until you reload or change test mode.</small>
 <small>Changes pattern, width and background together. Keeps your colours, speed and master level.</small>
 </details>
+<button id="quickRecall" hidden data-tip="Restore the pinned pattern, width, travel and background. Keep the current palette, speed and brightness."></button>
 <details id="depthDemo">
 <summary>Room map · demo</summary>
 <small>Drag or use arrow keys. Left and right move the mount. Up and down change depth or height. For overlapping lights, focus a slider to bring its marker forward. Demo only.</small>

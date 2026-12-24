@@ -495,7 +495,13 @@ async function test(){
     await click('pinChase');
     await choose('Rise');
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
-    await click('recallChase');
+    assert(await page.isHidden('#quickRecall'));
+    await page.locator('#chaseLooks summary').click();
+    await choose('Recall pinned · Stage left');
+    assert(await page.isHidden('#quickRecall'));
+    assert(await page.locator('#chaseLooks summary').evaluate(s=>s===document.activeElement));
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await page.locator('#chaseLooks summary').click();
     assert.equal(await page.getAttribute('#planView','aria-pressed'),'true');
     assert.equal(await page.textContent('#roomOrder'),'Stage left · 7 → 1 → 4');
     await choose('Fall');
