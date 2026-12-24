@@ -150,6 +150,17 @@ async function test(){
     await click('hold');
     assert.equal(await page.textContent('#hold'),'Unlock colour');
     await choose('Duo');
+    const duos=await looks.evaluateAll(items=>items.map(b=>b.value.split(' ')));
+    await choose('Trio');
+    const trios=await looks.evaluateAll(items=>items.map(b=>b.value.split(' ')));
+    for(const bank of [duos,trios]){
+      assert.equal(new Set(bank.map(tones=>tones.join(' '))).size,bank.length);
+      for(const tone of ['Red','Green','Blue','White','Amber','Pink','Purple','Cyan']){
+        assert(bank.filter(tones=>tones.includes(tone)).length>=3,tone+' needs more starting options');
+      }
+    }
+    for(const duo of duos)assert(trios.some(trio=>duo.every(tone=>trio.includes(tone))),duo+' needs an accent');
+    await choose('Duo');
     await choose('Browse from Blue');
     assert(await page.isHidden('#matchSingle'));
     assert(await page.isChecked('#startTone'));
