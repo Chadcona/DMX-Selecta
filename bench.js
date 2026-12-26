@@ -458,10 +458,28 @@
   }
   el('sync').addEventListener('change',cardTiming);
   el('cycleSeconds').addEventListener('change',cardTiming);
+  let diagramTravel;
+  function drawChaseDiagrams(){
+    if(diagramTravel===travel.value)return;
+    diagramTravel=travel.value;
+    recipes.forEach(([,effect,width,base],index)=>{
+      const ctx=cards.children[index].querySelector('canvas').getContext('2d');
+      ctx.clearRect(0,0,210,72);
+      ctx.fillStyle='#80f6d2';
+      for(let y=0;y<72;y++){
+        const levels=Bench.look(samplePoints,5000*y/72,effect,width,base/100,diagramTravel);
+        levels.forEach((level,x)=>{
+          ctx.globalAlpha=level;
+          ctx.fillRect(x*30+3,y,24,1);
+        });
+      }
+    });
+  }
   function previewCards(){
     const enabled=previewChases.getAttribute('aria-pressed')==='true';
     previewChases.textContent=enabled?'Hide previews':'Preview all chases';
     el('previewHint').hidden=!enabled;
+    if(!enabled&&drawer.open&&document.body.dataset.page==='live')drawChaseDiagrams();
     el('previewTransport').hidden=!enabled;
     cardControls();
     el('mappedPreviewSetting').hidden=!enabled||!points.length;
@@ -602,7 +620,10 @@
   for(const [name,effect,width,base] of recipes){
     const button=document.createElement('button'),detail=document.createElement('span');
     detail.append(effect,document.createElement('br'),width+' · '+base+'% base');
-    button.append(name,detail);
+    const diagram=document.createElement('canvas');
+    diagram.width=210;diagram.height=72;
+    diagram.setAttribute('aria-hidden','true');
+    button.append(diagram,name,detail);
     button.setAttribute('aria-label',name);
     button.title=button.dataset.tip=effect+' · '+width+' pulse · '+base+'% background';
     button.onclick=()=>applyChase(effect,width,base);

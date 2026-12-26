@@ -275,7 +275,12 @@ async function test(){
     assert.equal(await page.textContent('#legTime'),frozenTime);
     await page.locator('#chaseLooks summary').click();
     const beforePreview=await page.inputValue('#effect');
+    const diagrams=page.locator('#chaseCards canvas:visible');
+    await page.waitForFunction(()=>document.querySelector('#chaseCards canvas').getContext('2d').getImageData(12,0,1,1).data[3]>0);
+    assert.equal(await diagrams.count(),8);
+    assert.equal(new Set(await diagrams.evaluateAll(items=>items.map(c=>c.toDataURL()))).size,8);
     await click('previewChases');
+    assert.equal(await diagrams.count(),0);
     assert.equal(await page.locator('.sampleRow i').count(),56);
     assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),56);
     await click('pauseCards');

@@ -226,6 +226,8 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseLooks[open]+#quickRecall{display:none}
 #chaseCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 #chaseCards button{display:grid;grid-template-columns:minmax(0,1fr);text-align:left;justify-content:start;gap:5px;padding:10px;font-size:13px}
+#chaseCards canvas{border-radius:4px}
+#previewChases[aria-pressed=true]~#chaseCards canvas,#previewChases[aria-pressed=true]~#diagramHint{display:none}
 #chaseCards .sampleRow{display:flex;gap:4px}
 #chaseCards .sampleRow.mapped{position:relative;width:100%;height:60px;border-radius:6px;background:#101419}
 .mapped.sampleRow i{position:absolute;transform:translate(-50%,-50%);width:7px;height:7px}
@@ -451,6 +453,7 @@ summary{cursor:pointer;color:var(--mint)}
 </div>
 <label id="mappedPreviewSetting" hidden><input type="checkbox" id="mappedPreview"> Use mapped positions</label>
 <small id="previewHint" hidden>Seven virtual lights per card · 5 seconds per cycle. Cascade reads top to bottom from the left. Tap a card to apply it live.</small>
+<small id="diagramHint">Each column is a sample light. Read down for one cycle. Brighter marks show stronger pulses.</small>
 <div id="chaseCards" role="group" aria-label="Chase presets"></div>
 <div class="row" id="pinActions"><button id="pinChase">Pin current chase</button><button id="recallChase" hidden>Recall</button><button id="removePin" hidden data-tip="Remove the pinned chase and its shortcut without changing playback. Undo is available until the next pin or mode change.">Unpin</button></div>
 <button id="undoPin" hidden data-tip="Restore the previous pin without changing playback. Use Recall to play it."></button>
