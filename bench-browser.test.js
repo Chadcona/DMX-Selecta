@@ -383,6 +383,17 @@ async function test(){
       items.map(tile=>tile.toDataURL()));
     assert.equal(new Set(thumbnails).size,6);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    // Reopening must render immediately, before any interval can fire.
+    const reopened=await page.evaluate(async()=>{
+      const drawer=document.getElementById('beams'),status=document.getElementById('beamStatus');
+      drawer.open=false;
+      await Promise.resolve();
+      status.textContent='';
+      drawer.open=true;
+      await Promise.resolve();
+      return status.textContent;
+    });
+    assert.match(reopened,/3 mapped/);
     for(const [title,shape,width,colours] of [
       ['Curtain','Sweep','open','reverse'],
       ['Prism','Focus','tight','converge'],

@@ -866,7 +866,23 @@ const DeskLive=(()=>{
       }
       ctx.restore();
     }
-    setInterval(paint,50);
+    // Draw before the first visible frame, then tick only while Live shows the preview.
+    let paintTimer=null;
+    function syncPreview(){
+      const visible=el('beams').open&&!document.hidden&&document.body.dataset.page==='live';
+      if(visible&&paintTimer===null){
+        paint();
+        paintTimer=setInterval(paint,50);
+      }else if(!visible&&paintTimer!==null){
+        clearInterval(paintTimer);
+        paintTimer=null;
+      }
+    }
+    const visibility=new MutationObserver(syncPreview);
+    visibility.observe(el('beams'),{attributes:true,attributeFilter:['open']});
+    visibility.observe(document.body,{attributes:true,attributeFilter:['data-page']});
+    document.addEventListener('visibilitychange',syncPreview);
+    syncPreview();
     let names=[],lastLegend='';
     const fadeNow=el('fadeNow'),ending=el('paletteEnd');
     const paces=el('palettePace').children;
