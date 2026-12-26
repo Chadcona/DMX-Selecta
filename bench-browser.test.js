@@ -192,7 +192,13 @@ async function test(){
     await choose('Duo');
     assert(await page.isHidden('#extendDuo'));
     await page.locator('details:has(#dwell) summary').click();
+    const fadeSamples=()=>looks.first().locator('.fadeStrip').evaluate(strip=>
+      strip.style.backgroundImage.match(/rgb\([^)]+\)/g));
+    const loopSamples=await fadeSamples();
+    assert.equal(loopSamples.length,17);
+    assert.equal(loopSamples[0],loopSamples.at(-1));
     await page.selectOption('#paletteEnd','once');
+    assert.deepEqual(await fadeSamples(),loopSamples.slice(0,9));
     await choose('Linger');
     assert.equal(await page.inputValue('#dwell'),'300');
     assert.equal(await page.inputValue('#duration'),'60');

@@ -594,6 +594,13 @@ const DeskLive=(()=>{
       bank(visibleBank);
       (size.hidden?toneFilter:size).focus({preventScroll:true});
     };
+    function renderFadeStrip(strip){
+      const stops=strip.parentElement.value.split(' ').map(name=>Mood.rgb(name));
+      const legs=stops.length-(el('paletteEnd').value==='once'?1:0);
+      const samples=Array.from({length:legs*8+1},(_,i)=>
+        'rgb('+blend(stops,i/8).map(Math.round).join(',')+')');
+      strip.style.backgroundImage='linear-gradient(to right, '+samples.join(',')+')';
+    }
     function bank(name){
       const blends=isBlendBank(name);
       if(name!==visibleBank&&!(blends&&isBlendBank(visibleBank)))size.value=toneFilter.value='';
@@ -637,8 +644,16 @@ const DeskLive=(()=>{
           const chip=document.createElement('span');
           chip.style.background=Mood.colours[tone];strip.append(chip);
         }
-        b.append(strip,names.join(' · '));
-        b.dataset.tip=names.length===1?'Hold a single colour.':'Blend through these colours in order. Change duration in Fine tune.';
+        b.append(strip);
+        if(names.length>1){
+          const fade=document.createElement('span');
+          fade.className='fadeStrip';
+          fade.setAttribute('aria-hidden','true');
+          b.append(fade);
+          renderFadeStrip(fade);
+        }
+        b.append(names.join(' · '));
+        b.dataset.tip=names.length===1?'Hold a single colour.':'The thin strip previews each fade, including the return when looping. Set timing in Fine tune.';
         b.onclick=()=>applyPalette(value);
         el('looks').append(b);
       }
@@ -874,7 +889,10 @@ const DeskLive=(()=>{
         (once?(total?time(total)+' to final colour':'Final colour'):time(total)+' loop');
       if(plan.textContent!==text)plan.textContent=text;
     }
-    ending.onchange=()=>{lastLegend='';legend();draft();showPalettePlan()};
+    ending.onchange=()=>{
+      lastLegend='';legend();draft();showPalettePlan();
+      el('looks').querySelectorAll('.fadeStrip').forEach(renderFadeStrip);
+    };
     fadeNow.onclick=()=>{
       if(locked||remaining<=0||names.length<2)return;
       remaining=0;
@@ -956,6 +974,7 @@ const DeskLive=(()=>{
       if(resume){
         phase=resume.phase;remaining=resume.remaining;
         dwell.value=resume.dwell;ending.value=resume.ending;el('duration').value=resume.fade;
+        el('looks').querySelectorAll('.fadeStrip').forEach(renderFadeStrip);
         if(stops.length)previewColour='rgb('+blend(stops,phase).map(c=>Math.round(c*255)).join(',')+')';
       }
       lastLegend='';showLock();showPalettePlan();
