@@ -361,6 +361,13 @@ async function test(){
     });
     await page.setViewportSize({width:1280,height:760});
     assert.equal(await patternRows(),1);
+    await page.locator('[data-jump="timingPanel"]').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'sync');
+    assert(await page.evaluate(()=>{
+      const bar=document.getElementById('liveJump').getBoundingClientRect();
+      const blackout=document.getElementById('dark').getBoundingClientRect();
+      return bar.right<=blackout.left&&bar.top>=0&&blackout.right<=innerWidth;
+    }));
     await page.setViewportSize({width:375,height:812});
     assert.equal(await patternRows(),3);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
