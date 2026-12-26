@@ -357,6 +357,11 @@ async function test(){
         return correctFocus&&y>=document.querySelector('header').getBoundingClientRect().bottom-1&&y<innerHeight;
       },id));
       if(id==='levelStrip'){
+        assert(await page.evaluate(()=>{
+          const lock=document.getElementById('hold').getBoundingClientRect();
+          return lock.top>=document.querySelector('header').getBoundingClientRect().bottom&&
+            lock.bottom<=document.getElementById('banks').getBoundingClientRect().top&&lock.bottom<=innerHeight;
+        }));
         await page.keyboard.press('ArrowLeft');
         assert.equal(await page.inputValue('#master'),'100');
       }
