@@ -55,6 +55,17 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'Horizontal · 4 → 7 → 1');
     assert.match(await page.textContent('#orderHint'),/Example lights/);
     assert(await page.isDisabled('#play'));
+    await choose('Trio');
+    await looks.first().click();
+    await click('hold');
+    assert.equal(await page.getAttribute('#ribbon','aria-label'),'Colour preview · Red → Purple → Blue');
+    assert.deepEqual(await page.locator('#ribbon').evaluate(e=>{
+      const style=getComputedStyle(e);
+      return [style.backgroundImage,style.backgroundColor];
+    }),['none','rgb(255, 34, 57)']);
+    await click('hold');
+    await choose('Single');
+    await choose('Blue');
     await click('help');
     await page.locator('#play').hover();
     assert.equal(await page.textContent('#tip'),await page.textContent('#playHint'));

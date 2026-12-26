@@ -979,8 +979,10 @@ const DeskLive=(()=>{
       }
       lastLegend='';showLock();showPalettePlan();
       el('colourName').textContent=selected().split(' ').join(' → ');
-      el('ribbon').style.background=stops.length?'linear-gradient(90deg,'+journey.value.split(' ').map(n=>Mood.colours[n]).join(',')+')':Mood.colours[el('colour').value];
-      if(resume)el('ribbon').style.background=previewColour;
+      // Before the first frame, show the same colour as the virtual heads.
+      el('ribbon').style.background=previewColour;
+      el('ribbon').setAttribute('aria-describedby',stops.length?'leg phase':'phase');
+      el('ribbon').setAttribute('aria-label','Colour preview · '+el('colourName').textContent);
     }
     journey.onchange=()=>reset();
     hold.onclick=()=>{
