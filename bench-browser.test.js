@@ -352,6 +352,10 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
+    const thumbnails=await page.locator('#beamLooks canvas[aria-hidden=true]').evaluateAll(items=>
+      items.map(tile=>tile.toDataURL()));
+    assert.equal(new Set(thumbnails).size,6);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     for(const [title,shape,width,colours] of [
       ['Curtain','Sweep','open','reverse'],
       ['Prism','Focus','tight','converge'],

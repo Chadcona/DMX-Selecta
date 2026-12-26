@@ -717,6 +717,29 @@ const DeskLive=(()=>{
       b.onclick=()=>selectBeam(name);
       el('beamChoices').append(b);
     }
+    // Static silhouettes share the preview geometry and need no animation loop.
+    function beamThumbnail(shape,width){
+      const tile=document.createElement('canvas');
+      tile.width=216;tile.height=88;
+      tile.setAttribute('aria-hidden','true');
+      const pen=tile.getContext('2d');
+      const phase=shape==='Wings'?Math.PI*1.5:Math.PI/2;
+      const radius=beamRadius(7,width,phase)*.24;
+      pen.globalCompositeOperation='lighter';
+      const light=pen.createLinearGradient(0,10,0,88);
+      light.addColorStop(0,'#adffe9');
+      light.addColorStop(.65,'#42e8bfaa');
+      light.addColorStop(1,'#42e8bf18');
+      for(let i=0;i<7;i++){
+        const offset=i/3-1,x=108+offset*66.24;
+        const end=.24*beamTarget(shape,offset,phase,i);
+        pen.fillStyle=light;
+        pen.beginPath();pen.moveTo(x-1.5,11);pen.lineTo(x+1.5,11);
+        pen.lineTo(end+radius,88);pen.lineTo(end-radius,88);pen.fill();
+        pen.fillStyle='#dbfff7';pen.fillRect(x-4,5,8,4);
+      }
+      return tile;
+    }
     for(const [title,shape,width,colours,tip] of [
       ['Canopy','Fan','open','mirror','Wide fan with colours mirrored from both edges.'],
       ['Lattice','Cross','tight','alternate','Tight crossed beams with alternating colours.'],
@@ -728,6 +751,7 @@ const DeskLive=(()=>{
       const button=document.createElement('button');
       button.textContent=title;
       button.dataset.tip=tip;
+      button.prepend(beamThumbnail(shape,width));
       const look={button,shape,width,colours};
       button.onclick=()=>auditionBeam(look);
       beamLooks.push(look);

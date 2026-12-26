@@ -178,6 +178,8 @@ summary{cursor:pointer;color:var(--mint)}
 #beamChoices button{min-width:65px}
 #palettePace,#beamLooks{gap:5px}
 #palettePace button,#beamLooks button{padding:4px}
+#beamLooks button{display:grid;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#beamLooks canvas{border-radius:5px;max-height:48px;object-fit:contain}
 #beamBoost[aria-pressed=true],#palettePace button[aria-pressed=true],#beamLooks button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#09271e}
 @media(max-width:740px){body[data-page=live] main{display:flex}body[data-page=live] main>div{order:-1}body[data-page=live] .monitor{max-width:100%}#patterns{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:741px){
