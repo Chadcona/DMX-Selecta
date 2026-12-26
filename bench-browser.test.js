@@ -405,6 +405,7 @@ async function test(){
       await choose(title);
       assert.deepEqual(await page.locator('#beamLooks [aria-pressed=true]').allTextContents(),[title]);
       assert.equal(await page.textContent('#beamChoices [aria-pressed=true]'),shape);
+      assert.equal(await page.textContent('#activeBeam'),title+' · '+shape+' · Follow playback');
       assert.equal(await page.inputValue('#beamZoom'),width);
       assert.equal(await page.inputValue('#beamColours'),colours);
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
@@ -420,6 +421,8 @@ async function test(){
     assert.match(await page.textContent('#state'),/playing/);
     await click('beamBoost');
     assert.equal(await page.textContent('#beamBoost'),'End boost · Red / Blue / Purple');
+    assert.equal(await page.locator('#beamLooks [aria-pressed=true]').count(),0);
+    assert.equal(await page.textContent('#activeBeam'),'Fan · Trio boost · Follow playback');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     assert.equal(await page.inputValue('#beamColours'),'mirror');
     await click('beamBoost');
@@ -849,6 +852,7 @@ async function test(){
     await page.keyboard.press('Escape');
     assert(await page.isHidden('#cycleReadout'));
     assert.equal(await page.inputValue('#beamSource'),'playback');
+    assert.match(await page.textContent('#activeBeam'),/Follow playback$/);
     assert.match(await page.textContent('#state'),/disarmed/);
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Waiting for chase'));
     await choose('Rig');

@@ -175,7 +175,7 @@ summary{cursor:pointer;color:var(--mint)}
 #patterns button{min-width:0;padding:0;font-size:12px}
 #beams{border-top:1px solid var(--edge);padding-top:14px;margin-top:14px}
 #beamTune{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
-#palettePlan,#chasePlan,#activeChase,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
+#palettePlan,#chasePlan,#activeChase,#activeBeam,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
 #beamView{border-radius:9px;margin:10px 0}
 #palettePace,#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
@@ -507,7 +507,7 @@ summary{cursor:pointer;color:var(--mint)}
 </div>
 <small>Travel sets how much of a cycle separates the first and last peaks. Width changes how long each light glows. Background sets the minimum between peaks, before master brightness.</small>
 </details>
-<details id="beams"><summary>Beam effects · preview only</summary>
+<details id="beams"><summary>Beam effects · preview only<small id="activeBeam"></small></summary>
 <small id="beamStatus"></small>
 <button id="compareWave" hidden data-tip="With up to three heads, a mirrored wave has only one moving pair at most. Compare seven virtual heads without changing the patch or playback."></button>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams"></canvas>

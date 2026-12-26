@@ -679,7 +679,7 @@ const DeskLive=(()=>{
     function setBoost(active){
       boosted=active;
       updateLayoutButton();
-      beamSummary();
+      markBeamLook();
       updateBoostSave();
       boost.setAttribute('aria-pressed',String(active));
       boost.textContent=active?'End boost · '+boostNames.join(' / '):'Trio boost';
@@ -705,7 +705,11 @@ const DeskLive=(()=>{
     }
     function markBeamLook(){
       beamSummary();
-      for(const look of beamLooks)look.button.setAttribute('aria-pressed',String(sameBeam(look)));
+      const active=boosted?null:beamLooks.find(sameBeam);
+      for(const look of beamLooks)look.button.setAttribute('aria-pressed',String(look===active));
+      const label=boosted?beam+' · Trio boost':active?active.button.textContent+' · '+beam:beam;
+      el('activeBeam').textContent=label+' · '+el('beamSource').selectedOptions[0].textContent;
+
       swapBeam.hidden=!previousBeam||sameBeam(previousBeam);
       if(!swapBeam.hidden){
         const preset=beamLooks.find(({shape,width,colours})=>shape===previousBeam.shape&&
@@ -713,6 +717,7 @@ const DeskLive=(()=>{
         swapBeam.textContent='Swap back · '+(preset?preset.button.textContent:previousBeam.shape+' (custom)');
       }
     }
+    el('beamSource').addEventListener('change',markBeamLook);
     el('beamZoom').addEventListener('change',markBeamLook);
     beamColours.addEventListener('change',markBeamLook);
     function selectBeam(name){
@@ -1198,7 +1203,7 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){setBoost(false);el('beamSource').value='playback';chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();
