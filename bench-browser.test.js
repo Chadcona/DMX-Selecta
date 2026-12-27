@@ -81,6 +81,7 @@ async function test(){
     assert(await page.isDisabled('#fasterChase'));
     assert.equal(await page.inputValue('#cycleBeats'),'8');
     await choose('Slower · 16 beats');
+    assert(await page.isHidden('#cancelDivision'));
     assert.equal(await page.inputValue('#cycleSeconds'),'5');
     assert(await page.isVisible('#holdBpm'));
     assert(await page.isDisabled('#holdBpm'));

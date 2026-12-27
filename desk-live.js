@@ -1139,6 +1139,14 @@ const DeskLive=(()=>{
       label.append(name,bar,count);el('drumReadout').append(label);
       return {bar,count};
     });
+    const cancelDivision=el('cancelDivision');
+    cancelDivision.onclick=()=>{
+      // A downbeat may have committed the request since the last UI refresh.
+      if(sync.value!=='music'||!progress||progress.length===Number(beats.value))return;
+      beats.value=String(progress.length);
+      beats.dispatchEvent(new Event('change',{bubbles:true}));
+      beats.focus({preventScroll:true});
+    };
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
@@ -1184,6 +1192,12 @@ const DeskLive=(()=>{
       const valid=sync.value==='free'||(progress&&timing(sample,age));
       showCycle(valid&&el('effect').value!=='Wash'?cycleReadout(chaseMs,Number(speed.value),progress,secondsPerBeat):null);
       const queued=progress&&progress.length!==Number(beats.value);
+      const pending=valid&&queued&&sync.value==='music';
+      if(cancelDivision.hidden!==!pending)cancelDivision.hidden=!pending;
+      if(pending){
+        const label='Cancel change · keep '+progress.length+' beats';
+        if(cancelDivision.textContent!==label)cancelDivision.textContent=label;
+      }
       const detail=progress?'Beat '+progress.position+' / '+progress.length+
         (queued?' · '+beats.value+' next cycle':''):hint;
       const help=sync.value==='free'?'Independent of audio · speed changes keep position':
