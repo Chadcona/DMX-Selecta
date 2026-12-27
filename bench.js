@@ -458,6 +458,7 @@
     ['Breath','Pulse','Wide',25],
     ['Split','Alternating','Classic',0],
     ['Cascade','Vertical','Wide',10],
+    ['Lift','Upward','Classic',10],
     ['Ripple','Horizontal','Narrow',12]
   ];
   const cards=el('chaseCards');
@@ -528,7 +529,7 @@
     for(const animation of cardAnimations())animation.updatePlaybackRate(5/seconds);
     const mapped=points.length>0&&el('mappedPreview').checked;
     const layout=mapped?points.length+' mapped spots in camera view.':
-      'Seven sample lights. Cascade reads top to bottom from the left.';
+      'Seven sample lights. For Cascade and Lift, the left dot represents the top light.';
     el('previewHint').textContent=layout+' '+Number(seconds.toFixed(2))+' seconds per cycle'+
       (free?' · Free speed.':musicSeconds?' · music speed, independent phase.':' · sample speed while waiting for music.')+' Tap a card to apply it live.';
   }

@@ -422,12 +422,12 @@ async function test(){
     const beforePreview=await page.inputValue('#effect');
     const diagrams=page.locator('#chaseCards canvas:visible');
     await page.waitForFunction(()=>document.querySelector('#chaseCards canvas').getContext('2d').getImageData(12,0,1,1).data[3]>0);
-    assert.equal(await diagrams.count(),8);
-    assert.equal(new Set(await diagrams.evaluateAll(items=>items.map(c=>c.toDataURL()))).size,8);
+    assert.equal(await diagrams.count(),9);
+    assert.equal(new Set(await diagrams.evaluateAll(items=>items.map(c=>c.toDataURL()))).size,9);
     await click('previewChases');
     assert.equal(await diagrams.count(),0);
-    assert.equal(await page.locator('.sampleRow i').count(),56);
-    assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),56);
+    assert.equal(await page.locator('.sampleRow i').count(),63);
+    assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),63);
     await click('pauseCards');
     await page.locator('#cardPhase').press('End');
     assert.equal(await page.textContent('#cardTime'),'99% · 4.95s');
@@ -457,9 +457,9 @@ async function test(){
     assert(await page.isHidden('#cardPhase'));
     assert(await page.isHidden('#cardJumps'));
     assert.equal(await page.locator('.sampleRow i').first().evaluate(dot=>dot.getAnimations()[0].playState),'running');
-    assert.equal(await page.locator('.sampleRow.mapped i').count(),24);
+    assert.equal(await page.locator('.sampleRow.mapped i').count(),27);
     assert.deepEqual(await page.locator('.mappedSteps').allTextContents(),
-      ['3 steps','3 steps','2 steps','2 steps','All together','2 steps','3 steps','3 steps']);
+      ['3 steps','3 steps','2 steps','2 steps','All together','2 steps','3 steps','3 steps','3 steps']);
     assert.equal(await page.locator('#chaseCards button').first().getAttribute('aria-describedby'),'mappedSteps0');
     const map=await page.locator('#chaseCards button').first().locator('i').evaluateAll(dots=>
       dots.sort((a,b)=>parseFloat(a.style.left)-parseFloat(b.style.left)).map(d=>d.title));
@@ -479,7 +479,7 @@ async function test(){
     }));
     assert.equal(await page.locator('.mappedSteps').count(),0);
     assert.equal(await page.locator('#chaseCards button[aria-describedby]').count(),0);
-    assert.equal(await page.locator('.sampleRow i').count(),56);
+    assert.equal(await page.locator('.sampleRow i').count(),63);
     await choose('Slower · 10s');
     await choose('Slower · 20s');
     assert(await page.isDisabled('#slowerChase'));
@@ -490,6 +490,11 @@ async function test(){
     assert.equal(await page.inputValue('#effect'),beforePreview);
     for(const card of await page.locator('#chaseCards button').all()){
       await card.click();
+      if(await card.getAttribute('aria-label')==='Lift'){
+        assert.equal(await page.inputValue('#effect'),'Upward');
+        assert.equal(await page.inputValue('#pulseWidth'),'Classic');
+        assert.equal(await page.inputValue('#floor'),'10');
+      }
       assert.equal(await card.getAttribute('aria-pressed'),'true');
       assert((await page.textContent('#activeChase')).startsWith(await card.getAttribute('aria-label')+' · '));
       assert.equal(await page.locator('#chaseCards [aria-pressed=true]').count(),1);
