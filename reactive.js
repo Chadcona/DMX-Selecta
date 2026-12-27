@@ -21,11 +21,14 @@ const Reactive=(()=>{
     const edge=cols-1;
     return edge-Math.abs(step%(2*edge)-edge);
   }
-  function detector(rate,channels,gateDb=[0,0,0],timing={}){
+  function bandCentres(rate){
     // Constant-peak bandpass filters. Low-rate replay has less treble
     // available than the browser, so compress the upper bands below Nyquist.
     const upper=Math.min(10000,rate*.45);
-    const hz=[60,110,220,440,880,1500,...[1,2,3,4].map(i=>1500*(upper/1500)**(i/4))];
+    return [60,110,220,440,880,1500,...[1,2,3,4].map(i=>1500*(upper/1500)**(i/4))];
+  }
+  function detector(rate,channels,gateDb=[0,0,0],timing={}){
+    const hz=bandCentres(rate);
     const filters=hz.map(freq=>{
       const w=2*Math.PI*freq/rate,alpha=Math.sin(w)/(2*1.65);
       return {b:alpha/(1+alpha),a:2*Math.cos(w)/(1+alpha),c:(alpha-1)/(1+alpha),
@@ -248,6 +251,6 @@ const Reactive=(()=>{
       return target<0?base:base*(1-depth)+target*depth;
     };
   }
-  return {names,routes,defaults,patterns,detector,layout,layer};
+  return {names,routes,defaults,patterns,bandCentres,detector,layout,layer};
 })();
 if(typeof module!=='undefined')module.exports=Reactive;

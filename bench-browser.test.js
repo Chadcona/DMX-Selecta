@@ -203,6 +203,9 @@ async function test(){
     });
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('/ 16'));
     await page.waitForSelector(activeBands);
+    assert.equal(await page.textContent('#bassLabel'),'Bass · 60 Hz');
+    assert.match(await page.textContent('#trebleLabel'),/kHz$/);
+    assert.equal(await page.getAttribute('#inputSpectrum i:first-child','aria-label'),'Band 1 of 10 · 60 Hz centre');
     await click('previewDrums');
     assert.equal(await page.inputValue('#beamSource'),'split');
     await page.waitForSelector('#drumAssignments');

@@ -1365,6 +1365,7 @@ const DeskLive=(()=>{
       inputLoss=lost?reason:'';
       taps.length=0;
       input?.close();input=clock=null;received=0;clearCycle();
+      labelSpectrum();
       listen.textContent='Connect audio';listen.disabled=!!el('audioDevice').selectedOptions[0]?.disabled;
       el('audioDevice').disabled=false;refreshInputs.disabled=false;status(reason);updateMonitor();
     }
@@ -1411,6 +1412,7 @@ const DeskLive=(()=>{
         input=capture;refreshInputs.disabled=true;
         listen.textContent='Cancel audio';el('audioDevice').disabled=true;
         clock=createStreamClock(capture.rate,2,{minBpm:Number(el('tempo').value)});
+        labelSpectrum(capture.rate);
         try{await capture.ready}catch(err){if(input===capture)disconnect(err.message);return}
         if(input!==capture)return;
         listen.textContent='Disconnect audio';devices();
@@ -1469,6 +1471,17 @@ const DeskLive=(()=>{
       el('inputSpectrum').append(bar);
       return bar;
     });
+    function labelSpectrum(rate){
+      const centres=rate?Reactive.bandCentres(rate):[];
+      spectrumBars.forEach((bar,i)=>{
+        const band='Band '+(i+1)+' of '+spectrumBars.length;
+        const label=rate?band+' · '+Math.round(centres[i])+' Hz centre':band;
+        bar.setAttribute('aria-label',label);
+        bar.title=label;
+      });
+      el('trebleLabel').textContent=rate?'Treble · '+Number((centres.at(-1)/1000).toFixed(2))+' kHz':'Treble';
+      el('bassLabel').textContent=rate?'Bass · '+centres[0]+' Hz':'Bass';
+    }
     const drumBars=Reactive.names.map(name=>{
       const label=document.createElement('label'),bar=document.createElement('progress'),count=document.createElement('span');
       bar.max=1;bar.value=0;count.textContent='—';
