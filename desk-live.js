@@ -260,20 +260,36 @@ const DeskLive=(()=>{
     splitDrums(count,first,(rank,lane)=>{row[rank]=Math.max(row[rank],hits[lane])});
     return row;
   }
+  function spectrumBands(count,bass,length,visit){
+    const mirrored=bass==='centre'||bass==='edges';
+    const width=mirrored?Math.ceil(count/2):count;
+    for(let rank=0;rank<count;rank++){
+      const distance=mirrored?Math.min(rank,count-1-rank):rank;
+      const i=bass==='centre'||bass==='right'?width-1-distance:distance;
+      const first=Math.floor(i*length/width);
+      visit(rank,first,Math.max(first+1,Math.floor((i+1)*length/width)));
+    }
+  }
+  function spectrumAssignments(heads,bass){
+    const low=[],high=[];
+    spectrumBands(heads.length,bass,10,(rank,first,end)=>{
+      const id=heads[rank].start??rank+1;
+      if(first===0)low.push(id);
+      if(end===10)high.push(id);
+    });
+    return (heads[0]?.start?'Mapped addresses':'Virtual heads')+
+      ' · Lowest band '+low.join(', ')+' · Highest band '+high.join(', ');
+  }
   function spectrumRow(sample,age,count,bass='left'){
     const bands=sample?.spectrum;
     if(!freshPacket(sample,age)||!(sample.gain>0)||!bands?.length)return Array(count).fill(0);
-    const mirrored=bass==='centre'||bass==='edges';
-    const width=mirrored?Math.ceil(count/2):count;
-    return Array.from({length:count},(_,rank)=>{
-      const distance=mirrored?Math.min(rank,count-1-rank):rank;
-      const i=bass==='centre'||bass==='right'?width-1-distance:distance;
-      const first=Math.floor(i*bands.length/width);
-      const end=Math.max(first+1,Math.floor((i+1)*bands.length/width));
+    const row=[];
+    spectrumBands(count,bass,bands.length,(rank,first,end)=>{
       let value=0;
       for(let j=first;j<end;j++)if(Number.isFinite(bands[j]))value=Math.max(value,bands[j]);
-      return Math.min(1,value);
+      row[rank]=Math.min(1,value);
     });
+    return row;
   }
   function beamRadius(count,zoom,angle){
     const open=Math.min(40,310/count);
@@ -1002,7 +1018,7 @@ const DeskLive=(()=>{
       showAll.textContent=beamSource.value==='steady'?'Resume · '+previous.textContent:'Show all beams · preview only';
       markBeamLook();
     }
-    beamSource.addEventListener('change',updateFeed);
+    beamSource.addEventListener('change',()=>{updateFeed();paint()});
     showAll.onclick=()=>{
       beamSource.value=beamSource.value==='steady'?returnFeed:'steady';
       updateFeed();
@@ -1139,7 +1155,8 @@ const DeskLive=(()=>{
       const heads=previewRow(points,levels,size);
       const routes=el('drumAssignments');
       const first=Number(firstDrum.value);
-      const assignments=feed==='split'?drumAssignments(heads,first):'';
+      const assignments=feed==='split'?drumAssignments(heads,first):
+        feed==='spectrum'?spectrumAssignments(heads,bassPosition.value):'';
       if(routes.textContent!==assignments){
         routes.textContent=assignments;
         routes.hidden=!assignments;

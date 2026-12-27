@@ -802,6 +802,10 @@ async function test(){
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
     await page.selectOption('#beamSource','spectrum');
     await page.selectOption('#bassPosition','centre');
+    assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Lowest band 7 · Highest band 4, 1');
+    await page.selectOption('#bassPosition','right');
+    assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Lowest band 1 · Highest band 4');
+    await page.selectOption('#bassPosition','centre');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Input muted by the device.'));
     await click('beamAudioSetup');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'audioHeading');
