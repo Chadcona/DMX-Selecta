@@ -608,11 +608,17 @@ async function test(){
       return Array.from({length:n},(_,i)=>ctx.getImageData(Math.round(174+552*i/(n-1)),15,1,1).data[0])
         .filter(red=>red>200).length;
     },count);
+    const chips=()=>page.locator('#beamView').evaluate(canvas=>{
+      const pen=canvas.getContext('2d');
+      return Array.from({length:24},(_,i)=>pen.getImageData(174+i*24,5,1,1).data.join(','));
+    });
+    const steadyChips=await chips();
     assert.equal(await litHeads(),24);
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.selectOption('#beamSource','playback');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Full row chase'));
     assert.equal(await litHeads(),0);
+    assert.deepEqual(await chips(),steadyChips);
     await brightness.press('End');
     await page.selectOption('#beamCount','0');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
@@ -1296,7 +1302,15 @@ async function test(){
     await choose('Saved');
     await click('hold');
     await page.locator('#beams > summary').click();
+    const chipCount=()=>page.locator('#beamView').evaluate(canvas=>{
+      const pen=canvas.getContext('2d');
+      return new Set([174,450,726].map(x=>pen.getImageData(x,5,1,1).data.join(','))).size;
+    });
+    await click('showAllBeams');
+    assert.equal(await chipCount(),1);
     await click('beamBoost');
+    await click('showAllBeams');
+    assert.equal(await chipCount(),3);
     await click('saveBoost');
     assert(await page.isDisabled('#saveBoost'));
     assert.equal(await page.getAttribute('#beamBoost','aria-pressed'),'true');

@@ -912,7 +912,14 @@ const DeskLive=(()=>{
         const x=450+offset*276;
         const end=beamTarget(beam,offset,angle,rank);
         const g=ctx.createLinearGradient(0,18,0,210);
-        g.addColorStop(0,boosted?Mood.colours[boostNames[rank%3]]:beamColour(distribution,rank,heads.length,stops,phase,previewColour));
+        const colour=boosted?Mood.colours[boostNames[rank%3]]:beamColour(distribution,rank,heads.length,stops,phase,previewColour);
+        // Preview assigned colours even when the chase has dimmed these heads.
+        ctx.save();
+        ctx.globalCompositeOperation='source-over';
+        ctx.fillStyle=colour;
+        ctx.fillRect(Math.round(x)-10,2,20,7);
+        ctx.restore();
+        g.addColorStop(0,colour);
         g.addColorStop(1,'transparent');
         const intensity=feed==='steady'?1:amplitudes?amplitudes[rank]:level;
         ctx.globalAlpha=intensity;
