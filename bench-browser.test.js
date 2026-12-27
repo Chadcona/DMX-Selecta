@@ -407,6 +407,12 @@ async function test(){
     }
     await page.setViewportSize({width:375,height:812});
     assert.equal(await patternRows(),3);
+    await click('help');
+    assert(await page.locator('#tip').evaluate(tip=>{
+      const rect=tip.getBoundingClientRect();
+      return rect.height>0&&rect.top>=document.querySelector('body > header').getBoundingClientRect().bottom&&rect.bottom<=innerHeight;
+    }));
+    await click('help');
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     for(const id of ['levelStrip','timingPanel','patterns','depthDemo','top','beams']){
       await page.locator('[data-jump="'+id+'"]').click();

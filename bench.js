@@ -98,7 +98,11 @@
     tip.textContent=detail;tip.hidden=false;
     const rect=target.getBoundingClientRect();
     tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left))+'px';
-    tip.style.top=(rect.bottom+tip.offsetHeight+10<innerHeight?rect.bottom+6:rect.top-tip.offsetHeight-6)+'px';
+    // On phones the Live shortcuts wrap onto a second sticky row.
+    const top=document.querySelector('body > header').getBoundingClientRect().bottom+6;
+    const limit=innerHeight-tip.offsetHeight-6;
+    const preferred=rect.bottom+6<=limit?rect.bottom+6:rect.top-tip.offsetHeight-6;
+    tip.style.top=Math.max(top,Math.min(limit,preferred))+'px';
   }
   help.onclick=()=>{
     const on=help.getAttribute('aria-pressed')!=='true';
