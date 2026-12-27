@@ -644,6 +644,13 @@ async function test(){
     await page.selectOption('#beamSource','spectrum');
     await page.selectOption('#bassPosition','centre');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
+    await click('beamAudioSetup');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'audioHeading');
+    assert.equal(await page.textContent('#listen'),'Connect audio');
+    await click('backToBeams');
+    assert.equal(await page.inputValue('#beamSource'),'spectrum');
+    assert.equal(await page.inputValue('#bassPosition'),'centre');
+    assert.equal(await page.inputValue('#sync'),'free');
     assert.match(await page.textContent('#state'),/playing/);
     await click('showAllBeams');
     assert.equal(await page.inputValue('#beamSource'),'steady');

@@ -793,12 +793,23 @@
   }
   el('playShortcut').onclick=()=>{
     if(!playing||!playbackReason)return;
-    const level=Number(el('master').value)===0;
-    if(!level)page('setup');
-    const target=el(level?'master':'audioHeading');
+    if(Number(el('master').value)===0)focusControl('master');
+    else reviewAudio();
+  };
+  function reviewAudio(){
+    page('setup');
+    focusControl('audioHeading');
+  }
+  el('beamAudioSetup').onclick=reviewAudio;
+  el('backToBeams').onclick=()=>{
+    page('live');
+    jumpToLive('beams');
+  };
+  function focusControl(id){
+    const target=el(id);
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
-  };
+  }
   function page(name){
     dismiss();document.body.dataset.page=name;
     for(const panel of document.querySelectorAll('[data-panel]'))panel.hidden=panel.dataset.panel!==name;

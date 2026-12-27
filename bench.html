@@ -351,6 +351,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="inputNotice" role="status"></small>
 <select id="tempo" aria-label="Tempo range"><option value="165">Drum &amp; bass · 165–185</option><option value="115">House · 115–135</option></select>
 <button id="listen">Connect audio</button><small>Local analysis only. Enable beat sync in Live.</small>
+<button id="backToBeams" hidden data-tip="Return to the selected virtual audio preview. Timing and playback stay unchanged.">Back to beam preview →</button>
 <button id="openTiming" data-tip="Review chase timing without connecting audio or starting playback.">Live timing →</button>
 </section>
 <section data-panel="rig" hidden><button data-go="live" class="primary">Open Live →</button></section>
@@ -573,6 +574,7 @@ summary{cursor:pointer;color:var(--mint)}
 </details>
 <details id="beams"><summary>Beam effects · preview only<small id="activeBeam"></small></summary>
 <small id="beamStatus"></small>
+<button id="beamAudioSetup" hidden data-tip="Review input devices in Setup without starting audio capture or changing playback.">Review music input →</button>
 <label id="spectrumOrder" hidden>Spectrum layout<select id="bassPosition" data-tip="Choose where low frequencies appear. Mirrored layouts pair opposite virtual heads.">
 <option value="left">Bass left · highs right</option><option value="right">Bass right · highs left</option>
 <option value="centre">Bass centre · highs at edges</option><option value="edges">Bass edges · highs in centre</option>

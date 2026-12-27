@@ -769,7 +769,7 @@ const DeskLive=(()=>{
     const bassPosition=el('bassPosition');
     bassPosition.onchange=firstDrum.onchange=paint;
     function updateFeed(){
-      el('followChase').hidden=['playback','steady'].includes(beamSource.value);
+      el('backToBeams').hidden=el('followChase').hidden=['playback','steady'].includes(beamSource.value);
       el('spectrumOrder').hidden=beamSource.value!=='spectrum';
       el('splitOrder').hidden=beamSource.value!=='split';
       if(beamSource.value!=='steady')returnFeed=beamSource.value;
@@ -920,17 +920,20 @@ const DeskLive=(()=>{
         compareWave.textContent=action;
         compareWave.hidden=!action;
       }
-      let amplitudes=stripLevels;
+      let amplitudes=stripLevels,needsInput=false;
       const rowLabel=size||!points.length?heads.length+' virtual':heads.length+' mapped';
       let source=stripLevels?'Full row chase':levels?'Following playback':'Preview';
       if(feed==='steady'){
         source='Steady · preview only';
       }else if(feed!=='playback'){
         const sample=clock?.read(),age=performance.now()-received;
+        needsInput=!freshPacket(sample,age);
         amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length,bassPosition.value):drumRow(sample,age,heads.length,feed,first);
         source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
           sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
       }
+      const setup=el('beamAudioSetup');
+      if(setup.hidden!==!needsInput)setup.hidden=!needsInput;
       const label=rowLabel+' · '+source+(status?' · '+status:'');
       if(el('beamStatus').textContent!==label)el('beamStatus').textContent=label;
       const radius=beamRadius(heads.length,el('beamZoom').value,angle);
