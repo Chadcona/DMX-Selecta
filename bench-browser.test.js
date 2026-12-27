@@ -848,10 +848,11 @@ async function test(){
     assert.equal(await peakLabels.count(),3);
     assert.equal(await peakLabels.first().textContent(),'0%');
     assert.equal(await peakLabels.last().textContent(),'65%');
+    const retainedPeak=await peakLabels.last().elementHandle();
     await choose('Show peak times');
     assert.equal(await peakLabels.last().textContent(),'6.50s');
     await choose('Faster · 5s');
-    assert.equal(await peakLabels.last().textContent(),'3.25s');
+    assert.equal(await retainedPeak.evaluate(label=>label.isConnected&&label.textContent),'3.25s');
     await choose('Slower · 10s');
     await choose('Show cycle percentages');
     assert.equal(await peakLabels.last().textContent(),'65%');

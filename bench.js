@@ -379,11 +379,29 @@
     steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
     return groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
   }
-  let timedPeaks=false;
+  let timedPeaks=false,peakHint='';
+  const peakLabels=[];
+  // Tempo updates only affect timing labels. Keep the spatial order and playhead intact.
+  function refreshPeakTimes(){
+    if(real())return;
+    const free=el('sync').value==='free';
+    const duration=free?Number(el('cycleSeconds').value):musicSeconds;
+    const seconds=timedPeaks&&duration;
+    peakUnits.hidden=!peakLabels.length||!duration;
+    const action=seconds?'Show cycle percentages':'Show peak times';
+    if(peakUnits.textContent!==action)peakUnits.textContent=action;
+    for(const {label,fraction,peak} of peakLabels){
+      const text=seconds?(fraction*duration).toFixed(2)+'s':peak;
+      if(label.textContent!==text)label.textContent=text;
+    }
+    const units=seconds?(free?'seconds from start':'estimated seconds from start'):'% of cycle';
+    const hint=peakHint+(peakLabels.length?' · '+units:'');
+    if(el('orderHint').textContent!==hint)el('orderHint').textContent=hint;
+  }
   const peakUnits=el('peakUnits');
-  el('depthDemo').addEventListener('toggle',()=>{if(el('depthDemo').open)roomOrder()});
-  peakUnits.onclick=()=>{timedPeaks=!timedPeaks;roomOrder()};
-  for(const id of ['sync','cycleSeconds'])el(id).addEventListener('change',roomOrder);
+  el('depthDemo').addEventListener('toggle',()=>{if(el('depthDemo').open)refreshPeakTimes()});
+  peakUnits.onclick=()=>{timedPeaks=!timedPeaks;refreshPeakTimes()};
+  for(const id of ['sync','cycleSeconds'])el(id).addEventListener('change',refreshPeakTimes);
   function roomOrder(){
     if(real())return;
     const source=points.length?points:demo;
@@ -405,11 +423,7 @@
     const order=addressOrder(rig,steps);
     const timeline=el('roomPeaks');
     timeline.hidden=order.length<2;
-    const free=el('sync').value==='free';
-    const duration=free?Number(el('cycleSeconds').value):musicSeconds;
-    const seconds=timedPeaks&&duration;
-    peakUnits.hidden=timeline.hidden||!duration;
-    peakUnits.textContent=seconds?'Show cycle percentages':'Show peak times';
+    peakLabels.length=0;
     timeline.replaceChildren();
     if(!timeline.hidden){
       const peaks=Bench.peakPhases(rig,style,travel.value);
@@ -418,7 +432,7 @@
         const peak=Math.round(fraction*1000)/10+'%';
         const lane=document.createElement('div'),track=document.createElement('i'),label=document.createElement('span');
         track.style.setProperty('--peak',peak);
-        label.textContent=seconds?(fraction*duration).toFixed(2)+'s':peak;
+        peakLabels.push({label,fraction,peak});
         lane.append(addresses,track,label);
         timeline.append(lane);
       });
@@ -429,9 +443,10 @@
     suggestion.value=alternative||'';
     suggestion.textContent=alternative?'Try '+alternative:'';
     el('roomOrder').textContent=style+' · '+order.join(' → ');
-    el('orderHint').textContent=(points.length?'Mapped lights':'Example lights')+' · '+
+    peakHint=(points.length?'Mapped lights':'Example lights')+' · '+
       (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
-        order.length<rig.length?'Joined lights pulse together':'Addresses in peak order')+(timeline.hidden?'':seconds?(free?' · seconds from start':' · estimated seconds from start'):' · % of cycle');
+        order.length<rig.length?'Joined lights pulse together':'Addresses in peak order');
+    refreshPeakTimes();
   }
   el('tryRoomChase').onclick=()=>{
     const target=el('tryRoomChase').value;
@@ -828,7 +843,7 @@
   const live=DeskLive.create(el,readBeamPreview,(seconds,beats)=>{
     musicBeats=beats;
     musicSeconds=seconds;
-    if(el('depthDemo').open)roomOrder();
+    if(el('depthDemo').open)refreshPeakTimes();
     if(drawer.open&&!el('previewTransport').hidden)cardTiming();
   },reason=>{
     if(reason===playbackReason)return;
