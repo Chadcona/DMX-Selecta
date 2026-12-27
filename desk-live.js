@@ -1513,9 +1513,10 @@ const DeskLive=(()=>{
     countFromHere.onclick=()=>{
       if(countBase)countBase=null;
       else{
-        const hits=drumLevels(clock?.read(),performance.now()-received);
+        const sample=clock?.read();
+        const hits=drumLevels(sample,performance.now()-received);
         if(hits.some(hit=>hit.count===null))return;
-        countBase=hits.map(hit=>hit.count);
+        countBase={time:sample.time,counts:hits.map(hit=>hit.count)};
       }
       updateMonitor();
     };
@@ -1549,12 +1550,17 @@ const DeskLive=(()=>{
         const action=countBase?'Show connection totals':'Count from now';
         if(countFromHere.textContent!==action)countFromHere.textContent=action;
         hits.forEach(({count,level},i)=>{
-          if(countBase&&count!==null)count=Math.max(0,count-countBase[i]);
+          if(countBase&&count!==null)count=Math.max(0,count-countBase.counts[i]);
           drumBars[i].bar.value=level;
           const text=count===null?'—':count+(count===1?' hit':' hits');
           if(drumBars[i].count.textContent!==text)drumBars[i].count.textContent=text;
         });
-        const note=fresh?(countBase?'Estimated hits since your mark. Monitor only.':'Estimated hits since connection. Monitor only.'):'Connect audio in Setup. These estimates do not control lights.';
+        let note=sample?'Waiting for audio packets.':'Connect audio in Setup. These estimates do not control lights.';
+        if(fresh){
+          const seconds=Math.max(0,Math.floor(sample.time-(countBase?.time??0)));
+          const elapsed=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+          note='Estimated hits since '+(countBase?'your mark':'connection')+' · '+elapsed+' of audio · Monitor only.';
+        }
         if(el('drumHint').textContent!==note)el('drumHint').textContent=note;
       }
       el('tempoHold').hidden=!canHold();

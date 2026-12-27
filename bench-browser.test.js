@@ -215,11 +215,14 @@ async function test(){
       const before=read();
       button.click();
       const marked=read();
+      const hint=document.querySelector('#drumHint').textContent;
       button.click();
-      return {before,marked,after:read()};
+      return {before,marked,hint,after:read()};
     });
     assert.deepEqual(counts.marked,['0 hits','0 hits','0 hits']);
     assert.deepEqual(counts.before,counts.after);
+    assert.match(counts.hint,/your mark · 0:00 of audio/);
+    assert.match(await page.textContent('#drumHint'),/connection · 0:1\d of audio/);
     await click('previewDrums');
     assert.equal(await page.inputValue('#beamSource'),'split');
     await page.waitForSelector('#drumAssignments');
@@ -301,6 +304,7 @@ async function test(){
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('Waiting for audio packets'));
     assert(await page.isHidden('#cycleReadout'));
     assert.equal(await page.locator(activeBands).count(),0);
+    assert.match(await page.textContent('#drumHint'),/Waiting for audio packets/);
     assert(await page.isHidden('#peakUnits'));
     assert.equal(await page.locator('#roomPeaks span').last().textContent(),'65%');
     assert(await page.isDisabled('#tapBeat'));
