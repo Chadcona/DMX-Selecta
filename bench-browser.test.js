@@ -271,7 +271,10 @@ async function test(){
         assert(bank.filter(tones=>tones.includes(tone)).length>=3,tone+' needs more starting options');
       }
     }
-    for(const duo of duos)assert(trios.some(trio=>duo.every(tone=>trio.includes(tone))),duo+' needs an accent');
+    // Every custom pair, including those outside the Duo bank, gets an accent.
+    const colours=[...new Set(trios.flat())];
+    for(const [i,a] of colours.entries())for(const b of colours.slice(i+1))
+      assert(trios.some(trio=>trio.includes(a)&&trio.includes(b)),a+' + '+b+' needs an accent');
     await choose('Duo');
     await choose('Browse from Blue');
     assert(await page.isHidden('#matchSingle'));
@@ -1010,6 +1013,9 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     const sample=page.locator('#draftSample'),slide=page.locator('#draftSlide');
     assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ Purple','+ White']);
+    await page.selectOption('#mixNext','Amber');
+    assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ White']);
+    await click('undoDraft');
     await choose('+ Purple');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert.equal(await slide.inputValue(),'200');

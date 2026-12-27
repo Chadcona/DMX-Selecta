@@ -297,7 +297,8 @@ const DeskLive=(()=>{
     const groups={Single:Mood.decks.Solo,Duo:[...Mood.decks.Duo,'Amber Cyan','Blue White','Red Amber',
         'Blue Purple','Red Pink','Purple Pink','Green Cyan','Amber White','Green White'],
       Trio:[...Mood.decks.Trio,'Blue Purple Pink','Amber Pink Purple','Green Cyan Blue',
-        'Red Pink White','Amber White Cyan','Green White Cyan','Purple Cyan Pink']};
+        'Red Pink White','Amber White Cyan','Green White Cyan','Purple Cyan Pink',
+        'Red Cyan White','Blue Amber White','Green Purple Pink','Purple White Blue']};
     for(const name of [...groups.Duo,...groups.Trio])
       journey.add(new Option(name.split(' ').join(' → '),name));
     const selected=()=>journey.value||el('colour').value;
