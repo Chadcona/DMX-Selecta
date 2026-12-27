@@ -472,21 +472,22 @@ const DeskLive=(()=>{
       }
     };
     const undoUnsave=el('undoUnsave');
-    let removed=null;
+    let removals=[];
     undoUnsave.onclick=()=>{
+      const removed=removals.pop();
       if(!removed)return;
       stars.splice(removed.index,0,removed.value);
-      persistStars();
-      star.focus();
+      persistStars(removals);
+      (removals.length?undoUnsave:star).focus();
     };
     function updateStars(value,remove=false){
       const index=stars.indexOf(value);
       if(index<0)stars.unshift(value);
       else if(remove)stars.splice(index,1);
       else return;
-      persistStars(index>=0?{value,index}:null);
+      persistStars(index>=0?[...removals,{value,index}]:null);
     }
-    function persistStars(lastRemoval=null,added=0,move=null){
+    function persistStars(history=null,added=0,move=null){
       lastMove=move;
       undoStarMove.hidden=!move;
       undoStarMove.textContent=move?'Undo move · '+move.value.split(' ').join(' → ')+' to position '+(move.index+1):'';
@@ -509,7 +510,8 @@ const DeskLive=(()=>{
       undoImport.hidden=!added;
       undoImport.textContent=added?'Undo import · '+added+' added':'';
       transfer.textContent='';
-      removed=lastRemoval;
+      removals=history||[];
+      const removed=removals.at(-1);
       undoUnsave.hidden=!removed;
       undoUnsave.textContent=removed?'Undo removal · '+removed.value.split(' ').join(' → '):'';
       try{localStorage.setItem(key,JSON.stringify(stars));temporary=false}

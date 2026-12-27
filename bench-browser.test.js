@@ -1740,6 +1740,12 @@ async function test(){
     await click('undoUnsave');
     assert.equal(await page.getAttribute('#star','aria-pressed'),'true');
     assert.equal(await looks.count(),2);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'undoUnsave');
+    await click('undoUnsave');
+    assert.deepEqual(await looks.allTextContents(),priorOrder);
+    assert(await page.isHidden('#undoUnsave'));
+    await page.selectOption('#savedChoice','Red Blue');
+    await click('removeStar');
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     assert.match(await page.textContent('#state'),/disarmed/);
