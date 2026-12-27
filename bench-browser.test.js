@@ -628,8 +628,18 @@ async function test(){
     await page.fill('#editY','4.5');
     await click('placeMount');
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
+    assert(await page.isHidden('#draftMount'));
     await page.fill('#editZ','12');
+    const draftTop=()=>page.locator('#draftMount').evaluate(node=>node.style.top);
+    assert(await page.isVisible('#draftMount'));
+    assert.equal(await draftTop(),'60%');
+    await click('heightView');
+    assert.equal(await draftTop(),'55%');
+    await click('planView');
+    assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
+    assert.equal(await draftTop(),'60%');
     await click('placeMount');
+    assert(await page.isHidden('#draftMount'));
     assert.deepEqual(await coords(),['4','6.5 m','12 m','4.5 m']);
     await click('undoMove');
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);

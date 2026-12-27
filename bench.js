@@ -172,7 +172,7 @@
   function setRoom(rows,record=true){
     if(record)rememberRoom();
     for(const [id,d,h,x] of rows){acrossByAddress.set(id,x);depthByAddress.set(id,d);heightByAddress.set(id,h)}
-    roomView(elevation);showSteps();roomStatus();
+    roomView(elevation,false);showSteps();roomStatus();
   }
   for(const side of ['left','right']){
     el(side==='left'?'mirrorLeft':'mirrorRight').onclick=()=>{
@@ -217,7 +217,7 @@
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];
-  function roomView(up){
+  function roomView(up,keepDraft=true){
     elevation=up;
     el('planView').setAttribute('aria-pressed',String(!up));
     el('heightView').setAttribute('aria-pressed',String(up));
@@ -225,7 +225,8 @@
     el('bottomEdge').textContent=up?'FLOOR':'REAR';
     el('topValue').textContent=up?'10 m':'0 m';
     el('bottomValue').textContent=up?'0 m':'20 m';
-    for(const refresh of refreshRows)refresh();
+    for(const refresh of refreshRows)refresh(keepDraft);
+    previewMount();
     showOverlap();
   }
   el('heightView').onclick=()=>roomView(true);
@@ -237,7 +238,22 @@
   const floorLanes=el('floorLanes'),markers=new Map();
   let selectedMount=depthByAddress.keys().next().value;
   const coordinates=['editX','editZ','editY'].map(el);
+  const mountLeft=x=>'calc('+x*10+'% + '+(20-4*x)+'px)';
+  const mountTop=v=>(elevation?100-v*10:v*5)+'%';
+  function previewMount(){
+    const ring=el('draftMount');
+    const [x,d,h]=coordinates.map(field=>field.valueAsNumber);
+    const axis=elevation?h:d;
+    ring.hidden=!el('editMount').open||coordinates.some(field=>!field.validity.valid)||
+      (x===acrossByAddress.get(selectedMount)&&axis===(elevation?heightByAddress:depthByAddress).get(selectedMount));
+    if(ring.hidden)return;
+    ring.style.left=mountLeft(x);
+    ring.style.top=mountTop(axis);
+  }
+  for(const field of coordinates)field.oninput=previewMount;
+  el('editMount').ontoggle=previewMount;
   function loadCoordinates(){
+    el('draftMount').hidden=true;
     el('editAddress').textContent=selectedMount;
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
@@ -271,7 +287,7 @@
     function place(){
       across.value=acrossByAddress.get(address);
       distance.textContent=across.value+' m';
-      marker.style.left='calc('+across.value*10+'% + '+(20-4*across.value)+'px)';
+      marker.style.left=mountLeft(across.value);
     }
     refreshRows.push(place);
     across.oninput=()=>{
@@ -280,22 +296,22 @@
       place();position();showSteps();roomStatus();
     };
     markers.set(address,marker);floorLanes.append(marker);
-    function position(){
+    function position(keepDraft=false){
       (elevation?heightByAddress:depthByAddress).set(address,Number(slider.value));
-      if(address===selectedMount)showMount();
+      if(address===selectedMount&&!keepDraft)showMount();
       value.textContent=slider.value+' m';
-      marker.style.top=(elevation?100-Number(slider.value)*10:Number(slider.value)*5)+'%';
+      marker.style.top=mountTop(slider.value);
       marker.setAttribute('aria-valuenow',slider.value);
       marker.setAttribute('aria-valuetext',slider.value+(elevation?' metres above floor':' metres from stage')+', '+across.value+' metres from left wall');
     }
-    refreshRows.push(()=>{
+    refreshRows.push(keepDraft=>{
       const description='Light '+address+(elevation?' height above floor':' distance from stage');
       slider.max=elevation?10:20;
       slider.value=(elevation?heightByAddress:depthByAddress).get(address);
       slider.setAttribute('aria-label',description+' in metres');
       marker.setAttribute('aria-label',description);
       marker.setAttribute('aria-valuemax',slider.max);
-      position();
+      position(keepDraft);
     });
     // Collapse pointer movement into one edit while retaining keyboard steps.
     function highlightMount(active){
@@ -343,7 +359,7 @@
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
   for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{dragSource=null});
-  roomView(false);roomStatus();
+  roomView(false,false);roomStatus();
   // The room editor can audition an order before a scan. Keep its example
   // fixtures local to this readout, never in the playback patch.
   function roomOrder(){
