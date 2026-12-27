@@ -204,6 +204,7 @@ async function test(){
     });
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('/ 16'));
     await page.waitForSelector(activeBands);
+    assert(await page.isHidden('#drumSetup'));
     assert.equal(await page.textContent('#bassLabel'),'Bass · 60 Hz');
     assert.match(await page.textContent('#trebleLabel'),/kHz$/);
     assert.equal(await page.getAttribute('#inputSpectrum i:first-child','aria-label'),'Band 1 of 10 · 60 Hz centre');
@@ -339,6 +340,11 @@ async function test(){
     });
     await page.waitForFunction(()=>document.querySelector('#playHint').textContent.includes('Input muted by the device.'));
     assert.match(await page.textContent('#syncHint'),/Input muted by the device.*playback dark/);
+    assert.match(await page.textContent('#drumHint'),/Input muted by the device/);
+    await click('drumSetup');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'audioHeading');
+    await click('openTiming');
+    assert.equal(await page.inputValue('#sync'),'music');
     assert.equal(await page.textContent('#listen'),'Connect audio');
     assert(await page.isHidden('#cycleReadout'));
     assert(await page.isDisabled('#tapBeat'));

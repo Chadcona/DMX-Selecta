@@ -1598,7 +1598,8 @@ const DeskLive=(()=>{
           const text=count===null?'—':count+(count===1?' hit':' hits');
           if(drumBars[i].count.textContent!==text)drumBars[i].count.textContent=text;
         });
-        let note=sample?'Waiting for audio packets.':'Connect audio in Setup. These estimates do not control lights.';
+        el('drumSetup').hidden=fresh;
+        let note=inputLoss||(sample?'Waiting for audio packets.':'Connect audio in Setup. These estimates do not control lights.');
         if(fresh){
           const seconds=Math.max(0,Math.floor(sample.time-(countBase?.time??0)));
           const elapsed=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');

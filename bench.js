@@ -924,7 +924,7 @@
     page('setup');
     focusControl('audioHeading');
   }
-  el('beamAudioSetup').onclick=reviewAudio;
+  el('drumSetup').onclick=el('beamAudioSetup').onclick=reviewAudio;
   el('backToBeams').onclick=()=>{
     page('live');
     jumpToLive('beams');
