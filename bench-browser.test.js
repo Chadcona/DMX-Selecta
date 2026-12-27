@@ -337,7 +337,13 @@ async function test(){
     assert(await frozenCards());
     await page.check('#mappedPreview');
     assert(await frozenCards());
+    await page.locator('#cardJumps [value="50"]').click();
+    assert.equal(await page.textContent('#cardTime'),'50% · 2.50s');
+    assert.equal(await page.textContent('#cardJumps [aria-pressed=true]'),'50%');
+    assert(await page.locator('.sampleRow i').evaluateAll(dots=>dots.every(dot=>dot.getAnimations()[0].currentTime===2500)));
+    assert.equal(await page.inputValue('#effect'),beforePreview);
     await page.locator('#cardPhase').press('Home');
+    assert.equal(await page.textContent('#cardJumps [aria-pressed=true]'),'Start');
     assert.equal(await page.textContent('#mappedSteps0'),'4 · 100%');
     assert.equal(await page.textContent('#mappedSteps1'),'1 · 100%');
     assert.equal(await page.textContent('#mappedSteps4'),'All · 100%');
@@ -345,6 +351,7 @@ async function test(){
     assert.match(await page.textContent('#state'),/playing/);
     await click('pauseCards');
     assert(await page.isHidden('#cardPhase'));
+    assert(await page.isHidden('#cardJumps'));
     assert.equal(await page.locator('.sampleRow i').first().evaluate(dot=>dot.getAnimations()[0].playState),'running');
     assert.equal(await page.locator('.sampleRow.mapped i').count(),24);
     assert.deepEqual(await page.locator('.mappedSteps').allTextContents(),

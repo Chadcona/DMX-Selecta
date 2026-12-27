@@ -456,7 +456,13 @@
       label.textContent=(group.length>1&&group.length===addresses.length?'All':group.join(' + '))+' · '+Math.round(100*peak)+'%';
     }
   }
+  const cardJumps=el('cardJumps');
+  for(const button of cardJumps.children)button.onclick=()=>{
+    cardPhase.value=button.value;
+    scrubCards();
+  };
   function scrubCards(){
+    for(const button of cardJumps.children)button.setAttribute('aria-pressed',String(button.value===cardPhase.value));
     describeCards();
     showCardTime();
     for(const animation of cardAnimations()){
@@ -466,7 +472,7 @@
   }
   function cardControls(){
     pauseCards.textContent=pausedCards?'Resume previews':'Pause previews';
-    el('cardPosition').hidden=!pausedCards;
+    el('cardPosition').hidden=cardJumps.hidden=!pausedCards;
   }
   cardPhase.oninput=scrubCards;
   pauseCards.onclick=()=>{

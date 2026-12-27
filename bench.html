@@ -234,6 +234,9 @@ summary{cursor:pointer;color:var(--mint)}
 #floorLanes button.editingMount{z-index:1;outline:2px solid var(--mint);outline-offset:2px}
 #depthRows label.editingMount,#mountRows label.editingMount{color:var(--mint);background:#18332f;border-radius:5px}
 #floorLanes button:active{border-color:var(--mint)}
+#cardJumps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#cardJumps button{min-width:0;padding:4px}
+#cardJumps [aria-pressed=true]{color:var(--mint);border-color:var(--mint)}
 #chaseLooks{margin-top:12px}
 #pinActions{flex-wrap:wrap}
 #chaseLooks[open]+#quickRecall{display:none}
@@ -475,6 +478,9 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="previewTransport" hidden>
 <button id="pauseCards">Pause previews</button>
 <label id="cardPosition" hidden>Preview cycle · <span id="cardTime"></span><input aria-label="Preview cycle" id="cardPhase" type="range" min="0" max="99" value="0" data-tip="Compare every chase at the same point without changing live playback."><small>Mapped cards show the brightest addresses and their level before master brightness.</small></label>
+<div id="cardJumps" role="group" aria-label="Jump to a preview cycle position" hidden>
+<button value="0">Start</button><button value="25">25%</button><button value="50">50%</button><button value="75">75%</button>
+</div>
 </div>
 <label id="mappedPreviewSetting" hidden><input type="checkbox" id="mappedPreview"> Use mapped positions</label>
 <small id="previewHint" hidden>Seven virtual lights per card · 5 seconds per cycle. Cascade reads top to bottom from the left. Tap a card to apply it live.</small>
