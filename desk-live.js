@@ -1197,6 +1197,14 @@ const DeskLive=(()=>{
       updateMonitor();
     };
     el('mode').addEventListener('change',()=>{releaseTempo();updateMonitor()});
+    const spectrumBars=Array.from({length:10},(_,i)=>{
+      const bar=document.createElement('i');
+      bar.setAttribute('role','meter');
+      bar.setAttribute('aria-label','Band '+(i+1)+' of 10');
+      bar.setAttribute('aria-valuenow','0');
+      el('inputSpectrum').append(bar);
+      return bar;
+    });
     const drumBars=Reactive.names.map(name=>{
       const label=document.createElement('label'),bar=document.createElement('progress'),count=document.createElement('span');
       bar.max=1;bar.value=0;count.textContent='—';
@@ -1215,6 +1223,12 @@ const DeskLive=(()=>{
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
       if(el('drumMonitor').open&&document.body.dataset.page==='live'){
+        spectrumRow(sample,age,spectrumBars.length).forEach((level,i)=>{
+          const bar=spectrumBars[i],percent=String(Math.round(100*level));
+          if(bar.getAttribute('aria-valuenow')===percent)return;
+          bar.setAttribute('aria-valuenow',percent);
+          bar.style.setProperty('--level',percent+'%');
+        });
         drumLevels(sample,age).forEach(({count,level},i)=>{
           drumBars[i].bar.value=level;
           const text=count===null?'—':count+(count===1?' hit':' hits');

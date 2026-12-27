@@ -88,6 +88,9 @@ async function test(){
     await page.selectOption('#sync','free');
     assert(await page.isHidden('#holdBpm'));
     await page.locator('#drumMonitor summary').click();
+    const activeBands='#inputSpectrum [role=meter]:not([aria-valuenow="0"])';
+    assert.equal(await page.locator('#inputSpectrum [role=meter]').count(),10);
+    assert.equal(await page.locator(activeBands).count(),0);
     assert.equal(await page.locator('#drumReadout progress').count(),3);
     assert.match(await page.textContent('#drumHint'),/Connect audio/);
     assert.deepEqual(await page.locator('#drumReadout span').allTextContents(),['—','—','—']);
@@ -184,6 +187,7 @@ async function test(){
       window.startClicks();
     });
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('/ 16'));
+    await page.waitForSelector(activeBands);
     await choose('Slower · 32 beats');
     assert.match(await page.textContent('#syncHint'),/Beat [0-9]+ \/ 16 · ≈ [0-9]+\.[0-9]s left → 32 beats next cycle/);
     await choose('Cancel change · keep 16 beats');
@@ -193,7 +197,9 @@ async function test(){
     await page.evaluate(()=>window.stopClicks());
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('Waiting for audio packets'));
     assert(await page.isHidden('#cycleReadout'));
+    assert.equal(await page.locator(activeBands).count(),0);
     await page.evaluate(()=>window.startClicks());
+    await page.waitForSelector(activeBands);
     await page.waitForSelector('#cycleReadout');
     assert.match(await page.textContent('#state'),/playing/);
     await page.evaluate(()=>{
