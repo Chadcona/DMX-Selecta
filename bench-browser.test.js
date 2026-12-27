@@ -109,6 +109,10 @@ async function test(){
     await choose('Live');assert(await page.isHidden('#rigShortcut'));await click('play');
     await page.waitForSelector('#cycleReadout');
     await click('help');
+    await page.locator('#patterns button[value="Reverse"]').hover();
+    assert.match(await page.textContent('#tip'),/Mapped order · 1 → 7 → 4/);
+    assert.match(await page.locator('#chaseCards button').first().getAttribute('data-tip'),/Mapped order · 4 → 7 → 1/);
+    assert.equal(await page.inputValue('#effect'),'Horizontal');
     await page.locator('#cycleReadout').focus();
     assert.match(await page.textContent('#tip'),/next chase cycle/);
     await click('help');
@@ -1237,6 +1241,8 @@ async function test(){
     await choose('Rig');
     await page.fill('#last','10');
     await page.fill('#first','8');
+    assert.doesNotMatch(await page.getAttribute('#patterns button[value="Reverse"]','data-tip'),/Mapped order/);
+    assert.doesNotMatch(await page.locator('#chaseCards button').first().getAttribute('data-tip'),/Mapped order/);
     await click('arm');
     await click('scan');
     await page.waitForSelector('.omitted p');

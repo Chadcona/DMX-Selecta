@@ -968,7 +968,28 @@
     return !real()&&auto()&&!session&&!pending&&!loading&&!reference&&!points.length&&
       el('first').value==='1'&&el('last').value==='9';
   }
+  let describedPoints;
+  function describeCameraPatterns(){
+    if(points===describedPoints)return;
+    describedPoints=points;
+    function orderHint(effect){
+      if(!points.length||effect==='Wash')return '';
+      const order=addressOrder(points,Bench.steps(points,effect));
+      if(order.length===1)return points.length===1?' One mapped light.':' All mapped lights pulse together.';
+      return points.length<=7?' Mapped order · '+order.join(' → '):' '+order.length+' steps across '+points.length+' lights.';
+    }
+    for(const button of el('patterns').children){
+      button.dataset.tip=tips[button.value]+orderHint(button.value);
+      button.setAttribute('aria-description',button.dataset.tip);
+    }
+    recipes.forEach(([,effect],i)=>{
+      const button=cards.children[i];
+      button.dataset.tip=button.title+orderHint(effect);
+      button.setAttribute('aria-description',button.dataset.tip);
+    });
+  }
   function controls(){
+    describeCameraPatterns();
     el('quickDemo').hidden=!canQuickDemo();
     recallInfo();
     document.body.dataset.active=String(!!session);
