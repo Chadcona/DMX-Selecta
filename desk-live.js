@@ -582,7 +582,15 @@ const DeskLive=(()=>{
       });
       fadeButtons.forEach((button,i)=>{
         button.hidden=i>=last;
-        if(button.hidden)return;
+        const percent=Number(slide.value)-100*i;
+        if(!button.hidden&&percent>0&&percent<100){
+          button.setAttribute('aria-current','step');
+          button.style.setProperty('--fade-position',percent+'%');
+        }else{
+          button.removeAttribute('aria-current');
+          button.style.removeProperty('--fade-position');
+        }
+        if(button.hidden){button.removeAttribute('aria-pressed');return}
         const from=tones[i],to=tones[(i+1)%tones.length];
         const route=from+' → '+to;
         if(button.lastElementChild.textContent!==route){

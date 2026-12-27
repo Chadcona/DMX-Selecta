@@ -158,7 +158,9 @@ summary{cursor:pointer;color:var(--mint)}
 #draftFades{display:flex;gap:6px;margin-bottom:6px}
 #draftFades button{flex:1;min-width:0;padding:4px 2px;font-size:11px;flex-direction:column;gap:4px}
 #draftFades i{width:90%;height:8px;border-radius:4px}
-#draftFades [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+#draftFades [aria-current=step] i{position:relative}
+#draftFades [aria-current=step] i::after{content:"";position:absolute;left:var(--fade-position);top:-2px;width:2px;height:12px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #10131c;border-radius:2px}
+#draftFades [aria-current=step]{border-color:var(--mint);color:var(--mint)}
 #accentChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
 #accentChoices button{padding:4px}
 #draftSlide{width:100%;padding:0;accent-color:var(--mint)}
