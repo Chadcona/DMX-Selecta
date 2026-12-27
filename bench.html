@@ -151,6 +151,10 @@ summary{cursor:pointer;color:var(--mint)}
 #banks [aria-pressed=true],#beamChoices [aria-pressed=true]{background:#234038;border-color:#40806d;color:var(--mint)}
 #draftPreview{margin-top:10px}
 #draftPreview label{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#draftFades{display:flex;gap:6px;margin-bottom:6px}
+#draftFades button{flex:1;min-width:0;padding:4px 2px;font-size:11px;flex-direction:column;gap:4px}
+#draftFades i{width:90%;height:8px;border-radius:4px}
+#draftFades [aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
 #draftSlide{width:100%;padding:0;accent-color:var(--mint)}
 #draftRow{display:flex;gap:5px;margin-top:8px}
 #draftRow i{height:18px;flex:1;border-radius:4px}
@@ -417,6 +421,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="draftSample" aria-hidden="true"></div>
 <div id="draftRow" aria-hidden="true" hidden></div>
 <input type="range" id="draftSlide" min="0" max="200" value="0" data-tip="Preview each fade through the selected palette ending. Does not change playback.">
+<div id="draftFades" role="group" aria-label="Preview fade midpoints"></div>
 <button id="useBeamLayout" data-tip="Copy only this layout to the simulated beams. They keep using the active palette. No change to physical lights.">Use layout on virtual beams</button>
 </div>
 <button id="saveDraft" data-tip="Add this draft to Saved without changing the active palette or colour lock.">☆ Save without applying</button>

@@ -1013,6 +1013,9 @@ async function test(){
     await choose('+ Purple');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert.equal(await slide.inputValue(),'200');
+    await choose('Preview Purple → Blue at 50%');
+    assert.equal(await slide.inputValue(),'250');
+    assert.equal(await page.textContent('#draftLeg'),'Purple → Blue · 50%');
     assert(await page.isHidden('#draftAccents'));
     assert(await page.isDisabled('#applyMix'));
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
@@ -1020,7 +1023,9 @@ async function test(){
     assert.equal(await page.inputValue('#mixThird'),'');
     assert.equal(await slide.inputValue(),'0');
     await page.selectOption('#draftLayout','travel');
-    await slide.evaluate(input=>{input.value=50;input.dispatchEvent(new Event('input'))});
+    assert.equal(await page.locator('#draftFades button:visible').count(),2);
+    await choose('Preview Blue → Red at 50%');
+    assert.equal(await slide.inputValue(),'50');
     const dots=page.locator('#draftRow i');
     assert.equal(await dots.count(),7);
     assert.notEqual(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
@@ -1103,6 +1108,7 @@ async function test(){
     await page.selectOption('#mixThird','');
     assert.equal(await slide.inputValue(),'100');
     assert.equal(await slide.getAttribute('aria-valuetext'),'Green · hold');
+    assert.equal(await page.locator('#draftFades button:visible').count(),1);
     await page.selectOption('#mixThird','Pink');
     await page.selectOption('#paletteEnd','loop');
     assert.equal(await slide.getAttribute('max'),'300');

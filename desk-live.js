@@ -499,12 +499,33 @@ const DeskLive=(()=>{
     };
     for(let i=0;i<7;i++)row.append(document.createElement('i'));
     layout.onchange=previewDraft;
+    const fadeButtons=Array.from({length:3},(_,i)=>{
+      const button=document.createElement('button');
+      button.value=100*i+50;
+      button.dataset.tip='Preview halfway through this fade. Playback stays unchanged.';
+      button.append(document.createElement('i'),document.createElement('span'));
+      button.onclick=()=>{slide.value=button.value;previewDraft()};
+      el('draftFades').append(button);
+      return button;
+    });
     function previewDraft(){
       updateLayoutButton();
       const tones=picks.map(p=>p.value).filter(Boolean);
       const once=el('paletteEnd').value==='once';
       const last=once?tones.length-1:tones.length;
       slide.max=100*last;
+      fadeButtons.forEach((button,i)=>{
+        button.hidden=i>=last;
+        if(button.hidden)return;
+        const from=tones[i],to=tones[(i+1)%tones.length];
+        const route=from+' → '+to;
+        if(button.lastElementChild.textContent!==route){
+          button.lastElementChild.textContent=route;
+          button.firstElementChild.style.background='linear-gradient(to right,'+Mood.colours[from]+','+Mood.colours[to]+')';
+          button.setAttribute('aria-label','Preview '+route+' at 50%');
+        }
+        button.setAttribute('aria-pressed',String(slide.value===button.value));
+      });
       const position=Number(slide.value)/100;
       const rgb=blend(tones.map(name=>Mood.rgb(name)),position).map(Math.round);
       const step=leg(tones,position,1);
