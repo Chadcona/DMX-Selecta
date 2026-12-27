@@ -953,9 +953,10 @@ async function test(){
     assert.equal(await page.inputValue('#effect'),'Fall');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await choose('Stage climb');
-    await page.locator("#chaseTune summary").click();
-    await click("flipChase");
-    await page.locator("#chaseTune summary").click();
+    assert(!await page.locator('#chaseTune').evaluate(panel=>panel.open));
+    await choose('Flip direction · Rear dive');
+    assert.equal(await page.textContent('#flipChase'),'Flip direction · Stage climb');
+    assert(!await page.locator('#chaseTune').evaluate(panel=>panel.open));
     assert.equal(await page.inputValue('#effect'),'Rear dive');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     for(const direction of ['Rear climb','Stage dive','Expand','Contract']){
