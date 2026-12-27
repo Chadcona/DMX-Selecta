@@ -379,6 +379,11 @@
     steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
     return groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
   }
+  let timedPeaks=false;
+  const peakUnits=el('peakUnits');
+  el('depthDemo').addEventListener('toggle',()=>{if(el('depthDemo').open)roomOrder()});
+  peakUnits.onclick=()=>{timedPeaks=!timedPeaks;roomOrder()};
+  for(const id of ['sync','cycleSeconds'])el(id).addEventListener('change',roomOrder);
   function roomOrder(){
     if(real())return;
     const source=points.length?points:demo;
@@ -400,14 +405,20 @@
     const order=addressOrder(rig,steps);
     const timeline=el('roomPeaks');
     timeline.hidden=order.length<2;
+    const free=el('sync').value==='free';
+    const duration=free?Number(el('cycleSeconds').value):musicSeconds;
+    const seconds=timedPeaks&&duration;
+    peakUnits.hidden=timeline.hidden||!duration;
+    peakUnits.textContent=seconds?'Show cycle percentages':'Show peak times';
     timeline.replaceChildren();
     if(!timeline.hidden){
       const peaks=Bench.peakPhases(rig,style,travel.value);
       order.forEach((addresses,index)=>{
-        const peak=Math.round(peaks[steps.indexOf(index+1)]*1000)/10+'%';
+        const fraction=peaks[steps.indexOf(index+1)];
+        const peak=Math.round(fraction*1000)/10+'%';
         const lane=document.createElement('div'),track=document.createElement('i'),label=document.createElement('span');
         track.style.setProperty('--peak',peak);
-        label.textContent=peak;
+        label.textContent=seconds?(fraction*duration).toFixed(2)+'s':peak;
         lane.append(addresses,track,label);
         timeline.append(lane);
       });
@@ -420,7 +431,7 @@
     el('roomOrder').textContent=style+' · '+order.join(' → ');
     el('orderHint').textContent=(points.length?'Mapped lights':'Example lights')+' · '+
       (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
-        order.length<rig.length?'Joined lights pulse together':'Addresses in peak order')+(timeline.hidden?'':' · % of cycle');
+        order.length<rig.length?'Joined lights pulse together':'Addresses in peak order')+(timeline.hidden?'':seconds?(free?' · seconds from start':' · estimated seconds from start'):' · % of cycle');
   }
   el('tryRoomChase').onclick=()=>{
     const target=el('tryRoomChase').value;
@@ -816,6 +827,7 @@
   const playbackHint=()=> (playbackReason?'Armed · '+playbackReason:'Playing')+' · Escape disarms output.';
   const live=DeskLive.create(el,readBeamPreview,(seconds,beats)=>{
     musicBeats=beats;
+    if(el('depthDemo').open)roomOrder();
     musicSeconds=seconds;
     if(drawer.open&&!el('previewTransport').hidden)cardTiming();
   },reason=>{
