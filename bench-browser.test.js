@@ -382,6 +382,12 @@ async function test(){
     assert.equal(await page.textContent('#legName'),'Blue → Red');
     await choose('Drift');
     assert.equal(await page.inputValue('#duration'),'60');
+    await choose('Balance');
+    await looks.first().click();
+    assert.equal(await page.textContent('#palettePlan'),'30s hold · 30s fade · 2m loop');
+    assert.equal(await page.textContent('#palettePace [aria-pressed=true]'),'Balance');
+    assert.equal(await page.inputValue('#paletteEnd'),'loop');
+    await choose('Drift');
     await page.selectOption('#dwell','120');
     await looks.first().click();
     assert.equal(await page.textContent('#palettePlan'),'2m hold · 1m fade · 6m loop');

@@ -205,7 +205,8 @@ summary{cursor:pointer;color:var(--mint)}
 #beamTune{margin-top:14px;padding-top:12px;border-top:1px solid var(--edge)}
 #palettePlan,#chasePlan,#activeChase,#activeBeam,#beamTune summary span{display:block;margin:4px 0 0 16px;color:var(--muted);font-size:12px}
 #beamView{border-radius:9px;margin:10px 0}
-#palettePace,#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#palettePace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#beamLooks,#beamChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #beamChoices button{min-width:65px}
 #palettePace,#beamLooks{gap:5px}
 #palettePace button,#beamLooks button{padding:4px}
@@ -461,6 +462,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="palettePace" role="group" aria-label="Palette pace">
 <button data-hold="0" data-fade="10" data-tip="Fade continuously over ten seconds per colour.">Quick</button>
 <button data-hold="0" data-fade="60" data-tip="Fade continuously over one minute per colour.">Drift</button>
+<button data-hold="30" data-fade="30" data-tip="Hold each colour for 30 seconds, then fade for 30 seconds.">Balance</button>
 <button data-hold="300" data-fade="60" data-tip="Hold each colour for five minutes before a one-minute fade.">Linger</button>
 </div>
 <small id="timingLockNote" hidden></small>
@@ -468,7 +470,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small>Hold last colour stops the blend when it next reaches the final colour. The chase continues.</small>
 <label>Hold before each fade<select id="dwell"><option value="0">Off · continuous</option><option value="30">30 seconds</option><option value="120">2 minutes</option><option value="300">5 minutes</option></select></label>
 <small>For Duo and Trio. During a fade, changes start at the next colour.</small>
-<label>Fade time<select id="duration"><option value="10">10 seconds · test</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
+<label>Fade time<select id="duration"><option value="10">10 seconds · test</option><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
 </details>
 </section>
 <section id="timingPanel" data-panel="live" hidden><div class="title"><h2>Timing</h2></div>
