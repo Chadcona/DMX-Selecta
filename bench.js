@@ -632,6 +632,10 @@
     selectPattern(next);
     syncPattern();
   };
+  function pinName([effect,width,base]){
+    const recipe=recipes.find(([,pattern,pulse,floor])=>pattern===effect&&pulse===width&&floor===base);
+    return recipe?recipe[0]:effect;
+  }
   function markRecipe(){
     const next=opposite.get(pattern.value);
     flipChase.hidden=!next;
@@ -642,14 +646,14 @@
       &&(!pinned[3]||pinned[3]===travel.value);
     removePin.hidden=!pinned;
     undoPin.hidden=!previousPin;
-    undoPin.textContent=previousPin?(pinned?'Undo replacement · ':'Undo unpin · ')+previousPin[0]:'';
+    undoPin.textContent=previousPin?(pinned?'Undo replacement · ':'Undo unpin · ')+pinName(previousPin):'';
     pinChase.disabled=!!current;
     pinChase.textContent=current?'Pinned':pinned?'Replace pin':'Pin current chase';
     quickRecall.hidden=!pinned||!!current;
-    quickRecall.textContent=pinned?'Recall pinned · '+pinned[0]:'';
+    quickRecall.textContent=pinned?'Recall pinned · '+pinName(pinned):'';
     recallChase.hidden=!pinned;
     recallChase.disabled=!!current;
-    recallChase.textContent=pinned?'Recall '+pinned[0]:'Recall';
+    recallChase.textContent=pinned?'Recall '+pinName(pinned):'Recall';
     el('pinInfo').textContent=pinned?
       (pinned[0]==='Wash'?'Steady wash':pinned[0]+' · '+pinned[1]+' · '+pinned[2]+'% background')+
       (pinned[3]?' · '+pinned[3]+' travel':'')+' · this session':

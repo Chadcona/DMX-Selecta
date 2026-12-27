@@ -793,6 +793,17 @@ async function test(){
     assert.match(await page.locator('#results .point').last().textContent(),/peak 85%/);
     assert.equal(await page.inputValue('#travel'),'Long');
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
+    await click('pinChase');
+    await choose('Ripple');
+    assert.equal(await page.textContent('#recallChase'),'Recall Glide');
+    assert.equal(await page.textContent('#quickRecall'),'Recall pinned · Glide');
+    await click('pinChase');
+    assert.equal(await page.textContent('#undoPin'),'Undo replacement · Glide');
+    assert.equal(await page.textContent('#recallChase'),'Recall Ripple');
+    await click('undoPin');
+    await click('recallChase');
+    assert.equal(await page.textContent('#activeChase'),'Glide · Horizontal · Pinned');
+    await click('removePin');
     const chasePlan='Long travel · Wide pulse · 15% background';
     assert.equal(await page.textContent('#chasePlan'),chasePlan);
     await click('flipChase');
