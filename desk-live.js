@@ -1223,6 +1223,13 @@ const DeskLive=(()=>{
       if(bpm)clock.tapRate(bpm);
       updateMonitor();
     };
+    document.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||event.repeat||event.isComposing||event.altKey||event.metaKey||event.ctrlKey||
+        !event.shiftKey||event.key.toLowerCase()!=='t'||document.body.dataset.page!=='live'||!canHold()||tapBeat.disabled)return;
+      if(event.target.isContentEditable||event.target.closest?.('input,select,textarea,[role="textbox"]'))return;
+      event.preventDefault();
+      tapBeat.click();
+    });
     holdBpm.onclick=()=>{
       if(!canHold()||!clock)return;
       const state=tempoControl(clock.read(),performance.now()-received);

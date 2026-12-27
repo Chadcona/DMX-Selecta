@@ -207,7 +207,14 @@ async function test(){
     assert.doesNotMatch(await page.textContent('#syncHint'),/next cycle/);
     assert.equal(await page.inputValue('#cycleBeats'),'16');
     assert(await page.isHidden('#cancelDivision'));
-    await click('tapBeat');
+    await page.locator('#cycleBeats').focus();
+    await page.keyboard.press('Shift+t');
+    assert.equal(await page.textContent('#tapBeat'),'Tap tempo');
+    await page.locator('#cycleReadout').focus();
+    await page.keyboard.press('t');
+    assert.equal(await page.textContent('#tapBeat'),'Tap tempo');
+    await page.keyboard.press('Shift+t');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'cycleReadout');
     assert.equal(await page.textContent('#tapBeat'),'Tap 1/3');
     await page.waitForTimeout(400);
     await click('tapBeat');
