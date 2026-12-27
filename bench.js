@@ -169,6 +169,13 @@
     el('undoMove').disabled=!roomHistory.length;
     el('redoMove').disabled=!roomRedo.length;
     const data=JSON.stringify(roomData()),example=JSON.stringify(Bench.demoRoom());
+    let layoutName=data===example?'Example':'Custom';
+    for(const [id,rows] of Object.entries(layouts)){
+      const matches=data===JSON.stringify(rows);
+      el(id).setAttribute('aria-pressed',String(matches));
+      if(matches)layoutName=el(id).textContent;
+    }
+    el('roomLayoutName').textContent=layoutName;
     const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
     if(savedRoom&&!changed)roomWarning='';
     el('roomStatus').textContent=roomWarning||(changed?'Unsaved room changes.':savedRoom?'Room saved in this browser.':'Example room · demo only');

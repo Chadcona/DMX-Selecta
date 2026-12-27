@@ -922,6 +922,8 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'To centre · 1 + 4 → 7');
     await choose('To rear');
     await click('staggerRoom');
+    const activeLayout=page.locator('#roomTemplates [aria-pressed=true]');
+    assert.equal(await activeLayout.textContent(),'Staggered');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
     await choose('To right');
     assert.equal(await page.textContent('#roomOrder'),'To right · 4 → 7 → 1');
@@ -930,6 +932,7 @@ async function test(){
     await choose('To rear');
     await click('undoMove');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
+    assert.equal(await activeLayout.textContent(),'Stage row');
     await click('rearRoom');
     assert.deepEqual(await peakLabels.allTextContents(),['0%','65%']);
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');
@@ -964,7 +967,10 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.locator('#roomTemplates summary').click();
     const marker=page.locator('#floorLanes button').filter({hasText:'4'});
+    assert.equal(await page.textContent('#roomLayoutName'),'Example');
     await marker.press('Home');
+    assert.equal(await page.textContent('#roomLayoutName'),'Custom');
+    assert.equal(await activeLayout.count(),0);
     assert(await page.isDisabled('#redoMove'));
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 → 7');
     await page.locator('#floorLanes button').filter({hasText:'7'}).press('Home');
