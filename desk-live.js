@@ -1190,7 +1190,8 @@ const DeskLive=(()=>{
         onPreviewSpeed(cardSeconds);
       }
       const valid=sync.value==='free'||(progress&&timing(sample,age));
-      showCycle(valid&&el('effect').value!=='Wash'?cycleReadout(chaseMs,Number(speed.value),progress,secondsPerBeat):null);
+      const readout=valid?cycleReadout(chaseMs,Number(speed.value),progress,secondsPerBeat):null;
+      showCycle(el('effect').value==='Wash'?null:readout);
       const queued=progress&&progress.length!==Number(beats.value);
       const pending=valid&&queued&&sync.value==='music';
       if(cancelDivision.hidden!==!pending)cancelDivision.hidden=!pending;
@@ -1198,8 +1199,8 @@ const DeskLive=(()=>{
         const label='Cancel change · keep '+progress.length+' beats';
         if(cancelDivision.textContent!==label)cancelDivision.textContent=label;
       }
-      const detail=progress?'Beat '+progress.position+' / '+progress.length+
-        (queued?' · '+beats.value+' next cycle':''):hint;
+      const detail=progress&&readout?readout.label+
+        (secondsPerBeat?' left':'')+(pending?' → '+beats.value+' beats next cycle':''):hint;
       const help=sync.value==='free'?'Independent of audio · speed changes keep position':
         timing(sample,age)?detail:hint+' · playback dark';
       const reason=Number(master.value)===0?'Brightness at zero':
