@@ -528,6 +528,17 @@ const DeskLive=(()=>{
         button.setAttribute('aria-pressed',String(slide.value===button.value));
       });
       const position=Number(slide.value)/100;
+      const keep=el('keepFade');
+      keep.hidden=tones.length!==3;
+      if(!keep.hidden){
+        const index=Math.min(Math.floor(position),last-1);
+        const pair=[tones[index],tones[(index+1)%tones.length]];
+        keep.textContent='Keep Duo · '+pair.join(' → ');
+        keep.onclick=()=>{
+          editDraft(pair,Number(slide.value)-100*index);
+          slide.focus({preventScroll:true});
+        };
+      }
       const rgb=blend(tones.map(name=>Mood.rgb(name)),position).map(Math.round);
       const step=leg(tones,position,1);
       const label=position===last?(once?tones.at(-1)+' · hold':tones[0]+' · return'):

@@ -1022,6 +1022,15 @@ async function test(){
     await choose('Preview Purple → Blue at 50%');
     assert.equal(await slide.inputValue(),'250');
     assert.equal(await page.textContent('#draftLeg'),'Purple → Blue · 50%');
+    const midpoint=await sample.evaluate(node=>node.style.backgroundColor);
+    await choose('Keep Duo · Purple → Blue');
+    assert.equal(await page.textContent('#applyMix'),'Apply Purple → Blue');
+    assert.equal(await slide.inputValue(),'50');
+    assert.equal(await sample.evaluate(node=>node.style.backgroundColor),midpoint);
+    assert(await page.isHidden('#keepFade'));
+    await click('undoDraft');
+    assert.equal(await slide.inputValue(),'250');
+    assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert(await page.isHidden('#draftAccents'));
     assert(await page.isDisabled('#applyMix'));
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
@@ -1111,6 +1120,7 @@ async function test(){
     assert.equal(await slide.getAttribute('max'),'200');
     await slide.press('End');
     assert.equal(await slide.getAttribute('aria-valuetext'),'Pink · hold');
+    assert.equal(await page.textContent('#keepFade'),'Keep Duo · Green → Pink');
     await page.selectOption('#mixThird','');
     assert.equal(await slide.inputValue(),'100');
     assert.equal(await slide.getAttribute('aria-valuetext'),'Green · hold');
