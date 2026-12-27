@@ -195,6 +195,16 @@ const DeskLive=(()=>{
     const rgb=blend(stops,phase+step).map(v=>Math.round(v*255));
     return 'rgb('+rgb.join(',')+')';
   }
+  function splitDrums(count,assign){
+    if(!count)return;
+    for(let i=0;i<Math.max(count,3);i++)assign(i%count,i%3);
+  }
+  function drumAssignments(heads){
+    const groups=[[],[],[]];
+    splitDrums(heads.length,(rank,lane)=>groups[lane].push(heads[rank].start??rank+1));
+    return (heads[0]?.start?'Mapped addresses':'Virtual heads')+' · '+
+      ['Kick','Snare','Hi-hat'].map((name,i)=>name+' '+groups[i].join(', ')).join(' · ');
+  }
   function drumRow(sample,age,count,source){
     const hits=drumLevels(sample,age).map(hit=>hit.level);
     const solo=['kick','snare','hat'].indexOf(source);
@@ -202,7 +212,7 @@ const DeskLive=(()=>{
     // A three-light rig gets a distinct drum per head. Repeat the
     // assignment in camera order and combine lanes only on smaller rigs.
     const row=Array(count).fill(0);
-    for(let i=0;i<Math.max(count,3);i++)row[i%count]=Math.max(row[i%count],hits[i%3]);
+    splitDrums(count,(rank,lane)=>{row[rank]=Math.max(row[rank],hits[lane])});
     return row;
   }
   function spectrumRow(sample,age,count){
@@ -886,6 +896,12 @@ const DeskLive=(()=>{
       const feed=el('beamSource').value;
       const {points,levels,stripLevels}=readPreview(feed==='playback'?size:0);
       const heads=previewRow(points,levels,size);
+      const routes=el('drumAssignments');
+      const assignments=feed==='split'?drumAssignments(heads):'';
+      if(routes.textContent!==assignments){
+        routes.textContent=assignments;
+        routes.hidden=!assignments;
+      }
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo');
       const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':'3 virtual heads'):
         smallWave?'See wave on 7 virtual heads':'';
@@ -1296,6 +1312,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
+  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

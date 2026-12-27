@@ -185,6 +185,8 @@ assert.deepEqual(desk.drumLevels(percussion,10),[{count:2,level:.8},{count:0,lev
 assert(desk.drumLevels({...percussion,gain:0},20).every(h=>h.level===0));
 for(const age of [-1,350,Infinity])assert(desk.drumLevels(percussion,age).every(h=>h.level===0&&h.count===null));
 const tracked={gain:.6,held:false,aligning:false,beat:8};
+assert.equal(desk.drumAssignments([{start:145},{start:169}]),'Mapped addresses · Kick 145 · Snare 169 · Hi-hat 145');
+assert.equal(desk.drumAssignments([{}]),'Virtual heads · Kick 1 · Snare 1 · Hi-hat 1');
 assert.deepEqual(desk.drumRow(percussion,0,3,'kick'),[.8,.8,.8]);
 assert.deepEqual(desk.drumRow(percussion,0,3,'snare'),[0,0,0]);
 assert.deepEqual(desk.drumRow(percussion,0,3,'hat'),[.4,.4,.4]);
