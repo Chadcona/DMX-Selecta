@@ -595,7 +595,7 @@ const DeskLive=(()=>{
         const route=from+' → '+to;
         if(button.lastElementChild.textContent!==route){
           button.lastElementChild.textContent=route;
-          button.firstElementChild.style.background='linear-gradient(to right,'+Mood.colours[from]+','+Mood.colours[to]+')';
+          button.firstElementChild.style.backgroundImage=fadeGradient([from,to],1);
           button.setAttribute('aria-label','Preview '+route+' at 50%');
         }
         button.setAttribute('aria-pressed',String(slide.value===button.value));
@@ -773,12 +773,15 @@ const DeskLive=(()=>{
       bank(visibleBank);
       (size.hidden?toneFilter:size).focus({preventScroll:true});
     };
-    function renderFadeStrip(strip){
-      const stops=strip.parentElement.value.split(' ').map(name=>Mood.rgb(name));
-      const legs=stops.length-(el('paletteEnd').value==='once'?1:0);
+    function fadeGradient(names,legs){
+      const stops=names.map(name=>Mood.rgb(name));
       const samples=Array.from({length:legs*8+1},(_,i)=>
         'rgb('+blend(stops,i/8).map(Math.round).join(',')+')');
-      strip.style.backgroundImage='linear-gradient(to right, '+samples.join(',')+')';
+      return 'linear-gradient(to right, '+samples.join(',')+')';
+    }
+    function renderFadeStrip(strip){
+      const names=strip.parentElement.value.split(' ');
+      strip.style.backgroundImage=fadeGradient(names,names.length-(el('paletteEnd').value==='once'?1:0));
     }
     function bank(name){
       const blends=isBlendBank(name);

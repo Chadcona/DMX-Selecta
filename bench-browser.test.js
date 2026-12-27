@@ -1107,6 +1107,11 @@ async function test(){
     await slide.press('ArrowRight');
     assert.equal(await activeFade.textContent(),'Blue → Red');
     assert.equal(await activeFade.evaluate(b=>b.style.getPropertyValue('--fade-position')),'51%');
+    const gradient=await activeFade.locator('i').evaluate(node=>
+      node.style.backgroundImage.match(/rgb\([^)]+\)/g));
+    assert.equal(gradient.length,9);
+    // A quarter of the way from Blue to Red, smoothstep mixes in 15.625% red.
+    assert.equal(gradient[2],'rgb(73, 91, 224)');
     const beforeReverse=await sample.evaluate(node=>node.style.backgroundColor);
     await click('reversePalette');
     assert.equal(await page.textContent('#draftLeg'),'Red → Blue · 49%');
