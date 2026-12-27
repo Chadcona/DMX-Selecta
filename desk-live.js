@@ -451,7 +451,22 @@ const DeskLive=(()=>{
     for(const step of [prevSaved,nextSaved])step.onclick=()=>{
       if(visibleBank==='Saved'&&!locked&&step.value)applyPalette(step.value);
     };
+    const reviewEnding=el('reviewEnding'),endingHint=el('endingHint');
+    reviewEnding.onclick=()=>{
+      const menu=el('paletteEnd');
+      menu.closest('details').open=true;
+      menu.focus({preventScroll:true});
+      menu.scrollIntoView({block:'center'});
+    };
     function mark(){
+      const showEnding=el('endTone').checked&&Array.from(el('looks').children).some(b=>b.value.includes(' '));
+      endingHint.hidden=!showEnding;
+      reviewEnding.hidden=!showEnding||locked;
+      if(showEnding){
+        const colour=el('savedTone').value;
+        endingHint.textContent=el('paletteEnd').value==='once'?
+          'These fades will hold '+colour+'.':'Loop is on. After '+colour+', each fade returns to its first colour.';
+      }
       const visible=visibleBank==='Saved'?Array.from(el('looks').children,b=>b.value):[];
       el('savedSteps').hidden=visible.length<2;
       const current=visible.indexOf(selected());

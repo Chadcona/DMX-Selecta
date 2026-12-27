@@ -324,6 +324,8 @@ async function test(){
     assert.equal(await page.locator('#looks button:enabled').count(),0);
     await page.check('#endTone');
     assert(!(await page.isChecked('#startTone')));
+    assert.match(await page.textContent('#endingHint'),/Loop is on. After Blue/);
+    assert(await page.isHidden('#reviewEnding'));
     assert.equal(await looks.first().textContent(),'Red · Blue');
     await choose('Trio');
     assert((await looks.allTextContents()).every(label=>label.endsWith(' · Blue')));
@@ -335,6 +337,14 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Blue');
     await click('hold');
     await page.selectOption('#savedTone','Blue');
+    await page.check('#endTone');
+    await click('reviewEnding');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'paletteEnd');
+    assert.equal(await page.inputValue('#paletteEnd'),'loop');
+    await page.selectOption('#paletteEnd','once');
+    assert.equal(await page.textContent('#endingHint'),'These fades will hold Blue.');
+    await page.selectOption('#paletteEnd','loop');
+    await page.locator('details:has(#dwell) summary').click();
     await page.check('#startTone');
     assert.equal(await page.textContent('#colourName'),'Blue');
     assert.equal(await looks.first().textContent(),'Blue · Red');
