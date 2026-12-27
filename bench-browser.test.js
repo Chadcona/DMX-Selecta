@@ -176,6 +176,16 @@ async function test(){
     assert.match(await page.textContent('#state'),/playing/);
     assert.equal(await page.textContent('#listen'),'Connect audio');
     assert.equal(await page.inputValue('#sync'),'music');
+    // A rejected connection must explain the problem back in Live.
+    await page.evaluate(async()=>{
+      const original=window.openLiveInput;
+      window.openLiveInput=()=>({rate:48000,ready:Promise.reject(Error('Mixer unavailable')),close(){}});
+      try{await document.querySelector('#listen').onclick()}finally{window.openLiveInput=original}
+    });
+    assert.match(await page.textContent('#drumHint'),/Mixer unavailable/);
+    assert.match(await page.textContent('#syncHint'),/Mixer unavailable.*playback dark/);
+    assert(await page.isEnabled('#listen'));
+    assert.equal(await page.inputValue('#audioDevice'),'mock');
     // Feed stereo PCM directly into the desk. No AudioContext or live device.
     await page.evaluate(async()=>{
       const original=window.openLiveInput;
@@ -205,6 +215,7 @@ async function test(){
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('/ 16'));
     await page.waitForSelector(activeBands);
     assert(await page.isHidden('#drumSetup'));
+    assert.doesNotMatch(await page.textContent('#drumHint'),/Mixer unavailable/);
     assert.equal(await page.textContent('#bassLabel'),'Bass · 60 Hz');
     assert.match(await page.textContent('#trebleLabel'),/kHz$/);
     assert.equal(await page.getAttribute('#inputSpectrum i:first-child','aria-label'),'Band 1 of 10 · 60 Hz centre');

@@ -1480,10 +1480,10 @@ const DeskLive=(()=>{
         listen.textContent='Cancel audio';el('audioDevice').disabled=true;
         clock=createStreamClock(capture.rate,2,{minBpm:Number(el('tempo').value)});
         labelSpectrum(capture.rate);
-        try{await capture.ready}catch(err){if(input===capture)disconnect(err.message);return}
+        try{await capture.ready}catch(err){if(input===capture)disconnect(err.message,true);return}
         if(input!==capture)return;
         listen.textContent='Disconnect audio';devices();
-      }catch(err){disconnect(err.message)}
+      }catch(err){disconnect(err.message,true)}
     };
     el('tempo').onchange=()=>clock?.setTempoRange(Number(el('tempo').value));
     window.addEventListener('pagehide',()=>disconnect('Audio disconnected'));
