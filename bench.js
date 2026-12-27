@@ -901,7 +901,24 @@
     const top=target.getBoundingClientRect().top-document.querySelector('body > header').getBoundingClientRect().bottom;
     window.scrollBy(0,top-12);
   }
-  for(const button of el('liveJump').children)button.onclick=()=>jumpToLive(button.dataset.jump);
+  const jumpKeys=new Map();
+  for(const button of el('liveJump').children){
+    button.onclick=()=>jumpToLive(button.dataset.jump);
+    const key=button.getAttribute('aria-keyshortcuts');
+    if(key){
+      jumpKeys.set(key.slice(-1).toLowerCase(),button);
+      button.dataset.tip='Jump to '+button.textContent+' · '+key;
+    }
+  }
+  document.addEventListener('keydown',event=>{
+    if(document.body.dataset.page!=='live'||event.defaultPrevented||event.repeat||event.isComposing||
+      !event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||event.target.isContentEditable||
+      event.target.closest?.('input,textarea,select,[role="textbox"]'))return;
+    const button=jumpKeys.get(event.key.toLowerCase());
+    if(!button||button.hidden)return;
+    event.preventDefault();
+    jumpToLive(button.dataset.jump);
+  });
   for(const [id,feed] of [['previewDrums','split'],['previewSpectrum','spectrum'],['followChase','playback']]){
     el(id).onclick=()=>{
       const menu=el('beamSource');

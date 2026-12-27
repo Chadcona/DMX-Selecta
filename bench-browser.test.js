@@ -581,6 +581,15 @@ async function test(){
     assert.equal(await patternRows(),1);
     await page.locator('[data-jump="timingPanel"]').click();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'sync');
+    await page.keyboard.press('Shift+p');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'sync');
+    await page.locator('#cycleReadout').focus();
+    for(const [key,selector] of [['p','#banks'],['c','#patterns'],['b','#beams'],['r','#depthDemo']]){
+      await page.keyboard.press('Shift+'+key);
+      assert(await page.locator(selector).evaluate(node=>node.contains(document.activeElement)));
+    }
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    assert.match(await page.textContent('#state'),/playing/);
     assert(await page.evaluate(()=>{
       const bar=document.getElementById('liveJump').getBoundingClientRect();
       const blackout=document.getElementById('dark').getBoundingClientRect();
