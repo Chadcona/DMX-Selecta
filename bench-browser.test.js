@@ -98,6 +98,7 @@ async function test(){
     assert.equal(await page.locator('#inputSpectrum [role=meter]').count(),10);
     assert.equal(await page.locator(activeBands).count(),0);
     assert.equal(await page.locator('#drumReadout progress').count(),3);
+    assert(await page.isDisabled('#countFromHere'));
     assert.match(await page.textContent('#drumHint'),/Connect audio/);
     assert.deepEqual(await page.locator('#drumReadout span').allTextContents(),['—','—','—']);
     await click('rigShortcut');
@@ -206,6 +207,19 @@ async function test(){
     assert.equal(await page.textContent('#bassLabel'),'Bass · 60 Hz');
     assert.match(await page.textContent('#trebleLabel'),/kHz$/);
     assert.equal(await page.getAttribute('#inputSpectrum i:first-child','aria-label'),'Band 1 of 10 · 60 Hz centre');
+    const counts=await page.evaluate(()=>{
+      const read=()=>Array.from(document.querySelectorAll('#drumReadout span'),s=>s.textContent);
+      const button=document.querySelector('#countFromHere');
+      // Refresh the throttled meter before comparing totals in the same task.
+      button.click();button.click();
+      const before=read();
+      button.click();
+      const marked=read();
+      button.click();
+      return {before,marked,after:read()};
+    });
+    assert.deepEqual(counts.marked,['0 hits','0 hits','0 hits']);
+    assert.deepEqual(counts.before,counts.after);
     await click('previewDrums');
     assert.equal(await page.inputValue('#beamSource'),'split');
     await page.waitForSelector('#drumAssignments');
@@ -795,6 +809,8 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.selectOption('#beamSource','playback');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Full row chase'));
+    // The chase frame can arrive after the source selector repaints the canvas.
+    await page.waitForFunction(()=>document.querySelector('#beamView').getContext('2d').getImageData(174,15,1,1).data[0]<200);
     assert.equal(await litHeads(),0);
     assert.deepEqual(await chips(),steadyChips);
     await brightness.press('End');

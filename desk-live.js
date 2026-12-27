@@ -1390,6 +1390,7 @@ const DeskLive=(()=>{
       inputLoss=lost?reason:'';
       taps.length=0;
       input?.close();input=clock=null;received=0;clearCycle();
+      countBase=null;
       labelSpectrum();
       listen.textContent='Connect audio';listen.disabled=!!el('audioDevice').selectedOptions[0]?.disabled;
       el('audioDevice').disabled=false;refreshInputs.disabled=false;status(reason);updateMonitor();
@@ -1507,6 +1508,17 @@ const DeskLive=(()=>{
       el('trebleLabel').textContent=rate?'Treble · '+Number((centres.at(-1)/1000).toFixed(2))+' kHz':'Treble';
       el('bassLabel').textContent=rate?'Bass · '+centres[0]+' Hz':'Bass';
     }
+    let countBase=null;
+    const countFromHere=el('countFromHere');
+    countFromHere.onclick=()=>{
+      if(countBase)countBase=null;
+      else{
+        const hits=drumLevels(clock?.read(),performance.now()-received);
+        if(hits.some(hit=>hit.count===null))return;
+        countBase=hits.map(hit=>hit.count);
+      }
+      updateMonitor();
+    };
     const drumBars=Reactive.names.map(name=>{
       const label=document.createElement('label'),bar=document.createElement('progress'),count=document.createElement('span');
       bar.max=1;bar.value=0;count.textContent='—';
@@ -1532,12 +1544,17 @@ const DeskLive=(()=>{
           bar.setAttribute('aria-valuenow',percent);
           bar.style.setProperty('--level',percent+'%');
         });
-        drumLevels(sample,age).forEach(({count,level},i)=>{
+        const hits=drumLevels(sample,age);
+        countFromHere.disabled=!countBase&&hits.some(hit=>hit.count===null);
+        const action=countBase?'Show connection totals':'Count from now';
+        if(countFromHere.textContent!==action)countFromHere.textContent=action;
+        hits.forEach(({count,level},i)=>{
+          if(countBase&&count!==null)count=Math.max(0,count-countBase[i]);
           drumBars[i].bar.value=level;
           const text=count===null?'—':count+(count===1?' hit':' hits');
           if(drumBars[i].count.textContent!==text)drumBars[i].count.textContent=text;
         });
-        const note=fresh?'Estimated hits since connection. Monitor only.':'Connect audio in Setup. These estimates do not control lights.';
+        const note=fresh?(countBase?'Estimated hits since your mark. Monitor only.':'Estimated hits since connection. Monitor only.'):'Connect audio in Setup. These estimates do not control lights.';
         if(el('drumHint').textContent!==note)el('drumHint').textContent=note;
       }
       el('tempoHold').hidden=!canHold();
