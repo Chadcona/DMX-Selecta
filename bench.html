@@ -245,10 +245,17 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseCards [aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 @media(max-width:1050px){#chaseCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #liveJump{display:none}
-@media(min-width:1080px){
+@media(min-width:741px){
   body[data-page=live] #liveJump{display:flex;gap:4px;margin-right:auto}
   body[data-page=live] .brand span{display:none}
   #liveJump button{font-size:12px;min-height:34px;padding:0 9px}
+}
+@media(min-width:741px) and (max-width:979px){
+  body[data-page=live] .bar{gap:6px}
+  body[data-page=live] .brand{font-size:0;gap:0}
+  body[data-page=live] #state{margin-right:0}
+  #liveJump button{padding:0 5px;min-height:40px}
+  body[data-page=live] kbd{display:none}
 }
 @media(max-width:740px){
   body[data-page=live] #liveJump{display:flex;width:100%;order:5;gap:4px}

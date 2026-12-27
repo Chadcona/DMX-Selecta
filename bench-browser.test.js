@@ -368,6 +368,19 @@ async function test(){
       const blackout=document.getElementById('dark').getBoundingClientRect();
       return bar.right<=blackout.left&&bar.top>=0&&blackout.right<=innerWidth;
     }));
+    for(const width of [741,820,979,980,1079]){
+      await page.setViewportSize({width,height:820});
+      assert(await page.evaluate(()=>{
+        const items=[...document.querySelectorAll('#liveJump button,#state,#help,#dark')];
+        let right=0;
+        return items.every(item=>{
+          const rect=item.getBoundingClientRect();
+          const fits=rect.width>0&&rect.left>=right&&rect.right<=innerWidth&&item.scrollWidth<=item.clientWidth;
+          right=rect.right;
+          return fits;
+        });
+      }), 'Live shortcuts and Blackout fit at '+width);
+    }
     await page.setViewportSize({width:375,height:812});
     assert.equal(await patternRows(),3);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
