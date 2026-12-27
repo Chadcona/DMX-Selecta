@@ -278,6 +278,11 @@
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
   }
+  el('cancelMount').onclick=()=>{
+    loadCoordinates();
+    el('editMount').open=false;
+    el('editMount').querySelector('summary').focus({preventScroll:true});
+  };
   el('placeMount').onclick=()=>{
     if(real()||coordinates.some(field=>!field.reportValidity()))return;
     const [x,d,h]=coordinates.map(field=>field.valueAsNumber);

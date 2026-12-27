@@ -990,6 +990,15 @@ async function test(){
     const coords=()=>page.locator('#mountReadout b').allTextContents();
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     await page.locator('#editMount summary').click();
+    await page.fill('#editX','9');
+    assert(await page.isVisible('#draftMount'));
+    const canRedo=await page.isEnabled('#redoMove');
+    await click('cancelMount');
+    assert(await page.isHidden('#draftMount'));
+    assert(await page.locator('#editMount summary').evaluate(node=>node===document.activeElement));
+    assert.equal(await page.isEnabled('#redoMove'),canRedo);
+    await page.locator('#editMount summary').click();
+    assert.equal(await page.inputValue('#editX'),'2');
     await page.fill('#editX','6.5');
     await page.fill('#editZ','21');
     await page.fill('#editY','4.5');
