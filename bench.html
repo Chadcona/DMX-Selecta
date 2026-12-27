@@ -433,9 +433,10 @@ summary{cursor:pointer;color:var(--mint)}
 <select id="savedChoice" aria-label="Saved palette to organise"></select>
 <small id="savedPosition" role="status"></small>
 <div class="row" id="moveStarRow" hidden>
-<input id="moveStarPosition" type="number" inputmode="numeric" min="1" step="1" required aria-label="New position in all Saved" aria-describedby="savedPosition">
+<input id="moveStarPosition" type="number" inputmode="numeric" min="1" step="1" required aria-label="New position in all Saved" aria-describedby="savedPosition moveHint">
 <button id="moveStarHere" disabled data-tip="Move this favourite directly to a numbered position in the full Saved bank. Playback stays unchanged.">Move to position</button>
 </div>
+<small id="moveHint" role="status" hidden></small>
 <div class="row"><button id="earlierStar">Move up</button><button id="laterStar">Move down</button></div>
 <div class="row"><button id="promoteStar">Move to top</button><button id="removeStar">Remove</button></div>
 <button id="undoStarMove" hidden data-tip="Restore the previous Saved order before another change or reload. Playback stays the same."></button>

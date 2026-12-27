@@ -1698,7 +1698,14 @@ async function test(){
       await page.fill('#moveStarPosition',invalid);
       assert(await page.isDisabled('#moveStarHere'));
     }
+    assert(await page.isHidden('#moveHint'));
+    await page.fill('#moveStarPosition','4');
+    assert.match(await page.textContent('#moveHint'),/1 to 3/);
+    await page.fill('#moveStarPosition','2');
+    const neighbours=await page.locator('#savedChoice option').allTextContents();
+    assert.equal(await page.textContent('#moveHint'),'After '+neighbours[2]+' · Before '+neighbours[3]);
     await page.fill('#moveStarPosition','3');
+    assert.equal(await page.textContent('#moveHint'),'After '+neighbours[3]);
     await click('moveStarHere');
     assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[2],priorOrder[0]]);
     assert.equal(await page.inputValue('#moveStarPosition'),'3');

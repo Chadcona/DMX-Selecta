@@ -417,6 +417,19 @@ const DeskLive=(()=>{
     const destination=el('moveStarPosition'),moveHere=el('moveStarHere');
     destination.oninput=()=>{
       moveHere.disabled=!choice.value||!destination.validity.valid||destination.valueAsNumber===choice.selectedIndex;
+      const hint=el('moveHint');
+      hint.hidden=el('moveStarRow').hidden||destination.valueAsNumber===choice.selectedIndex;
+      hint.textContent='';
+      if(hint.hidden)return;
+      if(moveHere.disabled){
+        hint.textContent='Enter a whole number from 1 to '+stars.length+'.';
+        return;
+      }
+      const other=stars.filter(value=>value!==choice.value);
+      const index=destination.valueAsNumber-1;
+      const before=other[index-1],after=other[index];
+      hint.textContent=[before&&'After '+before.split(' ').join(' → '),
+        after&&'Before '+after.split(' ').join(' → ')].filter(Boolean).join(' · ');
     };
     moveHere.onclick=()=>moveStar(destination.valueAsNumber-1);
     choice.onchange=()=>{
