@@ -220,6 +220,7 @@ async function test(){
     assert.equal(await page.textContent('#palettePlan'),'10s fade · 10s to final colour');
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
+    assert.equal(await page.textContent('#fadeBack'),'Fade back to Red · 10s');
     await choose('Browse from final colour · Blue');
     assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
     await choose('Trio');
@@ -232,7 +233,7 @@ async function test(){
     assert(await page.isDisabled('#fadeBack'));
     await click('hold');
     await choose('Linger');
-    await choose('Fade back to Red');
+    await choose('Fade back to Red · 1m');
     assert.equal(await page.textContent('#palettePlan'),'5m hold · 1m fade · 1m to final colour');
     assert.equal(await page.textContent('#legName'),'Blue → Red');
     assert(await page.isHidden('#fadeBack'));
@@ -241,6 +242,14 @@ async function test(){
     await click('returnPalette');
     await choose('Quick');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
+    await choose('Trio');
+    const [firstStop,middleStop]=(await looks.first().evaluate(b=>b.value)).split(' ');
+    await looks.first().click();
+    await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
+    await choose('Linger');
+    assert.equal(await page.textContent('#fadeBack'),'Fade back to '+middleStop+' → '+firstStop+' · 7m');
+    await click('returnPalette');
+    await choose('Duo');
     const priorBlue=await page.locator('#ribbon').evaluate(e=>e.style.backgroundColor);
     await looks.nth(1).click();
     assert.equal(await page.textContent('#returnPosition'),'Final colour · Blue');

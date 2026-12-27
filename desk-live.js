@@ -922,6 +922,12 @@ const DeskLive=(()=>{
       if(refreshPace)for(const button of paces){
         button.setAttribute('aria-pressed',String(Number(button.dataset.hold)===hold&&Number(button.dataset.fade)===fade));
       }
+      if(once&&names.length>1&&total===0){
+        const route=names.slice(0,-1).reverse().join(' → ');
+        const back=secondsToFinal(0,0,fade,hold,names.length);
+        const label='Fade back to '+route+' · '+time(back);
+        if(fadeBack.textContent!==label)fadeBack.textContent=label;
+      }
       const plan=el('palettePlan');
       const text=names.length<2?'':(hold?time(hold)+' hold · ':'')+time(fade)+' fade · '+
         (once?(total?time(total)+' to final colour':'Final colour'):time(total)+' loop');
@@ -960,7 +966,6 @@ const DeskLive=(()=>{
         lastLegend=key;
         showPalettePlan();
         fadeBack.disabled=locked;
-        fadeBack.textContent='Fade back to '+names[0];
         el('legName').textContent='Holding '+names.at(-1);
         el('legTime').textContent='Final colour';
         el('phase').textContent=locked?'Locked':'Done';
