@@ -1173,6 +1173,7 @@
     target.scrollIntoView({block:'center'});
   };
   const captureDelay=()=>real()?900:95;
+  const sampleAfterMs=550;
   const scanSeconds=count=>Math.ceil(count*4*captureDelay()/1000);
   let previewReady=false;
   function guidance(){
@@ -1316,6 +1317,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&(session||pending))dark('Page hidden. Output disarmed.')});
   function closeCamera(){
     cameraRequest++;cameraOpening=false;
+    el('frameGap').hidden=true;
     stream?.getTracks().forEach(t=>t.stop());
     stream=null;video.srcObject=null;fresh=0;
     points=[];el('results').textContent='';el('approved').checked=false;
@@ -1365,12 +1367,22 @@
       video.srcObject=input;
       await video.play();
       if(id!==cameraRequest)return;
+      let lastGap=null;
       function presented(now,metadata){
         if(id!==cameraRequest)return;
         // A delayed callback can describe a frame submitted before the pulse.
         // Presentation time shares the scan clock, but is not sensor exposure time.
         const submitted=metadata?.presentationTime??now;
+        const previous=fresh;
         fresh=Number.isFinite(submitted)&&submitted>0&&submitted<=performance.now()?submitted:0;
+        // A gap wider than the scan sampling window can miss a pulse.
+        if(previous&&fresh-previous>captureDelay()-sampleAfterMs){
+          lastGap=fresh;
+          el('frameGap').hidden=false;
+        }else if(lastGap!==null&&fresh-lastGap>=2000){
+          lastGap=null;
+          el('frameGap').hidden=true;
+        }
         video.requestVideoFrameCallback(presented);
       }
       video.requestVideoFrameCallback(presented);
@@ -1608,7 +1620,7 @@
       const start=performance.now();
       await sleep(captureDelay());
       if(session!==s)throw Error('Scan cancelled');
-      if(real()&&fresh<start+550)throw Error('Camera too slow for this test.');
+      if(real()&&fresh<start+sampleAfterMs)throw Error('Camera too slow for this test.');
       progress.value++;
       return sample();
     }

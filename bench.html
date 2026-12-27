@@ -539,6 +539,7 @@ summary{cursor:pointer;color:var(--mint)}
 </article>
 <div><article class="monitor">
 <div class="title"><h2>Camera view</h2><span class="tag" id="sourceTag" role="status">Simulation</span></div>
+<small id="frameGap" role="status" hidden>Camera frames are arriving unevenly. Wait for a steady preview before scanning. If this persists, check the camera connection.</small>
 <video id="video" playsinline muted hidden></video><canvas id="view" width="1280" height="720" aria-label="Camera preview and detected fixture labels"></canvas>
 <div data-panel="setup"><div id="cameraPanel" hidden>
 <select id="device" aria-label="Video input"><option value="">Default camera</option></select>

@@ -1999,6 +1999,10 @@ async function test(){
     assert(await page.isDisabled('#arm'));
     await page.evaluate(()=>window.mockFrame({presentationTime:performance.now()}));
     await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Camera live');
+    assert(await page.isVisible('#frameGap'));
+    await page.evaluate(()=>{window.keepFrames=setInterval(()=>window.mockFrame(),40)});
+    await page.waitForSelector('#frameGap',{state:'hidden'});
+    await page.evaluate(()=>clearInterval(window.keepFrames));
     // Keep synthetic frames coming while withholding track events.
     for(const state of [{muted:true},{enabled:false},{readyState:'ended'}]){
       await page.evaluate(flags=>{
