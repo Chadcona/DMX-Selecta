@@ -411,8 +411,8 @@ const DeskLive=(()=>{
           const step=leg(names,phase,Number(previousPalette.fade));
           const final=previousPalette.ending==='once'&&phase%names.length===names.length-1;
           position.textContent=final?'Final colour · '+step.from:
-            remaining>0?step.from+' · '+Math.ceil(remaining)+'s hold left':
-            step.from+' → '+step.to+' · '+step.percent+'%';
+            remaining>0?step.from+' · '+Math.ceil(remaining)+'s hold before '+step.to:
+            step.from+' → '+step.to+' · '+step.percent+'% · '+step.seconds+'s left';
         }
       }
       if(!value.includes(' ')){
