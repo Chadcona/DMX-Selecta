@@ -95,9 +95,16 @@ const Bench=(()=>{
       return null;
     }
     if(!a)return reject('No clear spot appeared. Check the address and frame the wall spot.');
-    if(a.size>n*.18)return reject('The bright area covers over 18% of the view. Frame more wall and let exposure settle.');
+    if(a.size>n*.18){
+      const coverage=Math.ceil(1000*a.size/n)/10;
+      return reject('Bright area covers '+coverage+'% of the view (18% maximum). Frame more wall and let exposure settle.');
+    }
     if(a.sum<140)return reject('The spot is too faint. Check exposure and reduce ambient light.');
-    if(b&&b.sum>.4*a.sum)return reject('Multiple bright areas appeared. Check reflections and separate the spots.');
+    if(b&&b.sum>.4*a.sum){
+      const position=p=>Math.round(100*p.x/(width-1))+'% across, '+Math.round(100*p.y/(height-1))+'% down';
+      return reject('Multiple bright areas appeared at '+position(a)+' and '+position(b)+
+        ' from the top left. Check reflections and separate the spots.');
+    }
     const rgb=[0,0,0];
     for(let y=Math.max(0,Math.round(a.y)-3);y<=Math.min(height-1,Math.round(a.y)+3);y++){
       for(let x=Math.max(0,Math.round(a.x)-3);x<=Math.min(width-1,Math.round(a.x)+3);x++){

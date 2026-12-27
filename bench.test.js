@@ -43,9 +43,17 @@ assert.equal(Bench.locate(blank,first).tone,'R');
 assert.equal(Bench.locate(blank,second).tone,'G');
 assert.equal(Bench.locate(blank,blank),null);
 assert.equal(Bench.locate(blank,first.map((v,i)=>v+second[i])),null);
+// The 18% boundary is inclusive. Report a small overshoot without rounding it away.
+const wide=blank.slice();
+wide.fill(100,0,2592*4);
+assert(Bench.locate(blank,wide));
+const over=wide.slice();
+over[2592*4]=100;
 const faint=blank.slice();
 faint[0]=faint[4]=faint[8]=25;
-for(const [image,expected] of [[blank,/No clear/],[faint,/too faint/],[blank.map(()=>255),/18%/],[first.map((v,i)=>v+second[i]),/Multiple bright/]]){
+for(const [image,expected] of [[blank,/No clear/],[faint,/too faint/],[over,/18.1%.*18% maximum/],
+  [blank.map(()=>255),/100%.*18% maximum/],
+  [first.map((v,i)=>v+second[i]),/Multiple bright.*51% across, 13% down and 7% across, 13% down/]]){
   let reason='';
   assert.equal(Bench.locate(blank,image,text=>{reason=text}),null);
   assert.match(reason,expected);
