@@ -910,7 +910,22 @@
       return result;
     }catch(error){el('repeatHint').textContent=error.message}
   }
-  el('moreStarts').oninput=()=>{el('approved').checked=false;guidance()};
+  let lastAddition=null;
+  function forgetAddition(){
+    lastAddition=null;
+    el('undoFixtures').hidden=true;
+  }
+  el('undoFixtures').onclick=()=>{
+    if(!lastAddition||el('patch').disabled||auto()||el('moreStarts').value)return;
+    const {patch,starts,mode}=lastAddition;
+    el('patch').value=patch;
+    clearMap();
+    el('copyMode').value=mode;
+    el('moreStarts').value=starts;
+    guidance();
+    el('moreStarts').focus();
+  };
+  el('moreStarts').oninput=()=>{forgetAddition();el('approved').checked=false;guidance()};
   el('copyMode').onchange=el('moreStarts').oninput;
   el('cancelStarts').onclick=()=>{
     el('moreStarts').value='';
@@ -920,8 +935,11 @@
   el('appendFixtures').onclick=()=>{
     const next=reviewAddition();
     if(!next)return;
+    const previous={patch:el('patch').value,starts:el('moreStarts').value,mode:el('copyMode').value};
     el('patch').value=next;
     clearMap();
+    lastAddition=previous;
+    el('undoFixtures').hidden=false;
   };
   function guidance(){
     const host=el('host').value.trim(),universe=Number(el('universe').value);
@@ -1005,6 +1023,7 @@
     el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';
     if(!scanning)el('progress').hidden=true;
     const locked=!!session||pending||loading;
+    if(locked)forgetAddition();
     el('loadMap').disabled=locked;
     el('saveMap').disabled=!points.length||scanning||pending||loading;
     el('scan').classList.toggle('primary',!!session&&!points.length);
@@ -1097,6 +1116,7 @@
     }catch{if(id===cameraRequest){closeCamera();message('Camera unavailable. Check access and try another device in Chrome.')}}
   };
   function clearMap(){
+    forgetAddition();
     el('copyMode').value='';
     el('moreStarts').value='';
     reference=null;

@@ -1057,7 +1057,15 @@ async function test(){
     await click('appendFixtures');
     assert.equal(await page.inputValue('#patch'),'145 RGBWA-\n180 GRB\n151 RGBWA-');
     assert.equal(await page.inputValue('#copyMode'),'');
+    await click('undoFixtures');
+    assert.equal(await page.inputValue('#patch'),'145 RGBWA-\n180 GRB');
+    assert.equal(await page.inputValue('#copyMode'),'RGBWA-');
+    assert.equal(await page.inputValue('#moreStarts'),'151');
+    assert(await page.isDisabled('#arm'));
+    assert(await page.isHidden('#undoFixtures'));
+    await click('appendFixtures');
     await page.fill('#patch','145 RGBWA-');
+    assert(await page.isHidden('#undoFixtures'));
     await page.fill('#moreStarts','151, 150');
     assert(await page.isDisabled('#appendFixtures'));
     assert.equal(await page.inputValue('#patch'),'145 RGBWA-');
