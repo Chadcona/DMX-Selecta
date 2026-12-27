@@ -317,6 +317,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="patchReview"></small>
 <details id="slotReview" hidden><summary>Check scan channels</summary>
 <small>Values during each fixture’s white scan pulse. Other fixtures stay at zero. Compare with your manual before arming.</small>
+<label id="slotFilter" hidden>Show channels for<select id="slotFixture"></select><small>Review only. Scanning still tests every fixture in the patch.</small></label>
 <table aria-label="Planned scan values"><thead><tr><th>Start</th><th>Slot</th><th>Channel</th><th>Value</th></tr></thead><tbody id="slotRows"></tbody></table>
 </details>
 <details id="repeatFixture" hidden><summary>Add matching fixtures <span id="pendingStarts"></span></summary>

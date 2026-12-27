@@ -942,14 +942,27 @@
     el('undoFixtures').hidden=false;
   };
   const slotReview=el('slotReview');
-  slotReview.ontoggle=guidance;
+  const slotFixture=el('slotFixture');
+  let reviewedPatch='';
+  slotReview.ontoggle=slotFixture.onchange=guidance;
   function reviewSlots(lamps){
     slotReview.hidden=!lamps;
     const rows=el('slotRows');
+    const key=lamps&&slotReview.open?el('patch').value:'';
+    if(reviewedPatch!==key){
+      reviewedPatch=key;
+      slotFixture.replaceChildren();
+      el('slotFilter').hidden=!key||lamps.length<2;
+      if(key&&lamps.length>1){
+        slotFixture.add(new Option('All fixtures · '+lamps.length,''));
+        lamps.forEach(({start,map},i)=>slotFixture.add(new Option((i+1)+' · Address '+start+' · '+map,start)));
+      }
+    }
     rows.replaceChildren();
-    if(!lamps||!slotReview.open)return;
+    if(!key)return;
     const channels={R:'Red',G:'Green',B:'Blue',W:'White',A:'Amber',D:'Dimmer','-':'Held at zero'};
     for(const lamp of lamps){
+      if(slotFixture.value&&Number(slotFixture.value)!==lamp.start)continue;
       const frame=Bench.frame([lamp],[1]);
       [...lamp.map].forEach((channel,i)=>{
         const slot=lamp.start+i,value=frame[slot-1],row=rows.insertRow();
