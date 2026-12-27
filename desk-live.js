@@ -1426,8 +1426,10 @@ const DeskLive=(()=>{
         'Percentage of test limit · scan levels stay fixed';
     };
     master.oninput();
-    let inputLoss='';
+    let inputLoss='',openingAudio=false;
+    const openingHint='Opening audio. Check browser permission or cancel in Setup.';
     function disconnect(reason,lost=false){
+      openingAudio=false;
       inputLoss=lost?reason:'';
       taps.length=0;
       input?.close();input=clock=null;received=0;clearCycle();
@@ -1480,8 +1482,10 @@ const DeskLive=(()=>{
         listen.textContent='Cancel audio';el('audioDevice').disabled=true;
         clock=createStreamClock(capture.rate,2,{minBpm:Number(el('tempo').value)});
         labelSpectrum(capture.rate);
+        openingAudio=true;updateMonitor();
         try{await capture.ready}catch(err){if(input===capture)disconnect(err.message,true);return}
         if(input!==capture)return;
+        openingAudio=false;updateMonitor();
         listen.textContent='Disconnect audio';devices();
       }catch(err){disconnect(err.message,true)}
     };
@@ -1580,7 +1584,7 @@ const DeskLive=(()=>{
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint:signalHint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
-      const hint=inputLoss||signalHint;
+      const hint=openingAudio?openingHint:inputLoss||signalHint;
       if(el('drumMonitor').open&&document.body.dataset.page==='live'){
         spectrumRow(sample,age,spectrumBars.length).forEach((level,i)=>{
           const bar=spectrumBars[i],percent=String(Math.round(100*level));
@@ -1599,7 +1603,7 @@ const DeskLive=(()=>{
           if(drumBars[i].count.textContent!==text)drumBars[i].count.textContent=text;
         });
         el('drumSetup').hidden=fresh;
-        let note=inputLoss||(sample?'Waiting for audio packets.':'Connect audio in Setup. These estimates do not control lights.');
+        let note=openingAudio?openingHint:inputLoss||(sample?'Waiting for audio packets.':'Connect audio in Setup. These estimates do not control lights.');
         if(fresh){
           const seconds=Math.max(0,Math.floor(sample.time-(countBase?.time??0)));
           const elapsed=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -1629,8 +1633,9 @@ const DeskLive=(()=>{
         holdBpm.setAttribute('aria-pressed',String(control.locked));
         if(holdBpm.textContent!==control.label)holdBpm.textContent=control.label;
       }
-      el('meters').hidden=!sample;
-      if(sample){
+      if(openingAudio&&el('audioStatus').textContent!==openingHint)status(openingHint);
+      el('meters').hidden=!sample||openingAudio;
+      if(sample&&!openingAudio){
         if(el('audioStatus').textContent!==tempoText)status(tempoText);
         meters.forEach(({db,percent,full},i)=>{
           const bar=el('meter'+i),readout=el('peak'+i);

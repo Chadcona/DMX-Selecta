@@ -176,6 +176,23 @@ async function test(){
     assert.match(await page.textContent('#state'),/playing/);
     assert.equal(await page.textContent('#listen'),'Connect audio');
     assert.equal(await page.inputValue('#sync'),'music');
+    // Cancelling an unresolved permission request must clear its hint,
+    // even if the browser approves it later.
+    await page.evaluate(()=>{
+      const original=window.openLiveInput;
+      window.openLiveInput=()=>({rate:48000,ready:new Promise(resolve=>window.finishOpening=resolve),close(){}});
+      try{window.pendingOpen=document.querySelector('#listen').onclick()}finally{window.openLiveInput=original}
+    });
+    assert.match(await page.textContent('#audioStatus'),/Check browser permission/);
+    assert.match(await page.textContent('#drumHint'),/Opening audio/);
+    assert(await page.isHidden('#meters'));
+    await page.evaluate(async()=>{
+      await document.querySelector('#listen').onclick();
+      window.finishOpening();
+      await window.pendingOpen;
+    });
+    assert.equal(await page.textContent('#listen'),'Connect audio');
+    assert.doesNotMatch(await page.textContent('#audioStatus'),/Opening audio/);
     // A rejected connection must explain the problem back in Live.
     await page.evaluate(async()=>{
       const original=window.openLiveInput;
