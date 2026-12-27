@@ -717,7 +717,20 @@ const DeskLive=(()=>{
         swapBeam.textContent='Swap back · '+(preset?preset.button.textContent:previousBeam.shape+' (custom)');
       }
     }
-    el('beamSource').addEventListener('change',markBeamLook);
+    const beamSource=el('beamSource'),showAll=el('showAllBeams');
+    let returnFeed='playback';
+    function updateFeed(){
+      if(beamSource.value!=='steady')returnFeed=beamSource.value;
+      const previous=Array.from(beamSource.options).find(option=>option.value===returnFeed);
+      showAll.textContent=beamSource.value==='steady'?'Resume · '+previous.textContent:'Show all beams · preview only';
+      markBeamLook();
+    }
+    beamSource.addEventListener('change',updateFeed);
+    showAll.onclick=()=>{
+      beamSource.value=beamSource.value==='steady'?returnFeed:'steady';
+      updateFeed();
+      paint();
+    };
     el('beamZoom').addEventListener('change',markBeamLook);
     beamColours.addEventListener('change',markBeamLook);
     function selectBeam(name){
@@ -1211,7 +1224,7 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){el('beamSource').value='playback';setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,create};
 })();

@@ -501,11 +501,11 @@ async function test(){
     await brightness.press('Home');
     await page.selectOption('#beamSource','steady');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('24 virtual · Steady'));
-    const litHeads=()=>page.locator('#beamView').evaluate(canvas=>{
+    const litHeads=(count=24)=>page.locator('#beamView').evaluate((canvas,n)=>{
       const ctx=canvas.getContext('2d');
-      return Array.from({length:24},(_,i)=>ctx.getImageData(Math.round(174+552*i/23),15,1,1).data[0])
+      return Array.from({length:n},(_,i)=>ctx.getImageData(Math.round(174+552*i/(n-1)),15,1,1).data[0])
         .filter(red=>red>200).length;
-    });
+    },count);
     assert.equal(await litHeads(),24);
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.selectOption('#beamSource','playback');
@@ -516,6 +516,14 @@ async function test(){
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
     await page.selectOption('#beamSource','spectrum');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
+    assert.match(await page.textContent('#state'),/playing/);
+    await click('showAllBeams');
+    assert.equal(await page.inputValue('#beamSource'),'steady');
+    assert.match(await page.textContent('#showAllBeams'),/Resume · Audio spectrum/);
+    assert.equal(await litHeads(3),3);
+    await click('showAllBeams');
+    assert.equal(await page.inputValue('#beamSource'),'spectrum');
+    assert.equal(await litHeads(3),0);
     assert.match(await page.textContent('#state'),/playing/);
     for(const feed of ['kick','snare','hat','split']){
       await page.selectOption('#beamSource',feed);
@@ -911,6 +919,7 @@ async function test(){
     assert(await page.isHidden('#cycleReadout'));
     assert.equal(await playhead(),'');
     assert.equal(await page.inputValue('#beamSource'),'playback');
+    assert.match(await page.textContent('#showAllBeams'),/Show all beams/);
     assert.match(await page.textContent('#activeBeam'),/Follow playback$/);
     assert.match(await page.textContent('#state'),/disarmed/);
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Waiting for chase'));
