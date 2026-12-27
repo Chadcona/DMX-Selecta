@@ -210,6 +210,9 @@ async function test(){
     await page.locator('#beams > summary').click();
     await choose('Slower · 32 beats');
     assert.match(await page.textContent('#syncHint'),/Beat [0-9]+ \/ 16 · ≈ [0-9]+\.[0-9]s left → 32 beats next cycle/);
+    await choose('Slower · 64 beats');
+    assert(await page.isDisabled('#slowerChase'));
+    assert.match(await page.textContent('#syncHint'),/16 .*→ 64 beats next cycle/);
     await choose('Cancel change · keep 16 beats');
     assert.doesNotMatch(await page.textContent('#syncHint'),/next cycle/);
     assert.equal(await page.inputValue('#cycleBeats'),'16');

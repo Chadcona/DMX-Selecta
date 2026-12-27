@@ -617,6 +617,10 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
   assert.equal(cycle.read(2,32).length,32);
   assert.equal(cycle.read(NaN,16),null);
   assert.equal(cycle.read(10,0).length,16);
+  assert.equal(cycle.read(15.75,64).length,16);
+  assert.deepEqual(cycle.read(16,64),{ms:0,length:64,position:1});
+  assert.deepEqual(cycle.read(48,8),{ms:2500,length:64,position:33});
+  assert.deepEqual(cycle.read(80,8),{ms:0,length:8,position:1});
   const fallback=desk.chaseClock();
   for(const beat of [0,.5,16,31.5,129.75]){
     const {ms}=fallback.read(beat,16);

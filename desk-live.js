@@ -108,7 +108,7 @@ const DeskLive=(()=>{
     let origin=null,length=16,previous=null;
     function reset(){origin=previous=null}
     function read(beat,requested){
-      const target=[8,16,32].includes(requested)?requested:16;
+      const target=[8,16,32,64].includes(requested)?requested:16;
       if(!Number.isFinite(beat)){reset();return null}
       if(origin===null||beat<previous){
         origin=Math.floor(beat/target)*target;
