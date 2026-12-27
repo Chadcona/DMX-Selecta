@@ -863,6 +863,11 @@ async function test(){
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1, 4, 7 · Snare 2, 5 · Hi-hat 3, 6');
     await page.selectOption('#beamCount','0');
     await click('mirrorDrums');
+    await page.selectOption('#beamCount','5');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 3 · Snare 2, 4 · Hi-hat 1, 5');
+    await page.selectOption('#beamCount','6');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 3, 4 · Snare 2, 5 · Hi-hat 1, 6');
+    await page.selectOption('#beamCount','0');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 7 · Snare 4, 1 · Hi-hat 7');
     await page.selectOption('#firstDrum','1');
     await page.selectOption('#beamRate','-2');

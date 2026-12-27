@@ -210,7 +210,7 @@ const DeskLive=(()=>{
   }
   function previewRow(points,levels,size){
     const row=beamRow(points,levels);
-    if(![3,7,12,24].includes(size))return row;
+    if(![3,5,6,7,12,24].includes(size))return row;
     // Repeat the nearest camera-ordered level without inventing DMX addresses.
     return Array.from({length:size},(_,i)=>{
       const position=i/(size-1);
