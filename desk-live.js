@@ -512,9 +512,10 @@ const DeskLive=(()=>{
         if(names.length>1){
           const step=leg(names,phase,Number(previousPalette.fade));
           const final=previousPalette.ending==='once'&&phase%names.length===names.length-1;
-          position.textContent=final?'Final colour · '+step.from:
-            remaining>0?step.from+' · '+Math.ceil(remaining)+'s hold before '+step.to:
-            step.from+' → '+step.to+' · '+step.percent+'% · '+step.seconds+'s left';
+          const mode=previousPalette.ending==='once'?'Once':'Loop';
+          const detail=remaining>0?step.from+' · '+time(Math.ceil(remaining))+' hold before '+step.to:
+            step.from+' → '+step.to+' · '+step.percent+'% · '+time(step.seconds)+' left';
+          position.textContent=final?'Final colour · '+step.from:mode+' · '+detail;
         }
       }
       if(!value.includes(' ')){

@@ -354,6 +354,7 @@ async function test(){
     assert.equal(await page.inputValue('#dwell'),'300');
     assert.equal(await page.inputValue('#paletteEnd'),'once');
     await click('returnPalette');
+    assert.match(await page.textContent('#returnPosition'),/^Once · Blue → Red/);
     await choose('Quick');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
     await choose('Trio');
@@ -399,14 +400,14 @@ async function test(){
     assert(await page.isHidden('#timingLockNote'));
     assert.equal(await page.textContent('#fadeNow'),'Start fade to Blue');
     await looks.nth(1).click();
-    assert.match(await page.textContent('#returnPosition'),/^Red · [0-9]+s hold before Blue$/);
+    assert.match(await page.textContent('#returnPosition'),/^Loop · Red · (2m|1m 5[0-9]s) hold before Blue$/);
     await click('returnPalette');
     await click('fadeNow');
     assert.equal(await page.textContent('#legName'),'Red → Blue');
     assert.equal(await page.inputValue('#dwell'),'120');
     assert(await page.isDisabled('#fadeNow'));
     await looks.nth(1).click();
-    assert.match(await page.textContent('#returnPosition'),/^Red → Blue · [0-9]+% · [0-9]+s left$/);
+    assert.match(await page.textContent('#returnPosition'),/^Loop · Red → Blue · [0-9]+% · (1m|[0-9]+s) left$/);
     await click('returnPalette');
     assert.equal(await page.textContent('#legName'),'Red → Blue');
     await looks.first().click();
