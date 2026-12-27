@@ -75,6 +75,14 @@ for(const interval of [300,345,500,750,1000]){
     assert.equal(rates.at(-1),Math.round(60000/interval));
   }
 }
+// Two skipped beats after a lock must not introduce an 80 BPM detour.
+for(const desk of [Lab,liveDesk]){
+  for(const [next,expected] of [[3500,120],[4000,60]]){
+    const history=[];
+    assert.deepEqual([0,500,1000,2000,3000,next].map(t=>desk.tapTempo(history,t)),
+      [null,null,120,120,null,expected]);
+  }
+}
 const taps=[];
 for(const t of [0,345,690,1040,1380])Lab.tapTempo(taps,t);
 assert.equal(Lab.tapTempo(taps,1725),174);

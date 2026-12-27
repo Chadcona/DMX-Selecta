@@ -78,7 +78,11 @@ const DeskLive=(()=>{
     }
     const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b);
     const mid=Math.floor(gaps.length/2);
-    const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
+    // Equal support for two distant tempos. Keep the existing clock until
+    // another tap breaks the tie instead of inventing an intermediate rate.
+    const lower=gaps[gaps.length-1-mid];
+    if(gaps[mid]>1.6*lower)return null;
+    const interval=(gaps[mid]+lower)/2;
     return intervalBpm(interval);
   }
   function autoEstimate(sample,age){
