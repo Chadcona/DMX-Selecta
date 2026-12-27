@@ -1382,6 +1382,13 @@ async function test(){
     await page.fill('#patch','145 RGBWA-\n150 RGB');
     assert.match(await page.textContent('#patchReview'),/Line 2 · Slot 150 overlaps line 1/);
     assert(await page.isDisabled('#arm'));
+    await choose('Edit line 2');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'patch');
+    assert.equal(await page.locator('#patch').evaluate(p=>p.value.slice(p.selectionStart,p.selectionEnd)),'150 RGB');
+    assert(await page.isDisabled('#arm'));
+    await page.keyboard.insertText('151 RGB');
+    assert.equal(await page.inputValue('#patch'),'145 RGBWA-\n151 RGB');
+    assert(await page.isHidden('#editPatchLine'));
     await choose('Setup');await click('forget');
     assert(await page.isDisabled('#recall'));
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),legacyKey),physical);

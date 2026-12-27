@@ -338,6 +338,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="manual" hidden>
 <label>Start and channel order<textarea id="patch" aria-describedby="patchReview" rows="4" placeholder="1 RGB&#10;4 DRGBW"></textarea></label>
 <small id="patchReview"></small>
+<button id="editPatchLine" hidden data-tip="Select the reported line in the fixture list for editing. No addresses are changed."></button>
 <details id="slotReview" hidden><summary>Check scan channels</summary>
 <small>Values during each fixture’s white scan pulse. Other fixtures stay at zero. Compare with your manual before arming.</small>
 <label id="slotFilter" hidden>Show channels for<select id="slotFixture"></select><small>Review only. Scanning still tests every fixture in the patch.</small></label>

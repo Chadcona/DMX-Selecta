@@ -1032,6 +1032,16 @@
       });
     }
   }
+  const editPatchLine=el('editPatchLine');
+  editPatchLine.onclick=()=>{
+    const field=el('patch');
+    if(auto()||field.disabled||editPatchLine.hidden)return;
+    const lines=field.value.split('\n'),index=Number(editPatchLine.value)-1;
+    if(lines[index]===undefined)return;
+    const start=lines.slice(0,index).reduce((offset,line)=>offset+line.length+1,0);
+    field.focus();
+    field.setSelectionRange(start,start+lines[index].length);
+  };
   function guidance(){
     const host=el('host').value.trim(),universe=Number(el('universe').value);
     const setup=real()?Bench.setupIssue(host,universe):'';
@@ -1056,6 +1066,12 @@
     }catch(error){problem=error.message}
     reviewSlots(review);
     el('patchReview').textContent=auto()?'':problem||summary;
+    const line=problem.match(/^Line (\d+) ·/);
+    editPatchLine.hidden=auto()||el('patch').disabled||!line;
+    if(!editPatchLine.hidden){
+      editPatchLine.value=line[1];
+      editPatchLine.textContent='Edit line '+line[1];
+    }
     el('patchReview').setAttribute('aria-invalid',String(!auto()&&!!problem));
     el('patch').setAttribute('aria-invalid',String(!auto()&&!!problem));
     el('repeatFixture').hidden=auto()||!!problem||el('patch').disabled;
