@@ -250,6 +250,13 @@ async function test(){
       document.querySelector('#pauseCards').click();
     });
     assert.match(await page.textContent('#cardTime'),/^Beat 10 \/ 16 · 56.25%/);
+    await choose('+4 beats');
+    assert.equal(await page.inputValue('#cardPhase'),'81.25');
+    await choose('+4 beats');
+    assert.equal(await page.inputValue('#cardPhase'),'6.25');
+    await choose('−4 beats');
+    assert.equal(await page.inputValue('#cardPhase'),'81.25');
+    assert.equal(await page.inputValue('#cycleBeats'),'16');
     await choose('Beat 1');
     await choose('Previous beat');
     assert.equal(await page.inputValue('#cardPhase'),'93.75');
