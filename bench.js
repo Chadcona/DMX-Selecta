@@ -1647,10 +1647,14 @@
       }
       checking='';
       const {valid,rejected}=auto()?Bench.discover(readings):{valid:readings,rejected:[]};
-      for(const group of rejected)omit(group.channels.some(c=>c.tone==='?')?
-        'Unclear colour. Check exposure for blown-out spots and verify direct colour mode.':
-        'No complete consecutive RGB, RGBW or white map. Check the channel mode.',
-        ...group.channels.map(c=>c.start));
+      const toneNames={R:'red',G:'green',B:'blue',W:'white','?':'unclear'};
+      for(const {channels} of rejected){
+        const reason=channels.some(c=>c.tone==='?')?
+          'Unclear colour. Check exposure for blown-out spots and verify direct colour mode.':
+          'No complete consecutive RGB, RGBW or white map. Check the channel mode.';
+        const observed=channels.map(c=>c.start+' '+toneNames[c.tone]).join(', ');
+        omit(reason+' Camera estimates · '+observed,...channels.map(c=>c.start));
+      }
       const moved=reference?valid.filter((p,i)=>Math.hypot(p.x-reference[i].x,p.y-reference[i].y)>5):[];
       reference=null;
       points=valid;

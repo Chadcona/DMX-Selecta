@@ -1934,7 +1934,7 @@ async function test(){
     await page.waitForSelector('.omitted p');
     assert.match(await page.textContent('.omitted summary'),/8, 9, 10/);
     assert.match(await page.textContent('.omitted'),/10 · No clear spot/);
-    assert.match(await page.textContent('.omitted'),/8, 9 · No complete/);
+    assert.match(await page.textContent('.omitted'),/8, 9 · No complete.*Camera estimates · 8 red, 9 green/);
     assert(await page.isDisabled('#play'));
     await page.keyboard.press('Escape');
     // Test only the setup UI. Replace all device and sender entry points.
