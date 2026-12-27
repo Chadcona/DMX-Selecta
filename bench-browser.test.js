@@ -716,6 +716,8 @@ async function test(){
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1, 4, 7 · Snare 2, 5 · Hi-hat 3, 6');
     await page.selectOption('#beamCount','0');
     await page.selectOption('#firstDrum','1');
+    await page.selectOption('#beamRate','-2');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Slow · 30s'));
     await page.selectOption('#beamRate','1');
     await page.selectOption('#beamRate','-1');
     await page.locator('#beamPose').press('ArrowRight');

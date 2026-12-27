@@ -261,6 +261,7 @@ const DeskLive=(()=>{
   function beamMotion(now,ms,rate,reduced,pose=25){
     if(rate===-1)return {angle:pose/100*2*Math.PI,status:'Manual · '+pose+'%'};
     if(reduced)return {angle:1,status:'Reduced motion'};
+    if(rate===-2)return {angle:(now%30000)/30000*2*Math.PI,status:'Slow · 30s'};
     if(rate!==1&&rate!==2)return {angle:now/1500,status:''};
     if(!Number.isFinite(ms))return {angle:0,status:'Waiting for chase'};
     return {angle:(ms%5000)/5000*2*Math.PI*rate,status:rate+'× chase'};
