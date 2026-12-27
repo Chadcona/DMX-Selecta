@@ -269,14 +269,21 @@ async function test(){
     await click('holdBpm');
     assert(await page.isHidden('#autoEstimate'));
     assert.doesNotMatch(await page.textContent('#holdBpm'),/^Release /);
+    await page.locator('#depthDemo > summary').click();
+    await choose('Show peak times');
+    assert.match(await page.textContent('#orderHint'),/estimated seconds/);
     await page.evaluate(()=>window.stopClicks());
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('Waiting for audio packets'));
     assert(await page.isHidden('#cycleReadout'));
     assert.equal(await page.locator(activeBands).count(),0);
+    assert(await page.isHidden('#peakUnits'));
+    assert.equal(await page.locator('#roomPeaks span').last().textContent(),'65%');
     assert(await page.isDisabled('#tapBeat'));
     await page.evaluate(()=>window.startClicks());
     await page.waitForSelector(activeBands);
     await page.waitForSelector('#cycleReadout');
+    await choose('Show cycle percentages');
+    await page.locator('#depthDemo > summary').click();
     assert.match(await page.textContent('#state'),/playing/);
     await page.evaluate(()=>{
       window.loseInput();

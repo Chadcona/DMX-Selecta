@@ -827,8 +827,8 @@
   const playbackHint=()=> (playbackReason?'Armed · '+playbackReason:'Playing')+' · Escape disarms output.';
   const live=DeskLive.create(el,readBeamPreview,(seconds,beats)=>{
     musicBeats=beats;
-    if(el('depthDemo').open)roomOrder();
     musicSeconds=seconds;
+    if(el('depthDemo').open)roomOrder();
     if(drawer.open&&!el('previewTransport').hidden)cardTiming();
   },reason=>{
     if(reason===playbackReason)return;
