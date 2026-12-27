@@ -1333,6 +1333,11 @@ async function test(){
     await page.fill('#patch','145 RGBWA-');
     await page.locator('#slotReview summary').click();
     await page.locator('#repeatFixture summary').click();
+    await page.fill('#moreStarts','151, 156');
+    assert.match(await page.textContent('#repeatHint'),/156–161 conflicts with RGBWA- at 151–156/);
+    assert(await page.isDisabled('#appendFixtures'));
+    assert.equal(await page.inputValue('#patch'),'145 RGBWA-');
+    await click('cancelStarts');
     assert(await page.isHidden('#copyMode'));
     await page.fill('#patch','145 RGBWA-\n180 GRB');
     await page.fill('#moreStarts','151');

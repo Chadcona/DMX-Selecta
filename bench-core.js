@@ -31,9 +31,13 @@ const Bench=(()=>{
       if(!/^[DRGBWA]+$/.test(active)||new Set(active).size!==active.length||
         !(['D','W','DW','WD'].includes(active)||[...'RGB'].every(c=>active.includes(c))))
         throw Error(prefix+'Use a dimmer, white or RGB map. Add D for master, W for white, A for amber and - for verified zero slots.');
+      const range=map.length===1?String(start):start+'–'+(start+map.length-1);
+      const fixture={number,range,map};
       for(let i=0;i<map.length;i++){
-        if(used.has(start+i))throw Error(prefix+'Slot '+(start+i)+' overlaps line '+used.get(start+i)+'.');
-        used.set(start+i,number);
+        const prior=used.get(start+i);
+        if(prior)throw Error(prefix+'Slot '+(start+i)+' overlaps line '+prior.number+
+          '. '+map+' at '+range+' conflicts with '+prior.map+' at '+prior.range+'.');
+        used.set(start+i,fixture);
       }
       return {start,map};
     });
