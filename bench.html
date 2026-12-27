@@ -607,8 +607,12 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="drumAssignments" hidden></small>
 <button id="compareWave" hidden data-tip="With up to three heads, a mirrored wave has only one moving pair at most. Compare seven virtual heads without changing the patch or playback."></button>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams" data-tip="Colour chips above the heads show the assigned colours even when beams are dark. The cones follow preview brightness."></canvas>
+<div class="row">
 <button id="followChase" hidden data-tip="Return virtual beam brightness to the chase. Audio analysis keeps running.">Follow playback again</button>
 <button id="showAllBeams" data-tip="See every virtual beam at steady brightness, then return to your previous preview source. Physical output stays unchanged.">Show all beams · preview only</button>
+<button id="capturePose" disabled data-tip="Copy the last virtual beam position to the manual slider to the nearest percent. Resume returns to the current point in the original motion. Colour and brightness continue.">Capture position</button>
+</div>
+<label id="beamPoseControl" hidden>Motion cycle<input id="beamPose" type="range" min="0" max="100" value="25" data-tip="Inspect beam aim and breathing width at any point in the cycle. Brightness and colour keep following their sources."></label>
 <small>Quick looks · shape, width and colour layout</small>
 <div id="beamLooks" role="group" aria-label="Beam quick looks"></div>
 <button id="swapBeam" hidden data-tip="Compare the previous shape, width and colour layout with this one. Ends Trio boost. Timing and playback stay the same."></button>
@@ -627,8 +631,6 @@ summary{cursor:pointer;color:var(--mint)}
 <small>Try Duo or Trio to preview different colours across heads. Physical lights keep the shared colour.</small>
 <label>Beam width<select id="beamZoom"><option value="open">Open</option><option value="tight">Tight</option><option value="breathe">Breathe · tight to open</option></select></label>
 <label>Beam motion<select id="beamRate"><option value="0">Independent</option><option value="1">Once per chase</option><option value="2">Twice per chase</option><option value="-1">Manual position</option></select></label>
-<button id="capturePose" disabled data-tip="Copy the last virtual beam position to the manual slider to the nearest percent. Resume returns to the current point in the original motion. Colour and brightness continue.">Capture position</button>
-<label id="beamPoseControl" hidden>Motion cycle<input id="beamPose" type="range" min="0" max="100" value="25" data-tip="Inspect beam aim and breathing width at any point in the cycle. Brightness and colour keep following their sources."></label>
 <small>Fan and Cross hold their aim. Breathe changes width on the same clock as motion.</small></details>
 <small>Virtual row in camera order, left to right. Beam controls affect only this preview.</small></details>
 </article>
