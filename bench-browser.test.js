@@ -1094,6 +1094,15 @@ async function test(){
     assert.notEqual(await page.inputValue('#mixNext'),'Blue');
     assert.equal(await looks.count(),3);
     assert.match(await looks.nth(1).textContent(),/Blue · Red/);
+    await page.selectOption('#savedSize','3');
+    assert(await page.isHidden('#matchSingle'));
+    await page.selectOption('#savedSize','2');
+    await choose('Browse from Blue');
+    assert.deepEqual(await looks.allTextContents(),['Blue · Red']);
+    assert.equal(await page.inputValue('#savedSize'),'2');
+    assert.equal(await page.textContent('#colourName'),'Blue');
+    assert(await page.isHidden('#matchSingle'));
+    await click('clearFilters');
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('hold');

@@ -393,7 +393,11 @@ const DeskLive=(()=>{
       if(!extend.hidden)extend.textContent='Build from '+tones.join(' + ');
       const match=el('matchSingle');
       const lastTone=tones.at(-1);
-      match.hidden=!isBlendBank(visibleBank)||(tones.length>1&&el('paletteEnd').value!=='once')||
+      const savedStart=visibleBank==='Saved'&&stars.some(value=>{
+        const parts=value.split(' ');
+        return parts[0]===lastTone&&parts.length>1&&(!size.value||parts.length===Number(size.value));
+      });
+      match.hidden=(!isBlendBank(visibleBank)&&!savedStart)||(tones.length>1&&el('paletteEnd').value!=='once')||
         (toneFilter.value===lastTone&&startTone.checked);
       if(!match.hidden)match.textContent=(tones.length>1?'Browse from final colour · ':'Browse from ')+lastTone;
       const saved=stars.includes(selected());
