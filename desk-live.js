@@ -719,7 +719,12 @@ const DeskLive=(()=>{
     };
     el('rotatePalette').onclick=()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
-      editDraft([...tones.slice(1),tones[0]]);
+      // A loop retains every transition. Keep the inspected fade in view.
+      // At the start, show the newly chosen first colour instead.
+      const position=Number(slide.value),cycle=tones.length*100;
+      const next=position&&el('paletteEnd').value==='loop'?
+        ((position+cycle-100)%cycle||cycle):position;
+      editDraft([...tones.slice(1),tones[0]],next);
     };
     el('reversePalette').onclick=()=>{
       // Mirror A→B→C within the first two fades and C→A within the return.

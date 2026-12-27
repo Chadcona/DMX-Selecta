@@ -1229,6 +1229,13 @@ async function test(){
     assert.equal(await page.getAttribute('#star','aria-pressed'),'true');
     await click('rotatePalette');
     assert.equal(await page.textContent('#applyMix'),'Apply Green → Pink → Amber');
+    assert.equal(await slide.inputValue(),'199');
+    assert.equal(await slide.getAttribute('aria-valuetext'),'Pink → Amber · 99%');
+    await click('rotatePalette');
+    assert.equal(await slide.inputValue(),'99');
+    await click('rotatePalette');
+    assert.equal(await slide.inputValue(),'299');
+    assert.equal(await slide.getAttribute('aria-valuetext'),'Pink → Amber · 99%');
     await click('copyPalette');
     assert.equal(await page.textContent('#applyMix'),'Apply Amber → Green → Pink');
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
