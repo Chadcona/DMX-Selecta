@@ -80,7 +80,10 @@ const Bench=(()=>{
         if(!w)continue;
         mask[p]=0;
         // Measure colour only on pixels belonging to this connected spot.
-        for(let c=0;c<3;c++)rgb[c]+=Math.max(0,on[4*p+c]-off[4*p+c]);
+        // A blown-out centre still locates the spot but carries no hue evidence.
+        if(on[4*p]!==255||on[4*p+1]!==255||on[4*p+2]!==255){
+          for(let c=0;c<3;c++)rgb[c]+=Math.max(0,on[4*p+c]-off[4*p+c]);
+        }
         const u=p%width,v=Math.floor(p/width);
         sum+=w;x+=u*w;y+=v*w;size++;
         if(u)todo.push(p-1);
@@ -109,7 +112,7 @@ const Bench=(()=>{
     }
     const {rgb}=a;
     const order=[0,1,2].sort((i,j)=>rgb[j]-rgb[i]);
-    const tone=rgb[order[2]]>=rgb[order[0]]*.64?'W':
+    const tone=rgb[order[0]]<140?'?':rgb[order[2]]>=rgb[order[0]]*.64?'W':
       rgb[order[1]]<=rgb[order[0]]*.58?'RGB'[order[0]]:'?';
     return {x:a.x,y:a.y,tone};
   }

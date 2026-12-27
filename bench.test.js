@@ -52,6 +52,15 @@ for(let y=20;y<=34;y++)for(let x=20;x<=34;x++){
 assert.equal(Bench.locate(blank,ring).tone,'B');
 for(let x=26;x<=28;x++)ring.set([200,200,200],4*(160*27+x));
 assert.equal(Bench.locate(blank,ring).tone,'B');
+const clipped=spot(20,[255,255,255]);
+const whiteout=Bench.locate(blank,clipped);
+assert.equal(whiteout.tone,'?');
+assert.equal(Bench.discover([{...whiteout,start:1}]).valid.length,0);
+assert.equal(Bench.locate(blank,spot(20,[180,180,180])).tone,'W');
+clipped.set([0,0,30],4*(160*10+20));
+assert.equal(Bench.locate(blank,clipped).tone,'?');
+for(let x=20;x<24;x++)clipped.set([5,15,180],4*(160*10+x));
+assert.equal(Bench.locate(blank,clipped).tone,'B');
 // The 18% boundary is inclusive. Report a small overshoot without rounding it away.
 const wide=blank.slice();
 wide.fill(100,0,2592*4);
