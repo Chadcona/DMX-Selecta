@@ -939,7 +939,12 @@ const DeskLive=(()=>{
       if(!swapBeam.hidden){
         const preset=beamLooks.find(({shape,width,colours})=>shape===previousBeam.shape&&
           width===previousBeam.width&&colours===previousBeam.colours);
-        swapBeam.textContent='Swap back · '+(preset?preset.button.textContent:previousBeam.shape+' (custom)');
+        const {shape,width,colours}=previousBeam;
+        const description=preset?preset.button.textContent:[
+          shape,el('beamZoom').querySelector('[value="'+width+'"]').textContent.split(' · ')[0],
+          beamColours.querySelector('[value="'+colours+'"]').textContent
+        ].join(' / ');
+        swapBeam.textContent='Swap back · '+description;
       }
     }
     const beamSource=el('beamSource'),showAll=el('showAllBeams');

@@ -713,6 +713,10 @@ async function test(){
     const activeLook=page.locator('#beamLooks [aria-pressed=true]');
     await page.selectOption('#beamZoom','tight');
     assert.equal(await activeLook.count(),0);
+    await choose('Canopy');
+    await choose('Swap back · Fan / Tight / Mirror · edges inward');
+    assert.equal(await page.inputValue('#beamZoom'),'tight');
+    assert.equal(await page.inputValue('#beamColours'),'mirror');
     await page.selectOption('#beamZoom','open');
     assert.equal(await activeLook.textContent(),'Canopy');
     await page.selectOption('#beamColours','together');
