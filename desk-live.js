@@ -798,20 +798,23 @@ const DeskLive=(()=>{
       if(!savedBank&&!blends)size.value=toneFilter.value='';
       el('clearFilters').hidden=!size.value&&!toneFilter.value;
       const firstOnly=savedBank&&toneFilter.value&&startTone.checked;
+      const lastOnly=savedBank&&toneFilter.value&&endTone.checked;
       const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
         if(size.value&&tones.length!==Number(size.value))return false;
+        if(lastOnly)return tones.at(-1)===toneFilter.value;
         return firstOnly?tones[0]===toneFilter.value:!toneFilter.value||tones.includes(toneFilter.value);
       });
       const canStart=toneFilter.value&&(savedBank||blends&&visible.length);
       el('startToneRow').hidden=!canStart;
-      if(!canStart)startTone.checked=false;
-      el('endToneRow').hidden=!canStart||!blends;
-      if(!canStart||!blends)endTone.checked=false;
-      el('endToneLabel').textContent='End with '+toneFilter.value;
+      if(!canStart)startTone.checked=endTone.checked=false;
+      el('endToneRow').hidden=!canStart;
+      el('endToneRow').dataset.tip=savedBank?'Filter by the final colour without reordering saved palettes.':
+        'Rotate the choices to finish on this colour. Select Hold last colour in Fine tune to stay there.';
+      el('endToneLabel').textContent=(savedBank?'Only favourites ending with ':'End with ')+toneFilter.value;
       el('startToneLabel').textContent=(savedBank?'Only favourites starting with ':'Start with ')+toneFilter.value;
       el('filterCount').textContent=savedBank?
-        (visible.length?visible.length+' of '+stars.length+' saved':firstOnly?'No matches. Untick the first colour filter to include later stops.':'No matches. Try All sizes or Any colour.'):
+        (visible.length?visible.length+' of '+stars.length+' saved':lastOnly?'No matches. Clear the final colour filter to include earlier stops.':firstOnly?'No matches. Untick the first colour filter to include later stops.':'No matches. Try All sizes or Any colour.'):
         !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
       el('paletteFiles').hidden=name!=='Saved';
       el('exportStars').disabled=!stars.length;

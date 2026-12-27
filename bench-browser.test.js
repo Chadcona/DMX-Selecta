@@ -1461,7 +1461,12 @@ async function test(){
     assert.equal(await looks.count(),2);
     await page.selectOption('#savedTone','Blue');
     assert.equal(await looks.count(),2);
+    await page.check('#endTone');
+    assert.deepEqual(await looks.allTextContents(),['Red · Blue']);
+    assert.equal(await page.textContent('#exportMatches'),'Export matches (1)');
+    assert(await looks.first().isDisabled());
     await page.check('#startTone');
+    assert(!(await page.isChecked('#endTone')));
     assert.deepEqual(await looks.allTextContents(),['Blue · Red']);
     assert.equal(await page.textContent('#exportMatches'),'Export matches (1)');
     await page.selectOption('#savedSize','');
@@ -1469,8 +1474,9 @@ async function test(){
     assert.equal(await looks.count(),0);
     assert(await page.isVisible('#startTone'));
     assert(await page.isDisabled('#exportMatches'));
-    await page.uncheck('#startTone');
+    await page.check('#endTone');
     assert.deepEqual(await looks.allTextContents(),['Amber · Green · Pink']);
+    await page.uncheck('#endTone');
     await page.selectOption('#savedSize','2');
     assert.equal(await looks.count(),0);
     assert.match(await page.textContent('#filterCount'),/No matches/);
