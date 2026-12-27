@@ -231,8 +231,12 @@ async function test(){
     assert.equal(await page.textContent('#tapBeat'),'Tap 1/3');
     await page.waitForTimeout(400);
     await click('tapBeat');
+    assert(await page.isVisible('#tapPreview'));
+    assert.match(await page.textContent('#tapPreview'),/^≈ [0-9]+ BPM · Tap once more/);
+    assert.doesNotMatch(await page.textContent('#holdBpm'),/^Release /);
     await page.waitForTimeout(400);
     await click('tapBeat');
+    assert(await page.isHidden('#tapPreview'));
     assert.match(await page.textContent('#holdBpm'),/^Release /);
     assert.match(await page.textContent('#autoEstimate'),/Auto estimate · 120 BPM/);
     await click('help');

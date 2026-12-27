@@ -57,6 +57,9 @@ const DeskLive=(()=>{
   }
   // Match the rehearsal desk without loading its simulator into the sender.
   const tapTimeoutMs=1050;
+  function intervalBpm(interval){
+    return Math.min(200,Math.max(60,Math.round(60000/interval)));
+  }
   function tapTempo(taps,now){
     const gap=now-taps.at(-1);
     if(gap<240)return null;
@@ -67,7 +70,7 @@ const DeskLive=(()=>{
     const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b);
     const mid=Math.floor(gaps.length/2);
     const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
-    return Math.min(200,Math.max(60,Math.round(60000/interval)));
+    return intervalBpm(interval);
   }
   function autoEstimate(sample,age){
     if(!sample?.manual&&!sample?.tempoLocked)return '';
@@ -1361,6 +1364,12 @@ const DeskLive=(()=>{
         tapBeat.disabled=!fresh;
         const prompt=taps.length&&taps.length<3?'Tap '+taps.length+'/3':'Tap tempo';
         if(tapBeat.textContent!==prompt)tapBeat.textContent=prompt;
+        const preview=el('tapPreview');
+        const provisional=taps.length===2?'≈ '+intervalBpm(taps[1]-taps[0])+' BPM · Tap once more to set tempo':'';
+        if(preview.textContent!==provisional){
+          preview.textContent=provisional;
+          preview.hidden=!provisional;
+        }
         const estimate=autoEstimate(sample,age),note=el('autoEstimate');
         if(note.textContent!==estimate){
           note.textContent=estimate;
