@@ -761,11 +761,14 @@ const DeskLive=(()=>{
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     const size=el('savedSize'),toneFilter=el('savedTone');
     for(const name of groups.Single)toneFilter.add(new Option(name,name));
-    const startTone=el('startTone');
-    startTone.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
+    const startTone=el('startTone'),endTone=el('endTone');
+    startTone.onchange=()=>{endTone.checked=false;bank(visibleBank)};
+    endTone.onchange=()=>{startTone.checked=false;bank(visibleBank)};
+    size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
     el('matchSingle').onclick=()=>{
       toneFilter.value=selected().split(' ').at(-1);
+      endTone.checked=false;
       startTone.checked=true;
       bank(visibleBank);
       toneFilter.focus({preventScroll:true});
@@ -803,6 +806,9 @@ const DeskLive=(()=>{
       const canStart=toneFilter.value&&(savedBank||blends&&visible.length);
       el('startToneRow').hidden=!canStart;
       if(!canStart)startTone.checked=false;
+      el('endToneRow').hidden=!canStart||!blends;
+      if(!canStart||!blends)endTone.checked=false;
+      el('endToneLabel').textContent='End with '+toneFilter.value;
       el('startToneLabel').textContent=(savedBank?'Only favourites starting with ':'Start with ')+toneFilter.value;
       el('filterCount').textContent=savedBank?
         (visible.length?visible.length+' of '+stars.length+' saved':firstOnly?'No matches. Untick the first colour filter to include later stops.':'No matches. Try All sizes or Any colour.'):
@@ -822,7 +828,8 @@ const DeskLive=(()=>{
       for(const original of visible){
         const b=document.createElement('button'),strip=document.createElement('i');
         const tones=original.split(' ');
-        const first=blends&&startTone.checked?tones.indexOf(toneFilter.value):0;
+        const first=blends&&(startTone.checked||endTone.checked)?
+          tones.indexOf(toneFilter.value)+(endTone.checked?1:0):0;
         const names=tones.slice(first).concat(tones.slice(0,first));
         const value=names.join(' ');
         b.value=value;

@@ -322,7 +322,15 @@ async function test(){
     assert.equal(await page.inputValue('#savedTone'),'Blue');
     assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
     assert.equal(await page.locator('#looks button:enabled').count(),0);
+    await page.check('#endTone');
+    assert(!(await page.isChecked('#startTone')));
+    assert.equal(await looks.first().textContent(),'Red · Blue');
+    await choose('Trio');
+    assert((await looks.allTextContents()).every(label=>label.endsWith(' · Blue')));
+    await choose('Duo');
+    assert(await page.isChecked('#endTone'));
     await click('clearFilters');
+    assert(!(await page.isChecked('#endTone')));
     await looks.first().evaluate(button=>button.click());
     assert.equal(await page.textContent('#colourName'),'Blue');
     await click('hold');
