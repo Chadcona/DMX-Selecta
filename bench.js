@@ -941,6 +941,25 @@
     lastAddition=previous;
     el('undoFixtures').hidden=false;
   };
+  const slotReview=el('slotReview');
+  slotReview.ontoggle=guidance;
+  function reviewSlots(lamps){
+    slotReview.hidden=!lamps;
+    const rows=el('slotRows');
+    rows.replaceChildren();
+    if(!lamps||!slotReview.open)return;
+    const channels={R:'Red',G:'Green',B:'Blue',W:'White',A:'Amber',D:'Dimmer','-':'Held at zero'};
+    for(const lamp of lamps){
+      const frame=Bench.frame([lamp],[1]);
+      [...lamp.map].forEach((channel,i)=>{
+        const slot=lamp.start+i,value=frame[slot-1],row=rows.insertRow();
+        if(value===255)row.dataset.master='';
+        if(!value)row.dataset.zero='';
+        for(const cell of [lamp.start,slot,value===255?'Master':channels[channel],value])
+          row.insertCell().textContent=cell;
+      });
+    }
+  }
   function guidance(){
     const host=el('host').value.trim(),universe=Number(el('universe').value);
     const setup=real()?Bench.setupIssue(host,universe):'';
@@ -952,16 +971,18 @@
     let issue=setup;
     if(!issue&&real()&&!stream)issue='Start the camera in Setup.';
     // Review the channel footprint even before camera or controller setup.
-    let problem='',summary='';
+    let problem='',summary='',review=null;
     try{
       const text=patch();
       if(!text.trim())problem='Enter a fixture address and channel order, or load a patch.';
       else{
         const lamps=Bench.patch(text);
+        if(!auto())review=lamps;
         const ranges=lamps.map(({start,map})=>map.length===1?start:start+'–'+(start+map.length-1));
         summary=lamps.length+(lamps.length===1?' fixture':' fixtures')+' · slots '+ranges.join(', ');
       }
     }catch(error){problem=error.message}
+    reviewSlots(review);
     el('patchReview').textContent=auto()?'':problem||summary;
     el('patchReview').setAttribute('aria-invalid',String(!auto()&&!!problem));
     el('patch').setAttribute('aria-invalid',String(!auto()&&!!problem));

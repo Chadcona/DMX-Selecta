@@ -1047,6 +1047,17 @@ async function test(){
     assert.equal(await page.inputValue('#mode'),'demo');
     assert(await page.isDisabled('#play'));
     await page.fill('#patch','145 RGBWA-');
+    await page.locator('#slotReview summary').click();
+    await page.waitForSelector("#slotRows tr",{timeout:2000});
+    const slotValues=()=>page.locator('#slotRows tr').evaluateAll(rows=>rows.map(row=>Array.from(row.cells,c=>c.textContent).join(' ')));
+    assert.deepEqual(await slotValues(),['145 145 Red 38','145 146 Green 38','145 147 Blue 38','145 148 White 0','145 149 Amber 0','145 150 Held at zero 0']);
+    await page.fill('#patch','510 DW\n512 D');
+    assert.deepEqual(await slotValues(),['510 510 Master 255','510 511 White 38','512 512 Dimmer 38']);
+    await page.fill('#patch','512 DW');
+    assert(await page.isHidden('#slotReview'));
+    assert.deepEqual(await slotValues(),[]);
+    await page.fill('#patch','145 RGBWA-');
+    await page.locator('#slotReview summary').click();
     await page.locator('#repeatFixture summary').click();
     assert(await page.isHidden('#copyMode'));
     await page.fill('#patch','145 RGBWA-\n180 GRB');

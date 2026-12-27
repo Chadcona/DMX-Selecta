@@ -58,6 +58,10 @@ label input,textarea{margin-top:5px;color:var(--text)}
 #message{font-size:13px;color:#d9dfea}
 .notice{display:flex;align-items:center;min-height:52px;padding:12px 18px;gap:10px}
 .notice:before{content:"";display:block;width:3px;height:18px;flex-shrink:0;border-radius:2px;background:var(--mint)}
+#slotReview table{width:100%;font-size:12px;text-align:left;font-variant-numeric:tabular-nums}
+#slotReview th,#slotReview td{padding:4px}
+#slotReview tr[data-master]{color:#ffc276}
+#slotReview tr[data-zero]{color:var(--muted)}
 #patchReview[aria-invalid=true]{color:#ffc276}
 #chaseHint{display:block;margin-top:6px;color:#ffc276}
 #cycleReadout{display:flex;align-items:center;gap:10px;margin:10px 0;font:12px var(--mono);color:var(--mint)}
@@ -311,6 +315,10 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="manual" hidden>
 <label>Start and channel order<textarea id="patch" aria-describedby="patchReview" rows="4" placeholder="1 RGB&#10;4 DRGBW"></textarea></label>
 <small id="patchReview"></small>
+<details id="slotReview" hidden><summary>Check scan channels</summary>
+<small>Values during each fixture’s white scan pulse. Other fixtures stay at zero. Compare with your manual before arming.</small>
+<table aria-label="Planned scan values"><thead><tr><th>Start</th><th>Slot</th><th>Channel</th><th>Value</th></tr></thead><tbody id="slotRows"></tbody></table>
+</details>
 <details id="repeatFixture" hidden><summary>Add matching fixtures <span id="pendingStarts"></span></summary>
 <label id="copyModeRow" hidden>Channel order to copy<select id="copyMode"></select></label>
 <label>Start addresses<input id="moreStarts" placeholder="e.g. 151, 169" autocomplete="off"></label>
