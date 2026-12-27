@@ -1114,6 +1114,11 @@
     el('setupIssue').textContent=setup;
     el('setupIssue').hidden=!setup;
     previewReady=!!cameraOK();
+    const tag=el('sourceTag');
+    const source=!real()?'Simulation':previewReady?'Camera live':cameraOpening?'Opening camera':
+      !stream?'Camera off':fresh?'Video stalled':'Waiting for video';
+    if(tag.textContent!==source)tag.textContent=source;
+    tag.toggleAttribute('data-waiting',real()&&!previewReady);
     reviewSetup.hidden=!real()||!!session||pending||loading||(!setup&&previewReady);
     if(!reviewSetup.hidden){
       reviewSetup.value=setup?(Bench.privateNode(host)?'universe':'host'):cameraOpening||stream?'camera':'device';
@@ -1196,7 +1201,6 @@
     explainChase();
     roomOrder();
     if(real()&&roomPattern()){pattern.value='Horizontal';syncPattern()}
-    el('sourceTag').textContent=real()?(stream?'Camera connected':'Camera off'):'Simulation';
     if(!points.length&&el('mappedPreview').checked){
       el('mappedPreview').checked=false;previewCards();
     }
@@ -1291,7 +1295,7 @@
       video.requestVideoFrameCallback(presented);
       cameraOpening=false;
       el('camera').textContent='Stop camera';
-      message('Camera active. Confirm orientation and exposure before arming.');
+      message('Confirm moving video, orientation and exposure before arming.');
       controls();list();
     }catch{if(id===cameraRequest){closeCamera();message('Camera unavailable. Check access and try another device in Chrome.')}}
   };
@@ -1459,7 +1463,7 @@
     else{
       view.clearRect(0,0,640,360);
       view.fillStyle='#a5afc3';view.font='14px system-ui';view.textAlign='center';
-      view.fillText(stream?'Waiting for video…':'Camera off',320,180);view.textAlign='left';
+      view.fillText(stream&&fresh?'Video stalled · check camera':stream||cameraOpening?'Waiting for video…':'Camera off',320,180);view.textAlign='left';
     }
     view.font='bold 12px ui-monospace, monospace';
     for(const p of reference||points){

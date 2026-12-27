@@ -71,6 +71,7 @@ label input,textarea{margin-top:5px;color:var(--text)}
 #progress::-webkit-progress-bar{background:#29323a}
 #progress::-webkit-progress-value{background:var(--mint)}
 .monitor>.title{margin:0;padding:14px 18px}
+#sourceTag[data-waiting]{color:#ffdc94;background:#392d1d}
 .tag{color:var(--mint);background:#1d3430;border-radius:5px;padding:5px 8px}
 canvas{width:100%;height:auto;display:block;background:#0a0c11}
 #cameraPanel{margin:0 18px 8px;padding-top:14px}
@@ -518,7 +519,7 @@ summary{cursor:pointer;color:var(--mint)}
 </div>
 </article>
 <div><article class="monitor">
-<div class="title"><h2>Camera view</h2><span class="tag" id="sourceTag">Simulation</span></div>
+<div class="title"><h2>Camera view</h2><span class="tag" id="sourceTag" role="status">Simulation</span></div>
 <video id="video" playsinline muted hidden></video><canvas id="view" width="1280" height="720" aria-label="Camera preview and detected fixture labels"></canvas>
 <div data-panel="setup"><div id="cameraPanel" hidden>
 <select id="device" aria-label="Video input"><option value="">Default camera</option></select>
