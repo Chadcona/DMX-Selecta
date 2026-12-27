@@ -1457,7 +1457,10 @@
     return Array.from({length:b-a+1},(_,i)=>(a+i)+' D').join('\n');
   }
   function cameraOK(){
-    return stream&&fresh&&performance.now()-fresh<750;
+    // Track state can change before the browser delivers mute or ended.
+    if(!stream||!fresh||performance.now()-fresh>=750)return false;
+    const track=stream.getVideoTracks()[0];
+    return track?.readyState==='live'&&track.enabled&&!track.muted;
   }
   el('arm').onclick=async()=>{
     if(el('arm').disabled)return;

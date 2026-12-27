@@ -1976,7 +1976,7 @@ async function test(){
       video.play=async()=>{};
       video.requestVideoFrameCallback=fn=>{window.mockFrame=fn};
       document.querySelector('#view').getContext('2d').drawImage=()=>{};
-      const track={stop(){},getSettings:()=>({})};
+      const track=window.mockTrack={readyState:'live',enabled:true,muted:false,stop(){},getSettings:()=>({})};
       navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[track],getVideoTracks:()=>[track]});
     });
     await click('camera');
@@ -1993,6 +1993,21 @@ async function test(){
     await choose('Review camera preview');
     await page.evaluate(()=>window.mockFrame());
     await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Camera live');
+    // Keep synthetic frames coming while withholding track events.
+    for(const state of [{muted:true},{enabled:false},{readyState:'ended'}]){
+      await page.evaluate(flags=>{
+        Object.assign(window.mockTrack,flags);
+        window.keepFrames=setInterval(()=>window.mockFrame(),40);
+      },state);
+      await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Video stalled');
+      assert(await page.isDisabled('#arm'));
+      await page.evaluate(()=>{
+        clearInterval(window.keepFrames);
+        Object.assign(window.mockTrack,{readyState:'live',enabled:true,muted:false});
+        window.mockFrame();
+      });
+      await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Camera live');
+    }
     await click('camera');
     assert.equal(await page.textContent('#sourceTag'),'Camera off');
     assert.equal(await page.evaluate(()=>window.attempts),0);
