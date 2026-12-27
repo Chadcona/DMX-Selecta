@@ -397,7 +397,16 @@ const DeskLive=(()=>{
       }catch{transfer.textContent='Choose a Selecta palette file up to 32 KB.'}
       finally{fileInput.value='';fileInput.disabled=undoImport.disabled=false}
     };
-    const choice=el('savedChoice');
+    const choice=el('savedChoice'),findPlaying=el('findPlaying');
+    function updateFindPlaying(){
+      findPlaying.hidden=!stars.includes(selected())||choice.value===selected();
+    }
+    findPlaying.onclick=()=>{
+      if(!stars.includes(selected()))return;
+      choice.value=selected();
+      choice.onchange();
+      choice.focus();
+    };
     function refreshChoice(){
       const previous=choice.value;
       choice.replaceChildren(new Option("Choose a favourite",""));
@@ -411,6 +420,7 @@ const DeskLive=(()=>{
     };
     moveHere.onclick=()=>moveStar(destination.valueAsNumber-1);
     choice.onchange=()=>{
+      updateFindPlaying();
       const position=choice.selectedIndex;
       el('moveStarRow').hidden=!position||stars.length<3;
       destination.max=stars.length;
@@ -516,6 +526,7 @@ const DeskLive=(()=>{
       menu.scrollIntoView({block:'center'});
     };
     function mark(){
+      updateFindPlaying();
       const showEnding=el('endTone').checked&&Array.from(el('looks').children).some(b=>b.value.includes(' '));
       endingHint.hidden=!showEnding;
       reviewEnding.hidden=!showEnding||locked;

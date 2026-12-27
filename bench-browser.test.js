@@ -1666,6 +1666,11 @@ async function test(){
     await choose('Single');await choose('Saved');
     assert.equal(await looks.count(),3);
     await page.locator('#manageStars summary').click();
+    await choose('Find active palette');
+    assert.equal(await page.inputValue('#savedChoice'),'Amber Green Pink');
+    assert(await page.isHidden('#findPlaying'));
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'savedChoice');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     await page.selectOption('#savedChoice','Blue Red');
     await click('copyStar');
     assert(await page.isVisible('#mixFirst'));
