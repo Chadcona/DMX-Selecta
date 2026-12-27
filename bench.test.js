@@ -200,6 +200,14 @@ assert.deepEqual(desk.drumRow(percussion,0,3,'hat'),[.4,.4,.4]);
 assert.deepEqual(desk.drumRow(percussion,0,5,'split'),[.8,0,.4,.8,0]);
 assert.deepEqual(desk.drumRow(percussion,0,1,'split'),[.8]);
 assert.deepEqual(desk.drumRow(percussion,350,2,'split'),[0,0]);
+for(const times of [[0,500,1500,2000,2500],[0,1000,1500,2000]]){
+  const history=[];
+  const rates=times.map(time=>desk.tapTempo(history,time));
+  assert.equal(rates.pop(),120);
+  assert(rates.every(rate=>rate===null));
+}
+const uneven=[];
+assert.deepEqual([0,460,1000].map(t=>desk.tapTempo(uneven,t)),[null,null,120]);
 const taps=[];
 assert.deepEqual([0,100,500,1000,2500].map(t=>desk.tapTempo(taps,t)),[null,null,null,120,null]);
 assert.equal(desk.tempoControl({manual:true,bpm:120},500).label,'Release 120 BPM');

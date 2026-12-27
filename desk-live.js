@@ -67,6 +67,15 @@ const DeskLive=(()=>{
     taps.push(now);
     if(taps.length>7)taps.shift();
     if(taps.length<3)return null;
+    // A missed beat in the first pair of intervals can turn 120 BPM into 80.
+    // Keep the latest pair and wait for a second comparable interval.
+    if(taps.length===3){
+      const first=taps[1]-taps[0];
+      if(Math.max(first,gap)>1.6*Math.min(first,gap)){
+        taps.shift();
+        return null;
+      }
+    }
     const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b);
     const mid=Math.floor(gaps.length/2);
     const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
