@@ -1568,13 +1568,15 @@ const DeskLive=(()=>{
       return {bar,count};
     });
     const cancelDivision=el('cancelDivision');
-    cancelDivision.onclick=()=>{
+    function cancelQueuedLength(focusTarget){
       // A downbeat may have committed the request since the last UI refresh.
       if(sync.value!=='music'||!progress||progress.length===Number(beats.value))return;
       beats.value=String(progress.length);
       beats.dispatchEvent(new Event('change',{bubbles:true}));
-      beats.focus({preventScroll:true});
-    };
+      focusTarget.focus({preventScroll:true});
+    }
+    cancelDivision.onclick=()=>cancelQueuedLength(beats);
+    el('cancelNext').onclick=()=>cancelQueuedLength(el('cycleReadout'));
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint:signalHint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
@@ -1660,7 +1662,7 @@ const DeskLive=(()=>{
       const nextCycle=el('nextCycle');
       if(nextCycle.textContent!==upcoming)nextCycle.textContent=upcoming;
       showCycle(el('effect').value==='Wash'?null:readout);
-      if(cancelDivision.hidden!==!pending)cancelDivision.hidden=!pending;
+      if(cancelDivision.hidden!==!pending)cancelDivision.hidden=el('cancelNext').hidden=!pending;
       if(pending){
         const label='Cancel change · keep '+progress.length+' beats';
         if(cancelDivision.textContent!==label)cancelDivision.textContent=label;

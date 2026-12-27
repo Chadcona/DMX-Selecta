@@ -273,6 +273,11 @@ async function test(){
     assert.match(await page.textContent('#syncHint'),/16 .*→ 64 beats next cycle/);
     assert(await page.isVisible('#nextCycle'));
     assert.match(await page.textContent('#nextCycle'),/^Next · 64 beats · ≈ [0-9.]+ s$/);
+    await choose('Cancel next');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'cycleReadout');
+    assert(await page.isHidden('#cancelNext'));
+    assert.equal(await page.inputValue('#cycleBeats'),'16');
+    await choose('Slower · 32 beats');
     await choose('Cancel change · keep 16 beats');
     assert.equal(await page.textContent('#nextCycle'),'');
     assert.doesNotMatch(await page.textContent('#syncHint'),/next cycle/);
