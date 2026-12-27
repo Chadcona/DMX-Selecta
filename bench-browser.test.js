@@ -534,14 +534,20 @@ async function test(){
     assert.equal(await page.locator('.sampleRow i').count(),63);
     assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),63);
     await click('pauseCards');
+    await page.evaluate(()=>{
+      document.querySelector('#pauseCards').click();
+      document.querySelector('.sampleRow i').getAnimations()[0].currentTime=4975;
+      document.querySelector('#pauseCards').click();
+    });
+    assert.equal(await page.inputValue('#cardPhase'),'99.5');
     await page.locator('#cardPhase').press('End');
-    assert.equal(await page.textContent('#cardTime'),'99% · 4.95s');
+    assert.equal(await page.textContent('#cardTime'),'99.9375% · 4.997s');
     await choose('Slower · 10s');
-    assert.equal(await page.getAttribute('#cardPhase','aria-valuetext'),'99% · 9.90s');
+    assert.equal(await page.getAttribute('#cardPhase','aria-valuetext'),'99.9375% · 9.994s');
     await choose('Faster · 5s');
     const frozenCards=()=>page.locator('.sampleRow i').evaluateAll(dots=>dots.every(dot=>{
       const a=dot.getAnimations()[0];
-      return a.playState==='paused'&&a.currentTime===4950;
+      return a.playState==='paused'&&a.currentTime===4996.875;
     }));
     assert(await frozenCards());
     await page.check('#mappedPreview');

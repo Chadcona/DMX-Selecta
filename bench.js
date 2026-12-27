@@ -573,7 +573,7 @@
     if(!pausedCards)return;
     const free=el('sync').value==='free';
     const seconds=cardSeconds(free);
-    const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(2);
+    const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(Number(cardPhase.value)>99?3:2);
     const synced=!free&&musicBeats;
     beatSteps.hidden=!synced;
     const beatAt=value=>1+Math.floor(musicBeats*Number(value)/100);
