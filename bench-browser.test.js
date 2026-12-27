@@ -1718,6 +1718,38 @@ async function test(){
       assert.equal(await page.evaluate(()=>document.activeElement.id),id);
       if(value)await page.fill('#'+id,value);
     }
+    await page.evaluate(()=>{
+      navigator.mediaDevices.getUserMedia=()=>new Promise((_,reject)=>{window.cancelMock=()=>reject(Error('Cancelled'))});
+    });
+    await click('camera');
+    await choose('Rig');
+    assert.match(await page.textContent('#guide'),/Waiting for the camera/);
+    assert(await page.isDisabled('#arm'));
+    await choose('Review camera preview');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'camera');
+    assert.equal(await page.textContent('#camera'),'Cancel');
+    await click('camera');
+    await page.evaluate(()=>window.cancelMock());
+    // Synthetic frame callbacks only. No video device or output permission.
+    await page.evaluate(()=>{
+      const video=document.querySelector('#video');
+      Object.defineProperty(video,'srcObject',{value:null,writable:true});
+      video.play=async()=>{};
+      video.requestVideoFrameCallback=fn=>{window.mockFrame=fn};
+      document.querySelector('#view').getContext('2d').drawImage=()=>{};
+      const track={stop(){},getSettings:()=>({})};
+      navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[track],getVideoTracks:()=>[track]});
+    });
+    await click('camera');
+    await choose('Rig');
+    assert.match(await page.textContent('#guide'),/Waiting for live camera frames/);
+    await page.evaluate(()=>window.mockFrame());
+    await page.waitForSelector('#reviewSetup',{state:'hidden'});
+    await page.waitForSelector('#reviewSetup',{state:'visible'});
+    assert.match(await page.textContent('#guide'),/Waiting for live camera frames/);
+    assert(await page.isDisabled('#arm'));
+    await choose('Review camera preview');
+    await click('camera');
     assert.equal(await page.evaluate(()=>window.attempts),0);
     await page.selectOption('#mode','demo');
     assert.deepEqual(errors,[]);

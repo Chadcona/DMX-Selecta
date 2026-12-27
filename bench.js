@@ -1104,6 +1104,7 @@
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
   };
+  let previewReady=false;
   function guidance(){
     const host=el('host').value.trim(),universe=Number(el('universe').value);
     const setup=real()?Bench.setupIssue(host,universe):'';
@@ -1112,13 +1113,15 @@
     el('rigRoute').textContent=real()&&!setup?host+' · '+route:'';
     el('setupIssue').textContent=setup;
     el('setupIssue').hidden=!setup;
-    reviewSetup.hidden=!real()||!!session||pending||loading||(!setup&&!!stream);
+    previewReady=!!cameraOK();
+    reviewSetup.hidden=!real()||!!session||pending||loading||(!setup&&previewReady);
     if(!reviewSetup.hidden){
-      reviewSetup.value=setup?(Bench.privateNode(host)?'universe':'host'):'device';
-      reviewSetup.textContent={host:'Review Node IP',universe:'Review universe',device:'Review camera input'}[reviewSetup.value];
+      reviewSetup.value=setup?(Bench.privateNode(host)?'universe':'host'):cameraOpening||stream?'camera':'device';
+      reviewSetup.textContent={host:'Review Node IP',universe:'Review universe',device:'Review camera input',camera:'Review camera preview'}[reviewSetup.value];
     }
     let issue=setup;
-    if(!issue&&real()&&!stream)issue='Start the camera in Setup.';
+    if(!issue&&real()&&!previewReady)issue=cameraOpening?'Waiting for the camera to open in Setup.':
+      stream?'Waiting for live camera frames. Check the preview in Setup.':'Start the camera in Setup.';
     // Review the channel footprint even before camera or controller setup.
     let problem='',summary='',review=null;
     try{
@@ -1586,7 +1589,10 @@
   }
   setInterval(async()=>{
     const s=session;
-    if(!s)return;
+    if(!s){
+      if(real()&&stream&&previewReady!==!!cameraOK())guidance();
+      return;
+    }
     if(s.sending){
       if(performance.now()-s.sentAt>350)dark('Sender stalled. Verify independent blackout.');
       return;
