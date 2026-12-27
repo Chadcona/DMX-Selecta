@@ -1399,6 +1399,16 @@ async function test(){
     await page.fill('#moreStarts','151, 169');
     assert.match(await page.textContent('#repeatHint'),/RGBWA- at slots 151–156, 169–174/);
     assert.match(await page.textContent('#pendingStarts'),/2 pending/);
+    // Exercise route edits in Demo only, without opening a network connection.
+    for(const id of ['host','universe']){
+      await page.evaluate(id=>{
+        document.querySelector('#approved').checked=true;
+        document.getElementById(id).dispatchEvent(new Event('input'));
+      },id);
+      assert.equal(await page.inputValue('#moreStarts'),'151, 169');
+      assert(!(await page.isChecked('#approved')));
+      assert(await page.isDisabled('#arm'));
+    }
     assert(await page.isDisabled('#arm'));
     await click('appendFixtures');
     assert(await page.isEnabled('#arm'));

@@ -1255,6 +1255,9 @@
     forgetAddition();
     el('copyMode').value='';
     el('moreStarts').value='';
+    clearPositions();
+  }
+  function clearPositions(){
     reference=null;
     points=[];el('results').textContent='';el('approved').checked=false;
     controls();
@@ -1262,7 +1265,8 @@
   for(const id of ['patch','first','last','method'])el(id).oninput=clearMap;
   for(const id of ['host','universe'])el(id).oninput=()=>{
     if(reference){el('approved').checked=false;guidance()}
-    else clearMap();
+    // Route corrections must not silently discard uncommitted fixture addresses.
+    else clearPositions();
   };
   el('mode').onchange=()=>{
     cameraListRequest++;
