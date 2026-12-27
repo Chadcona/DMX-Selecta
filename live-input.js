@@ -24,6 +24,7 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512,staleAfterMs
   function available(track){
     if(closed)return false;
     if(!track||track.readyState!=='live')lose('Input disconnected.');
+    else if(track.enabled===false)lose('Audio input disabled. Reconnect in Setup.');
     else if(track.muted)lose('Input muted by the device.');
     return !closed;
   }
