@@ -1054,6 +1054,10 @@ const DeskLive=(()=>{
       beamSummary();
     }
     beamRate.onchange=showMotion;
+    for(const step of el('poseSteps').children)step.onclick=()=>{
+      pose.value=(Number(pose.value)+Number(step.value)+100)%100;
+      paint();
+    };
     capturePose.onclick=()=>{
       if(beamRate.value==='-1'){
         beamRate.value=resumeRate;

@@ -862,9 +862,16 @@ async function test(){
     const captured=await page.inputValue('#beamPose');
     assert.match(await page.textContent('#beamStatus'),new RegExp('Manual · '+captured+'%'));
     await page.locator('#beamPose').press('Home');
+    await choose('−¼ cycle');
+    assert.equal(await page.inputValue('#beamPose'),'75');
+    assert.match(await page.textContent('#beamStatus'),/Manual · 75%/);
+    await choose('+¼ cycle');
+    assert.equal(await page.inputValue('#beamPose'),'0');
+    assert.match(await page.textContent('#state'),/playing/);
     assert(await page.isHidden('#beamRate'));
     await choose('Resume motion');
     await tuneBeams.click();
+    assert(await page.isHidden('#poseSteps'));
     assert.equal(await page.inputValue('#beamRate'),'2');
     assert(await page.isHidden('#beamPose'));
     assert.match(await page.textContent('#beamStatus'),/2× chase/);

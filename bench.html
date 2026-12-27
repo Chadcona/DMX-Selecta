@@ -642,7 +642,11 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="showAllBeams" data-tip="See every virtual beam at steady brightness, then return to your previous preview source. Physical output stays unchanged.">Show all beams · preview only</button>
 <button id="capturePose" disabled data-tip="Copy the last virtual beam position to the manual slider to the nearest percent. Resume returns to the current point in the original motion. Colour and brightness continue.">Capture position</button>
 </div>
-<label id="beamPoseControl" hidden>Motion cycle<input id="beamPose" type="range" min="0" max="100" value="25" data-tip="Inspect beam aim and breathing width at any point in the cycle. Brightness and colour keep following their sources."></label>
+<div id="beamPoseControl" hidden><label>Motion cycle<input id="beamPose" type="range" min="0" max="100" value="25" data-tip="Inspect beam aim and breathing width at any point in the cycle. Brightness and colour keep following their sources."></label>
+<div class="row" id="poseSteps" role="group" aria-label="Step through virtual beam motion">
+<button value="-25" data-tip="Inspect the beam position a quarter cycle earlier. Wraps around the start.">−¼ cycle</button>
+<button value="25" data-tip="Inspect the beam position a quarter cycle later. Wraps around the end.">+¼ cycle</button>
+</div></div>
 <small>Quick looks · shape, width and colour layout</small>
 <div id="beamLooks" role="group" aria-label="Beam quick looks"></div>
 <button id="swapBeam" hidden data-tip="Compare the previous shape, width and colour layout with this one. Ends Trio boost. Timing and playback stay the same."></button>
