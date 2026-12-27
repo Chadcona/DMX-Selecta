@@ -1656,6 +1656,7 @@ async function test(){
     await choose('Setup');
     await click('quickDemo');
     await page.waitForSelector('#progress');
+    assert.match(await page.textContent('#message'),/about [1-4]s left/);
     await page.keyboard.press('Escape');
     assert.match(await page.textContent('#state'),/disarmed/);
     await choose('Setup');
@@ -1730,6 +1731,13 @@ async function test(){
     assert.equal(await page.textContent('#camera'),'Cancel');
     await click('camera');
     await page.evaluate(()=>window.cancelMock());
+    await choose('Rig');
+    await page.selectOption('#method','known');
+    await page.fill('#patch','145 RGBWA-\n151 RGBWA-\n169 RGBWA-');
+    assert.equal(await page.textContent('#scanEstimate'),'Scan · 3 fixtures · two pulses each · about 11s');
+    await page.fill('#patch','512 RGB');
+    assert(await page.isHidden('#scanEstimate'));
+    await choose('Setup');
     // Synthetic frame callbacks only. No video device or output permission.
     await page.evaluate(()=>{
       const video=document.querySelector('#video');

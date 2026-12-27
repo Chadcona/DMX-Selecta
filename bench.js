@@ -1104,6 +1104,8 @@
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'center'});
   };
+  const captureDelay=()=>real()?900:95;
+  const scanSeconds=count=>Math.ceil(count*4*captureDelay()/1000);
   let previewReady=false;
   function guidance(){
     const host=el('host').value.trim(),universe=Number(el('universe').value);
@@ -1128,17 +1130,24 @@
     if(!issue&&real()&&!previewReady)issue=cameraOpening?'Waiting for the camera to open in Setup.':
       stream?'Waiting for live camera frames. Check the preview in Setup.':'Start the camera in Setup.';
     // Review the channel footprint even before camera or controller setup.
-    let problem='',summary='',review=null;
+    let problem='',summary='',review=null,scanCount=0;
     try{
       const text=patch();
       if(!text.trim())problem='Enter a fixture address and channel order, or load a patch.';
       else{
         const lamps=Bench.patch(text);
+        scanCount=lamps.length;
         if(!auto())review=lamps;
         const ranges=lamps.map(({start,map})=>map.length===1?start:start+'–'+(start+map.length-1));
         summary=lamps.length+(lamps.length===1?' fixture':' fixtures')+' · slots '+ranges.join(', ');
       }
     }catch(error){problem=error.message}
+    const estimate=el('scanEstimate');
+    estimate.hidden=!scanCount||scanning||playing||pending||loading;
+    if(!estimate.hidden){
+      const units=auto()?(scanCount===1?'slot':'slots'):(scanCount===1?'fixture':'fixtures');
+      estimate.textContent='Scan · '+scanCount+' '+units+' · two pulses each · about '+scanSeconds(scanCount)+'s';
+    }
     reviewSlots(review);
     el('patchReview').textContent=auto()?'':problem||summary;
     const line=problem.match(/^Line (\d+) ·/);
@@ -1506,7 +1515,7 @@
     async function capture(index){
       s.levels=s.lamps.map((_,i)=>Number(i===index));
       const start=performance.now();
-      await sleep(real()?900:95);
+      await sleep(captureDelay());
       if(session!==s)throw Error('Scan cancelled');
       if(real()&&fresh<start+550)throw Error('Camera too slow for this test.');
       progress.value++;
@@ -1516,7 +1525,7 @@
       s.colour=palette.White;
       for(const [i,f] of s.lamps.entries()){
         checking=(auto()?'Slot ':'Fixture ')+f.start+(auto()?'':' · '+f.map);
-        message(checking+' · '+(i+1)+' of '+s.lamps.length);
+        message(checking+' · '+(i+1)+' of '+s.lamps.length+' · about '+scanSeconds(s.lamps.length-i)+'s left');
         let rejection='';
         const read=async()=>Bench.locate(await capture(-1),await capture(i),reason=>{rejection ||= reason});
         const first=await read(),second=await read();
