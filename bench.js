@@ -517,7 +517,13 @@
     const free=el('sync').value==='free';
     const seconds=cardSeconds(free);
     const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(2);
-    const beat=!free&&musicBeats?'Beat '+(1+Math.floor(musicBeats*Number(cardPhase.value)/100))+' / '+musicBeats+' · ':'';
+    const synced=!free&&musicBeats;
+    const beatAt=value=>1+Math.floor(musicBeats*Number(value)/100);
+    for(const button of cardJumps.children){
+      const label=synced?'Beat '+beatAt(button.value):button.value==='0'?'Start':button.value+'%';
+      if(button.textContent!==label)button.textContent=label;
+    }
+    const beat=synced?'Beat '+beatAt(cardPhase.value)+' / '+musicBeats+' · ':'';
     const text=beat+cardPhase.value+'% · '+(free?'':musicSeconds?'≈ ':'sample ')+elapsed+'s';
     el('cardTime').textContent=text;
     cardPhase.setAttribute('aria-valuetext',text);

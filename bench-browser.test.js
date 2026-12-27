@@ -211,7 +211,8 @@ async function test(){
     await page.locator('#chaseLooks summary').click();
     await click('previewChases');
     await click('pauseCards');
-    await page.locator('#cardJumps [value="50"]').click();
+    assert.deepEqual(await page.locator('#cardJumps button').allTextContents(),['Beat 1','Beat 5','Beat 9','Beat 13']);
+    await choose('Beat 9');
     assert.match(await page.textContent('#cardTime'),/^Beat 9 \/ 16 · 50% · ≈ /);
     await click('pauseCards');
     await click('previewChases');
