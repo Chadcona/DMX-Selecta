@@ -68,6 +68,11 @@ const responses=[...'GBRWRRGB'].map((tone,i)=>({start:i+1,x:i<4?80:15,y:12,tone}
 const {valid,rejected}=Bench.discover(responses);
 assert.equal(valid[0].map,'GBRW');
 assert.equal(rejected.length,1);
+const discoverRGB=xs=>Bench.discover(xs.map((x,i)=>({x,y:12,start:145+i,tone:'RGB'[i]})));
+for(const xs of [[10,6,14],[6,14,10],[14,10,6],[10,8,13]]){
+  assert.throws(()=>discoverRGB(xs),/Ambiguous spot at slots 145, 146, 147/);
+}
+assert.equal(discoverRGB([10,8,12]).valid[0].map,'RGB');
 // Saved files cannot transport approval, addresses of nodes, temporary
 // readings, camera frames or the sender key into another session.
 const saved=Bench.snapshot([{...valid[0],secret:'discard'},{start:512,map:'D',x:15,y:12}],'real');

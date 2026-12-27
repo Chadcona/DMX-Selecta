@@ -136,8 +136,13 @@ const Bench=(()=>{
   function discover(readings){
     const groups=[];
     for(const r of readings){
-      const candidates=groups.filter(g=>distance(g,r)<5);
-      if(candidates.length>1)throw Error('Ambiguous spot. Separate the lamps.');
+      // A middle spot can sit within tolerance of two distinct lamps.
+      // Require every channel in a group to agree, regardless of scan order.
+      const candidates=groups.filter(g=>g.channels.some(c=>distance(c,r)<5));
+      if(candidates.length>1||candidates.some(g=>g.channels.some(c=>distance(c,r)>=5))){
+        const slots=[...candidates.flatMap(g=>g.channels.map(c=>c.start)),r.start];
+        throw Error('Ambiguous spot at slots '+slots.join(', ')+'. Separate the lamps and check reflections.');
+      }
       let g=candidates[0];
       if(!g){g={x:r.x,y:r.y,channels:[]};groups.push(g)}
       g.channels.push(r);
