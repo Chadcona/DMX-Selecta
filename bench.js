@@ -1629,10 +1629,14 @@
       for(const [i,f] of s.lamps.entries()){
         checking=(auto()?'Slot ':'Fixture ')+f.start+(auto()?'':' · '+f.map);
         message(checking+' · '+(i+1)+' of '+s.lamps.length+' · about '+scanSeconds(s.lamps.length-i)+'s left');
-        let rejection='';
-        const read=async()=>Bench.locate(await capture(-1),await capture(i),reason=>{rejection ||= reason});
+        const failures=[];
+        const read=async()=>Bench.locate(await capture(-1),await capture(i),reason=>failures.push(reason));
         const first=await read(),second=await read();
         s.levels.fill(0);
+        const rejection=failures.length===2&&failures[0]!==failures[1]?
+          'Pulse 1 · '+failures[0]+' Pulse 2 · '+failures[1]:
+          failures.length===1?'Only pulse '+(first?'1':'2')+' detected. '+failures[0]:
+          failures.length===2?failures[0]+' Both pulses failed.':'';
         if(auto()&&(!first||!second||first.tone!==second.tone)){
           omit(rejection||'The two pulses produced different colours.',f.start);
           continue;

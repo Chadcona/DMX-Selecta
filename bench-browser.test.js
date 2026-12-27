@@ -1626,7 +1626,21 @@ async function test(){
     await click('arm');
     await click('scan');
     await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('disarmed'));
-    assert.match(await page.textContent('#message'),/Fixture 145 · RGBWA-.*No clear spot.*Verify blackout/);
+    assert.match(await page.textContent('#message'),/Fixture 145 · RGBWA-.*No clear spot.*Both pulses failed.*Verify blackout/);
+    await page.fill('#patch','1 RGB');
+    await page.evaluate(()=>{
+      const locate=Bench.locate;
+      let pulse=0;
+      Bench.locate=(off,on,reject)=>{
+        if(++pulse===1)return locate(off,on,reject);
+        Bench.locate=locate;
+        return locate(off,off,reject);
+      };
+    });
+    await click('arm');
+    await click('scan');
+    await page.waitForFunction(()=>document.querySelector('#state').textContent.includes('disarmed'));
+    assert.match(await page.textContent('#message'),/Only pulse 1 detected.*No clear spot.*Verify blackout/);
     assert(await page.isDisabled('#play'));
     await page.fill('#patch','145 RGBWA-\n150 RGB');
     assert.match(await page.textContent('#patchReview'),/Line 2 · Slot 150 overlaps line 1/);
