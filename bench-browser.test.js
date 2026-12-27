@@ -166,7 +166,8 @@ async function test(){
       const original=window.openLiveInput;
       const rate=11025;
       let frame=0,timer;
-      window.openLiveInput=({onData})=>{
+      window.openLiveInput=({onData,onLoss})=>{
+        window.loseInput=()=>onLoss('Input muted by the device.');
         const send=count=>{
           const pcm=new Int16Array(count*2);
           for(let i=0;i<count;i++,frame++){
@@ -235,9 +236,14 @@ async function test(){
     await page.waitForSelector('#cycleReadout');
     assert.match(await page.textContent('#state'),/playing/);
     await page.evaluate(()=>{
-      document.querySelector('#listen').click();
+      window.loseInput();
       document.querySelector('#tempo').value='165';
     });
+    await page.waitForFunction(()=>document.querySelector('#playHint').textContent.includes('Input muted by the device.'));
+    assert.match(await page.textContent('#syncHint'),/Input muted by the device.*playback dark/);
+    assert.equal(await page.textContent('#listen'),'Connect audio');
+    assert(await page.isHidden('#cycleReadout'));
+    assert(await page.isDisabled('#tapBeat'));
     await page.selectOption('#sync','free');
     await page.waitForFunction(()=>document.querySelector('#playHint').textContent.startsWith('Playing'));
     assert.equal(await brightness.getAttribute('aria-valuetext'),'100% of test limit');
@@ -662,7 +668,7 @@ async function test(){
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
     await page.selectOption('#beamSource','spectrum');
     await page.selectOption('#bassPosition','centre');
-    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Input muted by the device.'));
     await click('beamAudioSetup');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'audioHeading');
     assert.equal(await page.textContent('#listen'),'Connect audio');

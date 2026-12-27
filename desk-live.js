@@ -950,7 +950,7 @@ const DeskLive=(()=>{
         const sample=clock?.read(),age=performance.now()-received;
         needsInput=!freshPacket(sample,age);
         amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length,bassPosition.value):drumRow(sample,age,heads.length,feed,first);
-        source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
+        source=!sample?(inputLoss||'Connect audio in Setup'):!freshPacket(sample,age)?'Waiting for audio':
           sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
       }
       const setup=el('beamAudioSetup');
@@ -1140,7 +1140,9 @@ const DeskLive=(()=>{
         'Percentage of test limit · scan levels stay fixed';
     };
     master.oninput();
-    function disconnect(reason){
+    let inputLoss='';
+    function disconnect(reason,lost=false){
+      inputLoss=lost?reason:'';
       taps.length=0;
       input?.close();input=clock=null;received=0;clearCycle();
       listen.textContent='Connect audio';listen.disabled=!!el('audioDevice').selectedOptions[0]?.disabled;
@@ -1179,12 +1181,13 @@ const DeskLive=(()=>{
     devices();
     listen.onclick=async()=>{
       if(input)return disconnect('Audio disconnected');
+      inputLoss='';
       try{
         const capture=openLiveInput({staleAfterMs,deviceId:el('audioDevice').value,moduleURL:'./desk-capture.js',
           onData:data=>{
             if(input!==capture)return;
             clock.push(data);received=performance.now();
-          },onLoss:reason=>{if(input===capture)disconnect(reason)}});
+          },onLoss:reason=>{if(input===capture)disconnect(reason,true)}});
         input=capture;refreshInputs.disabled=true;
         listen.textContent='Cancel audio';el('audioDevice').disabled=true;
         clock=createStreamClock(capture.rate,2,{minBpm:Number(el('tempo').value)});
@@ -1262,7 +1265,8 @@ const DeskLive=(()=>{
     };
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
-      const {meters,warning,hint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
+      const {meters,warning,hint:signalHint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
+      const hint=inputLoss||signalHint;
       if(el('drumMonitor').open&&document.body.dataset.page==='live'){
         spectrumRow(sample,age,spectrumBars.length).forEach((level,i)=>{
           const bar=spectrumBars[i],percent=String(Math.round(100*level));
