@@ -1396,9 +1396,13 @@ const DeskLive=(()=>{
       }
       const valid=sync.value==='free'||(progress&&timing(sample,age));
       const readout=valid?cycleReadout(chaseMs,Number(speed.value),progress,secondsPerBeat):null;
-      showCycle(el('effect').value==='Wash'?null:readout);
       const queued=progress&&progress.length!==Number(beats.value);
       const pending=valid&&queued&&sync.value==='music';
+      const upcoming=pending?'Next · '+beats.value+' beats'+
+        (secondsPerBeat?' · ≈ '+Number((Number(beats.value)*secondsPerBeat).toFixed(2))+' s':''):'';
+      const nextCycle=el('nextCycle');
+      if(nextCycle.textContent!==upcoming)nextCycle.textContent=upcoming;
+      showCycle(el('effect').value==='Wash'?null:readout);
       if(cancelDivision.hidden!==!pending)cancelDivision.hidden=!pending;
       if(pending){
         const label='Cancel change · keep '+progress.length+' beats';
