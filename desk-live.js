@@ -445,21 +445,21 @@ const DeskLive=(()=>{
       el('removeStar').disabled=el('copyStar').disabled=!choice.value;
     };
     const undoStarMove=el('undoStarMove');
-    let lastMove=null;
+    let moves=[];
     undoStarMove.onclick=()=>{
-      if(!lastMove)return;
-      const {value,index}=lastMove;
+      if(!moves.length)return;
+      const {value,index}=moves.pop();
       stars.splice(index,0,...stars.splice(stars.indexOf(value),1));
       choice.value=value;
-      persistStars();
-      choice.focus();
+      persistStars(null,0,moves);
+      (moves.length?undoStarMove:choice).focus();
     };
     function moveStar(target){
       const index=stars.indexOf(choice.value);
       if(!Number.isInteger(target)||index<0||target<0||target>=stars.length||index===target)return;
       const move={value:choice.value,index};
       stars.splice(target,0,...stars.splice(index,1));
-      persistStars(null,0,move);
+      persistStars(null,0,[...moves.slice(-31),move]);
     }
     el('promoteStar').onclick=()=>moveStar(0);
     el('earlierStar').onclick=()=>moveStar(choice.selectedIndex-2);
@@ -487,8 +487,9 @@ const DeskLive=(()=>{
       else return;
       persistStars(index>=0?[...removals,{value,index}]:null);
     }
-    function persistStars(history=null,added=0,move=null){
-      lastMove=move;
+    function persistStars(history=null,added=0,moveHistory=[]){
+      moves=moveHistory;
+      const move=moves.at(-1);
       undoStarMove.hidden=!move;
       undoStarMove.textContent=move?'Undo move · '+move.value.split(' ').join(' → ')+' to position '+(move.index+1):'';
       // Imports append only. Any other bank mutation invalidates this range.

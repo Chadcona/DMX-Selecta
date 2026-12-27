@@ -1720,6 +1720,13 @@ async function test(){
     await click('laterStar');
     assert(await page.isDisabled('#laterStar'));
     assert.equal(await page.inputValue('#savedChoice'),'Blue Red');
+    await click('undoStarMove');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'undoStarMove');
+    assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[0],priorOrder[2]]);
+    await click('undoStarMove');
+    assert.deepEqual(await looks.allTextContents(),priorOrder);
+    await click('laterStar');
+    await click('laterStar');
     await click('earlierStar');
     await click('earlierStar');
     assert.deepEqual(await looks.allTextContents(),priorOrder);
