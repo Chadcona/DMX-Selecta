@@ -592,7 +592,7 @@ async function test(){
     await page.keyboard.press('Shift+p');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'sync');
     await page.locator('#cycleReadout').focus();
-    for(const [key,selector] of [['p','#banks'],['c','#patterns'],['b','#beams'],['r','#depthDemo']]){
+    for(const [key,selector] of [['p','#banks'],['m','#timingPanel h2'],['c','#patterns'],['b','#beams'],['r','#depthDemo']]){
       await page.keyboard.press('Shift+'+key);
       assert(await page.locator(selector).evaluate(node=>node.contains(document.activeElement)));
     }

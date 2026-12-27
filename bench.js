@@ -895,7 +895,7 @@
   }
   document.querySelector('[data-go="live"]').onclick=openMappedLive;
   // Navigation moves focus without changing playback or audio capture.
-  function jumpToLive(id){
+  function jumpToLive(id,keyboard=false){
     if(id==='top'){
       document.querySelector('nav [data-page="live"]').focus({preventScroll:true});
       window.scrollTo(0,0);
@@ -905,7 +905,8 @@
     if(target.hidden)return;
     if(target.matches('details'))target.open=true;
     // Keep brightness visible without putting arrow keys on the master fader.
-    const active=id==='levelStrip'?el('banks').querySelector('[aria-pressed=true]'):
+    const active=keyboard&&id==='timingPanel'?target.querySelector('h2'):
+      id==='levelStrip'?el('banks').querySelector('[aria-pressed=true]'):
       id==='patterns'?target.querySelector('[aria-pressed=true]'):null;
     (active||target.querySelector('summary,input,button,select')).focus({preventScroll:true});
     const top=target.getBoundingClientRect().top-document.querySelector('body > header').getBoundingClientRect().bottom;
@@ -927,7 +928,7 @@
     const button=jumpKeys.get(event.key.toLowerCase());
     if(!button||button.hidden)return;
     event.preventDefault();
-    jumpToLive(button.dataset.jump);
+    jumpToLive(button.dataset.jump,true);
   });
   for(const [id,feed] of [['previewDrums','split'],['previewSpectrum','spectrum'],['followChase','playback']]){
     el(id).onclick=()=>{

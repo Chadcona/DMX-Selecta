@@ -309,7 +309,7 @@ summary{cursor:pointer;color:var(--mint)}
 <button data-jump="patterns" aria-keyshortcuts="Shift+C">Chases</button>
 <button id="roomJump" data-jump="depthDemo" aria-keyshortcuts="Shift+R" hidden>Room</button>
 <button data-jump="beams" aria-keyshortcuts="Shift+B">Beams</button>
-<button data-jump="timingPanel">Timing</button>
+<button data-jump="timingPanel" aria-keyshortcuts="Shift+M">Timing</button>
 </div>
 <span id="state">Demo · disarmed</span>
 <button id="help" aria-pressed="false">? Help</button>
@@ -485,7 +485,7 @@ summary{cursor:pointer;color:var(--mint)}
 <label>Fade time<select id="duration"><option value="10">10 seconds · test</option><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="300">5 minutes</option></select></label>
 </details>
 </section>
-<section id="timingPanel" data-panel="live" hidden><div class="title"><h2>Timing</h2></div>
+<section id="timingPanel" data-panel="live" hidden><div class="title"><h2 tabindex="-1">Timing</h2></div>
 <select id="sync" aria-label="Chase timing"><option value="free">Free</option><option value="music">Beat sync</option></select>
 <label id="freeSetting">Seconds per chase<select id="cycleSeconds"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
 <label id="cycleSetting" hidden>Beats per chase<select id="cycleBeats"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option><option value="64">64</option></select></label>
