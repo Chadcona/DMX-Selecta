@@ -1375,6 +1375,10 @@ async function test(){
     await page.fill('#patch','145 RGBWA-\n180 GRB');
     await page.fill('#moreStarts','151');
     assert(await page.isDisabled('#appendFixtures'));
+    await page.locator('#repeatFixture summary').click();
+    await choose('Review pending addresses');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'copyMode');
+    assert(await page.isDisabled('#arm'));
     await page.selectOption('#copyMode','RGBWA-');
     assert.match(await page.textContent('#repeatHint'),/151–156/);
     await click('appendFixtures');
@@ -1399,6 +1403,10 @@ async function test(){
     await page.fill('#moreStarts','151, 169');
     assert.match(await page.textContent('#repeatHint'),/RGBWA- at slots 151–156, 169–174/);
     assert.match(await page.textContent('#pendingStarts'),/2 pending/);
+    await page.locator('#repeatFixture summary').click();
+    await choose('Review pending addresses');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'moreStarts');
+    assert.equal(await page.inputValue('#patch'),'145 RGBWA-');
     // Exercise route edits in Demo only, without opening a network connection.
     for(const id of ['host','universe']){
       await page.evaluate(id=>{

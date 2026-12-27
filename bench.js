@@ -1069,6 +1069,18 @@
     field.focus();
     field.setSelectionRange(start,start+lines[index].length);
   };
+  const reviewPending=el('reviewPending');
+  const repeatFixture=el('repeatFixture');
+  function pendingShortcut(){
+    reviewPending.hidden=repeatFixture.hidden||repeatFixture.open||!el('moreStarts').value.trim();
+  }
+  repeatFixture.addEventListener('toggle',pendingShortcut);
+  reviewPending.onclick=()=>{
+    repeatFixture.open=true;
+    const target=!el('copyModeRow').hidden&&!el('copyMode').value?el('copyMode'):el('moreStarts');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
   function guidance(){
     const host=el('host').value.trim(),universe=Number(el('universe').value);
     const setup=real()?Bench.setupIssue(host,universe):'';
@@ -1103,6 +1115,7 @@
     el('patch').setAttribute('aria-invalid',String(!auto()&&!!problem));
     el('repeatFixture').hidden=auto()||!!problem||el('patch').disabled;
     reviewAddition();
+    pendingShortcut();
     if(!issue)issue=problem;
     if(!issue&&!auto()&&el('moreStarts').value.trim())issue='Add or clear the pending start addresses before arming.';
     if(!issue&&real()&&!el('approved').checked)issue='Verify the rig and tick the box, then arm in dark.';
