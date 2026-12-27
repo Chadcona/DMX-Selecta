@@ -824,6 +824,14 @@
     window.scrollBy(0,top-12);
   }
   for(const button of el('liveJump').children)button.onclick=()=>jumpToLive(button.dataset.jump);
+  for(const [id,feed] of [['previewDrums','split'],['previewSpectrum','spectrum'],['followChase','playback']]){
+    el(id).onclick=()=>{
+      const menu=el('beamSource');
+      menu.value=feed;
+      menu.dispatchEvent(new Event('change',{bubbles:true}));
+      jumpToLive('beams');
+    };
+  }
   el('openTiming').onclick=()=>{
     page('live');
     jumpToLive('timingPanel');

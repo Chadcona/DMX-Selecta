@@ -460,6 +460,10 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="spectrumScale" aria-hidden="true"><span>Bass</span><span>Mids</span><span>Treble</span></div>
 <div id="drumReadout"></div>
 <small id="drumHint">Connect audio in Setup. These estimates do not control lights.</small>
+<div class="row" role="group" aria-label="Preview audio on virtual beams">
+<button id="previewDrums" data-tip="Show kick, snare and hi-hat on separate virtual beams. Playback stays unchanged.">Preview drums</button>
+<button id="previewSpectrum" data-tip="Spread frequency bands across virtual beams without changing the chase.">Preview spectrum</button>
+</div>
 </details>
 <button data-go="rig">Back to Rig</button></section>
 <div id="audioStatus" role="status" hidden></div>
@@ -579,6 +583,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="drumAssignments" hidden></small>
 <button id="compareWave" hidden data-tip="With up to three heads, a mirrored wave has only one moving pair at most. Compare seven virtual heads without changing the patch or playback."></button>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams" data-tip="Colour chips above the heads show the assigned colours even when beams are dark. The cones follow preview brightness."></canvas>
+<button id="followChase" hidden data-tip="Return virtual beam brightness to the chase. Audio analysis keeps running.">Follow playback again</button>
 <button id="showAllBeams" data-tip="See every virtual beam at steady brightness, then return to your previous preview source. Physical output stays unchanged.">Show all beams · preview only</button>
 <small>Quick looks · shape, width and colour layout</small>
 <div id="beamLooks" role="group" aria-label="Beam quick looks"></div>

@@ -769,6 +769,7 @@ const DeskLive=(()=>{
     const bassPosition=el('bassPosition');
     bassPosition.onchange=firstDrum.onchange=paint;
     function updateFeed(){
+      el('followChase').hidden=['playback','steady'].includes(beamSource.value);
       el('spectrumOrder').hidden=beamSource.value!=='spectrum';
       el('splitOrder').hidden=beamSource.value!=='split';
       if(beamSource.value!=='steady')returnFeed=beamSource.value;
