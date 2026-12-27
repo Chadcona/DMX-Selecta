@@ -779,7 +779,10 @@ const DeskLive=(()=>{
       ['Tide','Wave','breathe','travel','A breathing wave with colour fades travelling left to right.'],
       ['Curtain','Sweep','open','reverse','Wide parallel sweep with colour fades travelling right to left.'],
       ['Prism','Focus','tight','converge','Narrow beams meet at a moving point as colours flow inward.'],
-      ['Bloom','Wings','breathe','outward','Mirrored wings breathe from narrow to wide as colours spread from the centre.']
+      ['Bloom','Wings','breathe','outward','Mirrored wings breathe from narrow to wide as colours spread from the centre.'],
+      ['Weave','Scissor','tight','alternate','Narrow beams swing past their neighbours in alternating colours.'],
+      ['Outflow','Surge','open','outward','A broad mirrored wave carries colour from the centre to both edges.'],
+      ['Vortex','Echo','tight','converge','Tight mirrored waves and colours travel inward from both sides.']
     ]){
       const button=document.createElement('button');
       button.textContent=title;

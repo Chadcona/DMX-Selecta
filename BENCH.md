@@ -30,7 +30,7 @@ Stay in **Demo** for these exercises. You can try each independently after the d
 
 ### Virtual beams
 
-All six quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
+All nine quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
 
 | Look | Motion and colour layout |
 | --- | --- |
@@ -40,6 +40,9 @@ All six quick looks keep the brightness source, motion timing and active palette
 | Curtain | Broad sweep with a right-to-left fade |
 | Prism | Tight moving focus with colours flowing inward |
 | Bloom | Breathing wings with colours spreading from the centre |
+| Weave | Tight opposing sweeps with alternating colours |
+| Outflow | Broad wave and colour fade from the centre to both edges |
+| Vortex | Narrow wave and colour fade from both edges inward |
 
 - Under **Shape**, try **Scissor** for alternating sweeps. Choose **7 virtual heads** or more to compare **Surge** moving outward with **Echo** moving inward. With three heads, the centre stays fixed and only the outer pair moves.
 - **Trio boost** repeats three solid colours across the heads. **Save trio colours** stores their order as a sequential palette. Tap the boost again to reveal the ongoing palette. Selecting another palette, layout or quick look clears the boost, as does Blackout.

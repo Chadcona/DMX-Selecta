@@ -408,7 +408,7 @@ async function test(){
     }
     const thumbnails=await page.locator('#beamLooks canvas[aria-hidden=true]').evaluateAll(items=>
       items.map(tile=>tile.toDataURL()));
-    assert.equal(new Set(thumbnails).size,6);
+    assert.equal(new Set(thumbnails).size,9);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     // Reopening must render immediately, before any interval can fire.
     const reopened=await page.evaluate(async()=>{
@@ -422,6 +422,9 @@ async function test(){
     });
     assert.match(reopened,/3 mapped/);
     for(const [title,shape,width,colours] of [
+      ['Weave','Scissor','tight','alternate'],
+      ['Outflow','Surge','open','outward'],
+      ['Vortex','Echo','tight','converge'],
       ['Curtain','Sweep','open','reverse'],
       ['Prism','Focus','tight','converge'],
       ['Bloom','Wings','breathe','outward'],
