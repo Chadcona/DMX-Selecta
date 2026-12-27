@@ -620,6 +620,12 @@ async function test(){
     await page.waitForSelector('.sampleRow',{state:'detached'});
     await page.locator('#chaseLooks summary').click();
     await page.waitForSelector('.sampleRow.mapped');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForSelector('#cardPhase');
+    assert(await page.locator('.sampleRow i').evaluateAll(dots=>dots.every(dot=>dot.getAnimations()[0].playState==='paused')));
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.match(await page.textContent('#state'),/playing/);
+    await choose('Resume previews');
     // Compare both layouts within one frame, after a complete cycle.
     assert(await page.evaluate(()=>{
       const dots=()=>[...document.querySelectorAll('.sampleRow i')];

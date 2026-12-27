@@ -506,7 +506,8 @@
   const previewChases=el('previewChases'),drawer=el('chaseLooks');
   const samplePoints=Array.from({length:7},(_,i)=>({x:i*12,y:i*12}));
   const pauseCards=el('pauseCards'),cardPhase=el('cardPhase');
-  let pausedCards=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let pausedCards=reducedMotion.matches;
   const cardAnimations=()=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches('.sampleRow i'));
   // Include the 35%, 65% and 85% travel endpoints even on narrow pulses.
   const cardSegments=100;
@@ -585,6 +586,10 @@
     cardControls();
     if(!pausedCards){beatSteps.hidden=true;describeCards()}
   };
+  // Respect a preference change during rehearsal. Only the operator resumes.
+  reducedMotion.addEventListener('change',event=>{
+    if(event.matches&&!pausedCards)pauseCards.click();
+  });
   let musicSeconds=null,musicBeats=null;
   const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
   const beatSteps=el('previewBeatSteps');
