@@ -215,12 +215,16 @@ const DeskLive=(()=>{
     splitDrums(count,first,(rank,lane)=>{row[rank]=Math.max(row[rank],hits[lane])});
     return row;
   }
-  function spectrumRow(sample,age,count){
+  function spectrumRow(sample,age,count,bass='left'){
     const bands=sample?.spectrum;
     if(!freshPacket(sample,age)||!(sample.gain>0)||!bands?.length)return Array(count).fill(0);
-    return Array.from({length:count},(_,i)=>{
-      const first=Math.floor(i*bands.length/count);
-      const end=Math.max(first+1,Math.floor((i+1)*bands.length/count));
+    const mirrored=bass==='centre'||bass==='edges';
+    const width=mirrored?Math.ceil(count/2):count;
+    return Array.from({length:count},(_,rank)=>{
+      const distance=mirrored?Math.min(rank,count-1-rank):rank;
+      const i=bass==='centre'||bass==='right'?width-1-distance:distance;
+      const first=Math.floor(i*bands.length/width);
+      const end=Math.max(first+1,Math.floor((i+1)*bands.length/width));
       let value=0;
       for(let j=first;j<end;j++)if(Number.isFinite(bands[j]))value=Math.max(value,bands[j]);
       return Math.min(1,value);
@@ -762,8 +766,10 @@ const DeskLive=(()=>{
     const beamSource=el('beamSource'),showAll=el('showAllBeams');
     let returnFeed='playback';
     const firstDrum=el('firstDrum');
-    firstDrum.onchange=paint;
+    const bassPosition=el('bassPosition');
+    bassPosition.onchange=firstDrum.onchange=paint;
     function updateFeed(){
+      el('spectrumOrder').hidden=beamSource.value!=='spectrum';
       el('splitOrder').hidden=beamSource.value!=='split';
       if(beamSource.value!=='steady')returnFeed=beamSource.value;
       const previous=Array.from(beamSource.options).find(option=>option.value===returnFeed);
@@ -920,7 +926,7 @@ const DeskLive=(()=>{
         source='Steady · preview only';
       }else if(feed!=='playback'){
         const sample=clock?.read(),age=performance.now()-received;
-        amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed,first);
+        amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length,bassPosition.value):drumRow(sample,age,heads.length,feed,first);
         source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
           sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
       }
@@ -1314,7 +1320,7 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){firstDrum.value='0';beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){bassPosition.value='left';firstDrum.value='0';beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();

@@ -623,14 +623,18 @@ async function test(){
     await page.selectOption('#beamCount','0');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('3 mapped'));
     await page.selectOption('#beamSource','spectrum');
+    await page.selectOption('#bassPosition','centre');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Connect audio'));
     assert.match(await page.textContent('#state'),/playing/);
     await click('showAllBeams');
     assert.equal(await page.inputValue('#beamSource'),'steady');
+    assert(await page.isHidden('#bassPosition'));
     assert.match(await page.textContent('#showAllBeams'),/Resume · Audio spectrum/);
     assert.equal(await litHeads(3),3);
     await click('showAllBeams');
     assert.equal(await page.inputValue('#beamSource'),'spectrum');
+    assert(await page.isVisible('#bassPosition'));
+    assert.equal(await page.inputValue('#bassPosition'),'centre');
     assert.equal(await litHeads(3),0);
     assert.match(await page.textContent('#state'),/playing/);
     for(const feed of ['kick','snare','hat','split']){
@@ -1061,6 +1065,7 @@ async function test(){
     assert.equal(await playhead(),'');
     assert.equal(await page.inputValue('#beamSource'),'playback');
     await page.waitForSelector('#drumAssignments',{state:'hidden'});
+    assert.equal(await page.inputValue('#bassPosition'),'left');
     assert(await page.isHidden('#firstDrum'));
     assert.equal(await page.inputValue('#firstDrum'),'0');
     assert.match(await page.textContent('#showAllBeams'),/Show all beams/);
