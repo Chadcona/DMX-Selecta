@@ -468,6 +468,20 @@ const DeskLive=(()=>{
       undoStarMove.hidden=!move;
       undoStarMove.textContent=move?'Undo move · '+move.value.split(' ').join(' → ')+' to position '+(move.index+1):'';
       // Imports append only. Any other bank mutation invalidates this range.
+      if(added||importedCount){
+        const review=el('addedPalettes');
+        review.hidden=!added;
+        review.open=false;
+        el('addedList').replaceChildren(...stars.slice(stars.length-added).map(value=>{
+          const item=document.createElement('li'),chips=document.createElement('span');
+          chips.className='historyChips';
+          chips.setAttribute('aria-hidden','true');
+          const tones=value.split(' ');
+          item.append(chips,tones.join(' → '));
+          paintChips(item,tones);
+          return item;
+        }));
+      }
       importedCount=added;
       undoImport.hidden=!added;
       undoImport.textContent=added?'Undo import · '+added+' added':'';

@@ -1619,7 +1619,7 @@ async function test(){
     await page.selectOption('#savedSize','2');
     assert.equal(await looks.count(),0);
     assert.match(await page.textContent('#filterCount'),/No matches/);
-    await page.locator('#paletteFiles summary').click();
+    await page.locator('#paletteFiles > summary').click();
     assert(await page.isDisabled('#exportMatches'));
     await click('clearFilters');
     assert.equal(await looks.count(),3);
@@ -1634,7 +1634,7 @@ async function test(){
     assert.equal(selection.suggestedFilename(),'selecta-selection.json');
     const selectionFile=await require('node:fs/promises').readFile(await selection.path(),'utf8');
     assert.deepEqual(JSON.parse(selectionFile).palettes,['Amber Green Pink']);
-    await page.locator('#paletteFiles summary').click();
+    await page.locator('#paletteFiles > summary').click();
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
@@ -1731,7 +1731,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
     assert.match(await page.textContent('#state'),/disarmed/);
-    await page.locator('#paletteFiles summary').click();
+    await page.locator('#paletteFiles > summary').click();
     assert(await page.isHidden('#exportMatches'));
     const savedDownload=page.waitForEvent('download');
     await click('exportStars');
@@ -1741,7 +1741,12 @@ async function test(){
     assert.equal(await looks.count(),1);
     const beforeImport=await looks.allTextContents();
     await page.setInputFiles('#importStars',await backup.path());
+    await page.locator('#addedPalettes summary').click();
+    assert.deepEqual(await page.locator('#addedList li').allTextContents(),['Amber → Green → Pink']);
+    assert.equal(await page.locator('#addedList i').count(),3);
     await click('undoImport');
+    assert(await page.isHidden('#addedPalettes'));
+    assert.equal(await page.locator('#addedList li').count(),0);
     assert.deepEqual(await looks.allTextContents(),beforeImport);
     assert(await page.isHidden('#undoImport'));
     assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
