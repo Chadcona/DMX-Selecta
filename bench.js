@@ -69,6 +69,8 @@
     'Rear right':'Sweep across the floor plan from the left at the stage toward the right at the rear.',
     'Stage left':'Reverse the floor sweep from the right at the rear toward the left at the stage.',
     'Rear climb':'Sweep diagonally up toward the rear using depth and height together.',
+    'Stage climb':'Sweep from low at the rear toward high stage lights.',
+    'Rear dive':'Sweep from high at the stage down toward the rear.',
     'Stage dive':'Reverse the diagonal sweep down toward the stage.',
     Rise:'Pulse from low to high using simulated mounting heights.',
     Fall:'Pulse from high to low using simulated mounting heights.',
@@ -223,7 +225,7 @@
     }catch{roomWarning='Could not save this room. Changes are temporary.'}
     roomStatus();
   };
-  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','To right','To left','To walls','To centre','Expand','Contract','Rear right','Stage left','Rear left','Stage right'];
+  const roomPatterns=['To rear','To stage','Rise','Fall','Rear climb','Stage dive','Stage climb','Rear dive','To right','To left','To walls','To centre','Expand','Contract','Rear right','Stage left','Rear left','Stage right'];
   const roomPattern=()=>roomPatterns.includes(el('effect').value);
   let elevation=false;
   const refreshRows=[];
@@ -650,7 +652,7 @@
   };
   const opposite=new Map([
     ['Horizontal','Reverse'],['Vertical','Upward'],['Pairs','Inward'],
-    ['To rear','To stage'],['Rise','Fall'],['Rear climb','Stage dive'],
+    ['To rear','To stage'],['Rise','Fall'],['Rear climb','Stage dive'],['Stage climb','Rear dive'],
     ['To right','To left'],['Expand','Contract'],['To walls','To centre'],['Rear right','Stage left'],
     ['Rear left','Stage right']
   ].flatMap(([a,b])=>[[a,b],[b,a]]));

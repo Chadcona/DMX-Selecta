@@ -518,6 +518,10 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
   assert.deepEqual(Bench.steps(corners,'Stage left'),[3,2,2,1]);
   assert.deepEqual(Bench.peakPhases(corners,'Rear right'),[0,.1625,.1625,.65]);
   assert.deepEqual(Bench.steps([{depth:2},corners[0]],'Rear right'),[1,1]);
+  assert.deepEqual(Bench.steps(diagonal,'Stage climb'),[3,2,3,1]);
+  assert.deepEqual(Bench.steps(diagonal,'Rear dive'),[1,2,1,3]);
+  assert.deepEqual(Bench.peakPhases(diagonal,'Stage climb'),
+    Bench.peakPhases(diagonal.map(p=>({...p,depth:9-p.depth})),'Rear climb'));
   assert.deepEqual(Bench.steps(diagonal,'Rear climb'),[1,1,2,3]);
   assert.deepEqual(Bench.steps(diagonal,'Stage dive'),[3,3,2,1]);
   assert.equal(Bench.look(diagonal,812.5,'Rear climb')[2],1);

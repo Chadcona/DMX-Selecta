@@ -230,7 +230,8 @@ const Bench=(()=>{
   }
   function offsets(points,style){
     const elevation=style==='Rise'||style==='Fall';
-    const diagonal=style==='Rear climb'||style==='Stage dive';
+    const towardStage=style==='Stage climb'||style==='Rear dive';
+    const diagonal=towardStage||style==='Rear climb'||style==='Stage dive';
     const mirroredCorner=style==='Rear left'||style==='Stage right';
     const corner=mirroredCorner||style==='Rear right'||style==='Stage left';
     const symmetric=style==='To walls'||style==='To centre';
@@ -242,18 +243,19 @@ const Bench=(()=>{
       const axes=corner?['across','depth']:radial?['across','depth','height']:diagonal?['depth','height']:
         [lateral?'across':elevation?'height':'depth'];
       if(!points.every(p=>axes.every(key=>Number.isFinite(p[key])&&p[key]>=0)))return points.map(()=>0);
+      const rear=towardStage?Math.max(...points.map(p=>p.depth)):0;
       const distances=points.map(p=>{
         // Stage centre at floor level in the 10 m wide demo room.
         if(symmetric)return Math.abs(p.across-5);
         if(radial)return Math.sqrt((p.across-5)**2+p.depth**2+p.height**2);
         if(corner)return (mirroredCorner?10-p.across:p.across)+p.depth;
-        if(diagonal)return p.depth+p.height;
+        if(diagonal)return (towardStage?rear-p.depth:p.depth)+p.height;
         return p[axes[0]];
       });
       if(!distances.every(v=>Number.isFinite(v)&&v>=0))return points.map(()=>0);
       const near=Math.min(...distances),far=Math.max(...distances);
       if(near===far)return points.map(()=>0);
-      const ascending=style==='To walls'||style==='Rear left'||style==='Rear right'||style==='Expand'||style==='To right'||style==='To rear'||style==='Rise'||style==='Rear climb';
+      const ascending=style==='To walls'||style==='Rear left'||style==='Rear right'||style==='Expand'||style==='To right'||style==='To rear'||style==='Rise'||style==='Stage climb'||style==='Rear climb';
       return distances.map(d=>(ascending?d-near:far-d)/(far-near));
     }
     const axis=(style==='Vertical'||style==='Upward')?'y':'x';

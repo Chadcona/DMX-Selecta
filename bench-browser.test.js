@@ -952,6 +952,12 @@ async function test(){
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
     assert.equal(await page.inputValue('#effect'),'Fall');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await choose('Stage climb');
+    await page.locator("#chaseTune summary").click();
+    await click("flipChase");
+    await page.locator("#chaseTune summary").click();
+    assert.equal(await page.inputValue('#effect'),'Rear dive');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     for(const direction of ['Rear climb','Stage dive','Expand','Contract']){
       await choose(direction);
       assert.equal(await page.inputValue('#effect'),direction);
