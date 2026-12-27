@@ -1145,6 +1145,14 @@ const DeskLive=(()=>{
       dwell.onchange();
     };
     const time=s=>s%60===0?s/60+'m':s<60?s+'s':Math.floor(s/60)+'m '+s%60+'s';
+    for(const button of paces){
+      const {hold,fade}=button.dataset;
+      const detail=document.createElement('small');
+      detail.textContent=(Number(hold)?time(Number(hold))+' hold · ':'')+time(Number(fade))+' fade';
+      button.setAttribute('aria-label',button.textContent);
+      button.setAttribute('aria-description',detail.textContent);
+      button.append(detail);
+    }
     function showPalettePlan(refreshPace=true){
       const fade=Number(el('duration').value),hold=Number(el('dwell').value);
       const once=ending.value==='once';

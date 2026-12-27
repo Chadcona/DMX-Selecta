@@ -385,7 +385,9 @@ async function test(){
     await choose('Balance');
     await looks.first().click();
     assert.equal(await page.textContent('#palettePlan'),'30s hold · 30s fade · 2m loop');
-    assert.equal(await page.textContent('#palettePace [aria-pressed=true]'),'Balance');
+    assert.equal(await page.getAttribute('#palettePace [aria-pressed=true]','aria-label'),'Balance');
+    assert.deepEqual(await page.locator('#palettePace small').allTextContents(),
+      ['10s fade','1m fade','30s hold · 30s fade','5m hold · 1m fade']);
     assert.equal(await page.inputValue('#paletteEnd'),'loop');
     await choose('Drift');
     await page.selectOption('#dwell','120');
