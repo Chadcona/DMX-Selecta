@@ -236,7 +236,22 @@
   }
   const floorLanes=el('floorLanes'),markers=new Map();
   let selectedMount=depthByAddress.keys().next().value;
+  const coordinates=['editX','editZ','editY'].map(el);
+  function loadCoordinates(){
+    el('editAddress').textContent=selectedMount;
+    const values=[acrossByAddress,depthByAddress,heightByAddress];
+    coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
+  }
+  el('placeMount').onclick=()=>{
+    if(real()||coordinates.some(field=>!field.reportValidity()))return;
+    const [x,d,h]=coordinates.map(field=>field.valueAsNumber);
+    const rows=roomData().map(row=>row[0]===selectedMount?[selectedMount,d,h,x]:row);
+    if(JSON.stringify(rows)!==JSON.stringify(roomData()))setRoom(rows);
+    el('editMount').open=false;
+    markers.get(selectedMount).focus({preventScroll:true});
+  };
   function showMount(){
+    loadCoordinates();
     el('mountId').textContent=selectedMount;
     el('mountX').textContent=acrossByAddress.get(selectedMount)+' m';
     el('mountZ').textContent=depthByAddress.get(selectedMount)+' m';

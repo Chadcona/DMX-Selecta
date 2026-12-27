@@ -622,6 +622,17 @@ async function test(){
     assert.equal(await page.locator('#floorLanes .editingMount').textContent(),'4');
     const coords=()=>page.locator('#mountReadout b').allTextContents();
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
+    await page.locator('#editMount summary').click();
+    await page.fill('#editX','6.5');
+    await page.fill('#editZ','21');
+    await page.fill('#editY','4.5');
+    await click('placeMount');
+    assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
+    await page.fill('#editZ','12');
+    await click('placeMount');
+    assert.deepEqual(await coords(),['4','6.5 m','12 m','4.5 m']);
+    await click('undoMove');
+    assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     await light.press('ArrowLeft');
     assert.deepEqual(await coords(),['1','7.5 m','0 m','3 m']);
     assert.equal(await mount.inputValue(),'7.5');
