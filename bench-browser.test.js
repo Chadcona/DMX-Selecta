@@ -85,6 +85,12 @@ async function test(){
     assert.equal(await page.inputValue('#cycleSeconds'),'5');
     assert(await page.isVisible('#holdBpm'));
     assert(await page.isDisabled('#holdBpm'));
+    await click('help');
+    for(const id of ['holdBpm','tapBeat']){
+      await page.locator('#'+id).hover();
+      assert.match(await page.textContent('#tip'),/Connect audio in Setup/);
+    }
+    await click('help');
     await page.selectOption('#sync','free');
     assert(await page.isHidden('#holdBpm'));
     await page.locator('#drumMonitor summary').click();
@@ -223,6 +229,10 @@ async function test(){
     await click('tapBeat');
     assert.match(await page.textContent('#holdBpm'),/^Release /);
     assert.match(await page.textContent('#autoEstimate'),/Auto estimate · 120 BPM/);
+    await click('help');
+    await page.locator('#holdBpm').hover();
+    assert.match(await page.textContent('#tip'),/Return to automatic tempo/);
+    await click('help');
     await click('holdBpm');
     assert(await page.isHidden('#autoEstimate'));
     assert.doesNotMatch(await page.textContent('#holdBpm'),/^Release /);

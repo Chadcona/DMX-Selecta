@@ -20,6 +20,8 @@
   const tips={
     journey:'Choose a repeating two or three colour blend. Use Fine tune to change the duration.',
     hold:'Pause just the palette. The chase keeps moving.',
+    tempo:'Choose the BPM range that fits the music. Changing range restarts automatic tempo detection.',
+    holdBpm:'Keep the current tempo through breaks. Silence still dims the demo lights.',
     sync:'Beat sync waits in darkness for a measured beat. Free runs independently of audio.',
     master:'Adjust playback within the test limit. Scan levels stay fixed.',
     listen:'Use your mixer or microphone locally without playing the sound back.',
@@ -91,8 +93,10 @@
   function explain(event){
     const target=event.target.closest('button,input,select,textarea,[data-tip]');
     if(!target||help.getAttribute('aria-pressed')!=='true')return;
-    const reason=target.disabled&&({play:'playHint',arm:'guide',scan:'guide'})[target.id];
-    const detail=reason?el(reason).textContent:target.dataset.tip||tips[target.id];
+    const reason=target.disabled&&({play:'playHint',arm:'guide',scan:'guide',tapBeat:'syncHint',holdBpm:'syncHint'})[target.id];
+    const release=target.id==='holdBpm'&&target.getAttribute('aria-pressed')==='true';
+    const detail=release?'Return to automatic tempo tracking. The chase may pause while the beat aligns.':
+      reason?el(reason).textContent:target.dataset.tip||tips[target.id];
     if(!detail)return;
     dismiss();activeTip=target;
     const description=target.getAttribute('aria-describedby');
