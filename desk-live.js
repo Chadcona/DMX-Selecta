@@ -195,24 +195,24 @@ const DeskLive=(()=>{
     const rgb=blend(stops,phase+step).map(v=>Math.round(v*255));
     return 'rgb('+rgb.join(',')+')';
   }
-  function splitDrums(count,assign){
+  function splitDrums(count,first,assign){
     if(!count)return;
-    for(let i=0;i<Math.max(count,3);i++)assign(i%count,i%3);
+    for(let i=0;i<Math.max(count,3);i++)assign(i%count,(i+first)%3);
   }
-  function drumAssignments(heads){
+  function drumAssignments(heads,first=0){
     const groups=[[],[],[]];
-    splitDrums(heads.length,(rank,lane)=>groups[lane].push(heads[rank].start??rank+1));
+    splitDrums(heads.length,first,(rank,lane)=>groups[lane].push(heads[rank].start??rank+1));
     return (heads[0]?.start?'Mapped addresses':'Virtual heads')+' · '+
       ['Kick','Snare','Hi-hat'].map((name,i)=>name+' '+groups[i].join(', ')).join(' · ');
   }
-  function drumRow(sample,age,count,source){
+  function drumRow(sample,age,count,source,first=0){
     const hits=drumLevels(sample,age).map(hit=>hit.level);
     const solo=['kick','snare','hat'].indexOf(source);
     if(solo>=0)return Array(count).fill(hits[solo]);
     // A three-light rig gets a distinct drum per head. Repeat the
     // assignment in camera order and combine lanes only on smaller rigs.
     const row=Array(count).fill(0);
-    splitDrums(count,(rank,lane)=>{row[rank]=Math.max(row[rank],hits[lane])});
+    splitDrums(count,first,(rank,lane)=>{row[rank]=Math.max(row[rank],hits[lane])});
     return row;
   }
   function spectrumRow(sample,age,count){
@@ -761,7 +761,10 @@ const DeskLive=(()=>{
     }
     const beamSource=el('beamSource'),showAll=el('showAllBeams');
     let returnFeed='playback';
+    const firstDrum=el('firstDrum');
+    firstDrum.onchange=paint;
     function updateFeed(){
+      el('splitOrder').hidden=beamSource.value!=='split';
       if(beamSource.value!=='steady')returnFeed=beamSource.value;
       const previous=Array.from(beamSource.options).find(option=>option.value===returnFeed);
       showAll.textContent=beamSource.value==='steady'?'Resume · '+previous.textContent:'Show all beams · preview only';
@@ -897,7 +900,8 @@ const DeskLive=(()=>{
       const {points,levels,stripLevels}=readPreview(feed==='playback'?size:0);
       const heads=previewRow(points,levels,size);
       const routes=el('drumAssignments');
-      const assignments=feed==='split'?drumAssignments(heads):'';
+      const first=Number(firstDrum.value);
+      const assignments=feed==='split'?drumAssignments(heads,first):'';
       if(routes.textContent!==assignments){
         routes.textContent=assignments;
         routes.hidden=!assignments;
@@ -916,7 +920,7 @@ const DeskLive=(()=>{
         source='Steady · preview only';
       }else if(feed!=='playback'){
         const sample=clock?.read(),age=performance.now()-received;
-        amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed);
+        amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length):drumRow(sample,age,heads.length,feed,first);
         source=!sample?'Connect audio in Setup':!freshPacket(sample,age)?'Waiting for audio':
           sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
       }
@@ -1310,7 +1314,7 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){firstDrum.value='0';beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();

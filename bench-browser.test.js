@@ -640,9 +640,14 @@ async function test(){
     }
     await page.waitForSelector('#drumAssignments');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 4 · Snare 7 · Hi-hat 1');
+    await page.selectOption('#firstDrum','2');
+    assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 7 · Snare 1 · Hi-hat 4');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await page.selectOption('#firstDrum','0');
     await page.selectOption('#beamCount','7');
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1, 4, 7 · Snare 2, 5 · Hi-hat 3, 6');
     await page.selectOption('#beamCount','0');
+    await page.selectOption('#firstDrum','1');
     await page.selectOption('#beamRate','-1');
     await page.locator('#beamPose').press('ArrowRight');
     await tuneBeams.click();
@@ -1056,6 +1061,8 @@ async function test(){
     assert.equal(await playhead(),'');
     assert.equal(await page.inputValue('#beamSource'),'playback');
     await page.waitForSelector('#drumAssignments',{state:'hidden'});
+    assert(await page.isHidden('#firstDrum'));
+    assert.equal(await page.inputValue('#firstDrum'),'0');
     assert.match(await page.textContent('#showAllBeams'),/Show all beams/);
     assert.match(await page.textContent('#activeBeam'),/Follow playback$/);
     assert.match(await page.textContent('#state'),/disarmed/);
