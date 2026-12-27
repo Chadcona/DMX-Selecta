@@ -625,16 +625,18 @@ const DeskLive=(()=>{
       size.hidden=!savedBank;
       if(!savedBank&&!blends)size.value=toneFilter.value='';
       el('clearFilters').hidden=!size.value&&!toneFilter.value;
+      const firstOnly=savedBank&&toneFilter.value&&startTone.checked;
       const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
-        return (!size.value||tones.length===Number(size.value))&&(!toneFilter.value||tones.includes(toneFilter.value));
+        if(size.value&&tones.length!==Number(size.value))return false;
+        return firstOnly?tones[0]===toneFilter.value:!toneFilter.value||tones.includes(toneFilter.value);
       });
-      const canRotate=blends&&toneFilter.value&&visible.length;
-      el('startToneRow').hidden=!canRotate;
-      if(!canRotate)startTone.checked=false;
-      el('startToneLabel').textContent='Start with '+toneFilter.value;
+      const canStart=toneFilter.value&&(savedBank||blends&&visible.length);
+      el('startToneRow').hidden=!canStart;
+      if(!canStart)startTone.checked=false;
+      el('startToneLabel').textContent=(savedBank?'Only favourites starting with ':'Start with ')+toneFilter.value;
       el('filterCount').textContent=savedBank?
-        (visible.length?visible.length+' of '+stars.length+' saved':'No matches. Try All sizes or Any colour.'):
+        (visible.length?visible.length+' of '+stars.length+' saved':firstOnly?'No matches. Untick the first colour filter to include later stops.':'No matches. Try All sizes or Any colour.'):
         !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
       el('paletteFiles').hidden=name!=='Saved';
       el('exportStars').disabled=!stars.length;
@@ -651,7 +653,7 @@ const DeskLive=(()=>{
       for(const original of visible){
         const b=document.createElement('button'),strip=document.createElement('i');
         const tones=original.split(' ');
-        const first=startTone.checked?tones.indexOf(toneFilter.value):0;
+        const first=blends&&startTone.checked?tones.indexOf(toneFilter.value):0;
         const names=tones.slice(first).concat(tones.slice(0,first));
         const value=names.join(' ');
         b.value=value;
