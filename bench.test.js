@@ -43,6 +43,15 @@ assert.equal(Bench.locate(blank,first).tone,'R');
 assert.equal(Bench.locate(blank,second).tone,'G');
 assert.equal(Bench.locate(blank,blank),null);
 assert.equal(Bench.locate(blank,first.map((v,i)=>v+second[i])),null);
+// A hollow beam has no colour signal at its centre. A disconnected white
+// reflection inside it must not turn the blue ring into a white channel.
+const ring=blank.slice();
+for(let y=20;y<=34;y++)for(let x=20;x<=34;x++){
+  if(Math.max(Math.abs(x-27),Math.abs(y-27))===7)ring[4*(160*y+x)+2]=140;
+}
+assert.equal(Bench.locate(blank,ring).tone,'B');
+for(let x=26;x<=28;x++)ring.set([200,200,200],4*(160*27+x));
+assert.equal(Bench.locate(blank,ring).tone,'B');
 // The 18% boundary is inclusive. Report a small overshoot without rounding it away.
 const wide=blank.slice();
 wide.fill(100,0,2592*4);

@@ -74,11 +74,13 @@ const Bench=(()=>{
     for(let i=0;i<n;i++){
       if(!mask[i])continue;
       let sum=0,x=0,y=0,size=0;
-      const todo=[i];
+      const todo=[i],rgb=[0,0,0];
       while(todo.length){
         const p=todo.pop(),w=mask[p];
         if(!w)continue;
         mask[p]=0;
+        // Measure colour only on pixels belonging to this connected spot.
+        for(let c=0;c<3;c++)rgb[c]+=Math.max(0,on[4*p+c]-off[4*p+c]);
         const u=p%width,v=Math.floor(p/width);
         sum+=w;x+=u*w;y+=v*w;size++;
         if(u)todo.push(p-1);
@@ -86,7 +88,7 @@ const Bench=(()=>{
         if(v)todo.push(p-width);
         if(v<height-1)todo.push(p+width);
       }
-      if(size>=3)regions.push({x:x/sum,y:y/sum,sum,size});
+      if(size>=3)regions.push({x:x/sum,y:y/sum,sum,size,rgb});
     }
     regions.sort((a,b)=>b.sum-a.sum);
     const [a,b]=regions;
@@ -105,15 +107,7 @@ const Bench=(()=>{
       return reject('Multiple bright areas appeared at '+position(a)+' and '+position(b)+
         ' from the top left. Check reflections and separate the spots.');
     }
-    const rgb=[0,0,0];
-    for(let y=Math.max(0,Math.round(a.y)-3);y<=Math.min(height-1,Math.round(a.y)+3);y++){
-      for(let x=Math.max(0,Math.round(a.x)-3);x<=Math.min(width-1,Math.round(a.x)+3);x++){
-        for(let c=0;c<3;c++){
-          const j=4*(y*width+x)+c;
-          rgb[c]+=Math.max(0,on[j]-off[j]);
-        }
-      }
-    }
+    const {rgb}=a;
     const order=[0,1,2].sort((i,j)=>rgb[j]-rgb[i]);
     const tone=rgb[order[2]]>=rgb[order[0]]*.64?'W':
       rgb[order[1]]<=rgb[order[0]]*.58?'RGB'[order[0]]:'?';
