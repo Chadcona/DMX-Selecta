@@ -508,13 +508,15 @@
   const pauseCards=el('pauseCards'),cardPhase=el('cardPhase');
   let pausedCards=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cardAnimations=()=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches('.sampleRow i'));
+  // Include the 35%, 65% and 85% travel endpoints even on narrow pulses.
+  const cardSegments=100;
   const mappedFrames=new WeakMap();
   function describeCards(){
     for(const label of cards.querySelectorAll('.mappedSteps')){
       const {frames,addresses,summary}=mappedFrames.get(label);
       if(!pausedCards){label.textContent=summary;continue}
-      // Match the linear interpolation between the animation's 2% keyframes.
-      const phase=Number(cardPhase.value)/2,index=Math.floor(phase),fraction=phase-index;
+      // Match the linear interpolation between the animation's keyframes.
+      const phase=Number(cardPhase.value)*cardSegments/100,index=Math.floor(phase),fraction=phase-index;
       const levels=frames[index].map((v,i)=>v+(frames[index+1][i]-v)*fraction);
       const peak=Math.max(...levels);
       const group=addresses.filter((_,i)=>peak-levels[i]<1e-9);
@@ -642,7 +644,7 @@
       const row=document.createElement('span');
       row.className='sampleRow';row.setAttribute('aria-hidden','true');
       row.classList.toggle('mapped',mapped);
-      const frames=Array.from({length:51},(_,i)=>Bench.look(layout,i*100,effect,width,base/100,travel.value));
+      const frames=Array.from({length:cardSegments+1},(_,i)=>Bench.look(layout,i*5000/cardSegments,effect,width,base/100,travel.value));
       layout.forEach((point,i)=>{
         const dot=document.createElement('i');
         if(mapped){

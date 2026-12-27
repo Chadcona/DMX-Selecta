@@ -565,6 +565,12 @@ async function test(){
     assert.equal(await page.textContent('#mappedSteps0'),'4 · 100%');
     assert.equal(await page.textContent('#mappedSteps1'),'1 · 100%');
     assert.equal(await page.textContent('#mappedSteps4'),'All · 100%');
+    await page.locator('#cardPhase').evaluate(slider=>{
+      slider.value='65';
+      slider.dispatchEvent(new Event('input'));
+    });
+    assert.equal(await page.textContent('#mappedSteps1'),'4 · 100%');
+    assert.equal(await page.textContent('#mappedSteps8'),'1 · 100%');
     await page.locator('#cardPhase').press('End');
     assert.match(await page.textContent('#state'),/playing/);
     await click('pauseCards');
