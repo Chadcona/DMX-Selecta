@@ -1143,10 +1143,10 @@ const DeskLive=(()=>{
       dwell.value=button.dataset.hold;
       dwell.onchange();
     };
+    const time=s=>s%60===0?s/60+'m':s<60?s+'s':Math.floor(s/60)+'m '+s%60+'s';
     function showPalettePlan(refreshPace=true){
       const fade=Number(el('duration').value),hold=Number(el('dwell').value);
       const once=ending.value==='once';
-      const time=s=>s%60===0?s/60+'m':s<60?s+'s':Math.floor(s/60)+'m '+s%60+'s';
       const total=once&&names.length>=2?secondsToFinal(phase,remaining,fade,hold,names.length):(fade+hold)*names.length;
       if(refreshPace)for(const button of paces){
         button.setAttribute('aria-pressed',String(Number(button.dataset.hold)===hold&&Number(button.dataset.fade)===fade));
@@ -1210,7 +1210,7 @@ const DeskLive=(()=>{
       fadeNow.disabled=locked||remaining<=0;
       fadeNow.textContent=(remaining>0?'Start fade to ':'Fade target · ')+step.to;
       el('legName').textContent=label;
-      el('legTime').textContent=step.seconds+'s left';
+      el('legTime').textContent=time(step.seconds)+' left'+(remaining>0?' · Next '+step.to:'');
       el('phase').textContent=locked?'Locked':remaining>0?'Hold':step.percent+'%';
     }
     el('duration').onchange=()=>{legend();showPalettePlan()};

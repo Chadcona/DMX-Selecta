@@ -411,7 +411,9 @@ async function test(){
     assert.equal(await page.textContent('#legName'),'Red → Blue');
     await looks.first().click();
     assert.equal(await page.textContent('#legName'),'Holding Red');
+    assert.match(await page.textContent('#legTime'),/^(2m|1m 59s) left · Next Blue$/);
     await page.selectOption('#dwell','0');
+    assert.doesNotMatch(await page.textContent('#legTime'),/Next/);
     assert(await page.isHidden('#fadeNow'));
     await page.locator('details:has(#dwell) summary').click();
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='1%');
