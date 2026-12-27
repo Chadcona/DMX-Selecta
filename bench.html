@@ -214,6 +214,8 @@ summary{cursor:pointer;color:var(--mint)}
 #floorDirections button{flex-direction:column;gap:2px;padding:6px 2px}
 #floorDirections span{font:16px var(--mono);color:var(--mint)}
 #floorDirections small{align-self:center;text-align:center;margin:0}
+#mountReadout{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:10px 0;padding:8px 0;border-radius:8px;background:#101419;font-size:11px;color:var(--muted)}
+#mountReadout b{display:block;margin-top:4px;color:var(--mint);font:13px var(--mono)}
 #roomPeaks{margin-top:8px}
 #roomPeaks div{display:grid;grid-template-columns:5em 1fr 5em;gap:9px;align-items:center;font:12px/1.7 var(--mono)}
 #roomPeaks i{position:relative;height:4px;border-radius:4px;background:var(--edge)}
@@ -493,6 +495,9 @@ summary{cursor:pointer;color:var(--mint)}
 <header><span id="topEdge">STAGE</span><span id="topValue">0 m</span></header>
 <div id="floorLanes" role="group" aria-label="Virtual floor plan"></div>
 <footer><span id="bottomEdge">REAR</span><span id="bottomValue">20 m</span></footer>
+</div>
+<div id="mountReadout" role="group" aria-label="Selected mount coordinates" data-tip="Select a marker or slider. Across is measured from the left wall, depth from the stage and height from the floor.">
+<span>Light<b id="mountId"></b></span><span>Across<b id="mountX"></b></span><span>Depth<b id="mountZ"></b></span><span>Height<b id="mountY"></b></span>
 </div>
 <small id="roomOverlap" role="status" hidden></small>
 <div id="overlapChoices" class="row" role="group" aria-label="Bring an overlapping light forward for editing" hidden></div>

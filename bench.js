@@ -235,6 +235,13 @@
     return source.map(p=>({...p,across:acrossByAddress.get(p.start),depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
   }
   const floorLanes=el('floorLanes'),markers=new Map();
+  let selectedMount=depthByAddress.keys().next().value;
+  function showMount(){
+    el('mountId').textContent=selectedMount;
+    el('mountX').textContent=acrossByAddress.get(selectedMount)+' m';
+    el('mountZ').textContent=depthByAddress.get(selectedMount)+' m';
+    el('mountY').textContent=heightByAddress.get(selectedMount)+' m';
+  }
   for(const address of depthByAddress.keys()){
     const label=document.createElement('label'),slider=document.createElement('input'),value=document.createElement('output');
     slider.type='range';slider.min=0;slider.step=.5;
@@ -260,6 +267,7 @@
     markers.set(address,marker);floorLanes.append(marker);
     function position(){
       (elevation?heightByAddress:depthByAddress).set(address,Number(slider.value));
+      if(address===selectedMount)showMount();
       value.textContent=slider.value+' m';
       marker.style.top=(elevation?100-Number(slider.value)*10:Number(slider.value)*5)+'%';
       marker.setAttribute('aria-valuenow',slider.value);
@@ -276,6 +284,7 @@
     });
     // Collapse pointer movement into one edit while retaining keyboard steps.
     function highlightMount(active){
+      if(active){selectedMount=address;showMount()}
       for(const item of [marker,label,mount])item.classList.toggle('editingMount',active);
     }
     for(const source of [across,slider,marker]){
@@ -283,6 +292,7 @@
       source.addEventListener('blur',()=>highlightMount(false));
       source.addEventListener('pointerdown',e=>{
         if(!e.isPrimary||e.button!==0)return;
+        selectedMount=address;showMount();
         dragSource=source;dragRecorded=false;
       });
     }
