@@ -629,6 +629,19 @@ async function test(){
     await page.selectOption('#beamCount','12');
     assert(await page.isHidden('#compareWave'));
     await page.selectOption('#beamCount','0');
+    for(const [title,row] of [['Tide','0'],['Ebb','3']]){
+      await page.selectOption('#beamCount',row);
+      await choose(title);
+      await choose('See wave on 7 virtual heads');
+      assert.equal(await page.inputValue('#beamCount'),'7');
+      assert.equal(await activeLook.textContent(),title);
+      await click('compareWave');
+      assert.equal(await page.inputValue('#beamCount'),row);
+      assert.equal(await page.textContent('#count'),'3 mapped');
+    }
+    await page.selectOption('#beamCount','0');
+    await choose('Canopy');
+    assert(await page.isHidden('#compareWave'));
     for(const name of ['Scissor','Surge','Echo','Wings','Reverse wave','Wave']){
       await choose(name);
       assert.equal(await activeLook.count(),0);

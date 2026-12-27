@@ -879,6 +879,7 @@ const DeskLive=(()=>{
       beam=name;
       markBeamLook();
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
+      paint();
     }
     const motionTips={
       Fan:'Beams spread outward and hold their aim.',
@@ -1004,7 +1005,9 @@ const DeskLive=(()=>{
         routes.textContent=assignments;
         routes.hidden=!assignments;
       }
-      const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo');
+      // Three evenly spaced heads sample a travelling wave at -π, 0 and π.
+      // The ends move together, so the direction disappears.
+      const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
       const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':'3 virtual heads'):
         smallWave?'See wave on 7 virtual heads':'';
       if(compareWave.textContent!==action){
