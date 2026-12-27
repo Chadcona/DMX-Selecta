@@ -631,6 +631,8 @@
   const usesTravel=effect=>!['Alternating','Pulse','Wash'].includes(effect);
   function applyChase(effect,width,base,spacing){
     if(real()&&roomPatterns.includes(effect))return;
+    // A steady wash has no pulse settings. Preserve the last chase for later.
+    if(effect==='Wash'){selectPattern(effect);syncPattern();return}
     if(spacing&&spacing!==travel.value){
       travel.value=spacing;
       previewCards();
@@ -673,7 +675,8 @@
     flipChase.textContent=next?'Flip direction · '+next:'';
     const spacing=usesTravel(pattern.value)?travel.value+' travel · ':'';
     el('chasePlan').textContent=spacing+widthControl.value+' pulse · '+floorControl.value+'% background';
-    const current=pinned&&pinned[0]===pattern.value&&pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value)
+    const current=pinned&&pinned[0]===pattern.value
+      &&(pattern.value==='Wash'||pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value))
       &&(!pinned[3]||pinned[3]===travel.value);
     removePin.hidden=!pinned;
     undoPin.hidden=!previousPin;
