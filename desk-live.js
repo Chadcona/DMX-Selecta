@@ -378,9 +378,10 @@ const DeskLive=(()=>{
       extend.hidden=visibleBank!=='Trio'||tones.length!==2;
       if(!extend.hidden)extend.textContent='Build from '+tones.join(' + ');
       const match=el('matchSingle');
-      match.hidden=!isBlendBank(visibleBank)||!!journey.value||
-        (toneFilter.value===selected()&&startTone.checked);
-      if(!match.hidden)match.textContent='Browse from '+selected();
+      const lastTone=tones.at(-1);
+      match.hidden=!isBlendBank(visibleBank)||(tones.length>1&&el('paletteEnd').value!=='once')||
+        (toneFilter.value===lastTone&&startTone.checked);
+      if(!match.hidden)match.textContent=(tones.length>1?'Browse from final colour · ':'Browse from ')+lastTone;
       const saved=stars.includes(selected());
       star.setAttribute('aria-pressed',String(saved));
       star.textContent=saved?'★':'☆';
@@ -584,7 +585,7 @@ const DeskLive=(()=>{
     startTone.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
     el('matchSingle').onclick=()=>{
-      toneFilter.value=selected();
+      toneFilter.value=selected().split(' ').at(-1);
       startTone.checked=true;
       bank(visibleBank);
       toneFilter.focus({preventScroll:true});
@@ -927,7 +928,7 @@ const DeskLive=(()=>{
       if(plan.textContent!==text)plan.textContent=text;
     }
     ending.onchange=()=>{
-      lastLegend='';legend();draft();showPalettePlan();
+      lastLegend='';legend();draft();showPalettePlan();mark();
       el('looks').querySelectorAll('.fadeStrip').forEach(renderFadeStrip);
     };
     fadeNow.onclick=()=>{

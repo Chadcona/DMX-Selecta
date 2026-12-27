@@ -220,6 +220,14 @@ async function test(){
     assert.equal(await page.textContent('#palettePlan'),'10s fade · 10s to final colour');
     await page.waitForFunction(()=>document.querySelector('#phase').textContent==='Done');
     assert.equal(await page.textContent('#legName'),'Holding Blue');
+    await choose('Browse from final colour · Blue');
+    assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
+    await choose('Trio');
+    assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
+    assert.equal(await page.textContent('#legName'),'Holding Blue');
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    await choose('Duo');
+    await click('clearFilters');
     await click('hold');
     assert(await page.isDisabled('#fadeBack'));
     await click('hold');
