@@ -721,7 +721,11 @@ const DeskLive=(()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
       editDraft([...tones.slice(1),tones[0]]);
     };
-    el('reversePalette').onclick=()=>editDraft(picks.map(p=>p.value).reverse());
+    el('reversePalette').onclick=()=>{
+      // Mirror A→B→C within the first two fades and C→A within the return.
+      const position=Number(slide.value);
+      editDraft(picks.map(p=>p.value).reverse(),(position>200?500:200)-position);
+    };
     el('applyMix').onclick=()=>applyPalette(picks.map(p=>p.value).filter(Boolean).join(' '));
     const size=el('savedSize'),toneFilter=el('savedTone');
     for(const name of groups.Single)toneFilter.add(new Option(name,name));
