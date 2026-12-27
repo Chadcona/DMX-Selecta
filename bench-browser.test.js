@@ -1959,6 +1959,16 @@ async function test(){
     await page.fill('#patch','512 RGB');
     assert(await page.isHidden('#scanEstimate'));
     await choose('Setup');
+    for(const [name,reason] of [['NotAllowedError',/permission/],['NotFoundError',/refresh/],
+      ['OverconstrainedError',/refresh/],['NotReadableError',/other apps/]]){
+      await page.evaluate(code=>{
+        navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Mock rejection',code)};
+      },name);
+      await click('camera');
+      assert.match(await page.textContent('#message'),reason);
+      assert.equal(await page.textContent('#camera'),'Start camera');
+      assert(await page.isDisabled('#arm'));
+    }
     // Synthetic frame callbacks only. No video device or output permission.
     await page.evaluate(()=>{
       const video=document.querySelector('#video');

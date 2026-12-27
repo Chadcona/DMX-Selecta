@@ -1375,7 +1375,23 @@
       el('camera').textContent='Stop camera';
       message('Confirm moving video, orientation and exposure before arming.');
       controls();list();
-    }catch{if(id===cameraRequest){closeCamera();message('Camera unavailable. Check access and try another device in Chrome.')}}
+    }catch(error){
+      if(id!==cameraRequest)return;
+      closeCamera();
+      switch(error?.name){
+        case 'NotAllowedError':
+          message('Camera access blocked. Check camera permission for this site and for Chrome in system settings.');
+          break;
+        case 'NotFoundError':
+        case 'OverconstrainedError':
+          message('No matching camera. Reconnect it and refresh the camera list, or choose another camera.');
+          break;
+        case 'NotReadableError':
+          message('Camera could not start. Close other apps using it and check the connection before retrying.');
+          break;
+        default:message('Camera unavailable. Check access and try another device in Chrome.');
+      }
+    }
   };
   function clearMap(){
     forgetAddition();
