@@ -242,7 +242,9 @@ const DeskLive=(()=>{
   }
   function splitDrums(count,first,assign){
     if(!count)return;
-    for(let i=0;i<Math.max(count,3);i++)assign(i%count,(i+first)%3);
+    // Orders 0–2 cycle forward from the first drum, 3–5 cycle backward.
+    const stride=first<3?1:2;
+    for(let i=0;i<Math.max(count,3);i++)assign(i%count,(i*stride+first)%3);
   }
   function drumAssignments(heads,first=0){
     const groups=[[],[],[]];

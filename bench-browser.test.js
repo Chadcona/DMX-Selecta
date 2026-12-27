@@ -833,6 +833,8 @@ async function test(){
     }
     await page.waitForSelector('#drumAssignments');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 4 · Snare 7 · Hi-hat 1');
+    await page.selectOption('#firstDrum',{label:'Snare · Kick · Hi-hat'});
+    assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 7 · Snare 4 · Hi-hat 1');
     await page.selectOption('#firstDrum','2');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 7 · Snare 1 · Hi-hat 4');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
