@@ -740,14 +740,21 @@ const DeskLive=(()=>{
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
     }
     const motionTips={
+      Fan:'Beams spread outward and hold their aim.',
+      Cross:'Beams cross the centre and hold their aim on the opposite side.',
+      Sweep:'All beams swing side to side together, staying parallel.',
+      Focus:'All beams meet at one point that moves side to side.',
+      Wings:'Both sides open and close together, crossing through the centre.',
+      Wave:'Each beam follows its neighbour in a wave from left to right.',
       Scissor:'Neighbouring beams sweep in opposite directions.',
       Surge:'A mirrored wave travels from the centre to the edges.',
       Echo:'A mirrored wave travels from both edges to the centre.'
     };
-    for(const name of ['Fan','Cross','Sweep','Focus','Wings','Wave',...Object.keys(motionTips)]){
+    for(const name of Object.keys(motionTips)){
       const b=document.createElement('button');b.textContent=name;
       b.setAttribute('aria-pressed',String(name===beam));
-      if(motionTips[name])b.dataset.tip=motionTips[name];
+      b.dataset.tip=motionTips[name];
+      b.setAttribute('aria-description',motionTips[name]);
       b.onclick=()=>selectBeam(name);
       el('beamChoices').append(b);
     }
@@ -788,6 +795,7 @@ const DeskLive=(()=>{
       const button=document.createElement('button');
       button.textContent=title;
       button.dataset.tip=tip;
+      button.setAttribute('aria-description',tip);
       button.prepend(beamThumbnail(shape,width));
       const look={button,shape,width,colours};
       button.onclick=()=>auditionBeam(look);

@@ -430,6 +430,10 @@ async function test(){
       assert.equal(await page.getAttribute('#ribbon','style'),frozen);
       assert.match(await page.textContent('#state'),/playing/);
     }
+    const beamHelp=await page.locator('#beamChoices button,#beamLooks button').evaluateAll(buttons=>
+      buttons.map(b=>b.dataset.tip&&b.dataset.tip===b.getAttribute('aria-description')));
+    assert.equal(beamHelp.length,18);
+    assert(beamHelp.every(Boolean));
     const thumbnails=await page.locator('#beamLooks canvas[aria-hidden=true]').evaluateAll(items=>
       items.map(tile=>tile.toDataURL()));
     assert.equal(new Set(thumbnails).size,9);
