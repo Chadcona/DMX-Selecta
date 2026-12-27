@@ -635,10 +635,11 @@ summary{cursor:pointer;color:var(--mint)}
 <option value="left">Bass left · highs right</option><option value="right">Bass right · highs left</option>
 <option value="centre">Bass centre · highs at edges</option><option value="edges">Bass edges · highs in centre</option>
 </select></label>
-<label id="splitOrder" hidden>Drums from left to right<select id="firstDrum" data-tip="Choose any of six repeating drum orders across the preview. Physical lights keep their playback pattern.">
+<div id="splitOrder" hidden><label>Drum order<select id="firstDrum" data-tip="Choose any of six repeating drum orders across the preview. Physical lights keep their playback pattern.">
 <option value="0">Kick · Snare · Hi-hat</option><option value="2">Hi-hat · Kick · Snare</option><option value="1">Snare · Hi-hat · Kick</option>
 <option value="3">Kick · Hi-hat · Snare</option><option value="4">Snare · Kick · Hi-hat</option><option value="5">Hi-hat · Snare · Kick</option>
 </select></label>
+<label><input type="checkbox" id="mirrorDrums" data-tip="Start at the centre and repeat outward in pairs. Small rows combine drum hits."> Mirror from centre</label></div>
 <small id="drumAssignments" hidden></small>
 <button id="compareWave" hidden data-tip="With three heads or fewer, the ends move together and wave direction can be hard to see. Compare seven virtual heads without changing the patch or playback."></button>
 <canvas id="beamView" width="900" height="210" aria-label="Simulated moving beams" data-tip="Colour chips above the heads show the assigned colours even when beams are dark. The cones follow preview brightness."></canvas>
