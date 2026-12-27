@@ -154,6 +154,46 @@ async function test(){
     assert.match(await page.textContent('#state'),/playing/);
     assert.equal(await page.textContent('#listen'),'Connect audio');
     assert.equal(await page.inputValue('#sync'),'music');
+    // Feed stereo PCM directly into the desk. No AudioContext or live device.
+    await page.evaluate(async()=>{
+      const original=window.openLiveInput;
+      const rate=11025;
+      let frame=0,timer;
+      window.openLiveInput=({onData})=>{
+        const send=count=>{
+          const pcm=new Int16Array(count*2);
+          for(let i=0;i<count;i++,frame++){
+            const t=(frame*2%rate)/(2*rate);
+            if(t<.04)pcm[i*2]=pcm[i*2+1]=20000*Math.sin(t*882)*Math.exp(-t*92);
+          }
+          onData(pcm);
+        };
+        window.startClicks=()=>{
+          send(frame?512:rate*10);
+          timer=setInterval(()=>send(512),46);
+        };
+        window.stopClicks=()=>clearInterval(timer);
+        return {rate,ready:Promise.resolve(),close:window.stopClicks};
+      };
+      document.querySelector('#tempo').value='115';
+      try{await document.querySelector('#listen').onclick()}finally{window.openLiveInput=original}
+      window.startClicks();
+    });
+    await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('/ 16'));
+    await choose('Slower · 32 beats');
+    await choose('Cancel change · keep 16 beats');
+    assert.equal(await page.inputValue('#cycleBeats'),'16');
+    assert(await page.isHidden('#cancelDivision'));
+    await page.evaluate(()=>window.stopClicks());
+    await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('Waiting for audio packets'));
+    assert(await page.isHidden('#cycleReadout'));
+    await page.evaluate(()=>window.startClicks());
+    await page.waitForSelector('#cycleReadout');
+    assert.match(await page.textContent('#state'),/playing/);
+    await page.evaluate(()=>{
+      document.querySelector('#listen').click();
+      document.querySelector('#tempo').value='165';
+    });
     await page.selectOption('#sync','free');
     await page.waitForFunction(()=>document.querySelector('#playHint').textContent.startsWith('Playing'));
     assert.equal(await brightness.getAttribute('aria-valuetext'),'100% of test limit');
