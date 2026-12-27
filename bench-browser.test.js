@@ -659,6 +659,10 @@ async function test(){
     assert.equal(await peakLabels.last().textContent(),'65%');
     await page.locator('#roomTemplates summary').click();
     await click('trussRoom');
+    const directionSteps=name=>page.locator('#depthPatterns button[value="'+name+'"] .directionSteps').textContent();
+    assert.equal(await directionSteps('To rear'),'Together');
+    assert.equal(await directionSteps('To walls'),'2 steps');
+    assert.equal(await directionSteps('To right'),'3 steps');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
     assert(await page.isHidden('#roomPeaks'));
     await choose('To walls');
@@ -670,6 +674,8 @@ async function test(){
     assert.deepEqual(await peakLabels.allTextContents(),['0%','65%']);
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');
     await click('towerRoom');
+    assert.equal(await directionSteps('Rise'),'3 steps');
+    assert.equal(await directionSteps('To right'),'Together');
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
     await choose('Rise');
     assert.equal(await page.textContent('#roomOrder'),'Rise · 1 → 4 → 7');

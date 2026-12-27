@@ -235,8 +235,8 @@
   }
   el('heightView').onclick=()=>roomView(true);
   el('planView').onclick=()=>roomView(false);
-  function spatialPoints(source=points){
-    if(real()||!roomPattern())return source;
+  function spatialPoints(source=points,room=roomPattern()){
+    if(real()||!room)return source;
     return source.map(p=>({...p,across:acrossByAddress.get(p.start),depth:depthByAddress.get(p.start),height:heightByAddress.get(p.start)}));
   }
   const floorLanes=el('floorLanes'),markers=new Map();
@@ -368,7 +368,18 @@
   // fixtures local to this readout, never in the playback patch.
   function roomOrder(){
     if(real())return;
-    const rig=spatialPoints(points.length?points:demo);
+    const source=points.length?points:demo;
+    const mounts=spatialPoints(source,true);
+    for(const button of el('depthPatterns').querySelectorAll('button')){
+      const count=new Set(Bench.steps(mounts,button.value)).size;
+      const label=mounts.length===1?'One light':count===1?'Together':count+' steps';
+      const badge=button.querySelector('.directionSteps');
+      if(badge.textContent===label)continue;
+      badge.textContent=label;
+      badge.classList.toggle('stationary',count===1);
+      button.setAttribute('aria-description',label);
+    }
+    const rig=roomPattern()?mounts:source;
     const style=el('effect').value,steps=Bench.steps(rig,style);
     const groups=[];
     steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
@@ -718,6 +729,12 @@
       selectPattern(b.value);
       syncPattern();
     };
+    if(roomPatterns.includes(b.value)){
+      const badge=document.createElement('small');
+      badge.className='directionSteps';
+      badge.setAttribute('aria-hidden','true');
+      b.append(badge);
+    }
     if(directions.includes(b.value))floorButtons.set(b.value,b);
     else el(roomPatterns.includes(b.value)?'spaceDirections':'patterns').append(b);
   }
