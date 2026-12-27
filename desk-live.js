@@ -447,6 +447,13 @@ const DeskLive=(()=>{
       draft();
     }
     star.onclick=()=>updateStars(selected(),stars.includes(selected()));
+    function paintChips(button,tones){
+      button.querySelector('[aria-hidden="true"]').replaceChildren(...tones.map(name=>{
+        const chip=document.createElement('i');
+        chip.style.backgroundColor=Mood.colours[name];
+        return chip;
+      }));
+    }
     const nextSaved=el('nextSaved'),prevSaved=el('prevSaved');
     for(const step of [prevSaved,nextSaved])step.onclick=()=>{
       if(visibleBank==='Saved'&&!locked&&step.value)applyPalette(step.value);
@@ -485,11 +492,7 @@ const DeskLive=(()=>{
       }
       for(const step of [prevSaved,nextSaved]){
         const tones=step.value?step.value.split(' '):[];
-        step.querySelector('[aria-hidden="true"]').replaceChildren(...tones.map(name=>{
-          const chip=document.createElement('i');
-          chip.style.backgroundColor=Mood.colours[name];
-          return chip;
-        }));
+        paintChips(step,tones);
       }
       const extend=el('extendDuo'),tones=selected().split(' ');
       extend.hidden=visibleBank!=='Trio'||tones.length!==2;
@@ -715,8 +718,13 @@ const DeskLive=(()=>{
     const snapshotDraft=()=>({tones:draftTones,position:slide.value});
     function restoreDraft({tones,position}){
       draftTones=tones;
-      undoDraft.disabled=!past.length;
-      redoDraft.disabled=!future.length;
+      for(const [button,history] of [[undoDraft,past],[redoDraft,future]]){
+        const tones=history.at(-1)?.tones||[];
+        button.disabled=!tones.length;
+        paintChips(button,tones);
+        if(tones.length)button.setAttribute('aria-label',button.textContent+' · '+tones.join(' → '));
+        else button.removeAttribute('aria-label');
+      }
       picks.forEach((pick,i)=>{pick.value=tones[i]||''});
       draft();
       // Restore the scrubber after the new stop count sets its range.

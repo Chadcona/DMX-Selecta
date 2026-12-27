@@ -1213,9 +1213,12 @@ async function test(){
     assert.equal(await page.inputValue('#mixThird'),'');
     assert(await page.isHidden('#repairDraft'));
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
-    await click('undoDraft');
+    assert.equal(await page.locator('#undoDraft i').count(),3);
+    await choose('Undo edit · Blue → Red → Blue');
     assert.equal(await page.inputValue('#mixThird'),'Blue');
-    await click('redoDraft');
+    assert.equal(await page.locator('#redoDraft i').count(),2);
+    await choose('Redo edit · Blue → Red');
+    assert.equal(await page.locator('#redoDraft i').count(),0);
     await choose('+ Purple');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert.equal(await slide.inputValue(),'200');
