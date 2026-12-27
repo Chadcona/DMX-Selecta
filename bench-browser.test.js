@@ -557,6 +557,11 @@ async function test(){
       return position;
     });
     assert.equal(Number(await page.inputValue('#cardPhase')),capturedPhase);
+    assert(await page.isHidden('#returnCapture'));
+    await page.locator('#cardPhase').press(capturedPhase<50?'End':'Home');
+    await click('returnCapture');
+    assert.equal(Number(await page.inputValue('#cardPhase')),capturedPhase);
+    assert(await page.isHidden('#returnCapture'));
     assert.equal(await page.textContent('#pauseCards'),'Resume previews');
     assert.match(await page.textContent('#state'),/playing/);
     await page.evaluate(()=>{

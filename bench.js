@@ -532,7 +532,14 @@
     cardPhase.value=button.value;
     scrubCards();
   };
+  const returnCapture=el('returnCapture');
+  returnCapture.onclick=()=>{
+    cardPhase.value=returnCapture.value;
+    scrubCards();
+    cardPhase.focus({preventScroll:true});
+  };
   function scrubCards(){
+    returnCapture.hidden=!returnCapture.value||returnCapture.value===cardPhase.value;
     for(const button of cardJumps.children)button.setAttribute('aria-pressed',String(button.value===cardPhase.value));
     describeCards();
     showCardTime();
@@ -542,6 +549,7 @@
     }
   }
   function cardControls(){
+    if(!pausedCards)returnCapture.hidden=true;
     pauseCards.textContent=pausedCards?'Resume previews':'Pause previews';
     el('cardPosition').hidden=cardJumps.hidden=travelJump.hidden=!pausedCards;
   }
@@ -561,6 +569,8 @@
     if(phase===null)return;
     pausedCards=true;
     cardPhase.value=Math.floor(phase*1600)/16;
+    returnCapture.value=cardPhase.value;
+    returnCapture.textContent='Back to capture · '+cardPhase.value+'%';
     scrubCards();
     cardControls();
   };
@@ -1290,6 +1300,7 @@
   }
   function dark(reason='Disarmed. Check the lamps are dark.'){
     dismiss();epoch++;
+    returnCapture.value='';returnCapture.hidden=true;
     const old=session;
     live.stop();session=null;playing=scanning=false;el('approved').checked=false;
     if(old?.key||pending&&real())post('/dark',{},true).catch(()=>message('Cannot reach sender. Use independent blackout.'));
