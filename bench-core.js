@@ -155,7 +155,12 @@ const Bench=(()=>{
         g.channels.some((r,i)=>r.start!==g.channels[0].start+i)){
         rejected.push(g);continue;
       }
-      valid.push({...g,start:g.channels[0].start,map:tones.join('')});
+      // Give each confirmed emitter equal weight, regardless of channel order.
+      const mean=axis=>g.channels.reduce((sum,c)=>sum+c[axis],0)/g.channels.length;
+      const point={...g,x:mean('x'),y:mean('y'),start:g.channels[0].start,map:tones.join('')};
+      const nearby=valid.find(other=>distance(point,other)<5);
+      if(nearby)throw Error('Combined spots overlap at addresses '+nearby.start+' and '+point.start+'. Separate the lamps.');
+      valid.push(point);
     }
     return {valid,rejected};
   }

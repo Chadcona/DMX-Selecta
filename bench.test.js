@@ -73,6 +73,12 @@ for(const xs of [[10,6,14],[6,14,10],[14,10,6],[10,8,13]]){
   assert.throws(()=>discoverRGB(xs),/Ambiguous spot at slots 145, 146, 147/);
 }
 assert.equal(discoverRGB([10,8,12]).valid[0].map,'RGB');
+for(const xs of [[10,14,12],[14,12,10],[12,10,14]]){
+  assert.equal(discoverRGB(xs).valid[0].x,12);
+}
+// All individual colours clear the white spot, but their centre is too close.
+assert.throws(()=>Bench.discover([...[8,12,8].map((x,i)=>({x,y:10,start:145+i,tone:'RGB'[i]})),
+  {x:10,y:14.6,start:151,tone:'W'}]),/overlap at addresses 145 and 151/);
 // Saved files cannot transport approval, addresses of nodes, temporary
 // readings, camera frames or the sender key into another session.
 const saved=Bench.snapshot([{...valid[0],secret:'discard'},{start:512,map:'D',x:15,y:12}],'real');
