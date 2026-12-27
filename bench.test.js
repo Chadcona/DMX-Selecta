@@ -208,6 +208,13 @@ assert.deepEqual(desk.tempoControl(beatSample,10),{locked:false,disabled:false,l
 assert(desk.tempoControl(null,0).disabled);
 assert(desk.tempoControl(beatSample,350).disabled);
 assert(desk.tempoControl({...beatSample,aligning:true},0).disabled);
+assert.equal(desk.autoEstimate(beatSample,0),'');
+const tapped={...beatSample,manual:true,detectedBpm:172};
+assert.equal(desk.autoEstimate(tapped,0),'Auto estimate · 172 BPM · -2 BPM');
+assert.match(desk.autoEstimate({...tapped,detectedBpm:176},0),/\+2 BPM/);
+assert.match(desk.autoEstimate({...tapped,detectedBpm:174},0),/same tempo/);
+assert.match(desk.autoEstimate(tapped,350),/No current/);
+assert.match(desk.autoEstimate({...tapped,gain:0},0),/No current/);
 const quietLock={...beatSample,tempoLocked:true,gain:0};
 assert(!desk.timing(quietLock,0));
 const silentLock={...quietLock,detectedBpm:null,tempoState:'Tempo locked'};

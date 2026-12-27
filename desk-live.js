@@ -69,6 +69,13 @@ const DeskLive=(()=>{
     const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
     return Math.min(200,Math.max(60,Math.round(60000/interval)));
   }
+  function autoEstimate(sample,age){
+    if(!sample?.manual&&!sample?.tempoLocked)return '';
+    if(!freshPacket(sample,age)||!(sample.gain>0)||!(sample.detectedBpm>0)||!Number.isFinite(sample.detectedBpm))
+      return 'No current auto estimate. Releasing may pause the chase.';
+    const detected=Math.round(sample.detectedBpm),delta=detected-Math.round(sample.bpm);
+    return 'Auto estimate · '+detected+' BPM · '+(delta?(delta>0?'+':'')+delta+' BPM':'same tempo');
+  }
   function tempoControl(sample,age){
     const locked=!!(sample?.tempoLocked||sample?.manual);
     const available=timing(sample,age)&&Number.isFinite(sample.bpm);
@@ -1270,6 +1277,11 @@ const DeskLive=(()=>{
         tapBeat.disabled=!fresh;
         const prompt=taps.length&&taps.length<3?'Tap '+taps.length+'/3':'Tap tempo';
         if(tapBeat.textContent!==prompt)tapBeat.textContent=prompt;
+        const estimate=autoEstimate(sample,age),note=el('autoEstimate');
+        if(note.textContent!==estimate){
+          note.textContent=estimate;
+          note.hidden=!estimate;
+        }
         const control=tempoControl(sample,age);
         holdBpm.disabled=control.disabled;
         holdBpm.setAttribute('aria-pressed',String(control.locked));
@@ -1367,6 +1379,6 @@ const DeskLive=(()=>{
     }
     return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){taps.length=0;bassPosition.value='left';firstDrum.value='0';beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,tapTempo,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
+  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,autoEstimate,tapTempo,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;

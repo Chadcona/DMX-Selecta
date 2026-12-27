@@ -214,7 +214,9 @@ async function test(){
     await page.waitForTimeout(400);
     await click('tapBeat');
     assert.match(await page.textContent('#holdBpm'),/^Release /);
+    assert.match(await page.textContent('#autoEstimate'),/Auto estimate · 120 BPM/);
     await click('holdBpm');
+    assert(await page.isHidden('#autoEstimate'));
     assert.doesNotMatch(await page.textContent('#holdBpm'),/^Release /);
     await page.evaluate(()=>window.stopClicks());
     await page.waitForFunction(()=>document.querySelector('#syncHint').textContent.includes('Waiting for audio packets'));
