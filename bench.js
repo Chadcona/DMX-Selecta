@@ -1365,9 +1365,12 @@
       video.srcObject=input;
       await video.play();
       if(id!==cameraRequest)return;
-      function presented(){
+      function presented(now,metadata){
         if(id!==cameraRequest)return;
-        fresh=performance.now();
+        // A delayed callback can describe a frame submitted before the pulse.
+        // Presentation time shares the scan clock, but is not sensor exposure time.
+        const submitted=metadata?.presentationTime??now;
+        fresh=Number.isFinite(submitted)&&submitted>0&&submitted<=performance.now()?submitted:0;
         video.requestVideoFrameCallback(presented);
       }
       video.requestVideoFrameCallback(presented);

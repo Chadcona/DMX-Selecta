@@ -1974,7 +1974,7 @@ async function test(){
       const video=document.querySelector('#video');
       Object.defineProperty(video,'srcObject',{value:null,writable:true});
       video.play=async()=>{};
-      video.requestVideoFrameCallback=fn=>{window.mockFrame=fn};
+      video.requestVideoFrameCallback=fn=>{window.mockFrame=metadata=>fn(performance.now(),metadata)};
       document.querySelector('#view').getContext('2d').drawImage=()=>{};
       const track=window.mockTrack={readyState:'live',enabled:true,muted:false,stop(){},getSettings:()=>({})};
       navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[track],getVideoTracks:()=>[track]});
@@ -1992,6 +1992,12 @@ async function test(){
     assert(await page.isDisabled('#arm'));
     await choose('Review camera preview');
     await page.evaluate(()=>window.mockFrame());
+    await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Camera live');
+    // A newly delivered callback for an old frame must not refresh readiness.
+    await page.evaluate(()=>window.mockFrame({presentationTime:performance.now()-1000}));
+    await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Video stalled',null,{timeout:500});
+    assert(await page.isDisabled('#arm'));
+    await page.evaluate(()=>window.mockFrame({presentationTime:performance.now()}));
     await page.waitForFunction(()=>document.querySelector('#sourceTag').textContent==='Camera live');
     // Keep synthetic frames coming while withholding track events.
     for(const state of [{muted:true},{enabled:false},{readyState:'ended'}]){
