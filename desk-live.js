@@ -944,23 +944,22 @@ const DeskLive=(()=>{
     markBeamLook();
     const beamRate=el('beamRate'),pose=el('beamPose');
     const capturePose=el('capturePose');
-    let drawnAngle=null,resumeRate=null;
+    let drawnAngle=null,resumeRate=beamRate.value==='-1'?'0':beamRate.value;
     function showMotion(){
       const manual=beamRate.value==='-1';
       el('beamPoseControl').hidden=!manual;
-      capturePose.hidden=manual&&resumeRate===null;
+      if(!manual)resumeRate=beamRate.value;
       capturePose.textContent=manual?'Resume motion':'Capture position';
       capturePose.disabled=!manual;
       drawnAngle=null;
       beamSummary();
     }
-    beamRate.onchange=()=>{resumeRate=null;showMotion()};
+    beamRate.onchange=showMotion;
     capturePose.onclick=()=>{
-      if(resumeRate!==null){
+      if(beamRate.value==='-1'){
         beamRate.value=resumeRate;
-        resumeRate=null;
       }else{
-        if(drawnAngle===null||beamRate.value==='-1')return;
+        if(drawnAngle===null)return;
         resumeRate=beamRate.value;
         pose.value=Math.round((drawnAngle%(2*Math.PI))*50/Math.PI);
         beamRate.value='-1';

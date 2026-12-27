@@ -716,10 +716,17 @@ async function test(){
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1, 4, 7 · Snare 2, 5 · Hi-hat 3, 6');
     await page.selectOption('#beamCount','0');
     await page.selectOption('#firstDrum','1');
+    await page.selectOption('#beamRate','1');
     await page.selectOption('#beamRate','-1');
     await page.locator('#beamPose').press('ArrowRight');
     await tuneBeams.click();
     assert.match(await tuneBeams.textContent(),/Breathe.*Manual position/);
+    await choose('Resume motion');
+    assert.equal(await page.inputValue('#beamRate'),'1');
+    assert(await page.isHidden('#beamPose'));
+    await tuneBeams.click();
+    await page.selectOption('#beamRate','-1');
+    await tuneBeams.click();
     assert(await page.isVisible('#beamView'));
     await tuneBeams.click();
     assert.equal(await page.inputValue('#beamPose'),'26');
