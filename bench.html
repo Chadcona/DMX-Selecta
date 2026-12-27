@@ -65,6 +65,11 @@ label input,textarea{margin-top:5px;color:var(--text)}
 #patchReview[aria-invalid=true]{color:#ffc276}
 #chaseHint{display:block;margin-top:6px;color:#ffc276}
 #cycleReadout{display:flex;align-items:center;gap:10px;margin:10px 0;font:12px var(--mono);color:var(--mint)}
+@media(max-width:440px){
+  #cycleReadout:has(#cancelNext:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  #cycleReadout:has(#cancelNext:not([hidden])) #cycleBar{grid-column:1/-1;grid-row:2;width:100%}
+  #cancelNext{grid-column:2;grid-row:1;padding:0 8px}
+}
 #nextCycle:not(:empty){display:block;margin-top:4px;color:var(--text)}
 #cycleBar{flex:1;min-width:0;height:7px;accent-color:var(--mint)}
 #progress{display:block;appearance:none;width:100%;height:3px;border:none;accent-color:var(--mint)}

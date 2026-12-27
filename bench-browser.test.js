@@ -273,7 +273,14 @@ async function test(){
     assert.match(await page.textContent('#syncHint'),/16 .*→ 64 beats next cycle/);
     assert(await page.isVisible('#nextCycle'));
     assert.match(await page.textContent('#nextCycle'),/^Next · 64 beats · ≈ [0-9.]+ s$/);
+    await page.setViewportSize({width:320,height:720});
+    assert(await page.evaluate(()=>{
+      const bar=document.querySelector('#cycleBar').getBoundingClientRect();
+      const cancel=document.querySelector('#cancelNext').getBoundingClientRect();
+      return bar.width>=90&&cancel.right<=innerWidth&&bar.top>=cancel.bottom;
+    }), 'Queued change leaves a readable progress bar on a small phone');
     await choose('Cancel next');
+    await page.setViewportSize(desktop);
     assert.equal(await page.evaluate(()=>document.activeElement.id),'cycleReadout');
     assert(await page.isHidden('#cancelNext'));
     assert.equal(await page.inputValue('#cycleBeats'),'16');
