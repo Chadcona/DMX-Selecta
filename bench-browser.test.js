@@ -1492,10 +1492,12 @@ async function test(){
     await click('clearFilters');
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    assert.equal(await page.locator('#prevChips i').count(),2);
     await choose('Previous saved · Red → Blue');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await choose('Previous saved · Blue → Red');
     assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    assert.equal(await page.locator('#prevChips i').count(),3);
     await click('prevSaved');
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('hold');

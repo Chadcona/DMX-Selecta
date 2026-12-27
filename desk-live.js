@@ -482,7 +482,10 @@ const DeskLive=(()=>{
         el('nextName').textContent='Next saved · '+names.join(' → ');
         el('nextPosition').textContent=(nextIndex+1)+' of '+visible.length+
           (visible.length===stars.length?' saved':' matches')+(locked?' · Colour locked':'');
-        el('nextChips').replaceChildren(...names.map(name=>{
+      }
+      for(const step of [prevSaved,nextSaved]){
+        const tones=step.value?step.value.split(' '):[];
+        step.querySelector('[aria-hidden="true"]').replaceChildren(...tones.map(name=>{
           const chip=document.createElement('i');
           chip.style.backgroundColor=Mood.colours[name];
           return chip;
