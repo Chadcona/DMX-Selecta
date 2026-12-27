@@ -663,6 +663,12 @@ async function test(){
     assert.equal(await directionSteps('To rear'),'Together');
     assert.equal(await directionSteps('To walls'),'2 steps');
     assert.equal(await directionSteps('To right'),'3 steps');
+    await click('help');
+    await page.locator('#depthPatterns button[value="To walls"]').hover();
+    assert.match(await page.textContent('#tip'),/Mapped order · 7 → 1 \+ 4/);
+    await page.locator('#depthPatterns button[value="To right"]').hover();
+    assert.match(await page.textContent('#tip'),/^Sweep from left to right.*Mapped order/);
+    await click('help');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
     assert(await page.isHidden('#roomPeaks'));
     await choose('To walls');

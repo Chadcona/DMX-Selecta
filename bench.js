@@ -56,6 +56,8 @@
     saveRoom:'Remember demo heights and depths in this browser. No camera or output settings are saved.',
     undoRoom:'Restore the last saved room, or the initial example if none was saved.',
     defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
+    'To right':'Sweep from left to right across the floor plan.',
+    'To left':'Sweep from right to left across the floor plan.',
     'To walls':'Start along the room centre line and spread toward both side walls.',
     'To centre':'Sweep inward from both walls, pairing mounts equally far from the centre line.',
     Expand:'Pulse from the nearest mount to the farthest, measured from stage centre at floor level.',
@@ -366,24 +368,30 @@
   roomView(false,false);roomStatus();
   // The room editor can audition an order before a scan. Keep its example
   // fixtures local to this readout, never in the playback patch.
+  function addressOrder(rig,steps){
+    const groups=[];
+    steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
+    return groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
+  }
   function roomOrder(){
     if(real())return;
     const source=points.length?points:demo;
     const mounts=spatialPoints(source,true);
     for(const button of el('depthPatterns').querySelectorAll('button')){
-      const count=new Set(Bench.steps(mounts,button.value)).size;
+      const sequence=addressOrder(mounts,Bench.steps(mounts,button.value));
+      const count=sequence.length;
       const label=mounts.length===1?'One light':count===1?'Together':count+' steps';
       const badge=button.querySelector('.directionSteps');
-      if(badge.textContent===label)continue;
+      const detail=tips[button.value]+' '+(points.length?'Mapped':'Example')+' order · '+sequence.join(' → ');
+      if(button.dataset.tip===detail)continue;
+      button.dataset.tip=detail;
       badge.textContent=label;
       badge.classList.toggle('stationary',count===1);
-      button.setAttribute('aria-description',label);
+      button.setAttribute('aria-description',label+'. '+detail);
     }
     const rig=roomPattern()?mounts:source;
     const style=el('effect').value,steps=Bench.steps(rig,style);
-    const groups=[];
-    steps.forEach((step,i)=>(groups[step]??=[]).push(rig[i].start));
-    const order=groups.filter(Boolean).map(ids=>ids.sort((a,b)=>a-b).join(' + '));
+    const order=addressOrder(rig,steps);
     const timeline=el('roomPeaks');
     timeline.hidden=order.length<2;
     timeline.replaceChildren();
