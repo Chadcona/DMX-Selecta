@@ -470,7 +470,13 @@ async function test(){
     await page.waitForSelector('.sampleRow',{state:'detached'});
     await page.locator('#chaseLooks summary').click();
     await page.waitForSelector('.sampleRow.mapped');
-    await page.uncheck('#mappedPreview');
+    // Compare both layouts within one frame, after a complete cycle.
+    assert(await page.evaluate(()=>{
+      const dots=()=>[...document.querySelectorAll('.sampleRow i')];
+      for(const dot of dots())dot.getAnimations()[0].currentTime=8250;
+      document.querySelector('#mappedPreview').click();
+      return dots().every(dot=>Math.abs(dot.getAnimations()[0].currentTime-3250)<1);
+    }));
     assert.equal(await page.locator('.mappedSteps').count(),0);
     assert.equal(await page.locator('#chaseCards button[aria-describedby]').count(),0);
     assert.equal(await page.locator('.sampleRow i').count(),56);

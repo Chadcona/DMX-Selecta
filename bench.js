@@ -561,6 +561,8 @@
     el('mappedPreviewSetting').hidden=!enabled||!points.length;
     const mapped=points.length>0&&el('mappedPreview').checked;
     const layout=mapped?points:samplePoints;
+    // Preserve the running cycle when switching layouts or travel spacing.
+    const phase=pausedCards?0:(cardAnimations()[0]?.currentTime??0)%5000;
     for(const label of cards.querySelectorAll('.mappedSteps')){
       label.parentElement.removeAttribute('aria-describedby');
       label.remove();
@@ -583,7 +585,8 @@
           dot.title='Address '+point.start;
         }
         row.append(dot);
-        dot.animate(frames.map(levels=>({opacity:.1+.9*levels[i]})),{duration:5000,iterations:Infinity});
+        const animation=dot.animate(frames.map(levels=>({opacity:.1+.9*levels[i]})),{duration:5000,iterations:Infinity});
+        if(phase)animation.currentTime=phase;
       });
       const card=cards.children[index];
       card.append(row);
