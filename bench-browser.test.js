@@ -921,6 +921,15 @@ async function test(){
     await choose('To centre');
     assert.equal(await page.textContent('#roomOrder'),'To centre · 1 + 4 → 7');
     await choose('To rear');
+    await click('staggerRoom');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
+    await choose('To right');
+    assert.equal(await page.textContent('#roomOrder'),'To right · 4 → 7 → 1');
+    await choose('Rise');
+    assert.equal(await page.textContent('#roomOrder'),'Rise · 7 → 1 → 4');
+    await choose('To rear');
+    await click('undoMove');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');
     await click('rearRoom');
     assert.deepEqual(await peakLabels.allTextContents(),['0%','65%']);
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');

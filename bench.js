@@ -206,6 +206,7 @@
   const layouts={
     trussRoom:[[1,1,4,9],[4,1,4,1],[7,1,4,5]],
     rearRoom:[[1,1,4,5],[4,18,3,1],[7,18,3,9]],
+    staggerRoom:[[1,1,4,9],[4,10,7,1],[7,19,1,5]],
     towerRoom:[[1,2,1,5],[4,2,4,5],[7,2,7,5]]
   };
   for(const [id,rows] of Object.entries(layouts)){
