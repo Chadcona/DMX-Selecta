@@ -523,7 +523,11 @@
       label.textContent=(group.length>1&&group.length===addresses.length?'All':group.join(' + '))+' · '+Math.round(100*peak)+'%';
     }
   }
-  const cardJumps=el('cardJumps');
+  const cardJumps=el('cardJumps'),travelJump=el('travelJump');
+  travelJump.onclick=()=>{
+    cardPhase.value=travelJump.value;
+    scrubCards();
+  };
   for(const button of cardJumps.children)button.onclick=()=>{
     cardPhase.value=button.value;
     scrubCards();
@@ -539,7 +543,7 @@
   }
   function cardControls(){
     pauseCards.textContent=pausedCards?'Resume previews':'Pause previews';
-    el('cardPosition').hidden=cardJumps.hidden=!pausedCards;
+    el('cardPosition').hidden=cardJumps.hidden=travelJump.hidden=!pausedCards;
   }
   cardPhase.oninput=scrubCards;
   // Keep ordinary arrows at 1% while Shift uses the fine native slider step.
@@ -629,6 +633,9 @@
     el('mappedPreviewSetting').hidden=!enabled||!points.length;
     const mapped=points.length>0&&el('mappedPreview').checked;
     const layout=mapped?points:samplePoints;
+    const endpoint=Math.max(...Bench.peakPhases(samplePoints,'Horizontal',travel.value));
+    travelJump.value=Math.round(endpoint*100);
+    travelJump.textContent='Jump to travel end · '+travelJump.value+'%';
     // Preserve the running cycle when switching layouts or travel spacing.
     const phase=pausedCards?0:(cardAnimations()[0]?.currentTime??0)%5000;
     for(const label of cards.querySelectorAll('.mappedSteps')){

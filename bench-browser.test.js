@@ -565,10 +565,9 @@ async function test(){
     assert.equal(await page.textContent('#mappedSteps0'),'4 · 100%');
     assert.equal(await page.textContent('#mappedSteps1'),'1 · 100%');
     assert.equal(await page.textContent('#mappedSteps4'),'All · 100%');
-    await page.locator('#cardPhase').evaluate(slider=>{
-      slider.value='65';
-      slider.dispatchEvent(new Event('input'));
-    });
+    await choose('Jump to travel end · 65%');
+    assert.equal(await page.inputValue('#cardPhase'),'65');
+    assert.equal(await page.inputValue('#effect'),beforePreview);
     assert.equal(await page.textContent('#mappedSteps1'),'4 · 100%');
     assert.equal(await page.textContent('#mappedSteps8'),'1 · 100%');
     await page.locator('#cardPhase').press('End');
@@ -576,6 +575,7 @@ async function test(){
     await click('pauseCards');
     assert(await page.isHidden('#cardPhase'));
     assert(await page.isHidden('#cardJumps'));
+    assert(await page.isHidden('#travelJump'));
     assert.equal(await page.locator('.sampleRow i').first().evaluate(dot=>dot.getAnimations()[0].playState),'running');
     assert.equal(await page.locator('.sampleRow.mapped i').count(),27);
     assert.deepEqual(await page.locator('.mappedSteps').allTextContents(),
