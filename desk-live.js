@@ -624,6 +624,16 @@ const DeskLive=(()=>{
         button.setAttribute('aria-pressed',String(slide.value===button.value));
       });
       const position=Number(slide.value)/100;
+      const compare=el('compareFade'),fraction=Number(slide.value)%100;
+      compare.hidden=last<2||fraction===0;
+      if(!compare.hidden){
+        const next=(Math.floor(position)+1)%last;
+        compare.textContent='Compare '+tones[next]+' → '+tones[(next+1)%tones.length]+' at '+fraction+'%';
+        compare.onclick=()=>{
+          slide.value=next*100+fraction;
+          previewDraft();
+        };
+      }
       const keep=el('keepFade');
       keep.hidden=tones.length!==3;
       if(!keep.hidden){

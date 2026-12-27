@@ -1353,7 +1353,14 @@ async function test(){
     await page.locator('details:has(#paletteEnd) > summary').click();
     await page.selectOption('#paletteEnd','once');
     assert.equal(await slide.getAttribute('max'),'200');
+    await choose('Preview Amber → Green at 50%');
+    await slide.press('ArrowLeft');
+    await choose('Compare Green → Pink at 49%');
+    assert.equal(await slide.inputValue(),'149');
+    await choose('Compare Amber → Green at 49%');
+    assert.equal(await slide.inputValue(),'49');
     await slide.press('End');
+    assert(await page.isHidden('#compareFade'));
     assert.equal(await slide.getAttribute('aria-valuetext'),'Pink · hold');
     assert.equal(await page.textContent('#draftStops [aria-pressed=true]'),'Pink');
     assert.equal(await page.textContent('#keepFade'),'Keep Duo · Green → Pink');
@@ -1361,6 +1368,8 @@ async function test(){
     assert.equal(await slide.inputValue(),'100');
     assert.equal(await slide.getAttribute('aria-valuetext'),'Green · hold');
     assert.equal(await page.locator('#draftFades button:visible').count(),1);
+    await slide.press('ArrowLeft');
+    assert(await page.isHidden('#compareFade'));
     await page.selectOption('#mixThird','Pink');
     await page.selectOption('#paletteEnd','loop');
     assert.equal(await slide.getAttribute('max'),'300');
