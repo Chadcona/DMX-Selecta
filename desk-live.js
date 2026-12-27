@@ -432,17 +432,22 @@ const DeskLive=(()=>{
       draft();
     }
     star.onclick=()=>updateStars(selected(),stars.includes(selected()));
-    const nextSaved=el('nextSaved');
-    nextSaved.onclick=()=>{
-      if(visibleBank==='Saved'&&!locked&&nextSaved.value)applyPalette(nextSaved.value);
+    const nextSaved=el('nextSaved'),prevSaved=el('prevSaved');
+    for(const step of [prevSaved,nextSaved])step.onclick=()=>{
+      if(visibleBank==='Saved'&&!locked&&step.value)applyPalette(step.value);
     };
     function mark(){
       const visible=visibleBank==='Saved'?Array.from(el('looks').children,b=>b.value):[];
-      nextSaved.hidden=visible.length<2;
+      el('savedSteps').hidden=visible.length<2;
+      const current=visible.indexOf(selected());
+      prevSaved.hidden=visible.length<3;
+      prevSaved.disabled=locked;
+      prevSaved.value=prevSaved.hidden?'':visible.at(Math.max(current,0)-1);
+      prevSaved.setAttribute('aria-label','Previous saved · '+prevSaved.value.split(' ').join(' → '));
       nextSaved.disabled=locked;
-      const nextIndex=nextSaved.hidden?-1:(visible.indexOf(selected())+1)%visible.length;
+      const nextIndex=visible.length<2?-1:(current+1)%visible.length;
       nextSaved.value=visible[nextIndex]||'';
-      if(!nextSaved.hidden){
+      if(nextIndex>=0){
         const names=nextSaved.value.split(' ');
         el('nextName').textContent='Next saved · '+names.join(' → ');
         el('nextPosition').textContent=(nextIndex+1)+' of '+visible.length+
