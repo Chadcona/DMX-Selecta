@@ -214,7 +214,15 @@ async function test(){
     assert.deepEqual(await page.locator('#cardJumps button').allTextContents(),['Beat 1','Beat 5','Beat 9','Beat 13']);
     await choose('Beat 9');
     assert.match(await page.textContent('#cardTime'),/^Beat 9 \/ 16 · 50% · ≈ /);
+    await choose('Next beat');
+    assert.equal(await page.inputValue('#cardPhase'),'56.25');
+    await choose('Beat 1');
+    await choose('Previous beat');
+    assert.equal(await page.inputValue('#cardPhase'),'93.75');
+    await choose('Next beat');
+    assert.equal(await page.inputValue('#cardPhase'),'0');
     await click('pauseCards');
+    assert(await page.isHidden('#previewBeatSteps'));
     await click('previewChases');
     await page.locator('#chaseLooks summary').click();
     await choose('Slower · 32 beats');

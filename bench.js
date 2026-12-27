@@ -508,16 +508,24 @@
       scrubCards();
     }else for(const animation of cardAnimations())animation.play();
     cardControls();
-    if(!pausedCards)describeCards();
+    if(!pausedCards){beatSteps.hidden=true;describeCards()}
   };
   let musicSeconds=null,musicBeats=null;
   const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
+  const beatSteps=el('previewBeatSteps');
+  for(const button of beatSteps.children)button.onclick=()=>{
+    if(!pausedCards||!musicBeats||el('sync').value!=='music')return;
+    const index=Math.floor(musicBeats*Number(cardPhase.value)/100);
+    cardPhase.value=((index+Number(button.value)+musicBeats)%musicBeats)*100/musicBeats;
+    scrubCards();
+  };
   function showCardTime(){
     if(!pausedCards)return;
     const free=el('sync').value==='free';
     const seconds=cardSeconds(free);
     const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(2);
     const synced=!free&&musicBeats;
+    beatSteps.hidden=!synced;
     const beatAt=value=>1+Math.floor(musicBeats*Number(value)/100);
     for(const button of cardJumps.children){
       const label=synced?'Beat '+beatAt(button.value):button.value==='0'?'Start':button.value+'%';
