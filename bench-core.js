@@ -124,7 +124,13 @@ const Bench=(()=>{
     if(!first||!second)throw Error('Weak or ambiguous response. Check the map, exposure and reflections.');
     if(distance(first,second)>5)throw Error('The spot moved between pulses. Keep the camera and fixture still.');
     const point={x:(first.x+second.x)/2,y:(first.y+second.y)/2};
-    if(others.some(p=>distance(p,point)<5))throw Error('Two lamps appear in the same place. Separate their spots and check addressing.');
+    const nearby=others.filter(p=>distance(p,point)<5);
+    if(nearby.length){
+      const addresses=nearby.map(p=>p.start).filter(Number.isInteger);
+      const conflict=addresses.length?'Spot overlaps previously scanned '+(addresses.length===1?'address ':'addresses ')+addresses.join(', '):
+        'Two lamps appear in the same place';
+      throw Error(conflict+'. Separate their spots and check addressing.');
+    }
     return point;
   }
   function discover(readings){

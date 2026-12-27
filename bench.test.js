@@ -59,6 +59,11 @@ for(const [image,expected] of [[blank,/No clear/],[faint,/too faint/],[over,/18.
   assert.match(reason,expected);
 }
 assert.throws(()=>Bench.confirm({x:10,y:12},{x:21,y:12},[]),/moved between pulses/);
+const nearbySpots=[{x:6,y:12,start:169},{x:14,y:12,start:151},{x:15,y:12,start:145}];
+const checkSpot=(x,others)=>Bench.confirm({x:x-1,y:12},{x:x+1,y:12},others);
+assert.throws(()=>checkSpot(10,nearbySpots),/addresses 169, 151\. Separate/);
+assert.throws(()=>checkSpot(6,nearbySpots),/address 169\. Separate/);
+assert.deepEqual(checkSpot(20,nearbySpots),{x:20,y:12});
 const responses=[...'GBRWRRGB'].map((tone,i)=>({start:i+1,x:i<4?80:15,y:12,tone}));
 const {valid,rejected}=Bench.discover(responses);
 assert.equal(valid[0].map,'GBRW');
