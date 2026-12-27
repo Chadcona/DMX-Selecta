@@ -219,6 +219,13 @@ for(const times of [[0,500,1500,2000,2500],[0,1000,1500,2000]]){
   assert.equal(rates.pop(),120);
   assert(rates.every(rate=>rate===null));
 }
+const splitTaps=[];
+for(const time of [0,500,1000,2000,3000])desk.tapTempo(splitTaps,time);
+assert.match(desk.tapHint(splitTaps),/Keeping current tempo/);
+desk.tapTempo(splitTaps,3500);
+assert.equal(desk.tapHint(splitTaps),'');
+desk.tapTempo(splitTaps,5000);
+assert.equal(desk.tapHint(splitTaps),'');
 const uneven=[];
 assert.deepEqual([0,460,1000].map(t=>desk.tapTempo(uneven,t)),[null,null,120]);
 const taps=[];
