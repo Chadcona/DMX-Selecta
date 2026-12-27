@@ -545,7 +545,14 @@ async function test(){
     assert.equal(await diagrams.count(),0);
     assert.equal(await page.locator('.sampleRow i').count(),63);
     assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),63);
-    await click('pauseCards');
+    const capturedPhase=await page.evaluate(()=>{
+      const phase=document.querySelector('#cycleBar').value;
+      document.querySelector('#captureCycle').click();
+      return Math.floor(phase*1600)/16;
+    });
+    assert.equal(Number(await page.inputValue('#cardPhase')),capturedPhase);
+    assert.equal(await page.textContent('#pauseCards'),'Resume previews');
+    assert.match(await page.textContent('#state'),/playing/);
     await page.evaluate(()=>{
       document.querySelector('#pauseCards').click();
       document.querySelector('.sampleRow i').getAnimations()[0].currentTime=4975;

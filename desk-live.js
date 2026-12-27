@@ -1497,7 +1497,7 @@ const DeskLive=(()=>{
         peaks.classList.remove('tracking');
         peaks.style.removeProperty('--playhead');
       }
-      if(wrap.hidden!==!value)wrap.hidden=!value;
+      if(wrap.hidden!==!value)wrap.hidden=el('captureCycle').hidden=!value;
       if(!value)return;
       el('cycleBar').value=value.position;
       if(el('cycleLabel').textContent!==value.label)el('cycleLabel').textContent=value.label;

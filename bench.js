@@ -555,6 +555,13 @@
     cardPhase.value=Number(cardPhase.value)+delta;
     scrubCards();
   };
+  el('captureCycle').onclick=()=>{
+    if(!playing||el('cycleReadout').hidden)return;
+    pausedCards=true;
+    cardPhase.value=Math.floor(el('cycleBar').value*1600)/16;
+    scrubCards();
+    cardControls();
+  };
   pauseCards.onclick=()=>{
     pausedCards=!pausedCards;
     if(pausedCards){
