@@ -719,7 +719,18 @@ const DeskLive=(()=>{
       updateLayoutButton();
     }
     swapBeam.onclick=()=>{if(previousBeam)auditionBeam(previousBeam)};
+    const flipBeamFade=el('flipBeamFade');
+    const oppositeFade={travel:'reverse',reverse:'travel',converge:'outward',outward:'converge'};
+    flipBeamFade.onclick=()=>{
+      const next=oppositeFade[beamColours.value];
+      if(boosted||!next)return;
+      beamColours.value=next;
+      beamColours.dispatchEvent(new Event('change',{bubbles:true}));
+    };
     function beamSummary(){
+      const next=oppositeFade[beamColours.value];
+      flipBeamFade.hidden=boosted||!next;
+      if(next)flipBeamFade.textContent='Flip fade · '+beamColours.querySelector('[value="'+next+'"]').textContent.replace(/^Fade · /,'');
       const colours=boosted?'Trio boost':beamColours.selectedOptions[0].textContent;
       el('beamSummary').textContent=[colours,el('beamZoom').selectedOptions[0].textContent,
         el('beamRate').selectedOptions[0].textContent].join(' / ');
