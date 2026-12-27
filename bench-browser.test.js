@@ -208,6 +208,14 @@ async function test(){
     assert.equal(await page.inputValue('#sync'),'music');
     assert.match(await page.textContent('#state'),/playing/);
     await page.locator('#beams > summary').click();
+    await page.locator('#chaseLooks summary').click();
+    await click('previewChases');
+    await click('pauseCards');
+    await page.locator('#cardJumps [value="50"]').click();
+    assert.match(await page.textContent('#cardTime'),/^Beat 9 \/ 16 · 50% · ≈ /);
+    await click('pauseCards');
+    await click('previewChases');
+    await page.locator('#chaseLooks summary').click();
     await choose('Slower · 32 beats');
     assert.match(await page.textContent('#syncHint'),/Beat [0-9]+ \/ 16 · ≈ [0-9]+\.[0-9]s left → 32 beats next cycle/);
     await choose('Slower · 64 beats');

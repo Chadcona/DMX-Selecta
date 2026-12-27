@@ -299,7 +299,7 @@ const DeskLive=(()=>{
     }
   }
   function create(el,readPreview,onPreviewSpeed=()=>{},onPlaybackReason=()=>{}){
-    let previousSpeed=null,previousBeat=null;
+    let previousSpeed=null,previousBeat=null,previousLength=null;
     const journey=el('journey'),hold=el('hold'),sync=el('sync'),listen=el('listen');
     const cycle=chaseClock(),beats=el('cycleBeats');
     const free=freeClock(),speed=el('cycleSeconds');
@@ -1463,10 +1463,12 @@ const DeskLive=(()=>{
         previousBeat=secondsPerBeat;
         for(const option of beats.options)option.textContent=beatLabel(Number(option.value),secondsPerBeat);
       }
-      const cardSeconds=secondsPerBeat===null?null:secondsPerBeat*(progress?.length??Number(beats.value));
-      if(previousSpeed!==cardSeconds){
+      const cardLength=secondsPerBeat===null?null:(progress?.length??Number(beats.value));
+      const cardSeconds=cardLength===null?null:secondsPerBeat*cardLength;
+      if(previousSpeed!==cardSeconds||previousLength!==cardLength){
         previousSpeed=cardSeconds;
-        onPreviewSpeed(cardSeconds);
+        previousLength=cardLength;
+        onPreviewSpeed(cardSeconds,cardLength);
       }
       const valid=sync.value==='free'||(progress&&timing(sample,age));
       const readout=valid?cycleReadout(chaseMs,Number(speed.value),progress,secondsPerBeat):null;

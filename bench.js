@@ -510,14 +510,15 @@
     cardControls();
     if(!pausedCards)describeCards();
   };
-  let musicSeconds=null;
+  let musicSeconds=null,musicBeats=null;
   const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
   function showCardTime(){
     if(!pausedCards)return;
     const free=el('sync').value==='free';
     const seconds=cardSeconds(free);
     const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(2);
-    const text=cardPhase.value+'% · '+(free?'':musicSeconds?'≈ ':'sample ')+elapsed+'s';
+    const beat=!free&&musicBeats?'Beat '+(1+Math.floor(musicBeats*Number(cardPhase.value)/100))+' / '+musicBeats+' · ':'';
+    const text=beat+cardPhase.value+'% · '+(free?'':musicSeconds?'≈ ':'sample ')+elapsed+'s';
     el('cardTime').textContent=text;
     cardPhase.setAttribute('aria-valuetext',text);
   }
@@ -788,7 +789,8 @@
   }
   let playbackReason='';
   const playbackHint=()=> (playbackReason?'Armed · '+playbackReason:'Playing')+' · Escape disarms output.';
-  const live=DeskLive.create(el,readBeamPreview,seconds=>{
+  const live=DeskLive.create(el,readBeamPreview,(seconds,beats)=>{
+    musicBeats=beats;
     musicSeconds=seconds;
     if(drawer.open&&!el('previewTransport').hidden)cardTiming();
   },reason=>{
