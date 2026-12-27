@@ -432,7 +432,16 @@ const DeskLive=(()=>{
       draft();
     }
     star.onclick=()=>updateStars(selected(),stars.includes(selected()));
+    const nextSaved=el('nextSaved');
+    nextSaved.onclick=()=>{
+      if(visibleBank==='Saved'&&!locked&&nextSaved.value)applyPalette(nextSaved.value);
+    };
     function mark(){
+      const visible=visibleBank==='Saved'?Array.from(el('looks').children,b=>b.value):[];
+      nextSaved.hidden=visible.length<2;
+      nextSaved.disabled=locked;
+      nextSaved.value=nextSaved.hidden?'':visible[(visible.indexOf(selected())+1)%visible.length];
+      nextSaved.textContent=nextSaved.hidden?'':'Next saved · '+nextSaved.value.split(' ').join(' → ');
       const extend=el('extendDuo'),tones=selected().split(' ');
       extend.hidden=visibleBank!=='Trio'||tones.length!==2;
       if(!extend.hidden)extend.textContent='Build from '+tones.join(' + ');

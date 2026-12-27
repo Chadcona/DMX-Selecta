@@ -1241,7 +1241,16 @@ async function test(){
     await page.selectOption('#savedSize','3');
     assert(await page.isHidden('#matchSingle'));
     await page.selectOption('#savedSize','2');
+    await choose('Next saved · Blue → Red');
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    await choose('Next saved · Red → Blue');
+    assert.equal(await page.textContent('#nextSaved'),'Next saved · Blue → Red');
+    await choose('Single');
+    await choose('Blue');
+    await choose('Saved');
+    await page.selectOption('#savedSize','2');
     await choose('Browse from Blue');
+    assert(await page.isHidden('#nextSaved'));
     assert.deepEqual(await looks.allTextContents(),['Blue · Red']);
     assert.equal(await page.inputValue('#savedSize'),'2');
     assert.equal(await page.textContent('#colourName'),'Blue');
@@ -1250,6 +1259,7 @@ async function test(){
     await looks.first().click();
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('hold');
+    assert(await page.isDisabled('#nextSaved'));
     await page.selectOption('#savedSize','2');
     assert.equal(await looks.count(),2);
     await page.selectOption('#savedTone','Blue');
