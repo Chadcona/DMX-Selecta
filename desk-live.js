@@ -548,6 +548,13 @@ const DeskLive=(()=>{
     };
     for(let i=0;i<7;i++)row.append(document.createElement('i'));
     layout.onchange=previewDraft;
+    const stopButtons=picks.map((_,i)=>{
+      const button=document.createElement('button');
+      button.dataset.tip='Jump to this exact colour in the draft without changing playback.';
+      button.onclick=()=>{slide.value=100*i;previewDraft()};
+      el('draftStops').append(button);
+      return button;
+    });
     const fadeButtons=Array.from({length:3},(_,i)=>{
       const button=document.createElement('button');
       button.value=100*i+50;
@@ -563,6 +570,16 @@ const DeskLive=(()=>{
       const once=el('paletteEnd').value==='once';
       const last=once?tones.length-1:tones.length;
       slide.max=100*last;
+      stopButtons.forEach((button,i)=>{
+        button.hidden=i>=tones.length;
+        if(button.hidden){button.removeAttribute("aria-pressed");return}
+        if(button.textContent!==tones[i]){
+          button.textContent=tones[i];
+          button.style.borderTopColor=Mood.colours[tones[i]];
+          button.setAttribute('aria-label','Preview stop '+(i+1)+' · '+tones[i]);
+        }
+        button.setAttribute('aria-pressed',String(Number(slide.value)%(100*tones.length)===100*i));
+      });
       fadeButtons.forEach((button,i)=>{
         button.hidden=i>=last;
         if(button.hidden)return;

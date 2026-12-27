@@ -1097,6 +1097,10 @@ async function test(){
     await choose('+ Purple');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert.equal(await slide.inputValue(),'200');
+    await choose('Preview stop 2 · Red');
+    assert.equal(await slide.inputValue(),'100');
+    assert.equal(await page.textContent('#draftStops [aria-pressed=true]'),'Red');
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await choose('Preview Blue → Red at 50%');
     await slide.press('ArrowRight');
     const beforeReverse=await sample.evaluate(node=>node.style.backgroundColor);
@@ -1209,6 +1213,7 @@ async function test(){
     assert.equal(await slide.getAttribute('max'),'200');
     await slide.press('End');
     assert.equal(await slide.getAttribute('aria-valuetext'),'Pink · hold');
+    assert.equal(await page.textContent('#draftStops [aria-pressed=true]'),'Pink');
     assert.equal(await page.textContent('#keepFade'),'Keep Duo · Green → Pink');
     await page.selectOption('#mixThird','');
     assert.equal(await slide.inputValue(),'100');
