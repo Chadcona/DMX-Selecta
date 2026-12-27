@@ -216,6 +216,12 @@ async function test(){
     assert.match(await page.textContent('#cardTime'),/^Beat 9 \/ 16 · 50% · ≈ /);
     await choose('Next beat');
     assert.equal(await page.inputValue('#cardPhase'),'56.25');
+    await page.evaluate(()=>{
+      document.querySelector('#pauseCards').click();
+      document.querySelector('.sampleRow i').getAnimations()[0].currentTime=7812.5;
+      document.querySelector('#pauseCards').click();
+    });
+    assert.match(await page.textContent('#cardTime'),/^Beat 10 \/ 16 · 56.25%/);
     await choose('Beat 1');
     await choose('Previous beat');
     assert.equal(await page.inputValue('#cardPhase'),'93.75');
@@ -480,6 +486,9 @@ async function test(){
     await page.check('#mappedPreview');
     assert(await frozenCards());
     await page.locator('#cardJumps [value="50"]').click();
+    await page.locator('#cardPhase').press('ArrowRight');
+    assert.equal(await page.inputValue('#cardPhase'),'51');
+    await page.locator('#cardPhase').press('ArrowLeft');
     assert.equal(await page.textContent('#cardTime'),'50% · 2.50s');
     assert.equal(await page.textContent('#cardJumps [aria-pressed=true]'),'50%');
     assert(await page.locator('.sampleRow i').evaluateAll(dots=>dots.every(dot=>dot.getAnimations()[0].currentTime===2500)));

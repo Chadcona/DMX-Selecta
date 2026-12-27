@@ -501,10 +501,21 @@
     el('cardPosition').hidden=cardJumps.hidden=!pausedCards;
   }
   cardPhase.oninput=scrubCards;
+  // Keep ordinary arrows at 1% while Shift uses the fine native slider step.
+  cardPhase.onkeydown=event=>{
+    if(event.shiftKey||event.altKey||event.ctrlKey||event.metaKey)return;
+    const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
+    if(!delta)return;
+    event.preventDefault();
+    cardPhase.value=Number(cardPhase.value)+delta;
+    scrubCards();
+  };
   pauseCards.onclick=()=>{
     pausedCards=!pausedCards;
     if(pausedCards){
-      cardPhase.value=Math.floor((cardAnimations()[0]?.currentTime||0)/50)%100;
+      // Keep sub-percent beat boundaries such as beat 10 of 16 at 56.25%.
+      const percent=((cardAnimations()[0]?.currentTime||0)%5000)/50;
+      cardPhase.value=Math.floor(percent*16)/16;
       scrubCards();
     }else for(const animation of cardAnimations())animation.play();
     cardControls();
