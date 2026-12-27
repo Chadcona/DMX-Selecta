@@ -1086,6 +1086,12 @@
     field.focus();
     field.setSelectionRange(start,start+lines[index].length);
   };
+  const reviewSetup=el('reviewSetup');
+  reviewSetup.onclick=()=>{
+    if(reviewSetup.hidden||session||pending||loading)return;
+    page('setup');
+    focusControl(reviewSetup.value);
+  };
   const reviewPending=el('reviewPending');
   const repeatFixture=el('repeatFixture');
   function pendingShortcut(){
@@ -1106,6 +1112,11 @@
     el('rigRoute').textContent=real()&&!setup?host+' · '+route:'';
     el('setupIssue').textContent=setup;
     el('setupIssue').hidden=!setup;
+    reviewSetup.hidden=!real()||!!session||pending||loading||(!setup&&!!stream);
+    if(!reviewSetup.hidden){
+      reviewSetup.value=setup?(Bench.privateNode(host)?'universe':'host'):'device';
+      reviewSetup.textContent={host:'Review Node IP',universe:'Review universe',device:'Review camera input'}[reviewSetup.value];
+    }
     let issue=setup;
     if(!issue&&real()&&!stream)issue='Start the camera in Setup.';
     // Review the channel footprint even before camera or controller setup.

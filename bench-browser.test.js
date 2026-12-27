@@ -1701,6 +1701,25 @@ async function test(){
     assert.match(await page.textContent('.omitted'),/8, 9 · No complete/);
     assert(await page.isDisabled('#play'));
     await page.keyboard.press('Escape');
+    // Test only the setup UI. Replace all device and sender entry points.
+    await page.evaluate(()=>{
+      window.attempts=0;
+      window.fetch=navigator.mediaDevices.getUserMedia=async()=>{window.attempts++;throw Error('Offline test')};
+      navigator.mediaDevices.enumerateDevices=async()=>[];
+    });
+    await choose('Setup');
+    await page.selectOption('#mode','real');
+    await page.fill('#host','');
+    await page.fill('#universe','0');
+    for(const [label,id,value] of [['Review Node IP','host','192.168.1.10'],['Review universe','universe','2'],['Review camera input','device',null]]){
+      await choose('Rig');
+      assert(await page.isDisabled('#arm'));
+      await choose(label);
+      assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+      if(value)await page.fill('#'+id,value);
+    }
+    assert.equal(await page.evaluate(()=>window.attempts),0);
+    await page.selectOption('#mode','demo');
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}
