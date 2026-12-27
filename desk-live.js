@@ -55,8 +55,22 @@ const DeskLive=(()=>{
   function beatLabel(count,secondsPerBeat){
     return secondsPerBeat===null?String(count):count+' · ≈ '+Number((count*secondsPerBeat).toFixed(2))+' s';
   }
+  // Match the rehearsal desk without loading its simulator into the sender.
+  const tapTimeoutMs=1050;
+  function tapTempo(taps,now){
+    const gap=now-taps.at(-1);
+    if(gap<240)return null;
+    if(gap>tapTimeoutMs)taps.length=0;
+    taps.push(now);
+    if(taps.length>7)taps.shift();
+    if(taps.length<3)return null;
+    const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b);
+    const mid=Math.floor(gaps.length/2);
+    const interval=(gaps[mid]+gaps[gaps.length-1-mid])/2;
+    return Math.min(200,Math.max(60,Math.round(60000/interval)));
+  }
   function tempoControl(sample,age){
-    const locked=!!sample?.tempoLocked;
+    const locked=!!(sample?.tempoLocked||sample?.manual);
     const available=timing(sample,age)&&Number.isFinite(sample.bpm);
     return {locked,disabled:!locked&&!available,
       label:locked?'Release '+Math.round(sample.bpm)+' BPM':available?'Lock '+Math.round(sample.bpm)+' BPM':'Lock BPM'};
@@ -1120,6 +1134,7 @@ const DeskLive=(()=>{
     };
     master.oninput();
     function disconnect(reason){
+      taps.length=0;
       input?.close();input=clock=null;received=0;clearCycle();
       listen.textContent='Connect audio';listen.disabled=!!el('audioDevice').selectedOptions[0]?.disabled;
       el('audioDevice').disabled=false;refreshInputs.disabled=false;status(reason);updateMonitor();
@@ -1188,16 +1203,24 @@ const DeskLive=(()=>{
       el('cycleBar').value=value.position;
       if(el('cycleLabel').textContent!==value.label)el('cycleLabel').textContent=value.label;
     }
-    const holdBpm=el('holdBpm');
+    const holdBpm=el('holdBpm'),tapBeat=el('tapBeat'),taps=[];
     const canHold=()=>sync.value==='music'&&el('mode').value==='demo';
     function releaseTempo(){
-      if(clock?.read().tempoLocked)clock.tapRate(null);
+      taps.length=0;
+      if(clock?.read().manual)clock.tapRate(null);
     }
+    tapBeat.onclick=()=>{
+      const now=performance.now();
+      if(!canHold()||!clock||!freshPacket(clock.read(),now-received))return;
+      const bpm=tapTempo(taps,now);
+      if(bpm)clock.tapRate(bpm);
+      updateMonitor();
+    };
     holdBpm.onclick=()=>{
       if(!canHold()||!clock)return;
       const state=tempoControl(clock.read(),performance.now()-received);
       if(state.locked)releaseTempo();
-      else if(!state.disabled)clock.lockTempo();
+      else if(!state.disabled&&clock.lockTempo())taps.length=0;
       updateMonitor();
     };
     el('mode').addEventListener('change',()=>{releaseTempo();updateMonitor()});
@@ -1243,6 +1266,10 @@ const DeskLive=(()=>{
       }
       el('tempoHold').hidden=!canHold();
       if(canHold()){
+        if(!fresh||performance.now()-taps.at(-1)>tapTimeoutMs)taps.length=0;
+        tapBeat.disabled=!fresh;
+        const prompt=taps.length&&taps.length<3?'Tap '+taps.length+'/3':'Tap tempo';
+        if(tapBeat.textContent!==prompt)tapBeat.textContent=prompt;
         const control=tempoControl(sample,age);
         holdBpm.disabled=control.disabled;
         holdBpm.setAttribute('aria-pressed',String(control.locked));
@@ -1338,8 +1365,8 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){bassPosition.value='left';firstDrum.value='0';beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){taps.length=0;bassPosition.value='left';firstDrum.value='0';beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
-  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
+  return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,tapTempo,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();
 if(typeof module!=='undefined')module.exports=DeskLive;
