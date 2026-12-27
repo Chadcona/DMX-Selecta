@@ -1123,6 +1123,7 @@ async function test(){
     await page.selectOption('#travel','Long');
     assert(await page.isEnabled('#recallChase'));
     assert.match(await page.textContent('#pinInfo'),/Classic travel/);
+    assert.equal(await page.textContent('#pinChanges'),'Classic travel');
     await click('recallChase');
     assert.equal(await page.inputValue('#travel'),'Classic');
     assert(await page.isDisabled('#recallChase'));
@@ -1134,7 +1135,8 @@ async function test(){
     await click('pinChase');
     await choose('Ripple');
     assert.equal(await page.textContent('#recallChase'),'Recall Glide');
-    assert.equal(await page.textContent('#quickRecall'),'Recall pinned · Glide');
+    assert.equal(await page.textContent('#pinTitle'),'Recall pinned · Glide');
+    assert.equal(await page.textContent('#pinChanges'),'Wide pulse · 15% background');
     await click('pinChase');
     assert.equal(await page.textContent('#undoPin'),'Undo replacement · Glide');
     assert.equal(await page.textContent('#recallChase'),'Recall Ripple');
