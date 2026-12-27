@@ -884,6 +884,16 @@
     window.scrollTo(0,0);
   }
   for(const b of document.querySelectorAll('[data-page],[data-go]'))b.onclick=()=>page(b.dataset.page||b.dataset.go);
+  function openMappedLive(){
+    page('live');
+    if(!points.length||!session||scanning)return;
+    // Land on the heading, so a repeated key cannot start playback.
+    const heading=el('playbackHeading');
+    heading.focus({preventScroll:true});
+    const top=heading.getBoundingClientRect().top-document.querySelector('body > header').getBoundingClientRect().bottom;
+    window.scrollBy(0,top-12);
+  }
+  document.querySelector('[data-go="live"]').onclick=openMappedLive;
   // Navigation moves focus without changing playback or audio capture.
   function jumpToLive(id){
     if(id==='top'){
@@ -1583,7 +1593,7 @@
     if(!demoSession||demoSession.key||real())return;
     await el('scan').onclick();
     if(session===demoSession&&!real()&&points.length===demo.length&&document.body.dataset.page==='rig'){
-      page('live');
+      openMappedLive();
       message('Demo ready. Choose a palette and a chase, then press Play mapped lights.');
     }
   };

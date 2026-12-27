@@ -115,7 +115,15 @@ async function test(){
     const physical=JSON.stringify({map:{format:'selecta-camera-patch',version:1,mode:'real',
       fixtures:[{start:1,map:'RGB',x:10,y:10}]},host:'192.168.1.2',universe:'1'});
     await page.evaluate(([key,value])=>localStorage.setItem(key,value),[legacyKey,physical]);
-    await choose('Live');assert(await page.isHidden('#rigShortcut'));await click('play');
+    const desktop=page.viewportSize();
+    await page.setViewportSize({width:375,height:812});
+    await choose('Open Live →');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'playbackHeading');
+    assert(await page.evaluate(()=>document.querySelector('#play').getBoundingClientRect().bottom<=innerHeight));
+    await page.keyboard.press('Enter');
+    assert.doesNotMatch(await page.textContent('#state'),/playing/);
+    await page.setViewportSize(desktop);
+    assert(await page.isHidden('#rigShortcut'));await click('play');
     await page.waitForSelector('#cycleReadout');
     await click('help');
     await page.locator('#patterns button[value="Reverse"]').hover();
