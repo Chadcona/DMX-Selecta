@@ -553,6 +553,11 @@ async function test(){
     assert.match(await page.textContent('#orderHint'),/Mapped lights/);
     await choose('To rear');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
+    const playhead=()=>page.locator('#roomPeaks').evaluate(e=>e.style.getPropertyValue('--playhead'));
+    await page.waitForFunction(()=>document.getElementById('roomPeaks').style.getPropertyValue('--playhead'));
+    const initialPosition=await playhead();
+    await page.waitForFunction(old=>document.getElementById('roomPeaks').style.getPropertyValue('--playhead')!==old,initialPosition);
+    assert.match(await playhead(),/%$/);
     const peakLabels=page.locator('#roomPeaks span');
     assert.equal(await peakLabels.count(),3);
     assert.equal(await peakLabels.first().textContent(),'0%');
@@ -878,6 +883,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.keyboard.press('Escape');
     assert(await page.isHidden('#cycleReadout'));
+    assert.equal(await playhead(),'');
     assert.equal(await page.inputValue('#beamSource'),'playback');
     assert.match(await page.textContent('#activeBeam'),/Follow playback$/);
     assert.match(await page.textContent('#state'),/disarmed/);

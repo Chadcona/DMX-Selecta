@@ -1077,6 +1077,14 @@ const DeskLive=(()=>{
     window.addEventListener('pagehide',()=>disconnect('Audio disconnected'));
     function showCycle(value){
       const wrap=el('cycleReadout');
+      const peaks=el('roomPeaks'),room=el('depthDemo');
+      if(value&&!room.hidden&&room.open&&!peaks.hidden&&document.body.dataset.page==='live'){
+        peaks.classList.add('tracking');
+        peaks.style.setProperty('--playhead',(value.position*100).toFixed(2)+'%');
+      }else if(peaks.style.getPropertyValue('--playhead')){
+        peaks.classList.remove('tracking');
+        peaks.style.removeProperty('--playhead');
+      }
       if(wrap.hidden!==!value)wrap.hidden=!value;
       if(!value)return;
       el('cycleBar').value=value.position;
