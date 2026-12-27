@@ -178,6 +178,10 @@ summary{cursor:pointer;color:var(--mint)}
 #leg{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;font-size:13px}
 #legTime{font:12px var(--mono);color:var(--muted)}
 #ribbon{margin:0 0 10px}
+#nextSaved{width:100%;justify-content:flex-start;text-align:left}
+#nextChips{display:flex;flex:none;gap:2px;width:52px;height:23px;border-radius:6px;overflow:hidden}
+#nextChips i{flex:1}
+#nextPosition{display:block;margin:2px 0 0;font-size:11px}
 #returnPalette{width:100%;justify-content:flex-start;text-align:left}
 #returnChip{width:23px;height:23px;flex:none;border:1px solid #ffffff47;border-radius:6px}
 #returnPalette small{display:block;margin:2px 0 0;font-size:11px}
@@ -384,7 +388,7 @@ summary{cursor:pointer;color:var(--mint)}
 <label id="startToneRow" hidden><input type="checkbox" id="startTone"> <span id="startToneLabel"></span></label>
 <div class="row"><small id="filterCount" role="status"></small><button id="clearFilters" hidden data-tip="Show every palette in this bank without changing playback.">Clear filters</button></div>
 </div>
-<button id="nextSaved" hidden data-tip="Play the next visible favourite in Saved order. After the last match, return to the first. Chase timing stays unchanged."></button>
+<button id="nextSaved" hidden data-tip="Play the next visible favourite in Saved order. After the last match, return to the first. Chase timing stays unchanged." aria-labelledby="nextName" aria-describedby="nextPosition"><span id="nextChips" aria-hidden="true"></span><span><span id="nextName"></span><small id="nextPosition"></small></span></button>
 <details id="paletteFiles" hidden><summary>Transfer palettes</summary>
 <small>Export Saved in order or add missing palettes from another desk. Only colour names are transferred. Playback stays the same.</small>
 <button id="exportStars">Export all Saved</button>

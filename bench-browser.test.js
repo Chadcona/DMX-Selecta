@@ -1244,7 +1244,11 @@ async function test(){
     await choose('Next saved · Blue → Red');
     assert.equal(await page.textContent('#colourName'),'Blue → Red');
     await choose('Next saved · Red → Blue');
-    assert.equal(await page.textContent('#nextSaved'),'Next saved · Blue → Red');
+    assert.equal(await page.textContent('#nextName'),'Next saved · Blue → Red');
+    assert.equal(await page.textContent('#nextPosition'),'1 of 2 matches');
+    const chipColours=items=>items.map(i=>i.style.backgroundColor);
+    assert.deepEqual(await page.locator('#nextChips i').evaluateAll(chipColours),
+      await looks.first().locator('i span').evaluateAll(chipColours));
     await choose('Single');
     await choose('Blue');
     await choose('Saved');
@@ -1260,6 +1264,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('hold');
     assert(await page.isDisabled('#nextSaved'));
+    assert.equal(await page.textContent('#nextPosition'),'2 of 3 saved · Colour locked');
     await page.selectOption('#savedSize','2');
     assert.equal(await looks.count(),2);
     await page.selectOption('#savedTone','Blue');
