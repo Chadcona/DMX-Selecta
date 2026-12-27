@@ -59,6 +59,22 @@ for(const cols of [1,2,3,4,5]){
     }
   }
 }
+// Rehearsal and Live must recover on the same tap, including at DnB tempos.
+const liveDesk=require('./desk-live.js');
+for(const interval of [300,345,500,750,1000]){
+  for(const missed of [1,2]){
+    const rehearsal=[],live=[];
+    const times=[0,1,2,3,4,5].filter(i=>i!==missed).map(i=>i*interval);
+    const rates=times.map(time=>{
+      const bpm=Lab.tapTempo(rehearsal,time);
+      assert.equal(bpm,liveDesk.tapTempo(live,time));
+      assert.deepEqual(rehearsal,live);
+      return bpm;
+    });
+    assert.equal(rates[2],null);
+    assert.equal(rates.at(-1),Math.round(60000/interval));
+  }
+}
 const taps=[];
 for(const t of [0,345,690,1040,1380])Lab.tapTempo(taps,t);
 assert.equal(Lab.tapTempo(taps,1725),174);
