@@ -354,8 +354,17 @@ const DeskLive=(()=>{
       if(stars.includes(previous))choice.value=previous;
       choice.onchange();
     }
+    const destination=el('moveStarPosition'),moveHere=el('moveStarHere');
+    destination.oninput=()=>{
+      moveHere.disabled=!choice.value||!destination.validity.valid||destination.valueAsNumber===choice.selectedIndex;
+    };
+    moveHere.onclick=()=>moveStar(destination.valueAsNumber-1);
     choice.onchange=()=>{
       const position=choice.selectedIndex;
+      el('moveStarRow').hidden=!position||stars.length<3;
+      destination.max=stars.length;
+      destination.value=position||'';
+      destination.oninput();
       el('savedPosition').textContent=choice.value?'Position '+position+' of '+stars.length+' in all Saved':'';
       el('earlierStar').disabled=el('promoteStar').disabled=position<=1;
       el('laterStar').disabled=!choice.value||position===stars.length;
@@ -373,7 +382,7 @@ const DeskLive=(()=>{
     };
     function moveStar(target){
       const index=stars.indexOf(choice.value);
-      if(index<0||target<0||target>=stars.length||index===target)return;
+      if(!Number.isInteger(target)||index<0||target<0||target>=stars.length||index===target)return;
       const move={value:choice.value,index};
       stars.splice(target,0,...stars.splice(index,1));
       persistStars(null,0,move);

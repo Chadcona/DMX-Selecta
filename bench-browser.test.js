@@ -1332,6 +1332,18 @@ async function test(){
     assert(await page.isDisabled('#promoteStar'));
     assert.match(await looks.first().textContent(),/Blue · Red/);
     const priorOrder=await looks.allTextContents();
+    for(const invalid of ['','0','2.5','4','1']){
+      await page.fill('#moveStarPosition',invalid);
+      assert(await page.isDisabled('#moveStarHere'));
+    }
+    await page.fill('#moveStarPosition','3');
+    await click('moveStarHere');
+    assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[2],priorOrder[0]]);
+    assert.equal(await page.inputValue('#moveStarPosition'),'3');
+    assert(await page.isDisabled('#moveStarHere'));
+    await click('undoStarMove');
+    assert.deepEqual(await looks.allTextContents(),priorOrder);
+    assert.equal(await page.inputValue('#moveStarPosition'),'1');
     assert(await page.isDisabled('#earlierStar'));
     await click('laterStar');
     assert.equal(await page.textContent('#savedPosition'),'Position 2 of 3 in all Saved');
