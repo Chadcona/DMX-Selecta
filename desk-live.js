@@ -653,6 +653,17 @@ const DeskLive=(()=>{
       slide.setAttribute('aria-valuetext',label);
     }
     slide.oninput=previewDraft;
+    slide.onkeydown=event=>{
+      if(!event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||
+        !['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();
+      const max=Number(slide.max),next=Number(slide.value)+(event.key==='ArrowRight'?100:-100);
+      if(el('paletteEnd').value==='once'){
+        if(next<0||next>max)return;
+        slide.value=next;
+      }else slide.value=(next+max)%max;
+      previewDraft();
+    };
     function suggestAccents(tones){
       const choices=el('accentChoices');
       choices.replaceChildren();

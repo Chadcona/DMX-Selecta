@@ -1232,6 +1232,12 @@ async function test(){
     await slide.press('ArrowRight');
     assert.equal(await activeFade.textContent(),'Blue → Red');
     assert.equal(await activeFade.evaluate(b=>b.style.getPropertyValue('--fade-position')),'51%');
+    await slide.press('Shift+ArrowLeft');
+    assert.equal(await slide.inputValue(),'251');
+    assert.equal(await activeFade.textContent(),'Purple → Blue');
+    await slide.press('Shift+ArrowRight');
+    assert.equal(await slide.inputValue(),'51');
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
     const gradient=await activeFade.locator('i').evaluate(node=>
       node.style.backgroundImage.match(/rgb\([^)]+\)/g));
     assert.equal(gradient.length,9);
