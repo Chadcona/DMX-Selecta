@@ -1085,6 +1085,15 @@ async function test(){
     await page.selectOption('#mixNext','Amber');
     assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ White']);
     await click('undoDraft');
+    await page.selectOption('#mixThird','Blue');
+    assert(await page.isDisabled('#saveDraft'));
+    await choose('Remove repeat · Blue → Red');
+    assert.equal(await page.inputValue('#mixThird'),'');
+    assert(await page.isHidden('#repairDraft'));
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    await click('undoDraft');
+    assert.equal(await page.inputValue('#mixThird'),'Blue');
+    await click('redoDraft');
     await choose('+ Purple');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert.equal(await slide.inputValue(),'200');

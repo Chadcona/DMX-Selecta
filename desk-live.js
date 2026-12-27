@@ -631,8 +631,18 @@ const DeskLive=(()=>{
     function draft(){
 
       const tones=picks.map(p=>p.value).filter(Boolean);
+      const distinct=[...new Set(tones)];
+      const repeat=distinct.length!==tones.length;
       suggestAccents(tones);
-      const repeat=new Set(tones).size!==tones.length;
+      const repair=el('repairDraft');
+      repair.hidden=!repeat||distinct.length!==2;
+      if(!repair.hidden){
+        repair.textContent='Remove repeat · '+distinct.join(' → ');
+        repair.onclick=()=>{
+          editDraft(distinct,0);
+          picks[2].focus({preventScroll:true});
+        };
+      }
       for(const p of picks)p.style.borderTopColor=Mood.colours[p.value]||'';
       el('reversePalette').hidden=tones.length!==3;
       el('draftPreview').hidden=repeat;
