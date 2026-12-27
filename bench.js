@@ -557,8 +557,10 @@
   };
   el('captureCycle').onclick=()=>{
     if(!playing||el('cycleReadout').hidden)return;
+    const phase=live.capturePosition();
+    if(phase===null)return;
     pausedCards=true;
-    cardPhase.value=Math.floor(el('cycleBar').value*1600)/16;
+    cardPhase.value=Math.floor(phase*1600)/16;
     scrubCards();
     cardControls();
   };

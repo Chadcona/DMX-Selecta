@@ -1724,7 +1724,13 @@ const DeskLive=(()=>{
       return {colour,ms,
         level:active?Number(el('master').value)/100:0};
     }
-    return {frame,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){taps.length=0;bassPosition.value='left';firstDrum.value='0';mirrorDrums.checked=false;beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
+    function capturePosition(){
+      // The countdown display refreshes at 8 Hz. Use the latest rendered frame.
+      if(chaseMs===null||el('effect').value==='Wash')return null;
+      if(sync.value==='music'&&(!progress||!timing(clock?.read(),performance.now()-received)))return null;
+      return (chaseMs%5000)/5000;
+    }
+    return {frame,capturePosition,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){taps.length=0;bassPosition.value='left';firstDrum.value='0';mirrorDrums.checked=false;beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,autoEstimate,tapTempo,tapHint,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();

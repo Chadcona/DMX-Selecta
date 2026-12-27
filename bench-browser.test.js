@@ -546,9 +546,15 @@ async function test(){
     assert.equal(await page.locator('.sampleRow i').count(),63);
     assert.equal(await page.locator("#chaseCards").evaluate(cards=>cards.getAnimations({subtree:true}).filter(a=>a.effect.target.matches(".sampleRow i")).length),63);
     const capturedPhase=await page.evaluate(()=>{
-      const phase=document.querySelector('#cycleBar').value;
-      document.querySelector('#captureCycle').click();
-      return Math.floor(phase*1600)/16;
+      const bar=document.querySelector('#cycleBar'),displayed=bar.value;
+      const capture=document.querySelector('#captureCycle');
+      capture.click();
+      const position=Number(document.querySelector('#cardPhase').value);
+      // An outdated progress meter must not move a capture in the same frame.
+      bar.value=position<50?.75:.25;
+      capture.click();
+      bar.value=displayed;
+      return position;
     });
     assert.equal(Number(await page.inputValue('#cardPhase')),capturedPhase);
     assert.equal(await page.textContent('#pauseCards'),'Resume previews');
