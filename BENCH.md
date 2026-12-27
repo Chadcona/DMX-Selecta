@@ -38,6 +38,7 @@ Stay in **Demo** for these exercises. You can try each independently after the d
 | Try this | Controls | What to look for |
 | --- | --- | --- |
 | Check the chase order | In **Chase presets**, enable previews and mapped positions. Pause the previews and drag **Preview cycle** to 0%. | Glide peaks at 4, Pinpoint at 1 and Breath on all three. The cards show brightness before the master level. Scrubbing leaves playback alone. |
+| Compare the same moment across chases | In Demo, play Horizontal with Classic travel. Enable mapped previews. Choose **Capture live position**, then **Jump to travel end · 65%**. | At 65%, Pinpoint peaks at 4 and Ripple at 1. **Back to capture** restores the sampled percentage after you scrub. The desk samples its last rendered frame while playback continues. It cannot measure physical lamp delay. |
 | Reverse the chase | Choose **Glide**, then **Flip direction**. | The sweep runs the other way with the same width, background and timing. **Faster** and **Slower** in Timing change the chase independently of the palette. |
 | Contrast two colours | In **Duo**, try **Blue · Amber**, **Red · Cyan**, **Green · Pink** or **Purple · Green**. | To reverse the order, filter by the second colour and tick **Start with** before selecting the pair. |
 | Keep a blue mood | Choose **Single → Blue**, then **Duo → Browse from Blue**. Switch to **Trio**. | Both banks offer blends beginning with blue. **Clear filters** restores the full bank. Choosing a card applies it immediately when unlocked. |
@@ -48,13 +49,14 @@ Stay in **Demo** for these exercises. You can try each independently after the d
 
 ### Virtual beams
 
-All nine quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
+All ten quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
 
 | Look | Motion and colour layout |
 | --- | --- |
 | Canopy | Wide fan with mirrored colours |
 | Lattice | Narrow crosses with alternating colours |
 | Tide | Breathing wave with a left-to-right fade |
+| Ebb | Breathing reverse wave with a right-to-left fade |
 | Curtain | Broad sweep with a right-to-left fade |
 | Prism | Tight moving focus with colours flowing inward |
 | Bloom | Breathing wings with colours spreading from the centre |
@@ -62,6 +64,7 @@ All nine quick looks keep the brightness source, motion timing and active palett
 | Outflow | Broad wave and colour fade from the centre to both edges |
 | Vortex | Narrow wave and colour fade from both edges inward |
 
+- To compare opposite waves, choose **7 virtual heads**, then **Tide** and **Ebb**. Use **Swap back** to alternate between them. **Capture position** freezes virtual aim and width. Step by a quarter cycle in either direction, then choose **Resume motion**. Colour and brightness continue to follow their sources.
 - Under **Shape**, try **Scissor** for alternating sweeps. Choose **7 virtual heads** or more to compare **Surge** moving outward with **Echo** moving inward. With three heads, the centre stays fixed and only the outer pair moves.
 - **Trio boost** repeats three solid colours across the heads. **Save trio colours** stores their order as a sequential palette. Tap the boost again to reveal the ongoing palette. Selecting another palette, layout or quick look clears the boost, as does Blackout.
 - **Preview row** compares 3, 5, 6, 7, 12 or 24 virtual heads. With **Split drums** and **Mirror from centre**, try five for a solo centre kick with paired snares and hats, or six for three symmetrical pairs in the default drum order. **Follow playback** spreads camera patterns across the row. Vertical sweeps run horizontally in this view. Room effects repeat the nearest mapped brightness. Return to **Mapped lights** to see addresses.
