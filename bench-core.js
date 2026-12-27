@@ -282,7 +282,10 @@ const Bench=(()=>{
     return delays.map(delay=>order.indexOf(delay)+1);
   }
   function chaseAlternative(points,room){
-    const candidates=room?['To right','To rear','Rise']:['Horizontal','Vertical'];
+    // Prefer a simple axis on ties. A diagonal can separate rows and columns
+    // that would otherwise pulse together on a rectangular rig.
+    const candidates=room?['To right','To rear','Rise','Rear right','Rear left','Rear climb','Stage climb']:
+      ['Horizontal','Vertical'];
     return candidates.map(name=>({name,count:new Set(steps(points,name)).size}))
       .filter(item=>item.count>1).sort((a,b)=>b.count-a.count)[0]?.name;
   }

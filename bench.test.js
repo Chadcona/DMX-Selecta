@@ -472,6 +472,12 @@ assert.equal(Bench.depthAt(NaN,160),null);
   assert.equal(Bench.chaseHint([],'Vertical'),'');
   const mounts=[0,1,2].map(i=>({x:10*i,y:0,depth:0,height:i,across:i%2}));
   assert.match(Bench.chaseHint(mounts,'To rear',true),/Try Rise/);
+  const grid=[0,4].flatMap(depth=>[1,3].map(across=>({across,depth,height:2})));
+  assert.match(Bench.chaseHint(grid,'Rise',true),/Try Rear right/);
+  assert.deepEqual(Bench.steps(grid,Bench.chaseAlternative(grid,true)),[1,2,3,4]);
+  const stacked=grid.map(({depth,across})=>({across:5,depth,height:across}));
+  assert.equal(Bench.chaseAlternative(stacked,true),'Rear climb');
+  assert.equal(Bench.chaseAlternative(grid.slice(0,2),true),'To right');
   assert.match(Bench.chaseHint([mounts[0],mounts[0]],'To rear',true),/Move a light/);
 }
 
