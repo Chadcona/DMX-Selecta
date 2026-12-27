@@ -325,11 +325,22 @@ const DeskLive=(()=>{
       el('laterStar').disabled=!choice.value||position===stars.length;
       el('removeStar').disabled=el('copyStar').disabled=!choice.value;
     };
+    const undoStarMove=el('undoStarMove');
+    let lastMove=null;
+    undoStarMove.onclick=()=>{
+      if(!lastMove)return;
+      const {value,index}=lastMove;
+      stars.splice(index,0,...stars.splice(stars.indexOf(value),1));
+      choice.value=value;
+      persistStars();
+      choice.focus();
+    };
     function moveStar(target){
       const index=stars.indexOf(choice.value);
       if(index<0||target<0||target>=stars.length||index===target)return;
+      const move={value:choice.value,index};
       stars.splice(target,0,...stars.splice(index,1));
-      persistStars();
+      persistStars(null,0,move);
     }
     el('promoteStar').onclick=()=>moveStar(0);
     el('earlierStar').onclick=()=>moveStar(choice.selectedIndex-2);
@@ -356,7 +367,10 @@ const DeskLive=(()=>{
       else return;
       persistStars(index>=0?{value,index}:null);
     }
-    function persistStars(lastRemoval=null,added=0){
+    function persistStars(lastRemoval=null,added=0,move=null){
+      lastMove=move;
+      undoStarMove.hidden=!move;
+      undoStarMove.textContent=move?'Undo move · '+move.value.split(' ').join(' → ')+' to position '+(move.index+1):'';
       // Imports append only. Any other bank mutation invalidates this range.
       importedCount=added;
       undoImport.hidden=!added;

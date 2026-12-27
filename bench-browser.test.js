@@ -1154,6 +1154,15 @@ async function test(){
     assert.equal(await page.textContent('#applyMix'),'Apply Red → Blue');
     assert.equal(await page.inputValue('#savedChoice'),'Blue Red');
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    const originalOrder=await looks.allTextContents();
+    await click('promoteStar');
+    assert.match(await page.textContent('#undoStarMove'),/Blue → Red to position/);
+    await page.selectOption('#savedChoice','Red Blue');
+    await click('undoStarMove');
+    assert.deepEqual(await looks.allTextContents(),originalOrder);
+    assert.equal(await page.inputValue('#savedChoice'),'Blue Red');
+    assert(await page.isHidden('#undoStarMove'));
+    assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await click('promoteStar');
     assert(await page.isDisabled('#promoteStar'));
     assert.match(await looks.first().textContent(),/Blue · Red/);
@@ -1171,6 +1180,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.selectOption('#savedChoice','Red Blue');
     await click('removeStar');
+    assert(await page.isHidden('#undoStarMove'));
     assert.match(await page.textContent('#undoUnsave'),/Red → Blue/);
     await click('undoUnsave');
     assert.deepEqual(await looks.allTextContents(),priorOrder);
