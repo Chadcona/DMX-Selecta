@@ -309,7 +309,8 @@ const DeskLive=(()=>{
     let phase=0,remaining=0,last=null,locked=false,stops=[],input,clock,received=0;
     const status=text=>{el('audioStatus').hidden=false;el('audioStatus').textContent=text};
     const groups={Single:Mood.decks.Solo,Duo:[...Mood.decks.Duo,'Amber Cyan','Blue White','Red Amber',
-        'Blue Purple','Red Pink','Purple Pink','Green Cyan','Amber White','Green White'],
+        'Blue Purple','Red Pink','Purple Pink','Green Cyan','Amber White','Green White',
+        'Blue Amber','Red Cyan','Green Pink','Purple Green'],
       Trio:[...Mood.decks.Trio,'Blue Purple Pink','Amber Pink Purple','Green Cyan Blue',
         'Red Pink White','Amber White Cyan','Green White Cyan','Purple Cyan Pink',
         'Red Cyan White','Blue Amber White','Green Purple Pink','Purple White Blue']};

@@ -1498,6 +1498,11 @@ async function test(){
       }
       assert.equal(await page.inputValue('#savedTone'),'');
       const all=await looks.allTextContents();
+      if(bank==='Duo'){
+        for(const pair of ['Blue · Amber','Red · Cyan','Green · Pink','Purple · Green'])assert(all.includes(pair));
+        // Browse from either end already covers reversed pairs.
+        assert.equal(new Set(all.map(pair=>pair.split(' · ').sort().join(' '))).size,all.length);
+      }
       await page.selectOption('#savedTone','Blue');
       assert.deepEqual(await looks.allTextContents(),all.filter(label=>label.includes('Blue')));
       await page.check('#startTone');
