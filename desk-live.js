@@ -276,6 +276,7 @@ const DeskLive=(()=>{
       case 'Focus':return 450+65*Math.sin(angle);
       case 'Wings':return 450+offset*(105+290*Math.sin(angle));
       case 'Wave':return x+122*Math.sin(angle-offset*Math.PI);
+      case 'Reverse wave':return x-122*Math.sin(angle+offset*Math.PI);
       case 'Scissor':return x+(rank%2?-122:122)*Math.sin(angle);
       case 'Surge':
       case 'Echo':{
@@ -886,6 +887,7 @@ const DeskLive=(()=>{
       Focus:'All beams meet at one point that moves side to side.',
       Wings:'Both sides open and close together, crossing through the centre.',
       Wave:'Each beam follows its neighbour in a wave from left to right.',
+      'Reverse wave':'Each beam follows its neighbour from right to left.',
       Scissor:'Neighbouring beams sweep in opposite directions.',
       Surge:'A mirrored wave travels from the centre to the edges.',
       Echo:'A mirrored wave travels from both edges to the centre.'
@@ -925,6 +927,7 @@ const DeskLive=(()=>{
       ['Canopy','Fan','open','mirror','Wide fan with colours mirrored from both edges.'],
       ['Lattice','Cross','tight','alternate','Tight crossed beams with alternating colours.'],
       ['Tide','Wave','breathe','travel','A breathing wave with colour fades travelling left to right.'],
+      ['Ebb','Reverse wave','breathe','reverse','A breathing wave with colour fades travelling right to left.'],
       ['Curtain','Sweep','open','reverse','Wide parallel sweep with colour fades travelling right to left.'],
       ['Prism','Focus','tight','converge','Narrow beams meet at a moving point as colours flow inward.'],
       ['Bloom','Wings','breathe','outward','Mirrored wings breathe from narrow to wide as colours spread from the centre.'],

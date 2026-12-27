@@ -549,11 +549,11 @@ async function test(){
     }
     const beamHelp=await page.locator('#beamChoices button,#beamLooks button').evaluateAll(buttons=>
       buttons.map(b=>b.dataset.tip&&b.dataset.tip===b.getAttribute('aria-description')));
-    assert.equal(beamHelp.length,18);
+    assert.equal(beamHelp.length,20);
     assert(beamHelp.every(Boolean));
     const thumbnails=await page.locator('#beamLooks canvas[aria-hidden=true]').evaluateAll(items=>
       items.map(tile=>tile.toDataURL()));
-    assert.equal(new Set(thumbnails).size,9);
+    assert.equal(new Set(thumbnails).size,10);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     // Reopening must render immediately, before any interval can fire.
     const reopened=await page.evaluate(async()=>{
@@ -573,6 +573,7 @@ async function test(){
       ['Curtain','Sweep','open','reverse'],
       ['Prism','Focus','tight','converge'],
       ['Bloom','Wings','breathe','outward'],
+      ['Ebb','Reverse wave','breathe','reverse'],
       ['Tide','Wave','breathe','travel'],
       ['Lattice','Cross','tight','alternate'],
       ['Canopy','Fan','open','mirror']
@@ -628,7 +629,7 @@ async function test(){
     await page.selectOption('#beamCount','12');
     assert(await page.isHidden('#compareWave'));
     await page.selectOption('#beamCount','0');
-    for(const name of ['Scissor','Surge','Echo','Wings','Wave']){
+    for(const name of ['Scissor','Surge','Echo','Wings','Reverse wave','Wave']){
       await choose(name);
       assert.equal(await activeLook.count(),0);
       assert.deepEqual(await page.locator('#beamChoices [aria-pressed=true]').allTextContents(),[name]);

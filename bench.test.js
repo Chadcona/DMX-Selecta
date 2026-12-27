@@ -346,10 +346,12 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   for(let i=0;i<=32;i++){
     const angle=i*Math.PI/16;
     for(const offset of [-1,-.5,0,.5,1]){
-      for(const mode of ['Fan','Cross','Sweep','Focus','Wings','Wave','Scissor','Surge','Echo']){
+      for(const mode of ['Fan','Cross','Sweep','Focus','Wings','Wave','Reverse wave','Scissor','Surge','Echo']){
         const target=desk.beamTarget(mode,offset,angle);
         assert(target>=40&&target<=860);
       }
+      const mirror=desk.beamTarget('Wave',offset,angle)+desk.beamTarget('Reverse wave',-offset,angle);
+      assert(Math.abs(mirror-900)<1e-9);
       for(const shape of ['Wings','Surge','Echo']){
         assert(Math.abs(desk.beamTarget(shape,offset,angle)+desk.beamTarget(shape,-offset,angle)-900)<1e-9);
       }
