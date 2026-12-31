@@ -624,7 +624,10 @@ async function test(){
     const frozenTime=await page.textContent('#legTime');
     assert(await page.isDisabled('#duration'));
     await choose('Save by tapping cards');
-    await looks.first().click();
+    await looks.first().press('Enter');
+    assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
+    await looks.last().press('Home');
+    assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
     assert(await looks.first().isDisabled());
     assert(await looks.nth(1).isEnabled());
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);

@@ -960,6 +960,15 @@ const DeskLive=(()=>{
       const names=strip.parentElement.value.split(' ');
       strip.style.backgroundImage=fadeGradient(names,names.length-(el('paletteEnd').value==='once'?1:0));
     }
+    function saveCard(button,keyboard){
+      const grid=button.parentElement;
+      updateStars(button.value,stars.includes(button.value));
+      if(!keyboard||!collecting)return;
+      // Saving disables this card. Keep the keyboard in the grid without moving touch users.
+      const cards=Array.from(grid.children),start=cards.indexOf(button)+1;
+      const next=cards.slice(start).concat(cards.slice(0,start)).find(card=>!card.disabled);
+      (next||collectLooks).focus();
+    }
     function bank(name){
       const blends=isBlendBank(name);
       if(name!==visibleBank&&!(blends&&isBlendBank(visibleBank)))size.value=toneFilter.value='';
@@ -1030,11 +1039,11 @@ const DeskLive=(()=>{
             if(event.key!=='f'||event.repeat||event.isComposing||event.defaultPrevented||
               event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
             event.preventDefault();
-            updateStars(value,stars.includes(value));
+            saveCard(b,true);
           };
         }
-        b.onclick=()=>{
-          if(collecting&&locked)updateStars(value);
+        b.onclick=event=>{
+          if(collecting&&locked)saveCard(b,event.detail===0);
           else applyPalette(value);
         };
         el('looks').append(b);
@@ -1159,11 +1168,13 @@ const DeskLive=(()=>{
       grid.addEventListener('keydown',event=>{
         if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
         const items=Array.from(grid.children),index=items.indexOf(event.target);
+        if(event.repeat&&collecting&&grid===el('looks')&&event.key==='Enter')event.preventDefault();
         if(index<0||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
         event.preventDefault();
         const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-        const target={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index-columns,
-          ArrowDown:index+columns,Home:0,End:items.length-1}[event.key];
+        const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns,Home:1,End:-1}[event.key];
+        let target=event.key==='Home'?0:event.key==='End'?items.length-1:index+step;
+        while(items[target]?.disabled)target+=step;
         items[target]?.focus();
       });
     }
