@@ -49,8 +49,9 @@ const DeskLive=(()=>{
     return freshPacket(sample,age) && sample.gain>0 && !sample.held && !sample.aligning && Number.isFinite(sample.beat);
   }
   function previewSeconds(sample,age,beats){
-    if(!timing(sample,age)||!Number.isFinite(sample.bpm)||Math.round(sample.bpm)<1)return null;
-    return beats*60/Math.round(sample.bpm);
+    if(!timing(sample,age)||!Number.isFinite(sample.bpm)||sample.bpm<1)return null;
+    // Match the fractional tempo used by the beat clock over long chases.
+    return beats*60/sample.bpm;
   }
   function beatLabel(count,secondsPerBeat){
     return secondsPerBeat===null?String(count):count+' · ≈ '+Number((count*secondsPerBeat).toFixed(2))+' s';

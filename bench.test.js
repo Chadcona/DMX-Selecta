@@ -310,14 +310,20 @@ assert.equal(desk.monitor({...beatSample,detectedBpm:null,tempoState:'Finding te
 assert.deepEqual(desk.tempoControl(quietLock,0),{locked:true,disabled:false,label:'Release 174 BPM'});
 assert(desk.timing(tracked,10));
 const previewBeat={...tracked,bpm:120.1};
-assert.equal(desk.beatLabel(16,desk.previewSeconds(previewBeat,10,1)),'16 · ≈ 8 s');
+assert.equal(desk.beatLabel(16,desk.previewSeconds(previewBeat,10,1)),'16 · ≈ 7.99 s');
 assert.equal(desk.beatLabel(8,60/128),'8 · ≈ 3.75 s');
 assert.equal(desk.beatLabel(32,desk.previewSeconds(previewBeat,350,1)),'32');
-assert.equal(desk.previewSeconds(previewBeat,10,16),8);
+assert.equal(desk.previewSeconds(previewBeat,10,16),960/120.1);
 assert.equal(desk.previewSeconds(previewBeat,350,16),null);
 assert.equal(desk.previewSeconds({...previewBeat,aligning:true},10,16),null);
 assert.equal(desk.previewSeconds({...previewBeat,bpm:0},10,16),null);
-assert.equal(desk.previewSeconds(previewBeat,10,8),4);
+assert.equal(desk.previewSeconds(previewBeat,10,8),480/120.1);
+for(const bpm of [120,120.5,173.5]){
+  const seconds=desk.previewSeconds({...previewBeat,bpm},10,1);
+  assert(Math.abs(seconds*64*bpm/60-64)<1e-10);
+  assert.equal(desk.cycleReadout(0,5,{position:1,length:64},seconds).label,
+    'Beat 1 / 64 · ≈ '+(Math.ceil(38400/bpm)/10).toFixed(1)+'s');
+}
 for(const change of [{gain:0},{held:true},{aligning:true},{beat:NaN}])
   assert(!desk.timing({...tracked,...change},10));
 assert(desk.timing(tracked,349.99));
