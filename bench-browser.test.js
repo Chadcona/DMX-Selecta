@@ -1097,6 +1097,8 @@ async function test(){
     assert.deepEqual(await peakLabels.allTextContents(),['0%','65%']);
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 + 7');
     await click('towerRoom');
+    assert(await page.isDisabled('#alignHeight'));
+    assert.match(await page.textContent('#alignHint'),/overlap mounts/);
     assert.equal(await directionSteps('Rise'),'3 steps');
     assert.equal(await directionSteps('To right'),'Together');
     assert.equal(await page.getAttribute('#heightView','aria-pressed'),'true');
@@ -1148,6 +1150,11 @@ async function test(){
     assert.equal(await light.evaluate(item=>item.classList.contains('editingMount')),false);
     assert.equal(await page.locator('#floorLanes .editingMount').textContent(),'4');
     const coords=()=>page.locator('#mountReadout b').allTextContents();
+    await choose('Match depth · 4 m');
+    assert(await page.isDisabled('#alignDepth'));
+    assert.deepEqual(await page.locator('#depthRows input').evaluateAll(inputs=>inputs.map(i=>i.value)),['4','4','4']);
+    await click('undoMove');
+    assert(await page.isEnabled('#alignDepth'));
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     await page.locator('#editMount summary').click();
     await page.fill('#editX','9');

@@ -179,6 +179,7 @@
     const changed=data!==JSON.stringify(savedRoom||Bench.demoRoom());
     if(savedRoom&&!changed)roomWarning='';
     el('roomStatus').textContent=roomWarning||(changed?'Unsaved room changes.':savedRoom?'Room saved in this browser.':'Example room · demo only');
+    updateAlignment();
     const left=Bench.mirrorRoom(roomData(),'left'),right=Bench.mirrorRoom(roomData(),'right');
     el('mirrorLeft').disabled=!left||JSON.stringify(left)===data;
     el('mirrorRight').disabled=!right||JSON.stringify(right)===data;
@@ -291,7 +292,25 @@
     el('editMount').open=false;
     markers.get(selectedMount).focus({preventScroll:true});
   };
+  function updateAlignment(){
+    const rows=roomData(),source=rows.find(row=>row[0]===selectedMount);
+    const blocked=[];
+    for(const [axis,name] of [[1,'Depth'],[2,'Height']]){
+      const button=el('align'+name);
+      const next=rows.map(row=>row.map((value,i)=>i===axis?source[i]:value));
+      const collision=new Set(next.map(row=>row.slice(1).join(','))).size!==rows.length;
+      if(collision)blocked.push(name);
+      button.disabled=collision||rows.every(row=>row[axis]===source[axis]);
+      button.textContent='Match '+name.toLowerCase()+' · '+source[axis]+' m';
+      button.onclick=()=>{
+        if(!real()&&!button.disabled)setRoom(next);
+      };
+    }
+    el('alignHint').textContent='Align all mounts with light '+selectedMount+'.'+
+      (blocked.length?' '+blocked.join(' and ')+' alignment would overlap mounts.':'');
+  }
   function showMount(){
+    updateAlignment();
     loadCoordinates();
     el('mountId').textContent=selectedMount;
     el('mountX').textContent=acrossByAddress.get(selectedMount)+' m';
