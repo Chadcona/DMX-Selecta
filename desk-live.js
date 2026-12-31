@@ -1018,7 +1018,9 @@ const DeskLive=(()=>{
     boost.onclick=()=>setBoost(!boosted);
     beamColours.addEventListener('change',()=>setBoost(false));
     const beamLooks=[],swapBeam=el('swapBeam');
-    let previousBeam;
+    const restoreBeam=el('restoreBeam');
+    let previousBeam,lastQuickLook;
+    restoreBeam.onclick=()=>{if(lastQuickLook)auditionBeam(lastQuickLook)};
     const sameBeam=look=>look.shape===beam&&look.width===el('beamZoom').value&&look.colours===beamColours.value;
     function auditionBeam(look){
       if(!sameBeam(look))previousBeam={shape:beam,width:el('beamZoom').value,colours:beamColours.value};
@@ -1052,6 +1054,8 @@ const DeskLive=(()=>{
       const label=boosted?beam+' · Trio boost':active?active.button.textContent+' · '+beam:beam;
       el('activeBeam').textContent=label+' · '+el('beamSource').selectedOptions[0].textContent;
 
+      restoreBeam.hidden=boosted||!lastQuickLook||sameBeam(lastQuickLook);
+      if(!restoreBeam.hidden)restoreBeam.textContent='Restore look · '+lastQuickLook.button.textContent;
       swapBeam.hidden=!previousBeam||sameBeam(previousBeam);
       if(!swapBeam.hidden){
         const preset=beamLooks.find(({shape,width,colours})=>shape===previousBeam.shape&&
@@ -1153,7 +1157,10 @@ const DeskLive=(()=>{
       button.setAttribute('aria-description',tip);
       button.prepend(beamThumbnail(shape,width));
       const look={button,shape,width,colours};
-      button.onclick=()=>auditionBeam(look);
+      button.onclick=()=>{
+        lastQuickLook=look;
+        auditionBeam(look);
+      };
       beamLooks.push(look);
       el('beamLooks').append(button);
     }
