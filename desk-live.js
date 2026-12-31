@@ -556,7 +556,17 @@ const DeskLive=(()=>{
       menu.focus({preventScroll:true});
       menu.scrollIntoView({block:'center'});
     };
+    const collectLooks=el('collectLooks');
+    let collecting=false;
+    collectLooks.onclick=()=>{
+      collecting=!collecting;
+      mark();
+    };
     function mark(){
+      collectLooks.hidden=!locked||visibleBank==='Saved';
+      if(collectLooks.hidden)collecting=false;
+      collectLooks.setAttribute('aria-pressed',String(collecting));
+      collectLooks.textContent=collecting?'Done saving · colour locked':'Save by tapping cards';
       updateFindPlaying();
       const showEnding=el('endTone').checked&&Array.from(el('looks').children).some(b=>b.value.includes(' '));
       endingHint.hidden=!showEnding;
@@ -611,7 +621,8 @@ const DeskLive=(()=>{
         if(favourite)b.setAttribute('aria-description',temporary?'Saved this session':'In Saved');
         else b.removeAttribute('aria-description');
         b.setAttribute('aria-pressed',String(b.value===selected()));
-        b.disabled=locked;
+        if(collecting&&!favourite)b.setAttribute('aria-description','Save without applying');
+        b.disabled=locked&&(!collecting||favourite);
       }
     }
     const returnPalette=el('returnPalette');
@@ -1022,7 +1033,10 @@ const DeskLive=(()=>{
             updateStars(value,stars.includes(value));
           };
         }
-        b.onclick=()=>applyPalette(value);
+        b.onclick=()=>{
+          if(collecting&&locked)updateStars(value);
+          else applyPalette(value);
+        };
         el('looks').append(b);
       }
       mark();

@@ -623,7 +623,13 @@ async function test(){
     const frozen=await page.getAttribute('#ribbon','style');
     const frozenTime=await page.textContent('#legTime');
     assert(await page.isDisabled('#duration'));
-    await click('star');
+    await choose('Save by tapping cards');
+    await looks.first().click();
+    assert(await looks.first().isDisabled());
+    assert(await looks.nth(1).isEnabled());
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await choose('Done saving · colour locked');
+    assert(await looks.nth(1).isDisabled());
     const marked=page.locator('#looks .favourite');
     assert.equal(await marked.textContent(),'Red · Blue');
     assert.equal(await marked.getAttribute('aria-description'),'In Saved');
