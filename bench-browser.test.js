@@ -807,6 +807,19 @@ async function test(){
       buttons.map(b=>b.dataset.tip&&b.dataset.tip===b.getAttribute('aria-description')));
     assert.equal(beamHelp.length,20);
     assert(beamHelp.every(Boolean));
+    for(const grid of ['beamLooks','beamChoices']){
+      const buttons=page.locator('#'+grid+' button');
+      const before=await page.textContent('#activeBeam');
+      await buttons.first().focus();
+      for(const [key,index] of [['ArrowDown',3],['ArrowRight',4],['ArrowUp',1],['ArrowLeft',0],['End',9],['Home',0]]){
+        await page.keyboard.press(key);
+        assert(await buttons.nth(index).evaluate(b=>b===document.activeElement));
+        assert.equal(await page.textContent('#activeBeam'),before);
+      }
+    }
+    await page.locator('#beamLooks button').nth(1).press('Enter');
+    assert.equal(await page.textContent('#beamLooks [aria-pressed=true]'),'Lattice');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     const thumbnails=await page.locator('#beamLooks canvas[aria-hidden=true]').evaluateAll(items=>
       items.map(tile=>tile.toDataURL()));
     assert.equal(new Set(thumbnails).size,10);

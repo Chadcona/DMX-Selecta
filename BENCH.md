@@ -73,6 +73,8 @@ The return shortcut lasts until you change the chase or pin. To keep Glide avail
 
 ### Virtual beams
 
+Focus a **Quick looks** or **Shape** button. Browse with the arrow keys, or jump to the first or last button with Home or End. Press Enter or Space to try the focused option. Moving focus alone keeps the current preview running.
+
 All ten quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
 
 | Look | Motion and colour layout |

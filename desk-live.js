@@ -1118,6 +1118,19 @@ const DeskLive=(()=>{
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
       paint();
     }
+    // Move focus independently of the selected look. Enter and Space audition it.
+    for(const grid of [el('beamLooks'),el('beamChoices')]){
+      grid.addEventListener('keydown',event=>{
+        if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
+        const items=Array.from(grid.children),index=items.indexOf(event.target);
+        if(index<0||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+        event.preventDefault();
+        const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        const target={ArrowLeft:index-1,ArrowRight:index+1,ArrowUp:index-columns,
+          ArrowDown:index+columns,Home:0,End:items.length-1}[event.key];
+        items[target]?.focus();
+      });
+    }
     const motionTips={
       Fan:'Beams spread outward and hold their aim.',
       Cross:'Beams cross the centre and hold their aim on the opposite side.',
