@@ -65,6 +65,12 @@ async function test(){
     }),['none','rgb(255, 34, 57)']);
     await click('hold');
     await choose('Single');
+    const unchangedColour=await page.textContent('#colourName');
+    await looks.first().press('ArrowDown');
+    assert(await looks.nth(2).evaluate(b=>b===document.activeElement));
+    await page.keyboard.press('End');
+    assert(await looks.last().evaluate(b=>b===document.activeElement));
+    assert.equal(await page.textContent('#colourName'),unchangedColour);
     await choose('Blue');
     await click('help');
     await page.locator('#play').hover();
@@ -724,6 +730,17 @@ async function test(){
     await page.waitForFunction(()=>[...document.querySelectorAll('.sampleRow i')].every(dot=>dot.getAnimations()[0].playbackRate===.5));
     assert.match(await page.textContent('#previewHint'),/10 seconds per cycle/);
     assert.equal(await page.inputValue('#effect'),beforePreview);
+    const chaseButtons=page.locator('#chaseCards button');
+    for(const [width,columns] of [[375,2],[1280,4]]){
+      await page.setViewportSize({width,height:800});
+      await chaseButtons.first().press('ArrowDown');
+      assert(await chaseButtons.nth(columns).evaluate(b=>b===document.activeElement));
+      assert.equal(await page.inputValue('#effect'),beforePreview);
+      assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    }
+    await page.setViewportSize(desktop);
+    await chaseButtons.first().press('Space');
+    assert.equal(await page.inputValue('#effect'),'Horizontal');
     for(const card of await page.locator('#chaseCards button').all()){
       await card.click();
       if(await card.getAttribute('aria-label')==='Lift'){

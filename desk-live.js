@@ -1118,8 +1118,8 @@ const DeskLive=(()=>{
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
       paint();
     }
-    // Move focus independently of the selected look. Enter and Space audition it.
-    for(const grid of [el('beamLooks'),el('beamChoices')]){
+    // Browsing must never apply a live look. Leave activation to native button keys.
+    for(const grid of [el('looks'),el('chaseCards'),el('beamLooks'),el('beamChoices')]){
       grid.addEventListener('keydown',event=>{
         if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
         const items=Array.from(grid.children),index=items.indexOf(event.target);
