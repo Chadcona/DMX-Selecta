@@ -466,6 +466,12 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   // Follow the crest from one head to the next in either direction.
   for(const direction of [1,-1]){
     const shape=direction===1?'Wave':'Reverse wave';
+    for(const side of [-1,1]){
+      const angle=Math.PI/2+side*direction*Math.PI/4;
+      const shift=x=>desk.beamTarget(shape,x,angle,(x+1)/2,2)-450-x*276;
+      assert(Math.abs(shift(side)-direction*122)<1e-9);
+      assert(Math.abs(shift(-side))<1e-9);
+    }
     for(let step=0;step<3;step++){
       const angle=Math.PI/2+(step-1)*2*Math.PI/3;
       const shifts=[-1,0,1].map((offset,rank)=>
@@ -532,6 +538,8 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert(new Set(strip).size>20);
   assert.deepEqual(Bench.stripLook(24,0,'Upward','Classic',0,'Classic',1).map(v=>v.toFixed(6)),strip.map(v=>v.toFixed(6)).reverse());
   assert(Bench.stripLook(24,0,'Wash','Classic',0,'Classic',0).every(v=>v===0));
+  const pair=desk.previewRow(spots,[.25,.5,1],2);
+  assert.deepEqual(pair.map(h=>[h.offset,h.level,h.start]),[[-1,.5,undefined],[1,.25,undefined]]);
   const expanded=desk.previewRow(spots,[.25,.5,1],24);
   assert.equal(expanded.length,24);
   assert.equal(expanded[0].level,row[0].level);

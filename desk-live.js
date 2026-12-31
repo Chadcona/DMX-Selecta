@@ -220,7 +220,7 @@ const DeskLive=(()=>{
   }
   function previewRow(points,levels,size){
     const row=beamRow(points,levels);
-    if(![3,5,6,7,12,24].includes(size))return row;
+    if(![2,3,5,6,7,12,24].includes(size))return row;
     // Repeat the nearest camera-ordered level without inventing DMX addresses.
     return Array.from({length:size},(_,i)=>{
       const position=i/(size-1);
@@ -335,9 +335,9 @@ const DeskLive=(()=>{
       case 'Wings':return 450+offset*(105+290*Math.sin(angle));
       case 'Wave':
       case 'Reverse wave':{
-        // Three heads need three distinct phases to show travel instead of a mirrored pulse.
+        // Give a pair a quarter-cycle lead and a trio three distinct phases.
         const direction=mode==='Wave'?1:-1;
-        const delay=offset*Math.PI*(count===3?2/3:1);
+        const delay=offset*Math.PI*(count===2?1/4:count===3?2/3:1);
         return x+direction*122*Math.sin(angle-direction*delay);
       }
       case 'Scissor':return x+(rank%2?-122:122)*Math.sin(angle);
@@ -1270,7 +1270,7 @@ const DeskLive=(()=>{
       }
       // Offer a wider comparison row for small rigs, especially mirrored waves.
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
-      const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':'3 virtual heads'):
+      const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':previousRow+' virtual heads'):
         smallWave?'See wave on 7 virtual heads':'';
       if(compareWave.textContent!==action){
         compareWave.textContent=action;
