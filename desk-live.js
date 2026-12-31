@@ -605,6 +605,10 @@ const DeskLive=(()=>{
       if(value!==selected()){
         previousPalette={value:selected(),phase,remaining,dwell:dwell.value,fade:el('duration').value,ending:ending.value};
         returnPalette.hidden=false;
+        const copyPrevious=el('copyPrevious'),prior=previousPalette.value.split(' ');
+        copyPrevious.hidden=false;
+        paintChips(copyPrevious,prior);
+        copyPrevious.setAttribute('aria-description',prior.join(' → '));
         el('returnName').textContent='Return to '+previousPalette.value.split(' ').join(' → ');
         el('returnChip').style.backgroundColor=previewColour;
         const position=el('returnPosition');
@@ -865,6 +869,9 @@ const DeskLive=(()=>{
       editDraft(tones,0);
     }
     el('copyPalette').onclick=()=>copyToBuilder(selected());
+    el('copyPrevious').onclick=()=>{
+      if(previousPalette)copyToBuilder(previousPalette.value);
+    };
     el('extendDuo').onclick=()=>{
       copyToBuilder(selected());
       el('mix').open=true;
