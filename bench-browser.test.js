@@ -624,6 +624,8 @@ async function test(){
     const frozenTime=await page.textContent('#legTime');
     assert(await page.isDisabled('#duration'));
     await choose('Save by tapping cards');
+    const progressText=()=>page.textContent('#collectionStatus');
+    assert.equal(await progressText(),'0 of '+await looks.count()+' visible palettes saved · 0 in Saved');
     await looks.first().press('Enter');
     assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
     await looks.last().press('Home');
@@ -631,7 +633,12 @@ async function test(){
     assert(await looks.first().isDisabled());
     assert(await looks.nth(1).isEnabled());
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    assert.equal(await progressText(),'1 of '+await looks.count()+' visible palettes saved · 1 in Saved');
+    await choose('Trio');
+    assert.equal(await progressText(),'0 of '+await looks.count()+' visible palettes saved · 1 in Saved');
+    await choose('Duo');
     await choose('Done saving · colour locked');
+    assert(await page.isHidden('#collectionStatus'));
     assert(await looks.nth(1).isDisabled());
     const marked=page.locator('#looks .favourite');
     assert.equal(await marked.textContent(),'Red · Blue');

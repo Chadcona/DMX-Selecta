@@ -624,6 +624,14 @@ const DeskLive=(()=>{
         if(collecting&&!favourite)b.setAttribute('aria-description','Save without applying');
         b.disabled=locked&&(!collecting||favourite);
       }
+      const progress=el('collectionStatus'),grid=el('looks');
+      const total=grid.childElementCount;
+      progress.hidden=!collecting||!total;
+      if(!progress.hidden){
+        const count=grid.querySelectorAll('.favourite').length;
+        const summary=count===total?'All visible palettes saved':count+' of '+total+' visible palettes saved';
+        progress.textContent=summary+' · '+stars.length+(temporary?' this session':' in Saved');
+      }
     }
     const returnPalette=el('returnPalette');
     let previousPalette=null;
