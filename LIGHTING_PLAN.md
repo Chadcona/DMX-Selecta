@@ -162,7 +162,16 @@ In weeks 7–8, if a camera and isolated test rig are available, validate one kn
 
 ### Later engineering review
 
-- [ ] After usability testing, measure output cadence, jitter and audio-to-light delay under load against the 44 Hz target. Compare the current 25 Hz Node sender with a dedicated Rust engine if measurements justify it. Evaluate standalone desktop packaging with the same interface and one-click startup. Keep the browser workflow available through testing.
+#### Native engine evaluation — JavaScript, Rust and Blood
+
+- [ ] After usability testing, benchmark the current JavaScript engine and 25 Hz Node.js sender. Start with a repeatable horizontal chase on 25, 100, 500 and 1,000 simulated fixtures.
+- [ ] Prototype the same chase in Rust and experimentally in [Blood](https://github.com/anomalyco/blood). Replay identical timestamps, fixture positions and palettes. Verify matching frames, timing and blackout behaviour before comparing speed.
+- [ ] Add real-time stereo replay and UI activity. Record CPU, memory, frame jitter, missed deadlines and recovery after stalls during an extended run. Compare at equal rates, then test 44 Hz where supported. Measure physical beat-to-light delay separately in a supervised rig test.
+- [ ] Document whether either prototype improves live reliability enough to justify migration. Include macOS and Windows support, hardware integration and maintenance costs. Keep the current engine unless testing shows a clear benefit.
+
+#### Desktop packaging
+
+- [ ] Evaluate standalone desktop packaging with the same interface and one-click startup. Keep the browser workflow available through testing.
 
 ## Technical findings
 
