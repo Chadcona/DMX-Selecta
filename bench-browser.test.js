@@ -1077,6 +1077,17 @@ async function test(){
     await choose('Show cycle percentages');
     assert.equal(await peakLabels.last().textContent(),'65%');
     await page.locator('#roomTemplates summary').click();
+    for(const width of [320,375]){
+      await page.setViewportSize({width,height:812});
+      const tiles=await page.locator('#roomTemplates button').evaluateAll(items=>items.map(b=>({
+        top:b.offsetTop, height:b.offsetHeight, fits:b.scrollWidth<=b.clientWidth
+      })));
+      assert.equal(tiles.length,4);
+      assert(tiles.every(tile=>tile.fits&&tile.height>=44));
+      assert.equal(tiles[0].top,tiles[1].top);
+      assert.equal(tiles[2].top,tiles[3].top);
+      assert(tiles[2].top>=tiles[0].top+44);
+    }
     await click('trussRoom');
     const directionSteps=name=>page.locator('#depthPatterns button[value="'+name+'"] .directionSteps').textContent();
     assert.equal(await directionSteps('To rear'),'Together');
