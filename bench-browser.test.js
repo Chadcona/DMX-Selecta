@@ -1691,7 +1691,11 @@ async function test(){
     await click('copyPalette');
     assert.equal(await page.textContent('#applyMix'),'Apply Amber → Green → Pink');
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+    await choose('Separate drums on 5 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'5');
     await page.keyboard.press('Escape');
+    assert.equal(await page.inputValue('#beamCount'),'0');
+    assert.doesNotMatch(await page.textContent('#compareWave'),/Return to/);
     assert(await page.isHidden('#cycleReadout'));
     assert.equal(await playhead(),'');
     assert.equal(await page.inputValue('#beamSource'),'playback');
