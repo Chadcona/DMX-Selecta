@@ -733,6 +733,14 @@ async function test(){
     const chaseButtons=page.locator('#chaseCards button');
     for(const [width,columns] of [[375,2],[1280,4]]){
       await page.setViewportSize({width,height:800});
+      await chaseButtons.nth(columns).evaluate(button=>{
+        button.focus();
+        const top=document.querySelector('body > header').getBoundingClientRect().bottom;
+        window.scrollBy(0,button.getBoundingClientRect().top-top-8);
+      });
+      await page.keyboard.press('ArrowUp');
+      assert(await chaseButtons.first().evaluate(button=>button===document.activeElement&&
+        button.getBoundingClientRect().top>=document.querySelector('body > header').getBoundingClientRect().bottom+5));
       await chaseButtons.first().press('ArrowDown');
       assert(await chaseButtons.nth(columns).evaluate(b=>b===document.activeElement));
       assert.equal(await page.inputValue('#effect'),beforePreview);

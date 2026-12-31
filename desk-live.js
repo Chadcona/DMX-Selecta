@@ -1120,6 +1120,13 @@ const DeskLive=(()=>{
     }
     // Browsing must never apply a live look. Leave activation to native button keys.
     for(const grid of [el('looks'),el('chaseCards'),el('beamLooks'),el('beamChoices')]){
+      // Native focus scrolling can leave a keyboard selection behind the sticky desk.
+      grid.addEventListener('focusin',event=>{
+        if(!event.target.matches('button:focus-visible'))return;
+        const top=document.querySelector('body > header').getBoundingClientRect().bottom+8;
+        const rect=event.target.getBoundingClientRect();
+        if(rect.top<top)window.scrollBy(0,Math.floor(rect.top-top));
+      });
       grid.addEventListener('keydown',event=>{
         if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
         const items=Array.from(grid.children),index=items.indexOf(event.target);
