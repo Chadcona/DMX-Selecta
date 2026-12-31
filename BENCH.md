@@ -45,7 +45,7 @@ Press **Escape** to disarm. Choose **Disconnect audio** in Setup to stop capture
 
 ## Live rehearsal reference
 
-Stay in **Demo** for these exercises. In the palette and chase grids, use the arrow keys to browse without changing playback. Home and End jump to the first and last cards. Enter or Space applies the focused card. You can try each independently after the demo scan. The numbers below are simulated addresses.
+Stay in **Demo** for these exercises. In the palette and chase grids, use the arrow keys to browse without changing playback. Home and End jump to the first and last cards. Enter or Space applies the focused card. In Single, Duo or Trio, press **F** on a focused card to save or unsave its exact colour order without applying it. The Saved bank disables this shortcut to keep the list stable. You can try each independently after the demo scan. The numbers below are simulated addresses.
 
 | Try this | Controls | What to look for |
 | --- | --- | --- |

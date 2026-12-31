@@ -71,6 +71,17 @@ async function test(){
     await page.keyboard.press('End');
     assert(await looks.last().evaluate(b=>b===document.activeElement));
     assert.equal(await page.textContent('#colourName'),unchangedColour);
+    const candidate=looks.last();
+    assert.equal(await candidate.getAttribute('aria-keyshortcuts'),'F');
+    await candidate.press('f');
+    assert.equal(await candidate.getAttribute('aria-description'),'In Saved');
+    assert(await candidate.evaluate(b=>document.activeElement===b));
+    await candidate.dispatchEvent('keydown',{key:'f',repeat:true});
+    await candidate.press('Shift+f');
+    assert.equal(await candidate.getAttribute('aria-description'),'In Saved');
+    await candidate.press('f');
+    assert.equal(await candidate.getAttribute('aria-description'),null);
+    assert.equal(await page.textContent('#colourName'),unchangedColour);
     await choose('Blue');
     await click('help');
     await page.locator('#play').hover();

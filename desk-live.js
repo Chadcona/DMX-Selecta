@@ -1012,6 +1012,16 @@ const DeskLive=(()=>{
         }
         b.append(names.join(' · '));
         b.dataset.tip=names.length===1?'Hold a single colour.':'The thin strip previews each fade, including the return when looping. Set timing in Fine tune.';
+        if(name!=='Saved'){
+          b.setAttribute('aria-keyshortcuts','F');
+          b.dataset.tip+=' Press F on this card to toggle its favourite star without playing it.';
+          b.onkeydown=event=>{
+            if(event.key!=='f'||event.repeat||event.isComposing||event.defaultPrevented||
+              event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+            event.preventDefault();
+            updateStars(value,stars.includes(value));
+          };
+        }
         b.onclick=()=>applyPalette(value);
         el('looks').append(b);
       }
