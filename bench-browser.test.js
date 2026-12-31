@@ -612,7 +612,17 @@ async function test(){
     const frozen=await page.getAttribute('#ribbon','style');
     const frozenTime=await page.textContent('#legTime');
     assert(await page.isDisabled('#duration'));
-    await click('star');await choose('Saved');
+    await click('star');
+    const marked=page.locator('#looks .favourite');
+    assert.equal(await marked.textContent(),'Red · Blue');
+    assert.equal(await marked.getAttribute('aria-description'),'In Saved');
+    assert.match(await marked.locator('i').evaluate(i=>getComputedStyle(i,'::after').content),/★/);
+    await click('star');
+    assert.equal(await marked.count(),0);
+    await click('star');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await choose('Saved');
+    assert.equal(await marked.count(),0);
     assert.equal(await looks.count(),1);
     assert(await looks.first().isDisabled());
     await choose('Upward');

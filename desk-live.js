@@ -606,6 +606,10 @@ const DeskLive=(()=>{
       star.title=star.dataset.tip=(saved?'Remove ':'Add ')+selected()+(saved?' from':' to')+' Saved palettes.';
       el('starWarning').hidden=!temporary;
       for(const b of el('looks').children){
+        const favourite=visibleBank!=='Saved'&&stars.includes(b.value);
+        b.classList.toggle('favourite',favourite);
+        if(favourite)b.setAttribute('aria-description',temporary?'Saved this session':'In Saved');
+        else b.removeAttribute('aria-description');
         b.setAttribute('aria-pressed',String(b.value===selected()));
         b.disabled=locked;
       }
@@ -997,6 +1001,7 @@ const DeskLive=(()=>{
           const chip=document.createElement('span');
           chip.style.background=Mood.colours[tone];strip.append(chip);
         }
+        strip.setAttribute('aria-hidden','true');
         b.append(strip);
         if(names.length>1){
           const fade=document.createElement('span');
