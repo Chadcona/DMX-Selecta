@@ -1353,7 +1353,15 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     const sample=page.locator('#draftSample'),slide=page.locator('#draftSlide');
     assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ Purple','+ White']);
+    const suggestions=page.locator('#accentChoices button');
+    for(const [index,accent] of ['Purple','White'].entries()){
+      const option=suggestions.nth(index);
+      assert.equal(await option.getAttribute('aria-description'),'Blue → Red → '+accent);
+      assert.deepEqual(await option.locator('i').evaluateAll(items=>items.map(i=>i.style.backgroundColor)),
+        await page.evaluate(names=>names.map(name=>'rgb('+Mood.rgb(name).join(', ')+')'),['Blue','Red',accent]));
+    }
     await page.selectOption('#mixNext','Amber');
+    assert.equal(await suggestions.first().getAttribute('aria-description'),'Blue → Amber → White');
     assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ White']);
     await click('undoDraft');
     await page.selectOption('#mixThird','Blue');

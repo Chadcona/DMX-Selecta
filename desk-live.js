@@ -764,10 +764,15 @@ const DeskLive=(()=>{
         for(const accent of accents){
           const button=document.createElement('button');
           button.textContent='+ '+accent;
-          button.style.borderTopColor=Mood.colours[accent];
+          const trio=[...tones,accent],chips=document.createElement('span');
+          chips.className='historyChips';
+          chips.setAttribute('aria-hidden','true');
+          button.prepend(chips);
+          paintChips(button,trio);
+          button.setAttribute('aria-description',trio.join(' → '));
           button.dataset.tip='Add '+accent+' to the draft. Keep the first two colours in order and leave playback unchanged.';
           button.onclick=()=>{
-            editDraft([...tones,accent],200);
+            editDraft(trio,200);
             picks[2].focus({preventScroll:true});
           };
           choices.append(button);
