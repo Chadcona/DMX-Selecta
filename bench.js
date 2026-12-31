@@ -265,7 +265,20 @@
     const ring=el('draftMount');
     const [x,d,h]=coordinates.map(field=>field.valueAsNumber);
     const axis=elevation?h:d;
-    ring.hidden=!el('editMount').open||coordinates.some(field=>!field.validity.valid)||
+    const valid=el('editMount').open&&coordinates.every(field=>field.validity.valid);
+    const note=el('draftOverlap');
+    note.hidden=true;
+    if(valid){
+      const others=roomData().filter(([id,z,y,left])=>id!==selectedMount&&left===x&&(elevation?y:z)===axis);
+      const exact=others.filter(([,z,y])=>z===d&&y===h);
+      if(others.length){
+        const matches=exact.length?exact:others;
+        note.textContent='Draft overlaps light '+matches.map(row=>row[0]).join(' and ')+
+          (exact.length?' in all three dimensions.':' in this view only. Check '+(elevation?'Depth':'Height')+'.');
+        note.hidden=false;
+      }
+    }
+    ring.hidden=!valid||
       (x===acrossByAddress.get(selectedMount)&&axis===(elevation?heightByAddress:depthByAddress).get(selectedMount));
     if(ring.hidden)return;
     ring.style.left=mountLeft(x);
@@ -275,6 +288,7 @@
   el('editMount').ontoggle=previewMount;
   function loadCoordinates(){
     el('draftMount').hidden=true;
+    el('draftOverlap').hidden=true;
     el('editAddress').textContent=selectedMount;
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});

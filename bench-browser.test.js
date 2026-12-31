@@ -1181,7 +1181,18 @@ async function test(){
     assert.equal(await page.isEnabled('#redoMove'),canRedo);
     await page.locator('#editMount summary').click();
     assert.equal(await page.inputValue('#editX'),'2');
+    await page.fill('#editX','8');
+    await page.fill('#editZ','0');
+    assert.match(await page.textContent('#draftOverlap'),/light 1 in this view only. Check Height/);
+    await click('heightView');
+    assert(await page.isHidden('#draftOverlap'));
+    await page.fill('#editY','3');
+    assert(await page.isVisible('#draftOverlap'));
+    assert.match(await page.textContent('#draftOverlap'),/light 1 in all three dimensions/);
+    await click('planView');
+    assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     await page.fill('#editX','6.5');
+    assert(await page.isHidden('#draftOverlap'));
     await page.fill('#editZ','21');
     await page.fill('#editY','4.5');
     await click('placeMount');
