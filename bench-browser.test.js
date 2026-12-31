@@ -962,7 +962,14 @@ async function test(){
     await page.selectOption('#beamSource','spectrum');
     await page.selectOption('#bassPosition','centre');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Lowest band 7 · Highest band 4, 1');
+    await choose('Separate bands on 20 virtual heads');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Lowest band 10, 11 · Highest band 1, 20');
+    await choose('Return to mapped row');
     await page.selectOption('#bassPosition','right');
+    await choose('Separate bands on 10 virtual heads');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Lowest band 10 · Highest band 1');
+    await choose('Return to mapped row');
+    assert.equal(await page.textContent('#count'),'3 mapped');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Lowest band 1 · Highest band 4');
     await page.selectOption('#bassPosition','centre');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Input muted by the device.'));

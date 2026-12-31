@@ -220,7 +220,7 @@ const DeskLive=(()=>{
   }
   function previewRow(points,levels,size){
     const row=beamRow(points,levels);
-    if(![2,3,5,6,7,12,24].includes(size))return row;
+    if(![2,3,5,6,7,10,12,20,24].includes(size))return row;
     // Repeat the nearest camera-ordered level without inventing DMX addresses.
     return Array.from({length:size},(_,i)=>{
       const position=i/(size-1);
@@ -1272,12 +1272,17 @@ const DeskLive=(()=>{
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
       const drumSize=mirrorDrums.checked?5:3;
       const shared=feed==='split'&&heads.length<drumSize;
+      const mirroredBass=['centre','edges'].includes(bassPosition.value);
+      const spectrumSize=mirroredBass?20:10;
+      const grouped=feed==='spectrum'&&(mirroredBass?Math.ceil(heads.length/2):heads.length)<10;
       const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':previousRow+' virtual heads'):
+        grouped?'Separate bands on '+spectrumSize+' virtual heads':
         shared?'Separate drums on '+drumSize+' virtual heads':
         smallWave?'See wave on 7 virtual heads':'';
       if(compareWave.textContent!==action){
-        compareWave.value=shared?String(drumSize):'7';
+        compareWave.value=grouped?String(spectrumSize):shared?String(drumSize):'7';
         compareWave.dataset.tip=previousRow!==null?'Restore the original preview row. Playback stays unchanged.':
+          grouped?'Preview each of the ten spectrum bands on its own head or mirrored pair. The patch stays unchanged.':
           shared?'Some heads share hits. Preview kick, snare and hi-hat separately without changing the patch.':
           'Compare wave direction on seven virtual heads without changing the patch or playback.';
         compareWave.textContent=action;
