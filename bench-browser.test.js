@@ -637,6 +637,16 @@ async function test(){
     await choose('Trio');
     assert.equal(await progressText(),'0 of '+await looks.count()+' visible palettes saved · 1 in Saved');
     await choose('Duo');
+    await looks.nth(1).click();
+    assert.match(await progressText(),/2 in Saved$/);
+    await choose('Trio');
+    await click('undoCollect');
+    assert(await page.isHidden('#undoCollect'));
+    assert.match(await progressText(),/1 in Saved$/);
+    await choose('Duo');
+    assert(await looks.first().isDisabled());
+    assert(await looks.nth(1).isEnabled());
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await choose('Done saving · colour locked');
     assert(await page.isHidden('#collectionStatus'));
     assert(await looks.nth(1).isDisabled());

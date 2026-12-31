@@ -503,6 +503,7 @@ const DeskLive=(()=>{
       persistStars(index>=0?[...removals,{value,index}]:null);
     }
     function persistStars(history=null,added=0,moveHistory=[]){
+      undoCollect.hidden=true;
       moves=moveHistory;
       const move=moves.at(-1);
       undoStarMove.hidden=!move;
@@ -557,7 +558,14 @@ const DeskLive=(()=>{
       menu.scrollIntoView({block:'center'});
     };
     const collectLooks=el('collectLooks');
+    const undoCollect=el('undoCollect');
     let collecting=false;
+    undoCollect.onclick=()=>{
+      if(!locked||!collecting||undoCollect.hidden||stars[0]!==undoCollect.value)return;
+      stars.shift();
+      persistStars();
+      collectLooks.focus({preventScroll:true});
+    };
     collectLooks.onclick=()=>{
       collecting=!collecting;
       mark();
@@ -565,6 +573,7 @@ const DeskLive=(()=>{
     function mark(){
       collectLooks.hidden=!locked||visibleBank==='Saved';
       if(collectLooks.hidden)collecting=false;
+      if(!collecting)undoCollect.hidden=true;
       collectLooks.setAttribute('aria-pressed',String(collecting));
       collectLooks.textContent=collecting?'Done saving · colour locked':'Save by tapping cards';
       updateFindPlaying();
@@ -970,7 +979,13 @@ const DeskLive=(()=>{
     }
     function saveCard(button,keyboard){
       const grid=button.parentElement;
-      updateStars(button.value,stars.includes(button.value));
+      if(collecting){
+        if(stars.includes(button.value))return;
+        updateStars(button.value);
+        undoCollect.value=button.value;
+        undoCollect.textContent='Undo save · '+button.value.split(' ').join(' → ');
+        undoCollect.hidden=false;
+      }else updateStars(button.value,stars.includes(button.value));
       if(!keyboard||!collecting)return;
       // Saving disables this card. Keep the keyboard in the grid without moving touch users.
       const cards=Array.from(grid.children),start=cards.indexOf(button)+1;
