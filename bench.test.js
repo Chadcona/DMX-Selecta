@@ -261,6 +261,16 @@ for(const [short,long] of [[500,750],[750,500],[350,525],[525,350]]){
   for(const gap of [0,short,long,short,long])assert.equal(desk.tapTempo(history,now+=gap),null);
   assert.equal(desk.tapTempo(history,now+long),Math.round(60000/long));
 }
+for(const [gap,measured,limit] of [[250,240,200],[1040,58,60]]){
+  const taps=[];
+  for(const time of [0,gap])assert.equal(desk.tapTempo(taps,time),null);
+  assert.equal(desk.tapHint(taps),'Taps ≈ '+measured+' BPM · Tap again to set '+limit+' BPM');
+  assert.equal(desk.tapTempo(taps,2*gap),limit);
+  assert.equal(desk.tapHint(taps),'Taps ≈ '+measured+' BPM · Tempo limited to '+limit+' BPM');
+  assert.equal(desk.tapTempo(taps,2*gap+1200),null);
+  assert.equal(desk.tapHint(taps),'');
+}
+for(const gap of [300,1000])assert.equal(desk.tapHint([0,gap,2*gap]),'');
 const dottedTie=[];
 assert.deepEqual([0,500,1000,1750,2500].map(t=>desk.tapTempo(dottedTie,t)),[null,null,120,120,null]);
 assert.match(desk.tapHint(dottedTie),/Keeping current tempo/);

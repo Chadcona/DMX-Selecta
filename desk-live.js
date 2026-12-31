@@ -59,8 +59,8 @@ const DeskLive=(()=>{
   const tapTimeoutMs=1050;
   // Allow hand jitter but keep dotted and straight taps (3:2) separate.
   const maxTapRatio=1.4;
-  function intervalBpm(interval){
-    return Math.min(200,Math.max(60,Math.round(60000/interval)));
+  function limitedTapBpm(bpm){
+    return bpm===null?null:Math.min(200,Math.max(60,bpm));
   }
   function tapTempo(taps,now){
     const gap=now-taps.at(-1);
@@ -78,7 +78,7 @@ const DeskLive=(()=>{
         return null;
       }
     }
-    return tapEstimate(taps);
+    return limitedTapBpm(tapEstimate(taps));
   }
   function tapEstimate(taps){
     const gaps=taps.slice(1).map((t,i)=>t-taps[i]).sort((a,b)=>a-b);
@@ -88,11 +88,17 @@ const DeskLive=(()=>{
     const lower=gaps[gaps.length-1-mid];
     if(gaps[mid]>maxTapRatio*lower)return null;
     const interval=(gaps[mid]+lower)/2;
-    return intervalBpm(interval);
+    return Math.round(60000/interval);
   }
   function tapHint(taps){
-    if(taps.length===2)return '≈ '+tapEstimate(taps)+' BPM · Tap once more to set tempo';
-    if(taps.length>=3&&tapEstimate(taps)===null)return 'Mixed tap speeds · Keeping current tempo. Tap again.';
+    if(taps.length<2)return '';
+    const measured=tapEstimate(taps),limited=limitedTapBpm(measured);
+    if(measured===null)return 'Mixed tap speeds · Keeping current tempo. Tap again.';
+    if(measured!==limited){
+      const limit=taps.length===2?'Tap again to set':'Tempo limited to';
+      return 'Taps ≈ '+measured+' BPM · '+limit+' '+limited+' BPM';
+    }
+    if(taps.length===2)return '≈ '+measured+' BPM · Tap once more to set tempo';
     return '';
   }
   function autoEstimate(sample,age){
