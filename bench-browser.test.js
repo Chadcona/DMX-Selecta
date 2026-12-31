@@ -286,6 +286,9 @@ async function test(){
     await choose('−4 beats');
     assert.equal(await page.inputValue('#cardPhase'),'81.25');
     assert.equal(await page.inputValue('#cycleBeats'),'16');
+    await choose('Chase bar 4 / 4 · Start at beat 13');
+    assert.equal(await page.inputValue('#cardPhase'),'75');
+    assert(await page.isDisabled('#previewBarStart'));
     await choose('Beat 1');
     const beatSlider=page.locator('#cardPhase');
     for(const [key,phase] of [['PageDown','93.75'],['Shift+PageUp','18.75'],['Shift+PageDown','93.75'],['PageUp','0']]){
@@ -299,6 +302,7 @@ async function test(){
     assert.equal(await page.inputValue('#cardPhase'),'0');
     await click('pauseCards');
     assert(await page.isHidden('#previewBeatSteps'));
+    assert(await page.isHidden('#previewBarStart'));
     await click('previewChases');
     await page.locator('#chaseLooks summary').click();
     await choose('Slower · 32 beats');

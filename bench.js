@@ -590,7 +590,7 @@
       scrubCards();
     }else for(const animation of cardAnimations())animation.play();
     cardControls();
-    if(!pausedCards){beatSteps.hidden=true;describeCards()}
+    if(!pausedCards){beatSteps.hidden=barStart.hidden=true;describeCards()}
   };
   // Respect a preference change during rehearsal. Only the operator resumes.
   reducedMotion.addEventListener('change',event=>{
@@ -598,7 +598,12 @@
   });
   let musicSeconds=null,musicBeats=null;
   const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
-  const beatSteps=el('previewBeatSteps');
+  const beatSteps=el('previewBeatSteps'),barStart=el('previewBarStart');
+  barStart.onclick=()=>{
+    if(!pausedCards||!musicBeats||el('sync').value!=='music')return;
+    cardPhase.value=barStart.value;
+    scrubCards();
+  };
   for(const button of beatSteps.children)button.onclick=()=>stepPreviewBeat(Number(button.value));
   function stepPreviewBeat(delta){
     if(!pausedCards||!musicBeats||el('sync').value!=='music')return;
@@ -612,8 +617,14 @@
     const seconds=cardSeconds(free);
     const elapsed=(seconds*Number(cardPhase.value)/100).toFixed(Number(cardPhase.value)>99?3:2);
     const synced=!free&&musicBeats;
-    beatSteps.hidden=!synced;
+    beatSteps.hidden=barStart.hidden=!synced;
     const beatAt=value=>1+Math.floor(musicBeats*Number(value)/100);
+    if(synced){
+      const bar=Math.floor((beatAt(cardPhase.value)-1)/4);
+      barStart.value=bar*400/musicBeats;
+      barStart.disabled=barStart.value===cardPhase.value;
+      barStart.textContent='Chase bar '+(bar+1)+' / '+musicBeats/4+' · Start at beat '+(bar*4+1);
+    }
     for(const button of cardJumps.children){
       const label=synced?'Beat '+beatAt(button.value):button.value==='0'?'Start':button.value+'%';
       if(button.textContent!==label)button.textContent=label;
