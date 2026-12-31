@@ -287,6 +287,12 @@ async function test(){
     assert.equal(await page.inputValue('#cardPhase'),'81.25');
     assert.equal(await page.inputValue('#cycleBeats'),'16');
     await choose('Beat 1');
+    const beatSlider=page.locator('#cardPhase');
+    for(const [key,phase] of [['PageDown','93.75'],['Shift+PageUp','18.75'],['Shift+PageDown','93.75'],['PageUp','0']]){
+      await beatSlider.press(key);
+      assert.equal(await beatSlider.inputValue(),phase);
+    }
+    assert.equal(await page.inputValue('#cycleBeats'),'16');
     await choose('Previous beat');
     assert.equal(await page.inputValue('#cardPhase'),'93.75');
     await choose('Next beat');

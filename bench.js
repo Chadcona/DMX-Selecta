@@ -557,7 +557,13 @@
   cardPhase.oninput=scrubCards;
   // Keep ordinary arrows at 1% while Shift uses the fine native slider step.
   cardPhase.onkeydown=event=>{
-    if(event.shiftKey||event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
+    if(!beatSteps.hidden&&(event.key==='PageUp'||event.key==='PageDown')){
+      event.preventDefault();
+      stepPreviewBeat((event.key==='PageUp'?1:-1)*(event.shiftKey?4:1));
+      return;
+    }
+    if(event.shiftKey)return;
     const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
     if(!delta)return;
     event.preventDefault();
@@ -593,12 +599,13 @@
   let musicSeconds=null,musicBeats=null;
   const cardSeconds=free=>free?Number(el('cycleSeconds').value):(musicSeconds??5);
   const beatSteps=el('previewBeatSteps');
-  for(const button of beatSteps.children)button.onclick=()=>{
+  for(const button of beatSteps.children)button.onclick=()=>stepPreviewBeat(Number(button.value));
+  function stepPreviewBeat(delta){
     if(!pausedCards||!musicBeats||el('sync').value!=='music')return;
     const index=Math.floor(musicBeats*Number(cardPhase.value)/100);
-    cardPhase.value=((index+Number(button.value)+musicBeats)%musicBeats)*100/musicBeats;
+    cardPhase.value=((index+delta+musicBeats)%musicBeats)*100/musicBeats;
     scrubCards();
-  };
+  }
   function showCardTime(){
     if(!pausedCards)return;
     const free=el('sync').value==='free';
