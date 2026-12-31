@@ -786,7 +786,8 @@
   new MutationObserver(previewCards).observe(document.body,{attributes:true,attributeFilter:['data-page']});
   // Session-only recipe. Never capture playback, patch, timing or colour.
   const pinChase=el('pinChase'),recallChase=el('recallChase');
-  let pinned=null,previousPin=null;
+  let pinned=null,previousPin=null,beforeRecall=null;
+  const returnChase=el('returnChase');
   const undoPin=el('undoPin'),removePin=el('removePin');
   removePin.onclick=()=>{
     if(!pinned)return;
@@ -797,6 +798,7 @@
   };
   undoPin.onclick=()=>{
     if(!previousPin)return;
+    beforeRecall=null;
     pinned=previousPin;
     previousPin=null;
     markRecipe();
@@ -814,12 +816,27 @@
     selectPattern(effect);widthControl.value=width;floorControl.value=base;
     floorControl.oninput();syncPattern();
   }
+  const chaseSnapshot=()=>[pattern.value,widthControl.value,Number(floorControl.value),usesTravel(pattern.value)?travel.value:null];
   pinChase.onclick=()=>{
+    beforeRecall=null;
     previousPin=pinned;
-    pinned=[pattern.value,widthControl.value,Number(floorControl.value),usesTravel(pattern.value)?travel.value:null];
+    pinned=chaseSnapshot();
     markRecipe();
   };
-  recallChase.onclick=()=>{if(pinned)applyChase(...pinned)};
+  recallChase.onclick=()=>{
+    if(!pinned||recallChase.disabled)return;
+    const previous=chaseSnapshot();
+    applyChase(...pinned);
+    beforeRecall=previous;
+    markRecipe();
+  };
+  returnChase.onclick=()=>{
+    if(!beforeRecall||returnChase.hidden)return;
+    const previous=beforeRecall;
+    beforeRecall=null;
+    applyChase(...previous);
+    drawer.querySelector('summary').focus({preventScroll:true});
+  };
   const quickRecall=el('quickRecall');
   quickRecall.onclick=()=>{
     if(!pinned||recallChase.disabled)return;
@@ -852,6 +869,9 @@
     const current=pinned&&pinned[0]===pattern.value
       &&(pattern.value==='Wash'||pinned[1]===widthControl.value&&pinned[2]===Number(floorControl.value))
       &&(!pinned[3]||pinned[3]===travel.value);
+    if(!current)beforeRecall=null;
+    returnChase.hidden=!beforeRecall;
+    if(beforeRecall)returnChase.textContent='Return to chase · '+pinName(beforeRecall);
     removePin.hidden=!pinned;
     undoPin.hidden=!previousPin;
     undoPin.textContent=previousPin?(pinned?'Undo replacement · ':'Undo unpin · ')+pinName(previousPin):'';

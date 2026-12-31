@@ -1286,7 +1286,14 @@ async function test(){
     await choose('To rear');
     await click('recallChase');
     assert.equal(await page.textContent('#activeChase'),'Fall · Pinned');
+    await choose('Return to chase · To rear');
+    assert.equal(await page.inputValue('#effect'),'To rear');
+    assert.equal(await page.textContent('#recallChase'),'Recall Fall');
+    assert(await page.isHidden('#returnChase'));
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await click('recallChase');
     await choose('Unpin');
+    assert(await page.isHidden('#returnChase'));
     assert.equal(await page.textContent('#activeChase'),'Fall');
     assert(await page.isHidden('#recallChase'));
     assert(await page.locator('#quickRecall').evaluate(b=>b.hidden));
