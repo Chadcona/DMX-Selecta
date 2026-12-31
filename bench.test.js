@@ -254,6 +254,18 @@ for(const times of [[0,500,1500,2000,2500],[0,1000,1500,2000]]){
   assert.equal(rates.pop(),120);
   assert(rates.every(rate=>rate===null));
 }
+// Alternating 120 and 80 BPM intervals must not invent a 96 BPM lock.
+for(const [short,long] of [[500,750],[750,500],[350,525],[525,350]]){
+  const history=[];
+  let now=0;
+  for(const gap of [0,short,long,short,long])assert.equal(desk.tapTempo(history,now+=gap),null);
+  assert.equal(desk.tapTempo(history,now+long),Math.round(60000/long));
+}
+const dottedTie=[];
+assert.deepEqual([0,500,1000,1750,2500].map(t=>desk.tapTempo(dottedTie,t)),[null,null,120,120,null]);
+assert.match(desk.tapHint(dottedTie),/Keeping current tempo/);
+assert.equal(desk.tapTempo(dottedTie,3250),80);
+assert.equal(desk.tapHint(dottedTie),'');
 const splitTaps=[];
 for(const time of [0,500,1000,2000,3000])desk.tapTempo(splitTaps,time);
 assert.match(desk.tapHint(splitTaps),/Keeping current tempo/);

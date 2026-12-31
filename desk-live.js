@@ -57,6 +57,8 @@ const DeskLive=(()=>{
   }
   // Match the rehearsal desk without loading its simulator into the sender.
   const tapTimeoutMs=1050;
+  // Allow hand jitter but keep dotted and straight taps (3:2) separate.
+  const maxTapRatio=1.4;
   function intervalBpm(interval){
     return Math.min(200,Math.max(60,Math.round(60000/interval)));
   }
@@ -71,7 +73,7 @@ const DeskLive=(()=>{
     // Keep the latest pair and wait for a second comparable interval.
     if(taps.length===3){
       const first=taps[1]-taps[0];
-      if(Math.max(first,gap)>1.6*Math.min(first,gap)){
+      if(Math.max(first,gap)>maxTapRatio*Math.min(first,gap)){
         taps.shift();
         return null;
       }
@@ -84,7 +86,7 @@ const DeskLive=(()=>{
     // Equal support for two distant tempos. Keep the existing clock until
     // another tap breaks the tie instead of inventing an intermediate rate.
     const lower=gaps[gaps.length-1-mid];
-    if(gaps[mid]>1.6*lower)return null;
+    if(gaps[mid]>maxTapRatio*lower)return null;
     const interval=(gaps[mid]+lower)/2;
     return intervalBpm(interval);
   }
