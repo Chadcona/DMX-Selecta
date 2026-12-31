@@ -572,8 +572,8 @@ const DeskLive=(()=>{
         paintChips(step,tones);
       }
       const extend=el('extendDuo'),tones=selected().split(' ');
-      extend.hidden=visibleBank!=='Trio'||tones.length!==2;
-      if(!extend.hidden)extend.textContent='Build from '+tones.join(' + ');
+      extend.hidden=!isBlendBank(visibleBank)||tones.length!==2;
+      if(!extend.hidden)extend.textContent=(visibleBank==='Duo'?'Add a third colour to ':'Build from ')+tones.join(' + ');
       const match=el('matchSingle');
       const lastTone=tones.at(-1);
       const savedStart=visibleBank==='Saved'&&stars.some(value=>{

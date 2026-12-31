@@ -457,7 +457,17 @@ async function test(){
     assert.equal(await page.textContent('#applyMix'),'Apply Red → Blue');
     await page.locator('#mix summary').click();
     await choose('Duo');
+    await choose('Add a third colour to Blue + Red');
+    await page.locator('#accentChoices button').first().click();
+    assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    await click('undoDraft');
+    await click('undoDraft');
+    assert.equal(await page.textContent('#applyMix'),'Apply Red → Blue');
+    await page.locator('#mix summary').click();
+    await choose('Single');
     assert(await page.isHidden('#extendDuo'));
+    await choose('Duo');
     await page.locator('details:has(#dwell) summary').click();
     const fadeSamples=()=>looks.first().locator('.fadeStrip').evaluate(strip=>
       strip.style.backgroundImage.match(/rgb\([^)]+\)/g));
