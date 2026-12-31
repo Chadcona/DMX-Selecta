@@ -59,6 +59,18 @@ Stay in **Demo** for these exercises. You can try each independently after the d
 | Fade out and back | In palette **Fine tune**, choose **Quick** and **Hold last colour**. Choose a duo and press **Play mapped lights** if stopped. Let it run for 10 seconds. | At the final colour, **Fade back** retraces the palette. It skips the first hold and leaves the chase running. |
 | Test room symmetry | In **Room map · demo → Try a room layout**, choose **Stage row**, then **To walls**. Switch to **To centre**. | Address 7 peaks first, followed by 1 and 4 together. The reverse starts with the pair. **Undo** restores your previous layout if it changed. |
 
+### Switch between two chases while holding a colour
+
+After **Scan demo & open Live**, leave timing on **Free**. This exercise uses the same horizontal path twice so you can see how pulse width and background change the mood.
+
+1. Select **Single → Blue** and press **Lock colour**.
+2. Open **Chase presets**, choose **Glide**, then **Pin current chase**. Choose **Ripple** and close **Chase presets**.
+3. Press **Play mapped lights**. The shortcut below the closed drawer shows what will change. Tap **Recall pinned · Glide** for a wide pulse with a 15% background.
+4. Tap **Return to chase · Ripple** for a narrow pulse with a 12% background. Switch back and forth. Blue should stay locked and playback should continue.
+5. Press **Escape** and check for **Demo · disarmed**.
+
+The return shortcut lasts until you change the chase or pin. To keep Glide available, use **Recall**. **Replace pin** stores the current chase over Glide. **Undo replacement** restores the earlier pin without switching the playing chase. Reloading or changing test mode clears the pin.
+
 ### Virtual beams
 
 All ten quick looks keep the brightness source, motion timing and active palette. The wall spots share one colour even when the virtual heads show several.
