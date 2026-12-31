@@ -871,7 +871,7 @@
       &&(!pinned[3]||pinned[3]===travel.value);
     if(!current)beforeRecall=null;
     returnChase.hidden=!beforeRecall;
-    if(beforeRecall)returnChase.textContent='Return to chase · '+pinName(beforeRecall);
+    el('returnTitle').textContent=beforeRecall?'Return to chase · '+pinName(beforeRecall):'';
     removePin.hidden=!pinned;
     undoPin.hidden=!previousPin;
     undoPin.textContent=previousPin?(pinned?'Undo replacement · ':'Undo unpin · ')+pinName(previousPin):'';
@@ -880,8 +880,9 @@
     quickRecall.hidden=!pinned||!!current;
     el('pinTitle').textContent=pinned?'Recall pinned · '+pinName(pinned):'';
     const changes=[];
-    if(!quickRecall.hidden){
-      const [effect,width,base,spacing]=pinned;
+    const target=beforeRecall||(!quickRecall.hidden&&pinned);
+    if(target){
+      const [effect,width,base,spacing]=target;
       if(effect!==pattern.value)changes.push(effect);
       if(effect!=='Wash'){
         if(spacing&&spacing!==travel.value)changes.push(spacing+' travel');
@@ -889,7 +890,8 @@
         if(base!==Number(floorControl.value))changes.push(base+'% background');
       }
     }
-    el('pinChanges').textContent=changes.join(' · ');
+    el('pinChanges').textContent=quickRecall.hidden?'':changes.join(' · ');
+    el('returnChanges').textContent=beforeRecall?changes.join(' · '):'';
     recallChase.hidden=!pinned;
     recallChase.disabled=!!current;
     recallChase.textContent=pinned?'Recall '+pinName(pinned):'Recall';

@@ -1286,6 +1286,7 @@ async function test(){
     await choose('To rear');
     await click('recallChase');
     assert.equal(await page.textContent('#activeChase'),'Fall · Pinned');
+    assert.equal(await page.textContent('#returnChanges'),'To rear');
     await choose('Return to chase · To rear');
     assert.equal(await page.inputValue('#effect'),'To rear');
     assert.equal(await page.textContent('#recallChase'),'Recall Fall');
@@ -1352,6 +1353,12 @@ async function test(){
     await click('undoPin');
     await click('recallChase');
     assert.equal(await page.textContent('#activeChase'),'Glide · Horizontal · Pinned');
+    assert.equal(await page.textContent('#returnChanges'),'Narrow pulse · 12% background');
+    assert.equal(await page.textContent('#pinChanges'),'');
+    await choose('Return to chase · Ripple');
+    assert.equal(await page.textContent('#returnChanges'),'');
+    assert.equal(await page.textContent('#pinChanges'),'Wide pulse · 15% background');
+    await click('recallChase');
     await click('removePin');
     const chasePlan='Long travel · Wide pulse · 15% background';
     assert.equal(await page.textContent('#chasePlan'),chasePlan);

@@ -90,7 +90,7 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 .lights{flex-wrap:wrap;gap:12px}
 #patterns{display:flex;gap:5px}
 #patterns button{padding:0 10px}
-#quickRecall{flex-direction:column;gap:3px}
+#quickRecall,#returnChase{flex-direction:column;gap:3px}
 #roomTemplates button[aria-pressed=true],#roomViews button[aria-pressed=true],#depthPatterns button[aria-pressed=true],#patterns button[aria-pressed=true],#help[aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 #play{margin-left:auto;min-width:150px}
 #tip{position:fixed;z-index:10;padding:11px 14px;border:1px solid #4f586c;border-radius:9px;background:#262d39;color:#eff4ff;box-shadow:0 10px 34px #0008;width:min(290px,90vw);font-size:13px;pointer-events:none}
@@ -594,7 +594,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small>Changes pattern, width and background together. Keeps your colours, speed and master level.</small>
 </details>
 <button id="quickRecall" aria-labelledby="pinTitle" aria-describedby="pinChanges" hidden data-tip="Restore the pinned pattern, width, travel and background. Keep the current palette, speed and brightness."><span id="pinTitle"></span><small id="pinChanges"></small></button>
-<button id="returnChase" hidden data-tip="Play the chase you left before recall. Keep the pin, palette, speed and master brightness."></button>
+<button id="returnChase" aria-labelledby="returnTitle" aria-describedby="returnChanges" hidden data-tip="Play the chase you left before recall. Keep the pin, palette, speed and master brightness."><span id="returnTitle"></span><small id="returnChanges"></small></button>
 <details id="depthDemo">
 <summary>Room map · demo</summary>
 <small>Drag or use arrow keys. Left and right move the mount. Up and down change depth or height. For overlapping lights, focus a slider to bring its marker forward. Demo only.</small>
