@@ -1001,7 +1001,18 @@ async function test(){
     await page.selectOption('#beamCount','7');
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1, 4, 7 · Snare 2, 5 · Hi-hat 3, 6');
     await page.selectOption('#beamCount','0');
+    await page.selectOption('#beamCount','2');
+    await choose('Separate drums on 3 virtual heads');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1 · Snare 2 · Hi-hat 3');
+    await choose('Return to 2 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'2');
+    await page.selectOption('#beamCount','0');
     await click('mirrorDrums');
+    await choose('Separate drums on 5 virtual heads');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 3 · Snare 2, 4 · Hi-hat 1, 5');
+    await choose('Return to mapped row');
+    assert.equal(await page.textContent('#count'),'3 mapped');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     await page.selectOption('#beamCount','5');
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 3 · Snare 2, 4 · Hi-hat 1, 5');
     await page.selectOption('#beamCount','6');

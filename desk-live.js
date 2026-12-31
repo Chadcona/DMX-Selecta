@@ -1240,7 +1240,7 @@ const DeskLive=(()=>{
     compareWave.onclick=()=>{
       if(previousRow===null){
         previousRow=beamCount.value;
-        beamCount.value='7';
+        beamCount.value=compareWave.value;
       }else{
         beamCount.value=previousRow;
         previousRow=null;
@@ -1270,9 +1270,16 @@ const DeskLive=(()=>{
       }
       // Offer a wider comparison row for small rigs, especially mirrored waves.
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
+      const drumSize=mirrorDrums.checked?5:3;
+      const shared=feed==='split'&&heads.length<drumSize;
       const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':previousRow+' virtual heads'):
+        shared?'Separate drums on '+drumSize+' virtual heads':
         smallWave?'See wave on 7 virtual heads':'';
       if(compareWave.textContent!==action){
+        compareWave.value=shared?String(drumSize):'7';
+        compareWave.dataset.tip=previousRow!==null?'Restore the original preview row. Playback stays unchanged.':
+          shared?'Some heads share hits. Preview kick, snare and hi-hat separately without changing the patch.':
+          'Compare wave direction on seven virtual heads without changing the patch or playback.';
         compareWave.textContent=action;
         compareWave.hidden=!action;
       }
