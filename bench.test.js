@@ -616,6 +616,11 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
 {
   const layout=[[1,20,0],[4,0,10],[7,12.5,2.5]];
   const asymmetric=[[1,3,1,9],[4,8,2,2],[7,4,4,6]];
+  const spaced=Bench.evenRoom(asymmetric,3);
+  assert.deepEqual(spaced,[[1,3,1,9],[4,8,2,2],[7,4,4,5.5]]);
+  assert.equal(Bench.evenRoom(spaced,3),null);
+  assert.equal(Bench.evenRoom([[1,0],[4,0],[7,8]],1),null);
+  assert.equal(Bench.evenRoom([[1,0],[4,1],[7,8.5]],1),null);
   const left=Bench.mirrorRoom(asymmetric,'left');
   assert.deepEqual(left,[[1,8,2,8],[4,8,2,2],[7,4,4,5]]);
   assert.deepEqual(Bench.mirrorRoom(asymmetric,'right'),[[1,3,1,9],[4,3,1,1],[7,4,4,5]]);

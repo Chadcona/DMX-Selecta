@@ -1150,6 +1150,10 @@ async function test(){
     assert.equal(await light.evaluate(item=>item.classList.contains('editingMount')),false);
     assert.equal(await page.locator('#floorLanes .editingMount').textContent(),'4');
     const coords=()=>page.locator('#mountReadout b').allTextContents();
+    await choose('Even depth spacing · 4 → 6 m');
+    assert.deepEqual(await coords(),['4','2 m','6 m','6 m']);
+    assert(await page.isHidden('#evenDepth'));
+    await click('undoMove');
     await choose('Match depth · 4 m');
     assert(await page.isDisabled('#alignDepth'));
     assert.deepEqual(await page.locator('#depthRows input').evaluateAll(inputs=>inputs.map(i=>i.value)),['4','4','4']);

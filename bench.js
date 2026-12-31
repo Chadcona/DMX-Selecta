@@ -296,6 +296,14 @@
     const rows=roomData(),source=rows.find(row=>row[0]===selectedMount);
     const blocked=[];
     for(const [axis,name] of [[1,'Depth'],[2,'Height'],[3,'Across']]){
+      const space=el('even'+name),even=Bench.evenRoom(rows,axis);
+      space.hidden=!even;
+      if(even){
+        const moved=even.find((row,i)=>row!==rows[i]);
+        space.textContent='Even '+(axis===3?'horizontal':name.toLowerCase())+' spacing · '+moved[0]+' → '+moved[axis]+' m';
+        space.dataset.tip='Move only the middle light along this axis. Keep both ends fixed.';
+        space.onclick=()=>{if(!real()&&!space.hidden)setRoom(even)};
+      }
       const button=el('align'+name);
       const next=rows.map(row=>row.map((value,i)=>i===axis?source[i]:value));
       const collision=new Set(next.map(row=>row.slice(1).join(','))).size!==rows.length;
@@ -306,6 +314,7 @@
         if(!real()&&!button.disabled)setRoom(next);
       };
     }
+    el('spaceMounts').hidden=!el('spaceMounts').querySelector('button:not([hidden])');
     el('alignHint').textContent='Align all mounts with light '+selectedMount+'.'+
       (blocked.length?' '+blocked.join(' and ')+' alignment would overlap mounts.':'');
   }
