@@ -1183,12 +1183,28 @@ const DeskLive=(()=>{
     }
     markBeamLook();
     const beamRate=el('beamRate'),pose=el('beamPose');
-    const capturePose=el('capturePose');
+    const capturePose=el('capturePose'),restorePose=el('restorePose');
+    let capturedPhase=null;
+    function updatePose(){
+      restorePose.hidden=capturedPhase===null||pose.value===capturedPhase;
+      paint();
+    }
+    pose.oninput=updatePose;
+    restorePose.onclick=()=>{
+      if(capturedPhase===null)return;
+      pose.value=capturedPhase;
+      updatePose();
+      pose.focus({preventScroll:true});
+    };
     let drawnAngle=null,resumeRate=beamRate.value==='-1'?'0':beamRate.value;
     function showMotion(){
       const manual=beamRate.value==='-1';
       el('beamPoseControl').hidden=!manual;
-      if(!manual)resumeRate=beamRate.value;
+      if(!manual){
+        resumeRate=beamRate.value;
+        capturedPhase=null;
+      }
+      restorePose.hidden=true;
       capturePose.textContent=manual?'Resume motion':'Capture position';
       capturePose.disabled=!manual;
       drawnAngle=null;
@@ -1197,7 +1213,7 @@ const DeskLive=(()=>{
     beamRate.onchange=showMotion;
     for(const step of el('poseSteps').children)step.onclick=()=>{
       pose.value=(Number(pose.value)+Number(step.value)+100)%100;
-      paint();
+      updatePose();
     };
     capturePose.onclick=()=>{
       if(beamRate.value==='-1'){
@@ -1206,6 +1222,8 @@ const DeskLive=(()=>{
         if(drawnAngle===null)return;
         resumeRate=beamRate.value;
         pose.value=Math.round((drawnAngle%(2*Math.PI))*50/Math.PI);
+        capturedPhase=pose.value;
+        restorePose.textContent='Back to captured position · '+capturedPhase+'%';
         beamRate.value='-1';
       }
       showMotion();
