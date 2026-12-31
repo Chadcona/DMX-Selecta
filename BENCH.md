@@ -21,7 +21,7 @@ Use a fresh browser profile for this walkthrough so recalled favourites and save
 
 1. Choose **Single → Blue → Explore blends from Blue**. Pick **Blue · Red** to set the active palette.
 2. Choose **Add a third colour to Blue + Red**, then **+ Purple**. Choose **Try White** to compare the two accents at the same preview position. The button should read **Apply Blue → Red → White** while the active palette still reads **Blue → Red**. Leave the draft unapplied.
-3. Open **Room map · demo → Mount positions · left to right**. Focus the slider for light **4** without moving it. Choose **Even depth spacing · 4 → 6 m**. The middle mount moves halfway between the stage and the light at 12 m.
+3. Open **Room map · demo → Mount positions · left to right**. Tap **Light 4** beside its slider to select it without moving it. Choose **Even depth spacing · 4 → 6 m**. The middle mount moves halfway between the stage and the light at 12 m.
 4. Choose **Match depth · 6 m**, then **Line up across · 2 m**. All three now share one floor position. Switch to **Height** to see the tower. **Match height** is disabled because it would put all three mounts at the same point.
 5. Choose **Rise**. Expect **7 → 1 → 4**, from the lowest mount to the highest. Use **Undo** three times to return to the original layout. Press **Escape** and check for **Demo · disarmed**.
 

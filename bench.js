@@ -336,6 +336,9 @@
     updateAlignment();
     loadCoordinates();
     el('mountId').textContent=selectedMount;
+    for(const button of el('mountRows').querySelectorAll('button')){
+      button.setAttribute('aria-pressed',String(Number(button.value)===selectedMount));
+    }
     el('mountX').textContent=acrossByAddress.get(selectedMount)+' m';
     el('mountZ').textContent=depthByAddress.get(selectedMount)+' m';
     el('mountY').textContent=heightByAddress.get(selectedMount)+' m';
@@ -347,10 +350,19 @@
     marker.type='button';marker.textContent=address;
     marker.setAttribute('role','slider');marker.setAttribute('aria-orientation','vertical');
     marker.setAttribute('aria-valuemin','0');
-    const mount=document.createElement('label'),across=document.createElement('input'),distance=document.createElement('output');
+    const mount=document.createElement('div'),across=document.createElement('input'),distance=document.createElement('output');
     across.type='range';across.min=0;across.max=10;across.step=.5;
     across.setAttribute('aria-label','Light '+address+' metres from left wall');
-    mount.append('Light '+address,across,distance);el('mountRows').append(mount);
+    const pick=document.createElement('button');
+    pick.value=address;
+    pick.textContent='Light '+address;
+    pick.dataset.tip='Select this light for alignment without moving it. Switching lights resets the coordinate draft.';
+    pick.onclick=()=>{
+      if(selectedMount===address)return;
+      selectedMount=address;
+      showMount();
+    };
+    mount.append(pick,across,distance);el('mountRows').append(mount);
     function place(){
       across.value=acrossByAddress.get(address);
       distance.textContent=across.value+' m';

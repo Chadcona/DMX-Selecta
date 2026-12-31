@@ -240,7 +240,10 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseTune input{accent-color:var(--mint)}
 #chaseTune button{margin-top:10px}
 #depthDemo{margin-top:12px}
-#depthDemo label{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:8px}
+#mountRows>div{margin-top:12px}
+#mountRows button{padding:0 3px;margin:0;font-size:12px}
+#mountRows button[aria-pressed=true]{background:#234038;border-color:#40806d;color:var(--mint)}
+#mountRows>div,#depthDemo label{display:grid;grid-template-columns:62px 1fr 48px;align-items:center;gap:8px}
 #depthDemo input{accent-color:var(--mint)}
 #depthDemo output{text-align:right;font:12px var(--mono)}
 #depthDemo .row button{flex:1}
@@ -273,7 +276,7 @@ summary{cursor:pointer;color:var(--mint)}
 #draftMount{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border:2px dashed var(--mint);border-radius:50%;pointer-events:none;z-index:2}
 #floorLanes button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;touch-action:none;cursor:move;user-select:none;font:600 14px var(--mono);color:white;background:radial-gradient(#10151d 46%,var(--light,#263040) 70%);box-shadow:0 0 22px var(--light,transparent)}
 #floorLanes button.editingMount{z-index:1;outline:2px solid var(--mint);outline-offset:2px}
-#depthRows label.editingMount,#mountRows label.editingMount{color:var(--mint);background:#18332f;border-radius:5px}
+#depthRows label.editingMount,#mountRows>div.editingMount{color:var(--mint);background:#18332f;border-radius:5px}
 #floorLanes button:active{border-color:var(--mint)}
 #cardJumps{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #cardJumps button{min-width:0;padding:4px}
@@ -627,7 +630,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div class="row"><button id="undoMove" disabled data-tip="Undo the last room edit without changing the saved room.">Undo</button><button id="redoMove" disabled data-tip="Reapply an undone room edit. A new edit clears Redo.">Redo</button></div>
 <div id="depthRows"></div>
 <details id="mounts"><summary>Mount positions · left to right</summary>
-<small>Metres from the left wall facing the stage. To right and To left use these positions. Horizontal still follows camera spots.</small>
+<small>Tap a light number to select it without moving it. Sliders measure metres from the left wall facing the stage. To right and To left use these positions. Horizontal still follows camera spots.</small>
 <div id="mountRows"></div>
 <small id="alignHint"></small>
 <div class="row"><button id="alignDepth" data-tip="Move all demo lights to the selected mount’s depth. Keep height and width positions.">Match depth</button>
