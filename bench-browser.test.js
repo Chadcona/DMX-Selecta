@@ -1153,6 +1153,17 @@ async function test(){
     await choose('Match depth · 4 m');
     assert(await page.isDisabled('#alignDepth'));
     assert.deepEqual(await page.locator('#depthRows input').evaluateAll(inputs=>inputs.map(i=>i.value)),['4','4','4']);
+    await choose('Line up across · 2 m');
+    const acrossValues=()=>page.locator('#mountRows input').evaluateAll(inputs=>inputs.map(i=>i.value));
+    assert.deepEqual(await acrossValues(),['2','2','2']);
+    assert(await page.isDisabled('#alignAcross'));
+    assert(await page.isDisabled('#alignHeight'));
+    await click('heightView');
+    assert.deepEqual(await page.locator('#depthRows input').evaluateAll(inputs=>inputs.map(i=>i.value)),['3','6','1']);
+    await click('planView');
+    await click('undoMove');
+    assert.deepEqual(await acrossValues(),['8','2','5']);
+    assert(await page.isDisabled('#alignDepth'));
     await click('undoMove');
     assert(await page.isEnabled('#alignDepth'));
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
