@@ -967,6 +967,11 @@ async function test(){
     await choose('Return to mapped row');
     await page.selectOption('#bassPosition','right');
     await choose('Separate bands on 10 virtual heads');
+    await page.selectOption('#bassPosition','edges');
+    assert.equal(await page.inputValue('#beamCount'),'20');
+    assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Lowest band 1, 20 · Highest band 10, 11');
+    await page.selectOption('#bassPosition','right');
+    assert.equal(await page.inputValue('#beamCount'),'10');
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Lowest band 10 · Highest band 1');
     await choose('Return to mapped row');
     assert.equal(await page.textContent('#count'),'3 mapped');
@@ -1010,6 +1015,10 @@ async function test(){
     await page.selectOption('#beamCount','0');
     await page.selectOption('#beamCount','2');
     await choose('Separate drums on 3 virtual heads');
+    await click('mirrorDrums');
+    assert.equal(await page.inputValue('#beamCount'),'5');
+    await click('mirrorDrums');
+    assert.equal(await page.inputValue('#beamCount'),'3');
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Kick 1 · Snare 2 · Hi-hat 3');
     await choose('Return to 2 virtual heads');
     assert.equal(await page.inputValue('#beamCount'),'2');

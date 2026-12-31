@@ -1094,7 +1094,7 @@ const DeskLive=(()=>{
     let returnFeed='playback';
     const firstDrum=el('firstDrum'),mirrorDrums=el('mirrorDrums');
     const bassPosition=el('bassPosition');
-    bassPosition.onchange=firstDrum.onchange=mirrorDrums.onchange=paint;
+    firstDrum.onchange=paint;
     function updateFeed(){
       el('backToBeams').hidden=el('followChase').hidden=['playback','steady'].includes(beamSource.value);
       el('spectrumOrder').hidden=beamSource.value!=='spectrum';
@@ -1235,7 +1235,19 @@ const DeskLive=(()=>{
       paint();
     };
     const compareWave=el('compareWave'),beamCount=el('beamCount');
+    const mirroredSpectrum=()=>['centre','edges'].includes(bassPosition.value);
+    const spectrumHeads=()=>mirroredSpectrum()?20:10;
+    const drumHeads=()=>mirrorDrums.checked?5:3;
     let previousRow=null;
+    // Only resize temporary audio comparisons. Manual and wave rows keep their size.
+    bassPosition.onchange=()=>{
+      if(previousRow!==null&&['10','20'].includes(beamCount.value))beamCount.value=String(spectrumHeads());
+      paint();
+    };
+    mirrorDrums.onchange=()=>{
+      if(previousRow!==null&&['3','5'].includes(beamCount.value))beamCount.value=String(drumHeads());
+      paint();
+    };
     beamCount.onchange=()=>{previousRow=null;paint()};
     compareWave.onclick=()=>{
       if(previousRow===null){
@@ -1270,10 +1282,10 @@ const DeskLive=(()=>{
       }
       // Offer a wider comparison row for small rigs, especially mirrored waves.
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
-      const drumSize=mirrorDrums.checked?5:3;
+      const drumSize=drumHeads();
       const shared=feed==='split'&&heads.length<drumSize;
-      const mirroredBass=['centre','edges'].includes(bassPosition.value);
-      const spectrumSize=mirroredBass?20:10;
+      const mirroredBass=mirroredSpectrum();
+      const spectrumSize=spectrumHeads();
       const grouped=feed==='spectrum'&&(mirroredBass?Math.ceil(heads.length/2):heads.length)<10;
       const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':previousRow+' virtual heads'):
         grouped?'Separate bands on '+spectrumSize+' virtual heads':
