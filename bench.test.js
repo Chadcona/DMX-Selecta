@@ -288,7 +288,14 @@ assert.deepEqual([0,460,1000].map(t=>desk.tapTempo(uneven,t)),[null,null,120]);
 const taps=[];
 assert.deepEqual([0,100,500,1000,2500].map(t=>desk.tapTempo(taps,t)),[null,null,null,120,null]);
 assert.equal(desk.tempoControl({manual:true,bpm:120},500).label,'Release 120 BPM');
-const beatSample={...tracked,bpm:173.9};
+// A half-BPM change must be visible before the DJ releases a tempo lock.
+const fractional={...tracked,bpm:173.5,tempoLocked:true,detectedBpm:174,tempoState:'Tempo locked'};
+assert.equal(desk.autoEstimate(fractional,0),'Auto estimate · 174 BPM · +0.5 BPM');
+assert.equal(desk.autoEstimate({...fractional,bpm:173.9,detectedBpm:173.6},0),'Auto estimate · 173.6 BPM · -0.3 BPM');
+assert.equal(desk.monitor(fractional,0).tempoText,'173.5 BPM · Tempo locked');
+assert.equal(desk.tempoControl(fractional,0).label,'Release 173.5 BPM');
+assert.equal(desk.tempoControl({...tracked,bpm:173.9},0).label,'Lock 173.9 BPM');
+const beatSample={...tracked,bpm:174};
 assert.deepEqual(desk.tempoControl(beatSample,10),{locked:false,disabled:false,label:'Lock 174 BPM'});
 assert(desk.tempoControl(null,0).disabled);
 assert(desk.tempoControl(beatSample,350).disabled);

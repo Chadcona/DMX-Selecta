@@ -102,18 +102,19 @@ const DeskLive=(()=>{
     if(taps.length===2)return '≈ '+measured+' BPM · Tap once more to set tempo';
     return '';
   }
+  const displayBpm=value=>Math.round(value*10)/10;
   function autoEstimate(sample,age){
     if(!sample?.manual&&!sample?.tempoLocked)return '';
     if(!freshPacket(sample,age)||!(sample.gain>0)||!(sample.detectedBpm>0)||!Number.isFinite(sample.detectedBpm))
       return 'No current auto estimate. Releasing may pause the chase.';
-    const detected=Math.round(sample.detectedBpm),delta=detected-Math.round(sample.bpm);
+    const detected=displayBpm(sample.detectedBpm),delta=displayBpm(detected-displayBpm(sample.bpm));
     return 'Auto estimate · '+detected+' BPM · '+(delta?(delta>0?'+':'')+delta+' BPM':'same tempo');
   }
   function tempoControl(sample,age){
     const locked=!!(sample?.tempoLocked||sample?.manual);
     const available=timing(sample,age)&&Number.isFinite(sample.bpm);
     return {locked,disabled:!locked&&!available,
-      label:locked?'Release '+Math.round(sample.bpm)+' BPM':available?'Lock '+Math.round(sample.bpm)+' BPM':'Lock BPM'};
+      label:locked?'Release '+displayBpm(sample.bpm)+' BPM':available?'Lock '+displayBpm(sample.bpm)+' BPM':'Lock BPM'};
   }
   function cycleReadout(ms,seconds,beat,secondsPerBeat=null){
     if(!Number.isFinite(ms)||ms<0)return null;
@@ -180,7 +181,7 @@ const DeskLive=(()=>{
       !sample.gain?'No usable signal · check input levels':sample.aligning?'Aligning beat':
       timing(sample,age)?'Following the beat':'Finding tempo · check the range in Setup';
     const known=fresh&&(sample.detectedBpm||sample.manual||sample.tempoLocked)&&Number.isFinite(sample.bpm);
-    const tempoText=!fresh?'Waiting for input':(known?Math.round(sample.bpm)+' BPM · ':'')+
+    const tempoText=!fresh?'Waiting for input':(known?displayBpm(sample.bpm)+' BPM · ':'')+
       sample.tempoState+(sample.tempoLocked&&!sample.gain?' · No signal':'');
     return {meters,warning,hint,fresh,tempoText};
   }
