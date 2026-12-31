@@ -325,7 +325,7 @@ const DeskLive=(()=>{
     return {angle:(ms%5000)/5000*2*Math.PI*rate,status:rate+'× chase'};
   }
   // Horizontal target on the 900px preview, leaving room for beam width.
-  function beamTarget(mode,offset,angle,rank=0){
+  function beamTarget(mode,offset,angle,rank=0,count=7){
     const x=450+offset*276;
     switch(mode){
       case 'Fan':return 450+offset*393;
@@ -333,8 +333,13 @@ const DeskLive=(()=>{
       case 'Sweep':return x+122*Math.sin(angle);
       case 'Focus':return 450+65*Math.sin(angle);
       case 'Wings':return 450+offset*(105+290*Math.sin(angle));
-      case 'Wave':return x+122*Math.sin(angle-offset*Math.PI);
-      case 'Reverse wave':return x-122*Math.sin(angle+offset*Math.PI);
+      case 'Wave':
+      case 'Reverse wave':{
+        // Three heads need three distinct phases to show travel instead of a mirrored pulse.
+        const direction=mode==='Wave'?1:-1;
+        const delay=offset*Math.PI*(count===3?2/3:1);
+        return x+direction*122*Math.sin(angle-direction*delay);
+      }
       case 'Scissor':return x+(rank%2?-122:122)*Math.sin(angle);
       case 'Surge':
       case 'Echo':{
@@ -1263,8 +1268,7 @@ const DeskLive=(()=>{
         routes.textContent=assignments;
         routes.hidden=!assignments;
       }
-      // Three evenly spaced heads sample a travelling wave at -π, 0 and π.
-      // The ends move together, so the direction disappears.
+      // Offer a wider comparison row for small rigs, especially mirrored waves.
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
       const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':'3 virtual heads'):
         smallWave?'See wave on 7 virtual heads':'';
@@ -1292,7 +1296,7 @@ const DeskLive=(()=>{
       const distribution=el('beamColours').value;
       for(const [rank,{offset,level,start}] of heads.entries()){
         const x=450+offset*276;
-        const end=beamTarget(beam,offset,angle,rank);
+        const end=beamTarget(beam,offset,angle,rank,heads.length);
         const g=ctx.createLinearGradient(0,18,0,210);
         const colour=boosted?Mood.colours[boostNames[rank%3]]:beamColour(distribution,rank,heads.length,stops,phase,previewColour);
         // Preview assigned colours even when the chase has dimmed these heads.

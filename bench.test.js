@@ -463,6 +463,18 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.equal(desk.beamTarget('Wave',0,0),450);
   assert.equal(desk.beamTarget('Wave',.5,Math.PI/2),588);
   assert.equal(desk.beamTarget('Wave',.5,0),466);
+  // Follow the crest from one head to the next in either direction.
+  for(const direction of [1,-1]){
+    const shape=direction===1?'Wave':'Reverse wave';
+    for(let step=0;step<3;step++){
+      const angle=Math.PI/2+(step-1)*2*Math.PI/3;
+      const shifts=[-1,0,1].map((offset,rank)=>
+        direction*(desk.beamTarget(shape,offset,angle,rank,3)-450-offset*276));
+      assert.equal(shifts.indexOf(Math.max(...shifts)),1+direction*(step-1));
+      assert(Math.abs(Math.max(...shifts)-122)<1e-9);
+      assert(Math.abs(shifts.reduce((a,b)=>a+b))<1e-9);
+    }
+  }
   assert.deepEqual(desk.beamMotion(0,null,-1,true,50),{angle:Math.PI,status:'Manual · 50%'});
   assert.equal(desk.beamMotion(9000,6250,-1,false,75).angle,1.5*Math.PI);
   assert.equal(desk.beamMotion(1500,null,0,false).angle,1);
