@@ -1,0 +1,1 @@
+Package { name: "bands", ffi: Ffi { symbols: ["selecta_bands"] } }

@@ -1,0 +1,39 @@
+namespace bands
+
+// One interleaved stereo hop. Each band holds three coefficients,
+// two delay values per channel, and the sum of both channels' power.
+@export("selecta_bands")
+pub fn process(pcm: [i16], mut state: [f64]) -> i32 {
+    if state.len() != 80 || pcm.len() == 0 || pcm.len() % 2 != 0 { return 1 }
+    for band in 0..10 {
+        let k = band * 8
+        let gain = state[k]
+        let a = state[k+1]
+        let b = state[k+2]
+        // Independent left and right recurrences can run in parallel.
+        let l1 = state[k+3]
+        let l2 = state[k+4]
+        let r1 = state[k+5]
+        let r2 = state[k+6]
+        let left = 0.0
+        let right = 0.0
+        for i in 0..(pcm.len()/2) {
+            let x = std.i16.to_f64(pcm[2*i]) * gain
+            let z = std.i16.to_f64(pcm[2*i+1]) * gain
+            let l = x + l1
+            let r = z + r1
+            l1 = l2 + a*l
+            r1 = r2 + a*r
+            l2 = b*l - x
+            r2 = b*r - z
+            left = left + l*l
+            right = right + r*r
+        }
+        state[k+3] = l1
+        state[k+4] = l2
+        state[k+5] = r1
+        state[k+6] = r2
+        state[k+7] = left + right
+    }
+    0
+}

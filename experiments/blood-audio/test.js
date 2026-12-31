@@ -1,0 +1,128 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {performance}=require('node:perf_hooks');
+const original=require('../../reactive');
+const processBlock=require(process.argv[2]);
+
+// Build a disposable variant of the same detector. Only the filter accumulation
+// changes. Both implementations run the production gate, envelope and onset code.
+const source=fs.readFileSync(require.resolve('../../reactive'),'utf8');
+const start=source.indexOf('    function add(pcm,start,end){');
+const end=source.indexOf('    function tick(time,quiet){',start);
+assert(start>=0 && end>start,'Review adapter after reactive.js changes');
+const variant=path.join(path.dirname(process.argv[2]),'variant.js');
+fs.writeFileSync(variant,source.slice(0,start)+`
+    const processBlock=require('./bands.node');
+    const state=new Float64Array(80);
+    filters.forEach((q,i)=>state.set([q.b/32768,q.a,q.c],8*i));
+    function add(pcm,start,end){
+      if(start===end)return;
+      samples+=end-start;
+      processBlock(start===0&&end===pcm.length?pcm:pcm.subarray(start,end),state);
+      for(let i=0;i<10;i++)filters[i].power[0]+=state[i*8+7];
+    }
+`+source.slice(end));
+const native=require(variant);
+const state=new Float64Array(80);
+for(const pcm of [new Int16Array(3),new Float32Array(2),new Int16Array(state.buffer)]){
+  assert.throws(()=>processBlock(pcm,state),TypeError);
+}
+assert.throws(()=>processBlock(new Int16Array(2),state.subarray(1)),TypeError);
+
+// Isolated synthetic transients, silence, stereo cancellation and a low noise floor.
+function signal(rate){
+  const pcm=new Int16Array(rate*2*6);
+  let seed=43;
+  for(let i=rate;i<5*rate;i++){
+    const t=i/rate,burst=Math.floor(t*4),age=t-burst/4;
+    const frequency=[65,650,8500][burst%3];
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const x=Math.round(22000*Math.sin(2*Math.PI*frequency*age)*Math.exp(-age*45)+(seed/2**32-.5)*16);
+    pcm[i*2]=burst%4===0?0:x;
+    pcm[i*2+1]=burst%4===1?0:-x;
+  }
+  return pcm;
+}
+function replay(engine,rate,pcm,size){
+  const detector=engine.detector(rate,2),history=[];
+  const hop=rate/100;
+  for(let start=0;start<pcm.length/2;start+=size){
+    const block=pcm.subarray(start*2,(start+size)*2);
+    for(let i=0;i<block.length/2;){
+      const end=Math.min(block.length/2,i+hop-(start+i)%hop);
+      detector.add(block,2*i,2*end);
+      i=end;
+      if((start+i)%hop===0){
+        const time=(start+i)/rate;
+        detector.tick(time,false);
+        history.push(detector.read(time));
+      }
+    }
+  }
+  return history;
+}
+function compare(a,b){
+  assert.equal(a.length,b.length);
+  let error=0;
+  for(let i=0;i<a.length;i++){
+    assert.deepEqual(a[i].hits,b[i].hits);
+    for(let k=0;k<10;k++)error=Math.max(error,Math.abs(a[i].spectrum[k]-b[i].spectrum[k]));
+  }
+  assert(error<1e-10,'Spectrum mismatch '+error);
+  return error;
+}
+function benchmark(engine,rate,pcm){
+  const d=engine.detector(rate,2),hop=rate/100;
+  const blocks=Array.from({length:400},(_,i)=>pcm.subarray((100+i)*2*hop,(101+i)*2*hop));
+  const times=new Float64Array(4000);
+  for(let i=0;i<4800;i++){
+    const block=blocks[i%blocks.length],t=performance.now();
+    d.add(block,0,block.length);
+    d.tick((i+1)/100,false);
+    d.read((i+1)/100);
+    if(i>=800)times[i-800]=(performance.now()-t)*1000;
+  }
+  times.sort();
+  return [times[2000],times[3960],times.at(-1)].map(n=>n.toFixed(2)).join(' / ');
+}
+for(const rate of [44100,48000]){
+  const pcm=signal(rate),expected=replay(original,rate,pcm,rate/100);
+  assert.equal(expected.length,600);
+  const counts=expected.at(-1).hits.map(h=>h.count);
+  assert(counts.every(n=>n>0));
+  assert(expected[99].hits.every(h=>h.count===0));
+  assert.deepEqual(expected[549].hits.map(h=>h.count),counts);
+  let maxError=0;
+  for(const size of [128,512,rate/100]){
+    const result=replay(native,rate,pcm,size);
+    maxError=Math.max(maxError,compare(expected,result));
+    const changed=pcm.slice();
+    changed.fill(0,rate*2*3);
+    assert.deepEqual(replay(native,rate,changed,size).slice(0,300),result.slice(0,300));
+  }
+  console.log(rate+' Hz | kick/snare/hat '+counts.join('/')+' | max spectrum error '+maxError);
+  console.log('Detector µs per 10 ms hop (median / p99 / max)');
+  console.log('JS          '+benchmark(original,rate,pcm));
+  console.log('Blood + JS  '+benchmark(native,rate,pcm));
+}
+
+// Simulate audio callback arrival on the Node event loop without any device.
+async function paced(){
+  const rate=48000,pcm=signal(rate),d=native.detector(rate,2);
+  const start=performance.now();
+  let late=0,max=0;
+  for(let i=0;i<600;i++){
+    const due=start+(i+1)*10;
+    while(performance.now()<due)await new Promise(resolve=>setTimeout(resolve,Math.ceil(due-performance.now())));
+    d.add(pcm,i*960,(i+1)*960);
+    d.tick((i+1)/100,false);
+    d.read((i+1)/100);
+    const elapsed=performance.now()-due;
+    if(elapsed>=10)late++;
+    max=Math.max(max,elapsed);
+  }
+  console.log('48 kHz paced simulation | missed next deadline '+late+'/600 | worst scheduling + processing '+max.toFixed(2)+' ms');
+}
+paced().catch(error=>{console.error(error);process.exitCode=1});
