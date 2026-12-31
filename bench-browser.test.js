@@ -1423,7 +1423,16 @@ async function test(){
     await click('undoDraft');
     assert.equal(await slide.inputValue(),'250');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
-    assert(await page.isHidden('#draftAccents'));
+    assert.deepEqual(await suggestions.allTextContents(),['Try White']);
+    await choose('Try White');
+    assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → White');
+    assert.deepEqual(await suggestions.allTextContents(),['Try Purple']);
+    assert.equal(await slide.inputValue(),'250');
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    assert(await page.isDisabled('#applyMix'));
+    await click('undoDraft');
+    assert.equal(await page.inputValue('#mixThird'),'Purple');
+    assert.equal(await slide.inputValue(),'250');
     assert(await page.isDisabled('#applyMix'));
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await click('undoDraft');

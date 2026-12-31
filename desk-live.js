@@ -755,24 +755,28 @@ const DeskLive=(()=>{
     function suggestAccents(tones){
       const choices=el('accentChoices');
       choices.replaceChildren();
-      if(tones.length===2&&tones[0]!==tones[1]){
+      const pair=tones.slice(0,2),current=tones[2];
+      el('accentHeading').textContent=current?'Swap the third colour':'Complete a Trio palette';
+      if(pair.length===2&&new Set(tones).size===tones.length){
         const accents=new Set();
         for(const trio of groups.Trio){
           const names=trio.split(' ');
-          if(tones.every(name=>names.includes(name)))accents.add(names.find(name=>!tones.includes(name)));
+          if(pair.every(name=>names.includes(name)))accents.add(names.find(name=>!pair.includes(name)));
         }
+        accents.delete(current);
         for(const accent of accents){
           const button=document.createElement('button');
-          button.textContent='+ '+accent;
-          const trio=[...tones,accent],chips=document.createElement('span');
+          button.textContent=(current?'Try ':'+ ')+accent;
+          const trio=[...pair,accent],chips=document.createElement('span');
           chips.className='historyChips';
           chips.setAttribute('aria-hidden','true');
           button.prepend(chips);
           paintChips(button,trio);
           button.setAttribute('aria-description',trio.join(' → '));
-          button.dataset.tip='Add '+accent+' to the draft. Keep the first two colours in order and leave playback unchanged.';
+          button.dataset.tip=current?'Replace '+current+' with '+accent+' at the same preview position. Playback stays unchanged.':
+            'Add '+accent+' to the draft. Keep the first two colours in order and leave playback unchanged.';
           button.onclick=()=>{
-            editDraft(trio,200);
+            editDraft(trio,current?slide.value:200);
             picks[2].focus({preventScroll:true});
           };
           choices.append(button);
