@@ -384,6 +384,18 @@ async function test(){
     await click('hold');
     assert.equal(await page.textContent('#hold'),'Unlock colour');
     await choose('Duo');
+    await choose('Single');
+    await choose('Explore blends from Blue');
+    for(const name of ['Duo','Trio']){
+      if(name==='Trio')await choose(name);
+      assert.equal(await page.getByRole('button',{name,exact:true}).getAttribute('aria-pressed'),'true');
+      assert(await looks.count()>0);
+      assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
+      assert.equal(await page.textContent('#colourName'),'Blue');
+      assert.equal(await page.textContent('#hold'),'Unlock colour');
+    }
+    await click('clearFilters');
+    await choose('Duo');
     const duos=await looks.evaluateAll(items=>items.map(b=>b.value.split(' ')));
     await choose('Trio');
     const trios=await looks.evaluateAll(items=>items.map(b=>b.value.split(' ')));

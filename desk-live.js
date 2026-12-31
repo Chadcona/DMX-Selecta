@@ -580,9 +580,10 @@ const DeskLive=(()=>{
         const parts=value.split(' ');
         return parts[0]===lastTone&&parts.length>1&&(!size.value||parts.length===Number(size.value));
       });
-      match.hidden=(!isBlendBank(visibleBank)&&!savedStart)||(tones.length>1&&el('paletteEnd').value!=='once')||
+      const fromSingle=visibleBank==='Single'&&tones.length===1;
+      match.hidden=!fromSingle&&(!isBlendBank(visibleBank)&&!savedStart)||(tones.length>1&&el('paletteEnd').value!=='once')||
         (toneFilter.value===lastTone&&startTone.checked);
-      if(!match.hidden)match.textContent=(tones.length>1?'Browse from final colour · ':'Browse from ')+lastTone;
+      if(!match.hidden)match.textContent=fromSingle?'Explore blends from '+lastTone:(tones.length>1?'Browse from final colour · ':'Browse from ')+lastTone;
       const saved=stars.includes(selected());
       star.setAttribute('aria-pressed',String(saved));
       star.textContent=saved?'★':'☆';
@@ -891,6 +892,7 @@ const DeskLive=(()=>{
     size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
     el('matchSingle').onclick=()=>{
+      if(visibleBank==='Single')bank('Duo');
       toneFilter.value=selected().split(' ').at(-1);
       endTone.checked=false;
       startTone.checked=true;
