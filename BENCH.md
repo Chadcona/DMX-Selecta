@@ -15,6 +15,18 @@ Open the local [bench.html](bench.html) file in Chrome. Keep **Demo** selected. 
 5. Open **Beam effects**. Set **Preview brightness** to **Steady · all beams** so the chase leaves every virtual head visible. Tap **Canopy**, then **Lattice**. Use **Swap back** to compare them. The three demo spots should keep chasing.
 6. Press **Escape**. Confirm the status reads **Demo · disarmed**. The beam illustration can remain visible after playback stops.
 
+## Try the palette builder and room map together
+
+Use a fresh browser profile for this walkthrough so recalled favourites and saved room positions stay separate. Open **Demo → Scan demo & open Live** and wait for **3 mapped**. Leave playback stopped. You can check both the colours and the chase order before pressing Play.
+
+1. Choose **Single → Blue → Explore blends from Blue**. Pick **Blue · Red** to set the active palette.
+2. Choose **Add a third colour to Blue + Red**, then **+ Purple**. Choose **Try White** to compare the two accents at the same preview position. The button should read **Apply Blue → Red → White** while the active palette still reads **Blue → Red**. Leave the draft unapplied.
+3. Open **Room map · demo → Mount positions · left to right**. Focus the slider for light **4** without moving it. Choose **Even depth spacing · 4 → 6 m**. The middle mount moves halfway between the stage and the light at 12 m.
+4. Choose **Match depth · 6 m**, then **Line up across · 2 m**. All three now share one floor position. Switch to **Height** to see the tower. **Match height** is disabled because it would put all three mounts at the same point.
+5. Choose **Rise**. Expect **7 → 1 → 4**, from the lowest mount to the highest. Use **Undo** three times to return to the original layout. Press **Escape** and check for **Demo · disarmed**.
+
+If the spacing button is missing, check that the room is on **Example**. Spacing appears only when one middle light can move to an exact midpoint on the 0.5 m grid. The button names the light that will move, even when a different light is selected.
+
 ## Check audio routing in Demo
 
 Use the three simulated spots from the walkthrough above. Stay in **Demo** and leave timing on **Free** for the first pass. You can check the assignments without audio. To see the beams react, connect your own mixer or microphone in **Setup** and select the appropriate tempo range. No camera or DMX controller is needed.
@@ -41,7 +53,7 @@ Stay in **Demo** for these exercises. You can try each independently after the d
 | Compare the same moment across chases | In Demo, play Horizontal with Classic travel. Enable mapped previews. Choose **Capture live position**, then **Jump to travel end · 65%**. | At 65%, Pinpoint peaks at 4 and Ripple at 1. **Back to capture** restores the sampled percentage after you scrub. The desk samples its last rendered frame while playback continues. It cannot measure physical lamp delay. |
 | Reverse the chase | Choose **Glide**, then **Flip direction**. | The sweep runs the other way with the same width, background and timing. **Faster** and **Slower** in Timing change the chase independently of the palette. |
 | Contrast two colours | In **Duo**, try **Blue · Amber**, **Red · Cyan**, **Green · Pink** or **Purple · Green**. | To reverse the order, filter by the second colour and tick **Start with** before selecting the pair. |
-| Keep a blue mood | Choose **Single → Blue**, then **Duo → Browse from Blue**. Switch to **Trio**. | Both banks offer blends beginning with blue. **Clear filters** restores the full bank. Choosing a card applies it immediately when unlocked. |
+| Keep a blue mood | Choose **Single → Blue → Explore blends from Blue**. Switch to **Trio**. | Both banks offer blends beginning with blue. **Clear filters** restores the full bank. Choosing a card applies it immediately when unlocked. |
 | Plan the next fade | Set **Hold last colour** for Red → Blue. Tap **Browse from final colour · Blue** in Duo or Trio. | Browse blends starting in blue while the original fade continues. Wait for **Holding Blue** before tapping a card for a seamless handoff. |
 | Audition an accent | Choose **Single → Blue**, then **Duo → Browse from Blue → Blue · Red**. Open **Build a palette → Copy active** and tap **+ Purple**. | The draft previews the third stop. **Undo edit** returns to the duo. Save a draft without applying it, even while colour is locked. |
 | Fade out and back | In palette **Fine tune**, choose **Quick** and **Hold last colour**. Choose a duo and press **Play mapped lights** if stopped. Let it run for 10 seconds. | At the final colour, **Fade back** retraces the palette. It skips the first hold and leaves the chase running. |
