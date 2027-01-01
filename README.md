@@ -598,19 +598,47 @@ See the [timing plan](LIGHTING_PLAN.md#audio-to-light-timing) for assumptions.
 
 ### Timing lab
 
-Open the standalone [timing lab](timing.html) or follow the link from the
-streaming rehearsal. **Audio packets** models the streaming desk’s 512- or 256-frame
-blocks at 48 or 44.1 kHz. A render only sees complete blocks. Compare
-**Reactive** lag at the same sample rate. Shorter packets can still reach
-the same lighting update, so the measured lag may stay unchanged. Select
-**No packet wait** for the original 48 kHz comparison with every elapsed
-sample available. The simulation uses synthetic mono audio, with no browser
-scheduling jitter. Select the additional audio delay, camera frame rate and
-delivery time, then run the synthetic test. Compare steady rhythm against
-**Skip a kick** and **Slow to 140 BPM**. The slowdown starts after kick
-ten. A forecast at the old tempo can cause an extra flash before the
-detector hears the longer interval. **Forecasts** counts advance triggers,
-including mistakes. The predictor needs five regular hits to restart. No prediction is applied to live or bench output.
+In disarmed **Demo**, open **Setup → More · Simulation tools → Open timing lab**.
+The lab opens in a separate tab and leaves your desk settings alone. You can
+also open [timing.html](timing.html) locally or use the streaming rehearsal link.
+
+#### Compare audio buffers
+
+1. Select **48 kHz · 512 frames**, 15 ms audio delay, 60 fps camera,
+   50 ms delivery and **Steady**. Choose **Run test**.
+2. Above the table, choose **256 frames**, then **128 frames (experimental)**.
+   Each button repeats the test with only the buffer size changed. The summary
+   compares against the immediately preceding run.
+3. Compare **Reactive** for the same lamp across runs. These are reference
+   results in milliseconds, rounded as shown in the lab.
+
+| Buffer | 10 ms lamp | 40 ms lamp | 85 ms lamp |
+| --- | ---: | ---: | ---: |
+| 512 frames | 58 | 92 | 142 |
+| 256 frames | 58 | 92 | 142 |
+| 128 frames | 56 | 89 | 139 |
+
+Identical rows can be expected. Audio arrives in complete blocks and two
+different block sizes can feed the same 30 Hz lighting update. **No packet
+wait** provides a 48 kHz baseline with every elapsed sample available.
+The 128-frame option is experimental and available only in simulation.
+
+#### Check prediction through a tempo change
+
+Return to 512 frames and rerun each rhythm with the other settings above.
+**Skip a kick** produces one extra predicted pulse per lamp. **Slow to 140 BPM**
+also produces one extra per lamp as the previous tempo predicts a kick too
+early. **Speed up to 210 BPM** produces no extras in this example.
+
+Both tempo changes start after kick ten. Prediction needs five regular hits
+to restart. From the first kick at the new tempo, the next forecast command
+takes 3.32–3.42 seconds for the slowdown and 2.17–2.27 seconds for the speedup,
+depending on the lamp. Check **Extra** and **Missed** alongside median lag
+because **Forecasts** includes incorrect predictions.
+
+These results use synthetic mono audio and simulated exposures without browser
+scheduling jitter. They cannot establish physical latency or musical accuracy.
+The live desk and Camera Bench do not apply this predictor.
 
 ### Tap tempo during streaming
 
