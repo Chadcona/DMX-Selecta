@@ -334,13 +334,14 @@ const DeskLive=(()=>{
     if(zoom==='breathe')return tight+(open-tight)*(.5-.5*Math.cos(angle));
     return open;
   }
-  function beamMotion(now,ms,rate,reduced,pose=25){
+  function beamMotion(now,ms,rate,reduced,pose=25,cycle=null){
     if(rate===-1)return {angle:pose/100*2*Math.PI,status:'Manual · '+pose+'%'};
     if(reduced)return {angle:1,status:'Reduced motion'};
     if(rate===-2)return {angle:(now%30000)/30000*2*Math.PI,status:'Slow · 30s'};
     if(rate!==1&&rate!==2&&rate!==4)return {angle:now/1500,status:''};
     if(!Number.isFinite(ms))return {angle:0,status:'Waiting for chase'};
-    return {angle:(ms%5000)/5000*2*Math.PI*rate,status:rate+'× chase'};
+    const period=cycle?.beats?cycle.beats/rate+' beats':cycle?.seconds?cycle.seconds/rate+'s':'';
+    return {angle:(ms%5000)/5000*2*Math.PI*rate,status:rate+'× chase'+(period?' · '+period+' per movement':'')};
   }
   // Horizontal target on the 900px preview, leaving room for beam width.
   function beamTarget(mode,offset,angle,rank=0,count=7){
@@ -1556,7 +1557,9 @@ const DeskLive=(()=>{
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
       const {angle,status}=beamMotion(performance.now(),chaseMs,Number(beamRate.value),
-        matchMedia('(prefers-reduced-motion: reduce)').matches,Number(pose.value));
+        matchMedia('(prefers-reduced-motion: reduce)').matches,Number(pose.value),
+        // A queued beat length takes effect only at the next chase boundary.
+        progress?{beats:progress.length}:{seconds:Number(speed.value)});
       drawnAngle=angle;
       if(capturePose.disabled)capturePose.disabled=false;
       ctx.fillStyle='#080b12';ctx.fillRect(0,0,900,210);

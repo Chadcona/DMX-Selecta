@@ -522,6 +522,9 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert.equal(desk.beamMotion(3000,6250,1,false).angle,Math.PI/2);
   assert.equal(desk.beamMotion(3000,6250,2,false).angle,Math.PI);
   assert.equal(desk.beamMotion(3000,5000,2,false).angle,0);
+  assert.equal(desk.beamMotion(0,250,4,false,25,{beats:16}).status,'4× chase · 4 beats per movement');
+  assert.equal(desk.beamMotion(0,250,4,false,25,{seconds:3}).status,'4× chase · 0.75s per movement');
+  assert.equal(desk.beamMotion(0,null,4,false,25,{seconds:3}).status,'Waiting for chase');
   for(let bar=0;bar<4;bar++){
     const motion=desk.beamMotion(3000,bar*1250+312.5,4,false);
     assert.equal(motion.status,'4× chase');
