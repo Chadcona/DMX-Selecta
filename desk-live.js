@@ -1478,6 +1478,11 @@ const DeskLive=(()=>{
       grid.addEventListener('keydown',event=>{
         if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
         const items=Array.from(grid.children),index=items.indexOf(event.target);
+        if(index>=0&&event.key.toLowerCase()==='a'){
+          event.preventDefault();
+          grid.querySelector('button[aria-pressed="true"]:not(:disabled):not([hidden])')?.focus();
+          return;
+        }
         if(index<0||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
         event.preventDefault();
         const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;

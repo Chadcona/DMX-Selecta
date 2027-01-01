@@ -64,6 +64,9 @@ async function test(){
       return [style.backgroundImage,style.backgroundColor];
     }),['none','rgb(255, 34, 57)']);
     await click('hold');
+    await looks.last().press('a');
+    assert(await looks.first().evaluate(b=>b===document.activeElement));
+    assert.equal(await page.textContent('#colourName'),'Red → Purple → Blue');
     await choose('Single');
     const unchangedColour=await page.textContent('#colourName');
     await looks.first().press('ArrowDown');
@@ -930,6 +933,9 @@ async function test(){
     await page.locator('#beamLooks button').nth(1).press('Enter');
     assert.equal(await page.textContent('#beamLooks [aria-pressed=true]'),'Lattice');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await page.locator('#beamLooks button').last().press('a');
+    assert(await page.locator('#beamLooks button').nth(1).evaluate(b=>b===document.activeElement));
+    assert.equal(await page.textContent('#beamLooks [aria-pressed=true]'),'Lattice');
     const thumbnails=await page.locator('#beamLooks canvas[aria-hidden=true]').evaluateAll(items=>
       items.map(tile=>tile.toDataURL()));
     assert.equal(new Set(thumbnails).size,10);

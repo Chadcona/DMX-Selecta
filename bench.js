@@ -113,6 +113,7 @@
       const guide=document.createElement('div');
       guide.className='keyGuide';
       guide.textContent='Hold Shift outside input fields and press '+shortcuts.join(' · ')+'.';
+      guide.textContent+=' On palette, chase and beam cards, use arrows to browse and A to focus the active card in this group.';
       tip.append(guide);
     }
     tip.hidden=false;
