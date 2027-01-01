@@ -1345,6 +1345,13 @@ async function test(){
     const marker=page.locator('#floorLanes button').filter({hasText:'4'});
     assert.equal(await page.textContent('#roomLayoutName'),'Example');
     await marker.press('Home');
+    for(const modifier of ['Control','Meta']){
+      await marker.press(modifier+'+z');
+      assert.equal(await page.textContent('#roomLayoutName'),'Example');
+      assert(await marker.evaluate(m=>document.activeElement===m));
+      await marker.press(modifier+'+Shift+z');
+      assert.equal(await page.textContent('#roomLayoutName'),'Custom');
+    }
     assert.equal(await page.textContent('#roomLayoutName'),'Custom');
     assert.equal(await activeLayout.count(),0);
     assert(await page.isDisabled('#redoMove'));

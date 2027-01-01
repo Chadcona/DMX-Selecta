@@ -423,6 +423,13 @@
       for(const item of [marker,label,mount])item.classList.toggle('editingMount',active);
     }
     for(const source of [across,slider,marker]){
+      // Scope room history to the mount controls. Text fields keep native undo.
+      source.addEventListener('keydown',event=>{
+        if(real()||event.defaultPrevented||event.isComposing||event.altKey||
+          event.ctrlKey===event.metaKey||event.key.toLowerCase()!=='z')return;
+        event.preventDefault();
+        if(!event.repeat&&!dragSource)el(event.shiftKey?'redoMove':'undoMove').click();
+      });
       source.addEventListener('focus',()=>highlightMount(true));
       source.addEventListener('blur',()=>highlightMount(false));
       source.addEventListener('pointerdown',e=>{
