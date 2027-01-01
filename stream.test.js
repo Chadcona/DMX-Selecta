@@ -664,6 +664,14 @@ console.log('Stereo meter floor, rounded zero, full-scale hold and release passe
   assert(clock.read().manual);
   assert.equal(clock.read().bpm,120);
   assert.equal(render(),'Detected 174 BPM · A for Auto tempo');
+  now+=250;press('t');
+  now+=750;press('t');
+  assert.match(render(),/Mixed tap speeds/);
+  assert.equal(clock.read().bpm,120);
+  now+=50;press('t');
+  assert.match(render(),/Mixed tap speeds/);
+  now+=1100;
+  assert.equal(render(),'Detected 174 BPM · A for Auto tempo');
   clock.push(new Int16Array(11025));
   assert.equal(render(),'No input estimate · A for Auto tempo');
   clock.push(clicks(11025,180,10));

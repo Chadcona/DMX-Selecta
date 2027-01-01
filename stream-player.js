@@ -566,13 +566,17 @@
     const progress=taps?.length&&taps.length<3?'Tap '+taps.length+'/3':'';
     const label=progress||'Tap tempo';
     if(tapButton.textContent!==label)tapButton.textContent=label;
+    if(taps?.length>=3&&session.mixedTaps)return 'Mixed tap speeds · Keeping current tempo. Tap again.';
     if(progress||!active||!input.manual)return progress;
     const estimate=input.detectedBpm===null?'No input estimate':'Detected '+input.detectedBpm+' BPM';
     return estimate+' · A for Auto tempo';
   }
   tapButton.onclick=()=>{
     if(!session?.ready||!playing||dark)return;
-    const bpm=Lab.tapTempo(session.taps??=[],performance.now());
+    const taps=session.taps??=[],previous=taps.at(-1);
+    const bpm=Lab.tapTempo(taps,performance.now());
+    // A rejected double tap must not change the previous decision.
+    if(taps.at(-1)!==previous)session.mixedTaps=taps.length>=3&&bpm===null;
     if(bpm)session.clock.tapRate(bpm);
   };
   lockTempo.onclick=()=>{
