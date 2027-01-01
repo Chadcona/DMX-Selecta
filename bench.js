@@ -19,7 +19,7 @@
   }
   const tips={
     journey:'Choose a repeating two or three colour blend. Use Fine tune to change the duration.',
-    hold:'Pause just the palette. The chase keeps moving.',
+    hold:'Shift+L locks or resumes the palette. The chase keeps moving.',
     tempo:'Choose the BPM range that fits the music. Changing range restarts automatic tempo detection.',
     holdBpm:'Keep the current tempo through breaks. Silence still dims the demo lights.',
     sync:'Beat sync waits in darkness for a measured beat. Free runs independently of audio.',
@@ -1089,6 +1089,11 @@
     if(document.body.dataset.page!=='live'||event.defaultPrevented||event.repeat||event.isComposing||
       !event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||event.target.isContentEditable||
       event.target.closest?.('input,textarea,select,[role="textbox"]'))return;
+    if(event.key.toLowerCase()==='l'){
+      event.preventDefault();
+      el('hold').click();
+      return;
+    }
     const button=jumpKeys.get(event.key.toLowerCase());
     if(!button||button.hidden)return;
     event.preventDefault();

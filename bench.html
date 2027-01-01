@@ -304,6 +304,8 @@ summary{cursor:pointer;color:var(--mint)}
 #chaseCards [aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 @media(max-width:1050px){#chaseCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #liveJump{display:none}
+#liveJump [data-locked=true]{position:relative;box-shadow:inset 0 -3px #77eed0}
+#liveJump [data-locked=true]::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:7px;background:#77eed0;clip-path:polygon(0 0,35% 0,35% 100%,65% 100%,65% 0,100% 0,100% 100%,0 100%)}
 @media(min-width:741px){
   body[data-page=live] #liveJump{display:flex;gap:4px;margin-right:auto}
   body[data-page=live] .brand span{display:none}
@@ -407,7 +409,7 @@ summary{cursor:pointer;color:var(--mint)}
 <small id="levelHint">Percentage of test limit · scan levels stay fixed</small>
 </div>
 <div class="title"><h2>Palette</h2><span class="tag" id="phase">Solid</span><button id="star" aria-label="Save palette">☆</button></div>
-<div id="colourStrip"><div id="ribbon" role="img"></div><button id="hold" aria-pressed="false" aria-describedby="lockHint">Lock colour</button></div>
+<div id="colourStrip"><div id="ribbon" role="img"></div><button id="hold" aria-keyshortcuts="Shift+L" aria-pressed="false" aria-describedby="lockHint">Lock colour</button></div>
 <div id="leg" hidden><strong id="legName"></strong><span id="legTime"></span></div>
 <div id="banks" role="group" aria-label="Palette banks"></div>
 <button id="collectLooks" hidden aria-pressed="false" data-tip="While colour is locked, tap unsaved cards to add them to Saved. Existing favourites stay put. Unlocking or opening Saved ends this mode.">Save by tapping cards</button>

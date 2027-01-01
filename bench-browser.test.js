@@ -78,6 +78,13 @@ async function test(){
     assert(await candidate.evaluate(b=>document.activeElement===b));
     await candidate.dispatchEvent('keydown',{key:'f',repeat:true});
     await candidate.press('Shift+f');
+    await page.keyboard.press('Shift+l');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
+    assert.equal(await page.getAttribute('[data-jump="levelStrip"]','data-locked'),'true');
+    await page.locator('#sync').evaluate(node=>node.dispatchEvent(new KeyboardEvent('keydown',{key:'L',shiftKey:true,bubbles:true})));
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
+    await page.keyboard.press('Shift+l');
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'false');
     assert.equal(await candidate.getAttribute('aria-description'),'In Saved');
     await candidate.press('f');
     assert.equal(await candidate.getAttribute('aria-description'),null);

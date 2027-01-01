@@ -1607,6 +1607,9 @@ const DeskLive=(()=>{
       el('timingLockNote').hidden=!locked;
       el('timingLockNote').textContent=(solid?'Unlock':'Resume')+' colour to edit palette timing.';
       hold.setAttribute('aria-pressed',String(locked));
+      const jump=document.querySelector('[data-jump="levelStrip"]');
+      jump.dataset.locked=String(locked);
+      jump.setAttribute('aria-description',locked?'Colour locked. Shift+L to unlock.':'Shift+L to lock colour.');
       hold.textContent=locked?(solid?'Unlock colour':'Resume colour'):'Lock colour';
       el('lockHint').textContent=locked?
         (solid?'Unlock':'Resume')+' colour to change palettes or timing. Chase controls stay available.':
