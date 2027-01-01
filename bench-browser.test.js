@@ -1839,7 +1839,11 @@ async function test(){
     assert.notEqual(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
     const previewRow=()=>dots.evaluateAll(items=>items.map(d=>d.style.backgroundColor));
     const forward=await previewRow();
+    await page.selectOption('#draftSize','mapped');
+    assert.equal(await page.textContent('#draftAddresses'),'Left to right · 4 → 7 → 1');
+    assert.deepEqual(await previewRow(),[forward[0],forward[3],forward[6]]);
     await page.selectOption('#draftSize','3');
+    assert(await page.isHidden('#draftAddresses'));
     assert.deepEqual(await previewRow(),[forward[0],forward[3],forward[6]]);
     await page.selectOption('#draftSize','25');
     assert.equal(await dots.count(),25);

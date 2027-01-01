@@ -1504,6 +1504,7 @@
     if(!points.length&&el('mappedPreview').checked){
       el('mappedPreview').checked=false;previewCards();
     }
+    live.syncDraftRow(points);
     el('count').textContent=points.length?points.length+' mapped':reference?'Check required':'No fixtures mapped';
     if(!scanning)el('progress').hidden=true;
     const locked=!!session||pending||loading;

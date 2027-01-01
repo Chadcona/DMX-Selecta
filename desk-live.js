@@ -760,6 +760,20 @@ const DeskLive=(()=>{
     };
     const draftSize=el('draftSize');
     for(let i=1;i<=25;i++)draftSize.add(new Option(String(i),String(i)));
+    const mappedSize=new Option('Mapped row · scan first','mapped');
+    mappedSize.disabled=true;
+    draftSize.add(mappedSize,0);
+    let draftPoints=null;
+    function syncDraftRow(points){
+      if(points===draftPoints)return;
+      draftPoints=points;
+      mappedSize.disabled=!points.length;
+      mappedSize.textContent=points.length?'Mapped row · '+points.length:'Mapped row · scan first';
+      if(draftSize.value==='mapped'){
+        if(!points.length)draftSize.value='7';
+        previewDraft();
+      }
+    }
     draftSize.value='7';
     draftSize.onchange=previewDraft;
     layout.onchange=previewDraft;
@@ -846,8 +860,12 @@ const DeskLive=(()=>{
       el('draftSample').hidden=layout.value!=='together';
       row.hidden=!el('draftSample').hidden;
       el('draftSizeRow').hidden=row.hidden;
+      const mapped=!row.hidden&&draftSize.value==='mapped'&&draftPoints?.length;
+      const order=el('draftAddresses');
+      order.hidden=!mapped;
+      order.textContent=mapped?'Left to right · '+beamRow(draftPoints).map(h=>h.start).join(' → '):'';
       if(!row.hidden){
-        const size=Number(draftSize.value);
+        const size=mapped||Number(draftSize.value);
         if(row.childElementCount!==size)row.replaceChildren(...Array.from({length:size},()=>document.createElement('i')));
         const colours=tones.map(name=>Mood.rgb(name).map(v=>v/255));
         Array.from(row.children).forEach((dot,i)=>{
@@ -2199,7 +2217,7 @@ const DeskLive=(()=>{
       if(sync.value==='music'&&(!progress||!timing(clock?.read(),performance.now()-received)))return null;
       return (chaseMs%5000)/5000;
     }
-    return {frame,capturePosition,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){restorePreviewRow();taps.length=0;bassPosition.value='left';firstDrum.value='0';mirrorDrums.checked=false;beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
+    return {frame,capturePosition,syncDraftRow,start(){last=null;clearCycle();free.set(performance.now(),Number(speed.value),0)},stop(){restorePreviewRow();taps.length=0;bassPosition.value='left';firstDrum.value='0';mirrorDrums.checked=false;beamSource.value='playback';updateFeed();setBoost(false);chaseMs=null;clearCycle();showCycle(null)}};
   }
   return {blend,leg,secondsToFinal,advancePalette,staleAfterMs,timing,previewSeconds,beatLabel,tempoControl,autoEstimate,tapTempo,tapHint,cycleReadout,freeClock,chaseClock,monitor,drumLevels,paletteNames,readStars,paletteFile,beamRow,previewRow,beamTarget,beamMotion,beamRadius,beamColour,spectrumRow,drumRow,drumAssignments,create};
 })();
