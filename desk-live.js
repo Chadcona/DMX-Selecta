@@ -867,12 +867,24 @@ const DeskLive=(()=>{
       el('draftFades').append(button);
       return button;
     });
+    function draftClock(){
+      const at=Number(slide.value),fade=Number(el('duration').value),pause=Number(el('dwell').value);
+      const once=el('paletteEnd').value==='once';
+      // Each fade starts after a hold. At an exact stop show arrival time.
+      const seconds=Math.round(at*fade/100)+Math.ceil(at/100)*pause;
+      const total=Number(slide.max)/100*(pause+fade);
+      const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+      const text='Draft · '+stamp(seconds)+' of '+stamp(total)+(once?' to final colour':' loop');
+      const clock=el('draftClock');
+      if(clock.textContent!==text)clock.textContent=text;
+    }
     function previewDraft(){
       updateLayoutButton();
       const tones=picks.map(p=>p.value).filter(Boolean);
       const once=el('paletteEnd').value==='once';
       const last=once?tones.length-1:tones.length;
       slide.max=100*last;
+      draftClock();
       stopButtons.forEach((button,i)=>{
         button.hidden=i>=tones.length;
         if(button.hidden){button.removeAttribute("aria-pressed");return}
@@ -1909,6 +1921,7 @@ const DeskLive=(()=>{
       button.append(detail);
     }
     function showPalettePlan(refreshPace=true){
+      if(refreshPace)draftClock();
       const fade=Number(el('duration').value),hold=Number(el('dwell').value);
       const once=ending.value==='once';
       const total=once&&names.length>=2?secondsToFinal(phase,remaining,fade,hold,names.length):(fade+hold)*names.length;

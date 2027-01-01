@@ -1805,7 +1805,13 @@ async function test(){
     assert.equal(await slide.inputValue(),'100');
     assert.equal(await page.textContent('#draftStops [aria-pressed=true]'),'Red');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    const fadeSeconds=Number(await page.inputValue('#duration'));
+    const holdSeconds=Number(await page.inputValue('#dwell'));
+    const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    const legSeconds=fadeSeconds+holdSeconds;
+    assert.equal(await page.textContent('#draftClock'),'Draft · '+stamp(legSeconds)+' of '+stamp(legSeconds*3)+' loop');
     await choose('Skip Red · Blue → Purple');
+    assert.equal(await page.textContent('#draftClock'),'Draft · '+stamp(holdSeconds+fadeSeconds/2)+' of '+stamp(legSeconds*2)+' loop');
     assert.equal(await slide.inputValue(),'50');
     assert.equal(await page.inputValue('#mixNext'),'Purple');
     assert(await page.isHidden('#directFade'));
