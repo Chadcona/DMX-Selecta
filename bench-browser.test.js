@@ -1046,6 +1046,14 @@ async function test(){
       assert.equal(await page.textContent('#count'),'3 mapped');
     }
     await page.selectOption('#beamCount','0');
+    await page.selectOption('#beamCount','1');
+    await choose('Scissor');
+    await choose('Compare Scissor on 2 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'2');
+    await choose('Return to 1 virtual head');
+    assert.equal(await page.inputValue('#beamCount'),'1');
+    assert.equal(await page.textContent('#count'),'3 mapped');
+    await page.selectOption('#beamCount','0');
     await choose('Canopy');
     assert(await page.isHidden('#compareWave'));
     for(const name of ['Scissor','Surge','Echo','Wings','Reverse wave','Wave']){

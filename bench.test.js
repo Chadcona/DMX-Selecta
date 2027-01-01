@@ -579,6 +579,8 @@ assert.deepEqual(desk.leg(['Red','Blue'],5.25,300),{from:'Blue',to:'Red',percent
   assert(new Set(strip).size>20);
   assert.deepEqual(Bench.stripLook(24,0,'Upward','Classic',0,'Classic',1).map(v=>v.toFixed(6)),strip.map(v=>v.toFixed(6)).reverse());
   assert(Bench.stripLook(24,0,'Wash','Classic',0,'Classic',0).every(v=>v===0));
+  assert.deepEqual(desk.previewRow(spots,[.25,.5,1],1),[{offset:0,level:1}]);
+  assert(Bench.stripLook(1,0,'Horizontal','Classic',0,'Classic',1).every(Number.isFinite));
   const pair=desk.previewRow(spots,[.25,.5,1],2);
   assert.deepEqual(pair.map(h=>[h.offset,h.level,h.start]),[[-1,.5,undefined],[1,.25,undefined]]);
   const expanded=desk.previewRow(spots,[.25,.5,1],24);

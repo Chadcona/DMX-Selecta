@@ -238,10 +238,10 @@ const DeskLive=(()=>{
   }
   function previewRow(points,levels,size){
     const row=beamRow(points,levels);
-    if(![2,3,5,6,7,10,12,20,24].includes(size))return row;
+    if(![1,2,3,5,6,7,10,12,20,24].includes(size))return row;
     // Repeat the nearest camera-ordered level without inventing DMX addresses.
     return Array.from({length:size},(_,i)=>{
-      const position=i/(size-1);
+      const position=size===1?.5:i/(size-1);
       return {offset:position*2-1,level:row[Math.round(position*(row.length-1))].level};
     });
   }
@@ -1577,21 +1577,23 @@ const DeskLive=(()=>{
         routes.hidden=!assignments;
       }
       // Offer a wider comparison row for small rigs, especially mirrored waves.
+      const needsPair=heads.length===1&&['Fan','Cross','Wings','Scissor'].includes(beam);
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
       const drumSize=drumHeads();
       const shared=feed==='split'&&heads.length<drumSize;
       const mirroredBass=mirroredSpectrum();
       const spectrumSize=spectrumHeads();
       const grouped=feed==='spectrum'&&(mirroredBass?Math.ceil(heads.length/2):heads.length)<10;
-      const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':previousRow+' virtual heads'):
+      const action=previousRow!==null?'Return to '+(previousRow==='0'?'mapped row':previousRow==='1'?'1 virtual head':previousRow+' virtual heads'):
         grouped?'Separate bands on '+spectrumSize+' virtual heads':
         shared?'Separate drums on '+drumSize+' virtual heads':
-        smallWave?'See wave on 7 virtual heads':'';
+        needsPair?'Compare '+beam+' on 2 virtual heads':smallWave?'See wave on 7 virtual heads':'';
       if(compareWave.textContent!==action){
-        compareWave.value=grouped?String(spectrumSize):shared?String(drumSize):'7';
+        compareWave.value=grouped?String(spectrumSize):shared?String(drumSize):needsPair?'2':'7';
         compareWave.dataset.tip=previousRow!==null?'Restore the original preview row. Playback stays unchanged.':
           grouped?'Preview each of the ten spectrum bands on its own head or mirrored pair. The patch stays unchanged.':
           shared?'Some heads share hits. Preview kick, snare and hi-hat separately without changing the patch.':
+          needsPair?'Show how two heads aim relative to each other. The patch stays unchanged.':
           'Compare wave direction on seven virtual heads without changing the patch or playback.';
         compareWave.textContent=action;
         compareWave.hidden=!action;
