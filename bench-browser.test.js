@@ -1839,6 +1839,13 @@ async function test(){
     assert.notEqual(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
     const previewRow=()=>dots.evaluateAll(items=>items.map(d=>d.style.backgroundColor));
     const forward=await previewRow();
+    await page.selectOption('#draftSize','3');
+    assert.deepEqual(await previewRow(),[forward[0],forward[3],forward[6]]);
+    await page.selectOption('#draftSize','25');
+    assert.equal(await dots.count(),25);
+    assert.equal(await slide.inputValue(),'50');
+    await page.selectOption('#draftSize','7');
+    assert.deepEqual(await previewRow(),forward);
     await click('copyPalette');
     assert.equal(await slide.inputValue(),'0');
     await click('undoDraft');
@@ -1879,6 +1886,7 @@ async function test(){
     assert.equal(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
     await slide.press('Home');
     await page.selectOption('#draftLayout','together');
+    assert(await page.isHidden('#draftSize'));
     assert(await sample.isVisible());
     const firstTone=await sample.evaluate(s=>s.style.backgroundColor);
     const liveTone=await page.getAttribute('#ribbon','style');

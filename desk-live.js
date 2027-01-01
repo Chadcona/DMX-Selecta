@@ -758,7 +758,10 @@ const DeskLive=(()=>{
       updateLayoutButton();
       markBeamLook();
     };
-    for(let i=0;i<7;i++)row.append(document.createElement('i'));
+    const draftSize=el('draftSize');
+    for(let i=1;i<=25;i++)draftSize.add(new Option(String(i),String(i)));
+    draftSize.value='7';
+    draftSize.onchange=previewDraft;
     layout.onchange=previewDraft;
     const stopButtons=picks.map((_,i)=>{
       const button=document.createElement('button');
@@ -842,7 +845,10 @@ const DeskLive=(()=>{
       el('draftSample').style.backgroundColor=base;
       el('draftSample').hidden=layout.value!=='together';
       row.hidden=!el('draftSample').hidden;
+      el('draftSizeRow').hidden=row.hidden;
       if(!row.hidden){
+        const size=Number(draftSize.value);
+        if(row.childElementCount!==size)row.replaceChildren(...Array.from({length:size},()=>document.createElement('i')));
         const colours=tones.map(name=>Mood.rgb(name).map(v=>v/255));
         Array.from(row.children).forEach((dot,i)=>{
           dot.style.backgroundColor=beamColour(layout.value,i,row.children.length,colours,position,base);
