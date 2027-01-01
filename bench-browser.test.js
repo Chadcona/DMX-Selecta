@@ -1805,6 +1805,13 @@ async function test(){
     assert.equal(await slide.inputValue(),'100');
     assert.equal(await page.textContent('#draftStops [aria-pressed=true]'),'Red');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    await choose('Skip Red · Blue → Purple');
+    assert.equal(await slide.inputValue(),'50');
+    assert.equal(await page.inputValue('#mixNext'),'Purple');
+    assert(await page.isHidden('#directFade'));
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
+    await click('undoDraft');
+    assert.equal(await slide.inputValue(),'100');
     await choose('Preview Blue → Red at 50%');
     await slide.press('ArrowRight');
     assert.equal(await activeFade.textContent(),'Blue → Red');

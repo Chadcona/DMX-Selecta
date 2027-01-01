@@ -914,6 +914,17 @@ const DeskLive=(()=>{
           previewDraft();
         };
       }
+      const direct=el('directFade');
+      direct.hidden=tones.length!==3||new Set(tones).size!==3;
+      if(!direct.hidden){
+        direct.textContent='Skip '+tones[1]+' · '+tones[0]+' → '+tones[2];
+        direct.onclick=()=>{
+          // Compress the outbound legs and preserve the loop's return leg.
+          const at=Number(slide.value);
+          editDraft([tones[0],tones[2]],at<=200?Math.round(at/2):at-100);
+          slide.focus({preventScroll:true});
+        };
+      }
       const keep=el('keepFade');
       keep.hidden=tones.length!==3;
       if(!keep.hidden){
