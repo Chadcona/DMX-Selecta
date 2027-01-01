@@ -1462,6 +1462,11 @@ async function test(){
     const area=await page.locator('#floorLanes').boundingBox(),handle=await light.boundingBox();
     await page.mouse.move(handle.x+15,handle.y+15);
     await page.mouse.down();
+    await page.mouse.move(area.x+area.width/2,area.y+area.height/4,{steps:3});
+    await page.evaluate(()=>{
+      for(const type of ['pointerup','pointercancel'])
+        window.dispatchEvent(new PointerEvent(type,{pointerId:99,pointerType:'touch',isPrimary:false}));
+    });
     await page.mouse.move(area.x+15,area.y+area.height/2-5,{steps:5});
     await page.mouse.up();
     assert.equal(await mount.inputValue(),'0');

@@ -149,13 +149,13 @@
     return [...depthByAddress].map(([id,d])=>[id,d,heightByAddress.get(id),acrossByAddress.get(id)]);
   }
   const roomHistory=[],roomRedo=[];
-  let dragSource=null,dragRecorded=false;
+  let dragPointer=null,dragRecorded=false;
   function rememberRoom(){
-    if(dragSource&&dragRecorded)return;
+    if(dragPointer!==null&&dragRecorded)return;
     roomRedo.length=0;
     roomHistory.push(roomData());
     if(roomHistory.length>20)roomHistory.shift();
-    if(dragSource)dragRecorded=true;
+    if(dragPointer!==null)dragRecorded=true;
   }
   function showOverlap(){
     const note=el('roomOverlap');
@@ -428,14 +428,14 @@
         if(real()||event.defaultPrevented||event.isComposing||event.altKey||
           event.ctrlKey===event.metaKey||event.key.toLowerCase()!=='z')return;
         event.preventDefault();
-        if(!event.repeat&&!dragSource)el(event.shiftKey?'redoMove':'undoMove').click();
+        if(!event.repeat&&dragPointer===null)el(event.shiftKey?'redoMove':'undoMove').click();
       });
       source.addEventListener('focus',()=>highlightMount(true));
       source.addEventListener('blur',()=>highlightMount(false));
       source.addEventListener('pointerdown',e=>{
         if(!e.isPrimary||e.button!==0)return;
         selectedMount=address;showMount();
-        dragSource=source;dragRecorded=false;
+        dragPointer=e.pointerId;dragRecorded=false;
       });
     }
     slider.oninput=()=>{rememberRoom();position();showSteps();roomStatus()};
@@ -457,7 +457,7 @@
       marker.setPointerCapture(e.pointerId);
     };
     marker.onpointermove=e=>{
-      if(!marker.hasPointerCapture(e.pointerId)||real())return;
+      if(e.pointerId!==dragPointer||!marker.hasPointerCapture(e.pointerId)||real())return;
       const rect=floorLanes.getBoundingClientRect();
       const y=e.clientY-grab-rect.top;
       const depth=Bench.depthAt(elevation?rect.height-y:y,rect.height,elevation?10:20);
@@ -469,7 +469,11 @@
     };
     label.append('Light '+address,slider,value);el('depthRows').append(label);
   }
-  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{dragSource=null});
+  // Lifting a second finger must not split one mount drag into many undo steps.
+  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{
+    if(e.pointerId===dragPointer)dragPointer=null;
+  });
+  window.addEventListener('blur',()=>{dragPointer=null});
   roomView(false,false);roomStatus();
   // The room editor can audition an order before a scan. Keep its example
   // fixtures local to this readout, never in the playback patch.
