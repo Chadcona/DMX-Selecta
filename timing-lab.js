@@ -148,6 +148,20 @@ const TimingLab=(()=>{
         before:score(starts,raw),after:score(starts,after.lamps[i].seen)};
     });
   }
-  return {run,score,predictor};
+  function packetComparison(previous,options,data){
+    if(!previous||!options.packetRate||previous.options.packetFrames===options.packetFrames)return '';
+    if(['packetRate','inputMs','cameraMs','fps','gap','slowdown'].some(k=>options[k]!==previous.options[k]))return '';
+    const changes=data.map(({delay,before},i)=>{
+      const prior=previous.data[i];
+      if(prior?.delay!==delay||!Number.isFinite(before.lag)||!Number.isFinite(prior.before.lag))return null;
+      const delta=Number((before.lag-prior.before.lag).toFixed(1));
+      return delta===0?'unchanged':Math.abs(delta)+' ms '+(delta<0?'earlier':'later');
+    });
+    if(!changes.length||changes.includes(null))return '';
+    const effect=new Set(changes).size===1?changes[0]+' across all lamps':
+      changes.map((change,i)=>data[i].delay+' ms lamp '+change).join(' · ');
+    return 'Compared with the previous '+previous.options.packetFrames+'-frame run, median reactive timing was '+effect+'.';
+  }
+  return {run,score,predictor,packetComparison};
 })();
 if(typeof module!=='undefined')module.exports=TimingLab;

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const {score,predictor,run}=require('./timing-lab');
+const {score,predictor,run,packetComparison}=require('./timing-lab');
 assert.deepEqual(score([0,600,1200],[15,1195,1500]),{matched:2,missed:1,extra:1,lag:5,jitter:10,p95:15});
 assert.equal(score([0],[]).lag,null);
 assert.equal(score([0],[47,10]).lag,10);
@@ -33,6 +33,12 @@ const slower=run({slowdown:true});
 const ideal=run({packetRate:0}),cd=run({packetRate:44100});
 const fast=run({packetFrames:256}),fastCD=run({packetRate:44100,packetFrames:256});
 const small=run({packetFrames:128}),smallCD=run({packetRate:44100,packetFrames:128});
+const prior={options:{packetRate:48000,packetFrames:256},data:fast};
+const smaller={packetRate:48000,packetFrames:128};
+assert.match(packetComparison(prior,smaller,small),/2.3 ms earlier across all lamps/);
+for(const changed of [{packetRate:44100},{gap:true},{inputMs:30},{packetFrames:256}]){
+  assert.equal(packetComparison(prior,{...smaller,...changed},small),'');
+}
 for(const [i,lamp] of stable.entries()){
   for(const [test,baseline] of [[small[i],fast[i]],[smallCD[i],fastCD[i]]]){
     assert(test.before.lag<baseline.before.lag);
