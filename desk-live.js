@@ -1471,8 +1471,16 @@ const DeskLive=(()=>{
     const beamRate=el('beamRate'),pose=el('beamPose');
     const capturePose=el('capturePose'),restorePose=el('restorePose');
     let capturedPhase=null;
+    function describePose(){
+      const forward=(Number(pose.value)-Number(capturedPhase)+100)%100;
+      const difference=capturedPhase===null?'':forward===0?'At captured position':
+        forward===50?'Opposite captured position':
+        Math.min(forward,100-forward)+'% of a cycle '+(forward<50?'ahead of':'behind')+' capture';
+      restorePose.hidden=capturedPhase===null||forward===0;
+      el('poseReadout').textContent=pose.value+'%'+(difference?' · '+difference:'');
+    }
     function updatePose(){
-      restorePose.hidden=capturedPhase===null||Number(pose.value)%100===Number(capturedPhase)%100;
+      describePose();
       paint();
     }
     pose.oninput=updatePose;
@@ -1490,7 +1498,7 @@ const DeskLive=(()=>{
         resumeRate=beamRate.value;
         capturedPhase=null;
       }
-      restorePose.hidden=true;
+      describePose();
       capturePose.textContent=manual?'Resume motion':'Capture position';
       capturePose.disabled=!manual;
       drawnAngle=null;

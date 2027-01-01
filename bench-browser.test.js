@@ -1204,6 +1204,14 @@ async function test(){
     await choose('Capture position');
     assert.equal(await page.inputValue('#beamRate'),'-1');
     const captured=await page.inputValue('#beamPose');
+    const poseText=()=>page.textContent('#poseReadout');
+    assert.match(await poseText(),/At captured position/);
+    await choose('−¼ cycle');
+    assert.match(await poseText(),/25% of a cycle behind capture/);
+    await choose('½ cycle');
+    assert.match(await poseText(),/25% of a cycle ahead of capture/);
+    await page.click('#restorePose');
+    assert.match(await poseText(),/At captured position/);
     assert.match(await page.textContent('#beamStatus'),new RegExp('Manual · '+captured+'%'));
     assert(await page.isHidden('#restorePose'));
     await choose('+¼ cycle');
