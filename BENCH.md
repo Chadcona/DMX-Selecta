@@ -2,7 +2,7 @@
 
 This supervised prototype can output one real Art-Net universe. The normal desk, mix and streaming pages remain simulated. The bench combines Setup, Rig and Live. Live can optionally time the mapped chase to microphone or line audio. Full show banks and drum routing remain in the simulator.
 
-Returning with a mapped rig? Use the [three-light playback checklist](#three-light-playback-checklist).
+Returning with a mapped rig? [Preview and restore the saved patch](#reuse-a-camera-patch), then follow the [three-light playback checklist](#three-light-playback-checklist).
 
 ## Rehearse a look without hardware
 
@@ -233,7 +233,24 @@ scan. A saved patch omits rejected slots, so note those separately.
 
 After a successful scan, check the labels, press **Blackout** and choose **Save patch** before stopping the camera. The JSON file contains the mode, starting slots, channel maps and 2D positions of confirmed fixtures. It excludes skipped slots, images, network settings, approval and playback state. Keep it local. Demo and physical patches are separate.
 
-1. While disarmed, select the original test mode in **Setup** and choose **Rig → Load patch**. Amber boxes show saved positions. Confirm the node and universe separately for a physical rig.
+### Check what you saved
+
+While disarmed, select the original test mode in **Setup**. Under **Saved rig**, open **Preview saved channels**. The list shows the DMX range and channel order for each light. A dash marks a slot held at zero.
+
+For two or more lights, **Saved camera order** shows how the last scan grouped spots for horizontal and vertical chases. A plus sign means lights move together. In the default demo, addresses 1, 4 and 7 appear **4 → 7 → 1** from left to right. The order describes the saved image. Moving the camera or re-aiming a fixture can change it.
+
+| What you want to do | Where to go | What changes |
+| --- | --- | --- |
+| Back up the previous scan before replacing it | Setup → Preview saved channels → Download saved patch | Downloads the saved map. Your current patch stays in place. |
+| Reuse the last setup in this browser | Setup → Restore rig | Replaces the current patch and recalls the saved controller address and universe for a physical rig. Output stays disarmed. |
+| Use a downloaded JSON file | Rig → Load patch | Loads the saved map. Enter or check the controller settings separately. |
+| Remove the local copy | Setup → Forget | Removes the saved rig for the selected mode. Downloaded files remain available. |
+
+If another tab changes the saved rig, check the updated preview before retrying an action. If the saved rig is missing, check the test mode and browser profile or load your downloaded file.
+
+### Recheck the rig
+
+1. After restoring or loading, check the amber boxes in **Rig**. For a physical rig, verify the node and universe against the controller before continuing.
 2. Check the channel list against the current rig. Use a fresh discovery scan if channel order, mode or addressing changed. A position check cannot verify individual colour channels.
 3. Start the camera, approve the physical setup, then choose **Arm in dark → Check positions**. The bench now tests each mapped fixture as a unit. Three RGB fixtures need three checks instead of nine individual slot probes.
 4. Review the new green labels before pressing **Play mapped lights**. Movement over five pixels on the 160 × 90 analysis grid is flagged by starting slot. The new positions determine the chase order. Save again to keep them.
