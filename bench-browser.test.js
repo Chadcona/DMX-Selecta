@@ -973,6 +973,14 @@ async function test(){
     assert.match(await page.textContent('#state'),/playing/);
     await click('beamBoost');
     assert.equal(await page.textContent('#beamBoost'),'End boost · Red / Blue / Purple');
+    await page.selectOption('#beamCount','2');
+    await choose('See all boost colours on 6 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'6');
+    await choose('Return to 2 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'2');
+    assert.equal(await page.getAttribute('#beamBoost','aria-pressed'),'true');
+    assert.equal(await page.getAttribute('#ribbon','style'),frozen);
+    await page.selectOption('#beamCount','0');
     assert.equal(await page.locator('#beamLooks [aria-pressed=true]').count(),0);
     assert.equal(await page.textContent('#activeBeam'),'Fan · Trio boost · Follow playback');
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
