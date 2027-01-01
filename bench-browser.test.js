@@ -2238,6 +2238,7 @@ async function test(){
         }
         const ordered=await looks.allTextContents();
         assert.equal(await page.locator('#alsoTone option').count(),8);
+        assert.equal(await page.textContent('#alsoTone option[value="Red"]'),'Red (2) · Purple / White');
         await page.selectOption('#alsoTone','Red');
         assert.deepEqual(await looks.allTextContents(),ordered.filter(label=>label.includes('Red')));
         await page.check('#routeStops');

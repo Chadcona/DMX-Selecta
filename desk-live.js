@@ -1076,11 +1076,13 @@ const DeskLive=(()=>{
         alsoTone.replaceChildren(new Option('Any other colour',''));
         if(anchor)for(const tone of groups.Single){
           if(tone===anchor)continue;
-          const count=groups.Trio.filter(value=>{
+          const matches=groups.Trio.filter(value=>{
             const tones=value.split(' ');
             return tones.includes(anchor)&&tones.includes(tone);
-          }).length;
-          if(count)alsoTone.add(new Option(tone+' ('+count+')',tone));
+          });
+          if(!matches.length)continue;
+          const accents=new Set(matches.map(value=>value.split(' ').find(c=>c!==tone&&c!==anchor)));
+          alsoTone.add(new Option(tone+' ('+matches.length+') · '+[...accents].join(' / '),tone));
         }
       }
       if(destinationTone){
