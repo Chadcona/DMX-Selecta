@@ -1980,10 +1980,16 @@ async function test(){
     await page.selectOption('#savedSize','2');
     assert.equal(await looks.count(),0);
     assert.match(await page.textContent('#filterCount'),/No matches/);
+    const sizes=page.locator('#savedSize option');
+    assert.deepEqual(await sizes.allTextContents(),['All sizes (1)','Single (0)','Duo (0)','Trio (1)']);
+    await page.check('#startTone');
+    assert.equal(await sizes.first().textContent(),'All sizes (0)');
+    await page.uncheck('#startTone');
     await page.locator('#paletteFiles > summary').click();
     assert(await page.isDisabled('#exportMatches'));
     await click('clearFilters');
     assert.equal(await looks.count(),3);
+    assert.equal(await sizes.first().textContent(),'All sizes (3)');
     assert(await page.isHidden('#exportMatches'));
     assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     await page.selectOption('#savedTone','Pink');

@@ -953,6 +953,7 @@ const DeskLive=(()=>{
     startTone.onchange=()=>{endTone.checked=false;bank(visibleBank)};
     endTone.onchange=()=>{startTone.checked=false;bank(visibleBank)};
     size.onchange=toneFilter.onchange=()=>bank(visibleBank);
+    const sizeLabels=Array.from(size.options,option=>option.textContent);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
     el('matchSingle').onclick=()=>{
       if(visibleBank==='Single')bank('Duo');
@@ -1003,12 +1004,21 @@ const DeskLive=(()=>{
       el('clearFilters').hidden=!size.value&&!toneFilter.value;
       const firstOnly=savedBank&&toneFilter.value&&startTone.checked;
       const lastOnly=savedBank&&toneFilter.value&&endTone.checked;
+      const counts=[0,0,0,0];
       const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
-        if(size.value&&tones.length!==Number(size.value))return false;
-        if(lastOnly)return tones.at(-1)===toneFilter.value;
-        return firstOnly?tones[0]===toneFilter.value:!toneFilter.value||tones.includes(toneFilter.value);
+        const matches=lastOnly?tones.at(-1)===toneFilter.value:
+          firstOnly?tones[0]===toneFilter.value:!toneFilter.value||tones.includes(toneFilter.value);
+        if(!matches)return false;
+        counts[0]++;
+        counts[tones.length]++;
+        return !size.value||tones.length===Number(size.value);
       });
+      // Show the result of switching sizes without losing the colour filter.
+      if(savedBank)for(const [i,label] of sizeLabels.entries()){
+        const option=size.options[i];
+        option.textContent=label+' ('+counts[Number(option.value)]+')';
+      }
       const canStart=toneFilter.value&&(savedBank||blends&&visible.length);
       el('startToneRow').hidden=!canStart;
       if(!canStart)startTone.checked=endTone.checked=false;
