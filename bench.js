@@ -259,6 +259,7 @@
   el('defaultRoom').onclick=()=>setRoom(Bench.demoRoom());
   el('undoRoom').onclick=()=>setRoom(savedRoom||Bench.demoRoom());
   el('saveRoom').onclick=()=>{
+    if(updateRoomSave())return;
     const data=roomData();
     try{
       localStorage.setItem(roomKey,JSON.stringify(data));
@@ -305,6 +306,22 @@
   }
   function updateRoomSave(){
     const values=[acrossByAddress,depthByAddress,heightByAddress];
+    const issue=el('coordinateIssue'),fix=el('fixCoordinate');
+    const index=coordinates.findIndex(field=>!field.validity.valid);
+    issue.hidden=fix.hidden=index<0;
+    if(index>=0){
+      const field=coordinates[index],axis=['Across','Depth','Height'][index];
+      const min=Number(field.min),max=Number(field.max),step=Number(field.step);
+      issue.textContent=axis+' needs a value from '+min+' to '+max+' m in '+step+' m steps.';
+      const entered=field.valueAsNumber;
+      const next=Number.isFinite(entered)?Math.max(min,Math.min(max,Math.round(entered/step)*step)):values[index].get(selectedMount);
+      fix.textContent=(Number.isFinite(entered)?'Use ':'Restore ')+axis+' · '+next+' m';
+      fix.onclick=()=>{
+        field.value=next;
+        previewMount();
+        field.focus({preventScroll:true});
+      };
+    }
     const pending=coordinates.some((field,i)=>!field.validity.valid||field.valueAsNumber!==values[i].get(selectedMount));
     const review=el('reviewCoordinates');
     review.hidden=!pending;

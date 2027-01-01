@@ -1565,6 +1565,14 @@ async function test(){
     await page.locator('#editMount summary').click();
     await click('reviewCoordinates');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'editZ');
+    assert.match(await page.textContent('#coordinateIssue'),/Depth.*0 to 20/);
+    await choose('Use Depth · 20 m');
+    assert.equal(await page.inputValue('#editZ'),'20');
+    await page.fill('#editZ','11.7');
+    await choose('Use Depth · 11.5 m');
+    assert(await page.isHidden('#coordinateIssue'));
+    assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
+    await page.fill('#editZ','21');
     assert(await page.isHidden('#draftShift'));
     assert(await page.isHidden('#draftOrder'));
     await page.fill('#editY','4.5');
