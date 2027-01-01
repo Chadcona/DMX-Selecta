@@ -1423,6 +1423,9 @@ async function test(){
     assert.equal(await page.isEnabled('#redoMove'),canRedo);
     await page.locator('#editMount summary').click();
     assert.equal(await page.inputValue('#editX'),'2');
+    await page.fill('#editY','5');
+    assert(await page.isHidden('#draftMount'));
+    assert.equal(await page.textContent('#draftShift'),'Move light 4 · 1 m down');
     await page.fill('#editX','8');
     await page.fill('#editZ','0');
     assert.match(await page.textContent('#draftOverlap'),/light 1 in this view only. Check Height/);
@@ -1436,11 +1439,13 @@ async function test(){
     await page.fill('#editX','6.5');
     assert(await page.isHidden('#draftOverlap'));
     await page.fill('#editZ','21');
+    assert(await page.isHidden('#draftShift'));
     await page.fill('#editY','4.5');
     await click('placeMount');
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     assert(await page.isHidden('#draftMount'));
     await page.fill('#editZ','12');
+    assert.equal(await page.textContent('#draftShift'),'Move light 4 · 4.5 m right · 8 m toward rear · 1.5 m down');
     const draftTop=()=>page.locator('#draftMount').evaluate(node=>node.style.top);
     assert(await page.isVisible('#draftMount'));
     assert.equal(await draftTop(),'60%');

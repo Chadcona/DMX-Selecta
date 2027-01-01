@@ -278,6 +278,17 @@
     const [x,d,h]=coordinates.map(field=>field.valueAsNumber);
     const axis=elevation?h:d;
     const valid=el('editMount').open&&coordinates.every(field=>field.validity.valid);
+    // Include changes along the axis hidden in the current projection.
+    const shift=el('draftShift'),moves=[];
+    if(valid){
+      for(const [delta,negative,positive] of [
+        [x-acrossByAddress.get(selectedMount),'left','right'],
+        [d-depthByAddress.get(selectedMount),'toward stage','toward rear'],
+        [h-heightByAddress.get(selectedMount),'down','up']
+      ])if(delta)moves.push(Math.abs(delta)+' m '+(delta<0?negative:positive));
+    }
+    shift.hidden=!moves.length;
+    shift.textContent=moves.length?'Move light '+selectedMount+' · '+moves.join(' · '):'';
     const note=el('draftOverlap');
     note.hidden=true;
     if(valid){
@@ -301,6 +312,7 @@
   function loadCoordinates(){
     el('draftMount').hidden=true;
     el('draftOverlap').hidden=true;
+    el('draftShift').hidden=true;
     el('editAddress').textContent=selectedMount;
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
