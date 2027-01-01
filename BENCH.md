@@ -43,6 +43,38 @@ For a second pass, open Rig. If disarmed, choose **Arm in dark** and **Scan** ag
 
 Press **Escape** to disarm. Choose **Disconnect audio** in Setup to stop capture. This exercise checks software routing. It cannot measure physical light latency or establish drum detection accuracy.
 
+## Live quick reference
+
+For a silent rehearsal, open [Camera Bench](bench.html) in Chrome, keep **Demo** selected and choose **Scan demo & open Live**. Wait for **3 mapped**. These exercises use simulated fixtures. **Escape** stops output and disarms the bench.
+
+### Hold a mood while changing the chase
+
+1. Choose **Horizontal**, then **Duo → Red · Blue**. In the palette’s **Fine tune**, choose **Quick** for a ten-second fade. Keep timing on **Free** and press **Play mapped lights**.
+2. As the fade reaches purple, press **Shift + L**. The palette freezes and the chase keeps travelling. Look for the mint pause mark on the Palette navigation button.
+3. Press **Shift + D** once. The chase reverses with its timing and width intact. Press it again to go back. This shortcut only works for patterns with an opposite direction.
+4. Press **Shift + L** to resume the fade. Choose a different palette. To keep the red and blue combination, open **Build a palette → Save previous**. This saves the colour order and leaves the active palette and draft alone.
+
+### Compare virtual beams without losing a look
+
+1. Open **Beam effects → Canopy**. In **Fine tune beams**, choose **Tight** for width and **Pin beam look**. Close Fine tune.
+2. Try **Lattice**, then **Recall** beside the quick looks. Check that the fan returns with tight beams. Use **Swap back** to compare it with Lattice. The pin stores shape, width and colour layout. Motion timing and brightness source stay under separate control.
+3. Replacing or removing a pin reveals **Undo** in Fine tune until the next pin change or reload. Browser storage keeps the pin across reloads when available. Recall is always manual. These controls affect virtual heads only.
+
+### Keyboard shortcuts
+
+Turn on **Help** in Live to see available shortcuts. Move focus out of text fields, sliders and menus before using Shift shortcuts.
+
+| Action | Keys |
+| --- | --- |
+| Stop and disarm | Escape |
+| Lock or resume colour | Shift + L |
+| Flip chase direction | Shift + D |
+| Jump to Palette, Chases or Beams | Shift + P, C or B |
+| Jump to Timing or the demo Room | Shift + M or R |
+| Tap tempo when enabled in Demo | Shift + T |
+| Browse cards without applying them | Arrows, Home or End |
+| Toggle a favourite on a focused Single, Duo or Trio card | F |
+
 ## Live rehearsal reference
 
 Stay in **Demo** for these exercises. In the palette and chase grids, use the arrow keys to browse without changing playback. Home and End jump to the first and last cards. Enter or Space applies the focused card. In Single, Duo or Trio, press **F** on a focused card to save or unsave its exact colour order without applying it. The Saved bank disables this shortcut to keep the list stable. You can try each independently after the demo scan. The numbers below are simulated addresses.
