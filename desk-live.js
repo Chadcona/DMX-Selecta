@@ -1006,11 +1006,18 @@ const DeskLive=(()=>{
       }else slide.value=(next+max)%max;
       previewDraft();
     };
+    const middleAccent=el('middleAccent');
+    middleAccent.onchange=()=>suggestAccents(picks.map(p=>p.value).filter(Boolean));
     function suggestAccents(tones){
       const choices=el('accentChoices');
       choices.replaceChildren();
-      const pair=tones.slice(0,2),current=tones[2];
-      el('accentHeading').textContent=current?'Swap the third colour':'Complete a Trio palette';
+      const middle=middleAccent.checked;
+      const pair=middle?[tones[0],tones.at(-1)]:tones.slice(0,2);
+      const current=tones.length===3?tones[middle?1:2]:null;
+      const heading=middle?(current?'Swap the middle colour':'Insert a middle colour'):
+        current?'Swap the third colour':'Complete a Trio palette';
+      el('accentHeading').textContent=heading;
+      choices.setAttribute('aria-label',heading);
       if(pair.length===2&&new Set(tones).size===tones.length){
         const accents=new Set();
         for(const trio of groups.Trio){
@@ -1021,17 +1028,20 @@ const DeskLive=(()=>{
         for(const accent of accents){
           const button=document.createElement('button');
           button.textContent=(current?'Try ':'+ ')+accent;
-          const trio=[...pair,accent],chips=document.createElement('span');
+          const trio=middle?[pair[0],accent,pair[1]]:[...pair,accent],chips=document.createElement('span');
           chips.className='historyChips';
           chips.setAttribute('aria-hidden','true');
           button.prepend(chips);
           paintChips(button,trio);
           button.setAttribute('aria-description',trio.join(' → '));
           button.dataset.tip=current?'Replace '+current+' with '+accent+' at the same preview position. Playback stays unchanged.':
+            middle?'Insert '+accent+' between '+pair.join(' and ')+'. Playback stays unchanged.':
             'Add '+accent+' to the draft. Keep the first two colours in order and leave playback unchanged.';
           button.onclick=()=>{
-            editDraft(trio,current?slide.value:200);
-            picks[2].focus({preventScroll:true});
+            const at=Number(slide.value);
+            const expanded=at<=100?2*at:at+100;
+            editDraft(trio,current?at:middle?expanded:200);
+            picks[middle?1:2].focus({preventScroll:true});
           };
           choices.append(button);
         }

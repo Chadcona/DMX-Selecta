@@ -1809,6 +1809,14 @@ async function test(){
     assert.equal(await slide.inputValue(),'50');
     assert.equal(await page.inputValue('#mixNext'),'Purple');
     assert(await page.isHidden('#directFade'));
+    await page.check('#middleAccent');
+    const inserted=page.locator('#accentChoices button[aria-description="Blue → Red → Purple"]');
+    await inserted.click();
+    assert.equal(await slide.inputValue(),'100');
+    assert.equal(await page.inputValue('#mixNext'),'Red');
+    assert.equal(await page.inputValue('#mixThird'),'Purple');
+    await click('undoDraft');
+    await page.uncheck('#middleAccent');
     assert.equal(await page.textContent('#colourName'),'Red → Blue');
     await click('undoDraft');
     assert.equal(await slide.inputValue(),'100');
