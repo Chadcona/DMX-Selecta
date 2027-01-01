@@ -1814,6 +1814,14 @@ async function test(){
     assert.equal(await draftBars.count(),holdSeconds?6:3);
     const elapsed=()=>page.locator('#draftTimeline').evaluate(n=>parseFloat(n.style.getPropertyValue('--elapsed')));
     assert(Math.abs(await elapsed()-100/3)<.01);
+    await page.selectOption('#draftPace','Linger');
+    assert.equal(await page.textContent('#draftClock'),'Draft · 6:00 of 18:00 loop');
+    assert.equal(await draftBars.count(),6);
+    assert.equal(await page.inputValue('#duration'),String(fadeSeconds));
+    assert.equal(await page.inputValue('#dwell'),String(holdSeconds));
+    assert(await page.isVisible('#draftPaceNote'));
+    await page.selectOption('#draftPace','');
+    assert(await page.isHidden('#draftPaceNote'));
     await choose('Skip Red · Blue → Purple');
     assert.equal(await draftBars.count(),holdSeconds?4:2);
     assert(Math.abs(await elapsed()-50*(holdSeconds+fadeSeconds/2)/legSeconds)<.01);

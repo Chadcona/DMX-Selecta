@@ -867,8 +867,17 @@ const DeskLive=(()=>{
       el('draftFades').append(button);
       return button;
     });
+    const draftPace=el('draftPace');
+    const previewPaces=Array.from(el('palettePace').children);
+    for(const button of previewPaces){
+      const {hold,fade}=button.dataset;
+      draftPace.add(new Option(button.textContent+' · '+hold+'s hold / '+fade+'s fade',button.textContent));
+    }
+    draftPace.onchange=draftClock;
     function draftClock(){
-      const at=Number(slide.value),fade=Number(el('duration').value),pause=Number(el('dwell').value);
+      const pace=previewPaces[draftPace.selectedIndex-1]?.dataset;
+      el('draftPaceNote').hidden=!pace;
+      const at=Number(slide.value),fade=Number(pace?.fade??el('duration').value),pause=Number(pace?.hold??el('dwell').value);
       const once=el('paletteEnd').value==='once';
       // Each fade starts after a hold. At an exact stop show arrival time.
       const seconds=Math.round(at*fade/100)+Math.ceil(at/100)*pause;
