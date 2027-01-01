@@ -1159,7 +1159,7 @@
         return item;
       }));
     }
-    el('recall').disabled=el('forget').disabled=busy||!rig;
+    el('backupRig').disabled=el('recall').disabled=el('forget').disabled=busy||!rig;
   }
   function applyReference(saved){
     clearMap();reference=saved;el('method').value='known';
@@ -1579,19 +1579,30 @@
     message(real()?'Start the camera before arming.':'Arm the demo and scan.');
     if(real())list();
   };
+  function downloadPatch(data){
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    link.download='selecta-camera-'+data.mode+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  }
+  el('backupRig').onclick=()=>{
+    if(session||pending||loading)return;
+    const rig=readRig();
+    if(!rig){recallInfo();return}
+    // Rebuild from validated fixtures so stored transport details stay local.
+    try{downloadPatch(Bench.snapshot(rig.fixtures,el('mode').value))}
+    catch(error){message(error.message)}
+  };
   el('saveMap').onclick=()=>{
     if(el('saveMap').disabled)return;
     try{
       const data=Bench.snapshot(points,el('mode').value);
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-      link.download='selecta-camera-'+data.mode+'.json';
-      link.click();
+      downloadPatch(data);
       try{
         localStorage.setItem(rigKey(data.mode),JSON.stringify({map:data,host:real()?el('host').value.trim():'',universe:el('universe').value}));
         recallInfo();message('Saved locally. Use Restore rig in Setup next time.');
       }catch{message('Patch download requested. Local recall unavailable.')}
-      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
     }catch(error){message(error.message)}
   };
   el('loadMap').onclick=()=>el('patchFile').click();
