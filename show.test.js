@@ -77,6 +77,12 @@ for(const interval of [300,345,500,750,1000]){
 }
 // Two skipped beats after a lock must not introduce an 80 BPM detour.
 for(const desk of [Lab,liveDesk]){
+  // Alternating straight and dotted intervals must not lock to 96 BPM.
+  const alternating=[],established=[];
+  assert.deepEqual([0,500,1250,1750,2500,3250].map(t=>desk.tapTempo(alternating,t)),
+    [null,null,null,null,null,80]);
+  assert.deepEqual([0,500,1000,1750,2500,3250].map(t=>desk.tapTempo(established,t)),
+    [null,null,120,120,null,80]);
   for(const [next,expected] of [[3500,120],[4000,60]]){
     const history=[];
     assert.deepEqual([0,500,1000,2000,3000,next].map(t=>desk.tapTempo(history,t)),

@@ -459,7 +459,8 @@ const Lab = (() => {
       cues
     };
   }
-  const tapTimeoutMs=1050;
+  // Match Live so straight and dotted taps cannot create a false middle BPM.
+  const tapTimeoutMs=1050,maxTapRatio=1.4;
   function tapTempo(taps,now){
     const gap=now-taps.at(-1);
     if(gap<240)return null;
@@ -470,7 +471,7 @@ const Lab = (() => {
     // Match Live when a skipped opening tap doubles one interval.
     if(taps.length===3){
       const first=taps[1]-taps[0];
-      if(Math.max(first,gap)>1.6*Math.min(first,gap)){
+      if(Math.max(first,gap)>maxTapRatio*Math.min(first,gap)){
         taps.shift();
         return null;
       }
@@ -480,7 +481,7 @@ const Lab = (() => {
     // Equal support for two distant tempos. Keep the existing clock until
     // another tap breaks the tie instead of inventing an intermediate rate.
     const lower=gaps[gaps.length-1-mid];
-    if(gaps[mid]>1.6*lower)return null;
+    if(gaps[mid]>maxTapRatio*lower)return null;
     const interval=(gaps[mid]+lower)/2;
     return Math.min(200,Math.max(60,Math.round(60000/interval)));
   }
