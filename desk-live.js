@@ -1113,6 +1113,24 @@ const DeskLive=(()=>{
       const tones=picks.map(p=>p.value).filter(Boolean);
       const distinct=[...new Set(tones)];
       const repeat=distinct.length!==tones.length;
+      const conflict=el('mixConflict');
+      const labels=['First','Next','Third'];
+      const duplicates=[];
+      picks.forEach((pick,i)=>{
+        const invalid=!!pick.value&&tones.indexOf(pick.value)<i;
+        if(invalid){
+          duplicates.push(i);
+          pick.setAttribute('aria-invalid','true');
+          pick.setAttribute('aria-errormessage','mixConflict');
+        }else{
+          pick.removeAttribute('aria-invalid');
+          pick.removeAttribute('aria-errormessage');
+        }
+      });
+      conflict.hidden=!repeat;
+      const repeated=tones[duplicates[0]];
+      conflict.textContent=repeat?'Change '+duplicates.map(i=>labels[i]).join(' and ')+'. '+
+        repeated+' already appears in '+labels[tones.indexOf(repeated)]+'.':'';
       suggestAccents(tones);
       const repair=el('repairDraft');
       repair.hidden=!repeat||distinct.length!==2;
@@ -1132,7 +1150,7 @@ const DeskLive=(()=>{
       const saved=stars.includes(tones.join(' '));
       el('saveDraft').disabled=repeat||saved;
       el('saveDraft').textContent=saved?(temporary?'★ Saved this session':'★ In Saved'):'☆ Save without applying';
-      el('mixHint').textContent=repeat?'Choose different colours for each stop.':
+      el('mixHint').textContent=repeat?'':
         locked?'Colour locked. You can still save a draft.':'Leave Third empty for a duo.';
     }
     el('saveDraft').onclick=()=>{

@@ -1808,7 +1808,15 @@ async function test(){
     await click('undoDraft');
     await page.selectOption('#mixThird','Blue');
     assert(await page.isDisabled('#saveDraft'));
+    assert.equal(await page.textContent('#mixConflict'),'Change Third. Blue already appears in First.');
+    assert.equal(await page.getAttribute('#mixThird','aria-invalid'),'true');
+    await page.selectOption('#mixNext','Blue');
+    assert.equal(await page.textContent('#mixConflict'),'Change Next and Third. Blue already appears in First.');
+    assert.equal(await page.locator('#mixStops [aria-invalid=true]').count(),2);
+    await click('undoDraft');
     await choose('Remove repeat · Blue → Red');
+    assert(await page.isHidden('#mixConflict'));
+    assert.equal(await page.locator('#mixStops [aria-invalid=true]').count(),0);
     assert.equal(await page.inputValue('#mixThird'),'');
     assert(await page.isHidden('#repairDraft'));
     assert.equal(await page.textContent('#colourName'),'Red → Blue');

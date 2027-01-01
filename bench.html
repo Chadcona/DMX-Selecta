@@ -186,6 +186,8 @@ summary{cursor:pointer;color:var(--mint)}
 #mixActions{flex-wrap:wrap;gap:6px}
 #mixActions button{flex:1 0 auto;padding-inline:8px}
 #mixStops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#mixStops select[aria-invalid=true]{outline:2px solid #ffc276;outline-offset:1px}
+#mixConflict{color:#ffc276}
 #mixStops select{padding:6px;font-size:13px;border-top:5px solid var(--edge)}
 #looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
 #looks button{margin:0!important;display:grid;gap:7px;justify-items:start;justify-content:stretch;padding:9px;border-radius:9px;background:#12161c;font-size:12px}
@@ -499,6 +501,7 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="reversePalette" hidden data-tip="Reverse the trio and follow the same preview colour through the opposite fade. Live playback stays unchanged.">Reverse</button>
 </div>
 <div id="mixStops"><label>First<select id="mixFirst"></select></label><label>Next<select id="mixNext"></select></label><label>Third<select id="mixThird"><option value="">None</option></select></label></div>
+<small id="mixConflict" role="status" hidden></small>
 <div class="row">
 <button id="repairDraft" hidden data-tip="Keep the first occurrence of each colour in order. Undo edit restores the trio. Playback stays unchanged."></button>
 <button id="undoDraft" disabled data-tip="Restore the previous draft colours and preview position. Saved palettes and playback stay unchanged.">Undo edit<span class="historyChips" aria-hidden="true"></span></button>
