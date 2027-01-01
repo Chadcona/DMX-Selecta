@@ -1839,6 +1839,11 @@ async function test(){
     assert.notEqual(await dots.first().evaluate(d=>d.style.backgroundColor),await dots.last().evaluate(d=>d.style.backgroundColor));
     const previewRow=()=>dots.evaluateAll(items=>items.map(d=>d.style.backgroundColor));
     const forward=await previewRow();
+    await choose('Compare fade · right to left');
+    assert.deepEqual(await previewRow(),[...forward].reverse());
+    assert.equal(await slide.inputValue(),'50');
+    await choose('Compare fade · left to right');
+    assert.deepEqual(await previewRow(),forward);
     await page.selectOption('#draftSize','mapped');
     assert.equal(await page.textContent('#draftAddresses'),'Left to right · 4 → 7 → 1');
     assert.deepEqual(await previewRow(),[forward[0],forward[3],forward[6]]);
@@ -1874,6 +1879,13 @@ async function test(){
     assert.deepEqual(await previewRow(),[...forward].reverse());
     await page.selectOption('#draftLayout','outward');
     const outward=await previewRow();
+    await page.selectOption('#draftSize','2');
+    assert(await page.isHidden('#flipDraftFade'));
+    await page.selectOption('#draftSize','7');
+    await choose('Compare fade · edges inward');
+    assert.equal(await page.inputValue('#draftLayout'),'converge');
+    await choose('Compare fade · centre out');
+    assert.deepEqual(await previewRow(),outward);
     assert.equal(outward[3],forward[0]);
     assert.equal(outward[0],forward[6]);
     assert.equal(await page.inputValue('#beamColours'),'converge');

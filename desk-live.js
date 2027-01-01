@@ -745,6 +745,14 @@ const DeskLive=(()=>{
     const slide=el('draftSlide'),layout=el('draftLayout'),row=el('draftRow');
     const beamColours=el('beamColours'),useLayout=el('useBeamLayout');
     for(const option of beamColours.options)layout.add(option.cloneNode(true));
+    const oppositeFade={travel:'reverse',reverse:'travel',converge:'outward',outward:'converge'};
+    const flipDraft=el('flipDraftFade');
+    flipDraft.onclick=()=>{
+      const next=oppositeFade[layout.value];
+      if(!next)return;
+      layout.value=next;
+      previewDraft();
+    };
     let boosted=false,boostNames=[];
     function updateLayoutButton(){
       const matches=!boosted&&beamColours.value===layout.value;
@@ -863,6 +871,11 @@ const DeskLive=(()=>{
       row.hidden=!el('draftSample').hidden;
       el('draftSizeRow').hidden=row.hidden;
       const mapped=!row.hidden&&draftSize.value==='mapped'&&draftPoints?.length;
+      const nextDirection=oppositeFade[layout.value];
+      const size=mapped||Number(draftSize.value);
+      // The centre and edges coincide on a pair, so radial reversal has no effect.
+      flipDraft.hidden=!nextDirection||size<(['outward','converge'].includes(nextDirection)?3:2);
+      if(!flipDraft.hidden)flipDraft.textContent='Compare fade · '+layout.querySelector('[value="'+nextDirection+'"]').textContent.replace(/^Fade · /,'');
       const order=el('draftAddresses');
       order.hidden=!mapped;
       const addresses=mapped?beamRow(draftPoints).map(h=>h.start):[];
@@ -871,7 +884,6 @@ const DeskLive=(()=>{
       const swatches=el('draftSwatches');
       if(!mapped||!draftValues.open)swatches.replaceChildren();
       if(!row.hidden){
-        const size=mapped||Number(draftSize.value);
         if(row.childElementCount!==size)row.replaceChildren(...Array.from({length:size},()=>document.createElement('i')));
         const colours=tones.map(name=>Mood.rgb(name).map(v=>v/255));
         Array.from(row.children).forEach((dot,i)=>{
@@ -1338,7 +1350,6 @@ const DeskLive=(()=>{
     }
     swapBeam.onclick=()=>{if(previousBeam)auditionBeam(previousBeam)};
     const flipBeamFade=el('flipBeamFade');
-    const oppositeFade={travel:'reverse',reverse:'travel',converge:'outward',outward:'converge'};
     flipBeamFade.onclick=()=>{
       const next=oppositeFade[beamColours.value];
       if(boosted||!next)return;
