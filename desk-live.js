@@ -615,11 +615,11 @@ const DeskLive=(()=>{
       collectLooks.setAttribute('aria-pressed',String(collecting));
       collectLooks.textContent=collecting?'Done saving · colour locked':'Save by tapping cards';
       updateFindPlaying();
-      const showEnding=el('endTone').checked&&Array.from(el('looks').children).some(b=>b.value.includes(' '));
+      const showEnding=(el('endTone').checked||routeStops.checked)&&Array.from(el('looks').children).some(b=>b.value.includes(' '));
       endingHint.hidden=!showEnding;
       reviewEnding.hidden=!showEnding||locked;
       if(showEnding){
-        const colour=el('savedTone').value;
+        const colour=routeStops.checked&&startTone.checked?alsoTone.value:el('savedTone').value;
         endingHint.textContent=el('paletteEnd').value==='once'?
           'These fades will hold '+colour+'.':'Loop is on. After '+colour+', each fade returns to its first colour.';
       }
@@ -996,7 +996,8 @@ const DeskLive=(()=>{
     endTone.onchange=()=>{startTone.checked=false;bank(visibleBank)};
     const alsoTone=el('alsoTone');
     alsoTone.onchange=()=>bank(visibleBank);
-    const swapStops=el('swapStops');
+    const swapStops=el('swapStops'),routeStops=el('routeStops');
+    routeStops.onchange=()=>bank(visibleBank);
     swapStops.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const sizeLabels=Array.from(size.options,option=>option.textContent);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
@@ -1095,7 +1096,20 @@ const DeskLive=(()=>{
       const canStart=toneFilter.value&&(savedBank||blends&&visible.length);
       el('startToneRow').hidden=!canStart;
       if(!canStart)startTone.checked=endTone.checked=false;
-      const canSwap=name==='Trio'&&(startTone.checked||endTone.checked);
+      const paired=anchor&&alsoTone.value&&(startTone.checked||endTone.checked);
+      el('routeRow').hidden=!paired;
+      if(!paired)routeStops.checked=false;
+      const from=startTone.checked?anchor:alsoTone.value,to=startTone.checked?alsoTone.value:anchor;
+      if(paired)el('routeLabel').textContent='Compare fades from '+from+' to '+to;
+      if(routeStops.checked){
+        swapStops.checked=false;
+        const routes=new Set(visible.map(value=>{
+          const via=value.split(' ').find(t=>t!==from&&t!==to);
+          return [from,via,to].join(' ');
+        }));
+        visible.splice(0,visible.length,...routes);
+      }
+      const canSwap=name==='Trio'&&!routeStops.checked&&(startTone.checked||endTone.checked);
       el('swapStopsRow').hidden=!canSwap;
       if(!canSwap)swapStops.checked=false;
       el('endToneRow').hidden=!canStart;

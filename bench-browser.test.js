@@ -2162,6 +2162,14 @@ async function test(){
         assert.equal(await page.locator('#alsoTone option').count(),8);
         await page.selectOption('#alsoTone','Red');
         assert.deepEqual(await looks.allTextContents(),ordered.filter(label=>label.includes('Red')));
+        await page.check('#routeStops');
+        assert.deepEqual(await looks.allTextContents(),['Blue · Purple · Red','Blue · White · Red']);
+        assert.match(await page.textContent('#endingHint'),/Red/);
+        await page.check('#endTone');
+        assert.deepEqual(await looks.allTextContents(),['Red · Purple · Blue','Red · White · Blue']);
+        await page.check('#startTone');
+        await page.selectOption('#alsoTone','');
+        assert(!(await page.isChecked('#routeStops')));
         assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
         await page.selectOption('#savedTone','Green');
         assert.equal(await page.inputValue('#alsoTone'),'');
