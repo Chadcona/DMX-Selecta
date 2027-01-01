@@ -91,6 +91,8 @@ canvas{width:100%;height:auto;display:block;background:#0a0c11}
 #patterns{display:flex;gap:5px}
 #patterns button{padding:0 10px}
 #quickRecall,#returnChase{flex-direction:column;gap:3px}
+#roomTemplates button[data-order]{flex-direction:column;gap:3px}
+#roomTemplates button[data-order]::after{content:attr(data-order);font:11px var(--mono);white-space:nowrap}
 #roomTemplates button[aria-pressed=true],#roomViews button[aria-pressed=true],#depthPatterns button[aria-pressed=true],#patterns button[aria-pressed=true],#help[aria-pressed=true]{color:var(--mint);background:#1c3532;border-color:#3c7566}
 #play{margin-left:auto;min-width:150px}
 #tip .keyGuide{margin-top:8px;padding-top:8px;border-top:1px solid #4f586c;color:#97efda;line-height:1.5}

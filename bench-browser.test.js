@@ -1396,6 +1396,9 @@ async function test(){
     await choose('To centre');
     assert.equal(await page.textContent('#roomOrder'),'To centre · 1 + 4 → 7');
     await choose('To rear');
+    assert.equal(await page.getAttribute('#staggerRoom','data-order'),'1 → 4 → 7');
+    assert.equal(await page.getAttribute('#trussRoom','data-order'),'Together');
+    assert.equal(await page.getAttribute('#rearRoom','aria-description'),'To rear · 1 → 4 + 7');
     await click('staggerRoom');
     const activeLayout=page.locator('#roomTemplates [aria-pressed=true]');
     assert.equal(await activeLayout.textContent(),'Staggered');
@@ -1404,6 +1407,7 @@ async function test(){
     assert.equal(await page.textContent('#roomOrder'),'To right · 4 → 7 → 1');
     await choose('Rise');
     assert.equal(await page.textContent('#roomOrder'),'Rise · 7 → 1 → 4');
+    assert.equal(await page.getAttribute('#staggerRoom','data-order'),'7 → 1 → 4');
     await choose('To rear');
     await click('undoMove');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 + 4 + 7');

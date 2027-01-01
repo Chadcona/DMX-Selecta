@@ -570,6 +570,22 @@
     const rig=roomPattern()?mounts:source;
     const style=el('effect').value,steps=Bench.steps(rig,style);
     const order=addressOrder(rig,steps);
+    // Audition template orders without replacing or saving the current mounts.
+    for(const [id,rows] of Object.entries(layouts)){
+      const button=el(id);
+      if(!roomPattern()){
+        delete button.dataset.order;
+        button.removeAttribute('aria-description');
+        continue;
+      }
+      const trial=rows.filter(([id])=>source.some(p=>p.start===id))
+        .map(([start,depth,height,across])=>({start,depth,height,across}));
+      const groups=addressOrder(trial,Bench.steps(trial,style));
+      const preview=groups.length===1?'Together':groups.join(' → ');
+      button.setAttribute('aria-label',button.textContent);
+      button.dataset.order=preview;
+      button.setAttribute('aria-description',style+' · '+preview);
+    }
     const timeline=el('roomPeaks');
     timeline.hidden=order.length<2;
     peakLabels.length=0;
