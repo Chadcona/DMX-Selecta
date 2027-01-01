@@ -12,9 +12,25 @@ const source=fs.readFileSync(require.resolve('../../reactive'),'utf8');
 const start=source.indexOf('    function add(pcm,start,end){');
 const end=source.indexOf('    function tick(time,quiet){',start);
 assert(start>=0 && end>start,'Review adapter after reactive.js changes');
-const variant=path.join(path.dirname(process.argv[2]),'variant.js');
-fs.writeFileSync(variant,source.slice(0,start)+`
-    const processBlock=require('./bands.node');
+// Control for the stereo loop change separately from the native boundary.
+function stereoBlock(pcm,state){
+  for(let k=0;k<80;k+=8){
+    const gain=state[k],a=state[k+1],b=state[k+2];
+    let l1=state[k+3],l2=state[k+4],r1=state[k+5],r2=state[k+6],left=0,right=0;
+    for(let i=0;i<pcm.length;i+=2){
+      const x=pcm[i]*gain,z=pcm[i+1]*gain,l=x+l1,r=z+r1;
+      l1=l2+a*l;r1=r2+a*r;
+      l2=b*l-x;r2=b*r-z;
+      left+=l*l;right+=r*r;
+    }
+    state[k+3]=l1;state[k+4]=l2;state[k+5]=r1;state[k+6]=r2;
+    state[k+7]=left+right;
+  }
+}
+function variant(name,implementation){
+  const file=path.join(path.dirname(process.argv[2]),name+'.js');
+  fs.writeFileSync(file,source.slice(0,start)+`
+    const processBlock=${implementation};
     const state=new Float64Array(80);
     filters.forEach((q,i)=>state.set([q.b/32768,q.a,q.c],8*i));
     function add(pcm,start,end){
@@ -24,7 +40,10 @@ fs.writeFileSync(variant,source.slice(0,start)+`
       for(let i=0;i<10;i++)filters[i].power[0]+=state[i*8+7];
     }
 `+source.slice(end));
-const native=require(variant);
+  return require(file);
+}
+const native=variant('native',"require('./bands.node')");
+const stereo=variant('stereo',stereoBlock.toString());
 const state=new Float64Array(80);
 for(const pcm of [new Int16Array(3),new Float32Array(2),new Int16Array(state.buffer)]){
   assert.throws(()=>processBlock(pcm,state),TypeError);
@@ -95,17 +114,20 @@ for(const rate of [44100,48000]){
   assert(expected[99].hits.every(h=>h.count===0));
   assert.deepEqual(expected[549].hits.map(h=>h.count),counts);
   let maxError=0;
-  for(const size of [128,512,rate/100]){
-    const result=replay(native,rate,pcm,size);
+  for(const engine of [native,stereo])for(const size of [128,512,rate/100]){
+    const result=replay(engine,rate,pcm,size);
     maxError=Math.max(maxError,compare(expected,result));
     const changed=pcm.slice();
     changed.fill(0,rate*2*3);
-    assert.deepEqual(replay(native,rate,changed,size).slice(0,300),result.slice(0,300));
+    assert.deepEqual(replay(engine,rate,changed,size).slice(0,300),result.slice(0,300));
   }
   console.log(rate+' Hz | kick/snare/hat '+counts.join('/')+' | max spectrum error '+maxError);
   console.log('Detector µs per 10 ms hop (median / p99 / max)');
-  console.log('JS          '+benchmark(original,rate,pcm));
-  console.log('Blood + JS  '+benchmark(native,rate,pcm));
+  const engines=[['Current JS',original],['Stereo JS',stereo],['Blood + JS',native]];
+  for(let round=0;round<engines.length;round++){
+    for(const [name,engine] of engines)console.log(name.padEnd(12)+benchmark(engine,rate,pcm));
+    engines.push(engines.shift());
+  }
 }
 
 // Simulate audio callback arrival on the Node event loop without any device.
