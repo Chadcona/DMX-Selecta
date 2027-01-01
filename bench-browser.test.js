@@ -580,6 +580,18 @@ async function test(){
     assert.equal(await page.inputValue('#paletteEnd'),'loop');
     await choose('Drift');
     await page.selectOption('#dwell','120');
+    const beforePace=await page.textContent('#colourName');
+    await choose('Quick');
+    await choose('Linger');
+    await click('hold');
+    assert(await page.isDisabled('#customPace'));
+    await click('hold');
+    await choose('Restore custom · 2m hold · 1m fade');
+    assert(await page.isHidden('#customPace'));
+    assert.equal(await page.inputValue('#dwell'),'120');
+    assert.equal(await page.inputValue('#duration'),'60');
+    assert.equal(await page.inputValue('#paletteEnd'),'loop');
+    assert.equal(await page.textContent('#colourName'),beforePace);
     await looks.first().click();
     assert.equal(await page.textContent('#palettePlan'),'2m hold · 1m fade · 6m loop');
     assert.match(await page.textContent('#legName'),/^Holding /);

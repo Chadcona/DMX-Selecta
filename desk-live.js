@@ -1587,9 +1587,22 @@ const DeskLive=(()=>{
     syncPreview();
     let names=[],lastLegend='';
     const fadeNow=el('fadeNow'),ending=el('paletteEnd');
-    const paces=el('palettePace').children;
+    const paces=el('palettePace').children,customPace=el('customPace');
+    let priorPace;
+    customPace.onclick=()=>{
+      if(locked||!priorPace)return;
+      el('duration').value=priorPace.fade;
+      dwell.value=priorPace.hold;
+      dwell.onchange();
+      dwell.focus({preventScroll:true});
+    };
     for(const button of paces)button.onclick=()=>{
       if(locked||button.getAttribute('aria-pressed')==='true')return;
+      if(!el('palettePace').querySelector('[aria-pressed=true]')){
+        priorPace={hold:dwell.value,fade:el('duration').value};
+        const pause=Number(priorPace.hold);
+        customPace.textContent='Restore custom · '+(pause?time(pause)+' hold':'Continuous')+' · '+time(Number(priorPace.fade))+' fade';
+      }
       el('duration').value=button.dataset.fade;
       dwell.value=button.dataset.hold;
       dwell.onchange();
@@ -1607,6 +1620,7 @@ const DeskLive=(()=>{
       const fade=Number(el('duration').value),hold=Number(el('dwell').value);
       const once=ending.value==='once';
       const total=once&&names.length>=2?secondsToFinal(phase,remaining,fade,hold,names.length):(fade+hold)*names.length;
+      if(refreshPace)customPace.hidden=!priorPace||(Number(priorPace.hold)===hold&&Number(priorPace.fade)===fade);
       if(refreshPace)for(const button of paces){
         button.setAttribute('aria-pressed',String(Number(button.dataset.hold)===hold&&Number(button.dataset.fade)===fade));
       }
@@ -1684,6 +1698,7 @@ const DeskLive=(()=>{
       const solid=!stops.length;
       draft();
       returnPalette.disabled=el('duration').disabled=dwell.disabled=ending.disabled=locked;
+      customPace.disabled=locked;
       for(const button of paces)button.disabled=locked;
       el('timingLockNote').hidden=!locked;
       el('timingLockNote').textContent=(solid?'Unlock':'Resume')+' colour to edit palette timing.';
