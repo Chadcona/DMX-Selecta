@@ -726,6 +726,10 @@ async function test(){
     assert.equal(await progressText(),'0 of '+await looks.count()+' visible palettes saved · 0 in Saved');
     await looks.first().press('Enter');
     assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
+    await page.press('#undoCollect','Enter');
+    assert(await looks.first().evaluate(b=>!b.disabled&&b===document.activeElement));
+    await page.keyboard.press('Enter');
+    assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
     // With the first card saved, the other card in its row is still reachable.
     await looks.nth(2).press('ArrowUp');
     assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
@@ -741,7 +745,8 @@ async function test(){
     await looks.nth(1).click();
     assert.match(await progressText(),/2 in Saved$/);
     await choose('Trio');
-    await click('undoCollect');
+    await page.press('#undoCollect','Enter');
+    assert(await page.locator('#collectLooks').evaluate(b=>b===document.activeElement));
     assert(await page.isHidden('#undoCollect'));
     assert.match(await progressText(),/1 in Saved$/);
     await choose('Duo');

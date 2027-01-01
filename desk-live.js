@@ -605,11 +605,14 @@ const DeskLive=(()=>{
     const collectLooks=el('collectLooks');
     const undoCollect=el('undoCollect');
     let collecting=false;
-    undoCollect.onclick=()=>{
+    undoCollect.onclick=event=>{
       if(!locked||!collecting||undoCollect.hidden||stars[0]!==undoCollect.value)return;
-      stars.shift();
+      const restored=stars.shift();
       persistStars();
-      collectLooks.focus({preventScroll:true});
+      // Keyboard users can continue browsing at the card they just restored.
+      const card=event.detail===0&&Array.from(el('looks').children).find(b=>b.value===restored&&!b.disabled);
+      if(card)card.focus();
+      else collectLooks.focus({preventScroll:true});
     };
     collectLooks.onclick=()=>{
       collecting=!collecting;
