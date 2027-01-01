@@ -963,6 +963,13 @@ const DeskLive=(()=>{
       bank(visibleBank);
       toneFilter.focus({preventScroll:true});
     };
+    const findSavedTone=el('findSavedTone');
+    findSavedTone.onclick=()=>{
+      size.value='';
+      startTone.checked=endTone.checked=false;
+      bank(visibleBank);
+      toneFilter.focus({preventScroll:true});
+    };
     el('clearFilters').onclick=()=>{
       size.value=toneFilter.value='';
       bank(visibleBank);
@@ -1034,8 +1041,14 @@ const DeskLive=(()=>{
         'Rotate the choices to finish on this colour. Select Hold last colour in Fine tune to stay there.';
       el('endToneLabel').textContent=(savedBank?'Only favourites ending with ':'End with ')+toneFilter.value;
       el('startToneLabel').textContent=(savedBank?'Only favourites starting with ':'Start with ')+toneFilter.value;
+      const missingTone=savedBank&&!visible.length&&toneFilter.value;
+      const alternatives=missingTone?stars.filter(value=>value.split(' ').includes(missingTone)).length:0;
+      findSavedTone.hidden=!alternatives;
+      if(alternatives)findSavedTone.textContent='Show all with '+missingTone+' ('+alternatives+')';
+      const emptyMessage=alternatives?'No matches with these filters.':
+        missingTone?'No saved palettes contain '+missingTone+'.':'No matches. Try All sizes.';
       el('filterCount').textContent=savedBank?
-        (visible.length?visible.length+' of '+stars.length+' saved':lastOnly?'No matches. Clear the final colour filter to include earlier stops.':firstOnly?'No matches. Untick the first colour filter to include later stops.':'No matches. Try All sizes or Any colour.'):
+        (visible.length?visible.length+' of '+stars.length+' saved':emptyMessage):
         !toneFilter.value?'':visible.length?visible.length+' of '+groups[name].length+' palettes':'No matches. Try Any colour.';
       el('paletteFiles').hidden=name!=='Saved';
       el('exportStars').disabled=!stars.length;
