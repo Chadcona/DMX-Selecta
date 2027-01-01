@@ -994,6 +994,8 @@ const DeskLive=(()=>{
     const startTone=el('startTone'),endTone=el('endTone');
     startTone.onchange=()=>{endTone.checked=false;bank(visibleBank)};
     endTone.onchange=()=>{startTone.checked=false;bank(visibleBank)};
+    const alsoTone=el('alsoTone');
+    alsoTone.onchange=()=>bank(visibleBank);
     const swapStops=el('swapStops');
     swapStops.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const sizeLabels=Array.from(size.options,option=>option.textContent);
@@ -1054,6 +1056,20 @@ const DeskLive=(()=>{
       el('clearFilters').hidden=!size.value&&!toneFilter.value;
       const firstOnly=savedBank&&toneFilter.value&&startTone.checked;
       const lastOnly=savedBank&&toneFilter.value&&endTone.checked;
+      const anchor=name==='Trio'?toneFilter.value:'';
+      el('alsoToneRow').hidden=!anchor;
+      if(alsoTone.dataset.anchor!==anchor){
+        alsoTone.dataset.anchor=anchor;
+        alsoTone.replaceChildren(new Option('Any other colour',''));
+        if(anchor)for(const tone of groups.Single){
+          if(tone===anchor)continue;
+          const count=groups.Trio.filter(value=>{
+            const tones=value.split(' ');
+            return tones.includes(anchor)&&tones.includes(tone);
+          }).length;
+          if(count)alsoTone.add(new Option(tone+' ('+count+')',tone));
+        }
+      }
       const counts=[0,0,0,0],toneCounts=new Map();
       const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
@@ -1065,7 +1081,7 @@ const DeskLive=(()=>{
         if(toneFilter.value&&!eligible.includes(toneFilter.value))return false;
         counts[0]++;
         counts[tones.length]++;
-        return fitsSize;
+        return fitsSize&&(!anchor||!alsoTone.value||tones.includes(alsoTone.value));
       });
       if(savedBank||blends)for(const option of toneFilter.options){
         const label=option.value||'Any colour';

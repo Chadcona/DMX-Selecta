@@ -2159,6 +2159,14 @@ async function test(){
           assert(accents.size>=2,first+' and '+second+' need an alternate accent');
         }
         const ordered=await looks.allTextContents();
+        assert.equal(await page.locator('#alsoTone option').count(),8);
+        await page.selectOption('#alsoTone','Red');
+        assert.deepEqual(await looks.allTextContents(),ordered.filter(label=>label.includes('Red')));
+        assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
+        await page.selectOption('#savedTone','Green');
+        assert.equal(await page.inputValue('#alsoTone'),'');
+        await page.selectOption('#savedTone','Blue');
+        assert.deepEqual(await looks.allTextContents(),ordered);
         await page.check('#swapStops');
         const flipped=ordered.map(label=>{
           const [blue,a,b]=label.split(' · ');
