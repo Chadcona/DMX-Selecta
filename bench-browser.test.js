@@ -2368,6 +2368,24 @@ async function test(){
     assert.equal(await page.textContent('#sourceTag'),'Camera off');
     assert.equal(await page.evaluate(()=>window.attempts),0);
     await page.selectOption('#mode','demo');
+    // Rescue a previous look without releasing the live lock or replacing a draft.
+    await page.evaluate(()=>localStorage.removeItem('selecta.live.paletteStars.v1'));
+    await page.reload();
+    await choose('Live');
+    await choose('Trio');
+    await looks.first().click();
+    await choose('Single');
+    await choose('Blue');
+    await click('hold');
+    await page.locator('#mix summary').click();
+    const originalDraft=await page.textContent('#applyMix');
+    await click('savePrevious');
+    assert(await page.isDisabled('#savePrevious'));
+    assert.equal(await page.textContent('#applyMix'),originalDraft);
+    assert.equal(await page.getAttribute('#hold','aria-pressed'),'true');
+    assert.equal(await page.textContent('#colourName'),'Blue');
+    await choose('Saved');
+    assert.deepEqual(await looks.allTextContents(),['Red · Purple · Blue']);
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}

@@ -584,6 +584,13 @@ const DeskLive=(()=>{
       mark();
     };
     function mark(){
+      savePrevious.hidden=!previousPalette;
+      if(previousPalette){
+        savePrevious.disabled=stars.includes(previousPalette.value);
+        savePrevious.textContent=savePrevious.disabled?
+          (temporary?'★ Previous saved this session':'★ Previous in Saved'):'☆ Save previous';
+        savePrevious.setAttribute('aria-description',previousPalette.value.split(' ').join(' → '));
+      }
       collectLooks.hidden=!locked||visibleBank==='Saved';
       if(collectLooks.hidden)collecting=false;
       if(!collecting)undoCollect.hidden=true;
@@ -657,6 +664,10 @@ const DeskLive=(()=>{
     }
     const returnPalette=el('returnPalette');
     let previousPalette=null;
+    const savePrevious=el('savePrevious');
+    savePrevious.onclick=()=>{
+      if(previousPalette)updateStars(previousPalette.value);
+    };
     returnPalette.onclick=()=>{
       if(previousPalette)applyPalette(previousPalette.value,previousPalette);
     };
