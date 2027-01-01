@@ -486,6 +486,14 @@ async function test(){
     assert(await page.isHidden('#startTone'));
     assert.equal(await looks.first().textContent(),'Red · Blue');
     await choose('Trio');
+    const beforeBridge=await page.textContent('#applyMix');
+    await choose('Find a middle colour · Blue → Red');
+    assert.deepEqual(await looks.allTextContents(),['Blue · Purple · Red','Blue · White · Red']);
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    assert.equal(await page.textContent('#applyMix'),beforeBridge);
+    assert(await page.isHidden('#bridgeDuo'));
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'routeStops');
+    await click('clearFilters');
     await choose('Build from Blue + Red');
     assert.equal(await page.evaluate(()=>document.activeElement.textContent),'+ Purple');
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red');
