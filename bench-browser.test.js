@@ -68,6 +68,12 @@ async function test(){
     assert(await looks.first().evaluate(b=>b===document.activeElement));
     assert.equal(await page.textContent('#colourName'),'Red → Purple → Blue');
     await choose('Single');
+    assert(await page.isVisible('#outsidePalette'));
+    assert.equal(await page.textContent('#outsidePalette'),'Active · Red → Purple → Blue');
+    assert.equal(await page.locator('#outsidePalette i').count(),3);
+    await choose('Trio');
+    assert(await page.isHidden('#outsidePalette'));
+    await choose('Single');
     const unchangedColour=await page.textContent('#colourName');
     await looks.first().press('ArrowDown');
     assert(await looks.nth(2).evaluate(b=>b===document.activeElement));

@@ -690,6 +690,18 @@ const DeskLive=(()=>{
         b.disabled=locked&&(!collecting||favourite);
       }
       const progress=el('collectionStatus'),grid=el('looks');
+      // Filtering and browsing other banks leave the current look running.
+      const outside=el('outsidePalette');
+      outside.hidden=!!grid.querySelector('[aria-pressed="true"]');
+      if(!outside.hidden&&outside.dataset.value!==selected()){
+        const names=selected().split(' ');
+        outside.dataset.value=selected();
+        outside.replaceChildren(...names.map(name=>{
+          const chip=document.createElement('i');
+          chip.style.backgroundColor=Mood.colours[name];
+          return chip;
+        }),'Active · '+names.join(' → '));
+      }
       const total=grid.childElementCount;
       progress.hidden=!collecting||!total;
       if(!progress.hidden){
