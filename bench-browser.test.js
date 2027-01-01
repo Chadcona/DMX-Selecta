@@ -1959,9 +1959,14 @@ async function test(){
     assert.equal(await page.textContent('#nextPosition'),'2 of 3 saved · Colour locked');
     await page.selectOption('#savedSize','2');
     assert.equal(await looks.count(),2);
+    const toneLabel=value=>page.locator('#savedTone option[value="'+value+'"]').textContent();
+    assert.equal(await toneLabel(''),'Any colour (2)');
+    assert.equal(await toneLabel('Pink'),'Pink (0)');
     await page.selectOption('#savedTone','Blue');
     assert.equal(await looks.count(),2);
+    assert.equal(await toneLabel('Blue'),'Blue (2)');
     await page.check('#endTone');
+    assert.equal(await toneLabel('Blue'),'Blue (1)');
     assert.deepEqual(await looks.allTextContents(),['Red · Blue']);
     assert.equal(await page.textContent('#exportMatches'),'Export matches (1)');
     assert(await looks.first().isDisabled());
@@ -1972,6 +1977,8 @@ async function test(){
     await page.selectOption('#savedSize','');
     await page.selectOption('#savedTone','Pink');
     assert.equal(await looks.count(),0);
+    assert.equal(await toneLabel('Amber'),'Amber (1)');
+    assert.equal(await toneLabel('Pink'),'Pink (0)');
     assert(await page.isVisible('#startTone'));
     assert(await page.isDisabled('#exportMatches'));
     await page.check('#endTone');

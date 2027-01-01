@@ -1004,16 +1004,23 @@ const DeskLive=(()=>{
       el('clearFilters').hidden=!size.value&&!toneFilter.value;
       const firstOnly=savedBank&&toneFilter.value&&startTone.checked;
       const lastOnly=savedBank&&toneFilter.value&&endTone.checked;
-      const counts=[0,0,0,0];
+      const counts=[0,0,0,0],toneCounts=new Map();
       const visible=groups[name].filter(value=>{
         const tones=value.split(' ');
-        const matches=lastOnly?tones.at(-1)===toneFilter.value:
-          firstOnly?tones[0]===toneFilter.value:!toneFilter.value||tones.includes(toneFilter.value);
-        if(!matches)return false;
+        const fitsSize=!size.value||tones.length===Number(size.value);
+        // Saved stops have fixed positions. Curated blends can rotate any stop.
+        const eligible=lastOnly?[tones.at(-1)]:firstOnly?[tones[0]]:tones;
+        if(fitsSize)for(const tone of new Set(['',...eligible]))
+          toneCounts.set(tone,(toneCounts.get(tone)||0)+1);
+        if(toneFilter.value&&!eligible.includes(toneFilter.value))return false;
         counts[0]++;
         counts[tones.length]++;
-        return !size.value||tones.length===Number(size.value);
+        return fitsSize;
       });
+      if(savedBank||blends)for(const option of toneFilter.options){
+        const label=option.value||'Any colour';
+        option.textContent=label+' ('+(toneCounts.get(option.value)||0)+')';
+      }
       // Show the result of switching sizes without losing the colour filter.
       if(savedBank)for(const [i,label] of sizeLabels.entries()){
         const option=size.options[i];
