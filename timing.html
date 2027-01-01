@@ -17,7 +17,7 @@ section{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;white-s
 <label>Audio delay <select id="input"><option>0</option><option selected>15</option><option>50</option><option>100</option></select> ms</label>
 <label>Camera <select id="fps"><option>30</option><option selected>60</option><option>120</option></select> fps</label>
 <label>Delivery <select id="delivery"><option>0</option><option selected>50</option><option>100</option></select> ms</label>
-<label>Rhythm <select id="rhythm"><option value="steady">Steady</option><option value="gap">Skip a kick</option><option value="slow">Slow to 140 BPM</option></select></label>
+<label>Rhythm <select id="rhythm"><option value="steady">Steady</option><option value="gap">Skip a kick</option><option value="slow">Slow to 140 BPM</option><option value="fast">Speed up to 210 BPM</option></select></label>
 <button>Run test</button>
 </form>
 <p id="status" role="status">Run the test to compare response times.</p>
@@ -37,7 +37,7 @@ form.onchange=()=>{panel.hidden=true;note.textContent='Settings changed. Run aga
 form.onsubmit=e=>{
   e.preventDefault();
   const [packetRate,packetFrames=512]=form.elements.packetRate.value.split('-').map(Number);
-  const options={packetRate,packetFrames,inputMs:+form.elements.input.value,cameraMs:+form.elements.delivery.value,fps:+form.elements.fps.value,gap:form.elements.rhythm.value==='gap',slowdown:form.elements.rhythm.value==='slow'};
+  const options={packetRate,packetFrames,inputMs:+form.elements.input.value,cameraMs:+form.elements.delivery.value,fps:+form.elements.fps.value,gap:form.elements.rhythm.value==='gap',slowdown:form.elements.rhythm.value==='slow',speedup:form.elements.rhythm.value==='fast'};
   for(const el of form.elements)el.disabled=true;
   panel.hidden=true;note.textContent='Scanning virtual lamps and checking exposures…';
   setTimeout(()=>{
@@ -58,14 +58,16 @@ form.onsubmit=e=>{
       previous={options,data};
       panel.hidden=false;
       const recovery=document.querySelector('#recovery');
-      recovery.hidden=!options.slowdown;
-      recovery.textContent=options.slowdown?'Time from the first slower kick to the next forecast command by lamp delay · '+
+      recovery.hidden=!options.slowdown&&!options.speedup;
+      recovery.textContent=!recovery.hidden?'Time from the first kick at the new tempo to the next forecast command by lamp delay · '+
         data.map(({delay,resumeMs})=>delay+' ms → '+(resumeMs===null?'no forecast':(resumeMs/1000).toFixed(2)+' s')).join(' · '):'';
       const extra=data.some(f=>f.after.extra);
-      note.textContent=options.slowdown?
+      note.textContent=options.speedup?
+        'The rhythm sped up after kick ten. '+(extra?'An extra pulse was measured.':'No extra pulse was measured.'):
+        options.slowdown?
         'The rhythm slowed after kick ten. '+(extra?'An early forecast produced an extra pulse. ':'')+'Prediction needs five regular hits to resume.':
         options.gap?'One kick was omitted. '+(extra?'The forecast still produced an extra pulse.':'No extra pulse was measured.'):
-        'Prediction starts after five regular hits. Try a skipped kick or a slower tempo to test recovery.';
+        'Prediction starts after five regular hits. Try a skipped kick or a tempo change to test recovery.';
     }catch(error){note.textContent=error.message}
     finally{for(const el of form.elements)el.disabled=false}
   },60);

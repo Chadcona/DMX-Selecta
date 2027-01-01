@@ -68,8 +68,8 @@ const TimingLab=(()=>{
       return false;
     };
   }
-  function run({inputMs=15,cameraMs=50,fps=60,gap=false,slowdown=false,packetRate=48000,packetFrames=512}={}){
-    if(gap&&slowdown)throw RangeError('Choose one rhythm change');
+  function run({inputMs=15,cameraMs=50,fps=60,gap=false,slowdown=false,speedup=false,packetRate=48000,packetFrames=512}={}){
+    if([gap,slowdown,speedup].filter(Boolean).length>1)throw RangeError('Choose one rhythm change');
     // Zero selects the idealised comparison with no packet wait.
     if(![0,44100,48000].includes(packetRate))throw RangeError('Invalid packet rate');
     if(![128,256,512].includes(packetFrames))throw RangeError('Invalid packet size');
@@ -113,7 +113,7 @@ const TimingLab=(()=>{
           if(onset!==null)detected.push(onset);
           for(const lamp of lamps){
             if(lamp.predict?lamp.predict(now,onset):onset!==null){
-              if(onset===null)lamp.forecasts.push(now);
+              if(onset===null)lamp.forecasts.push({now,last:detected.at(-1)});
               lamp.sent.push(now);
               lamp.until=now+100;
             }
@@ -141,10 +141,10 @@ const TimingLab=(()=>{
     const bias=measured(probes,training.detected);
     const leads=training.lamps.map(lamp=>measured(lamp.sent,lamp.seen));
     // Only the synthetic source knows the change. The predictor must
-    // discover the longer interval from arriving attacks after kick ten.
+    // discover the new interval from arriving attacks after kick ten.
     const starts=Array.from({length:18},(_,i)=>{
-      const slow=slowdown?Math.max(0,i-9):0;
-      return Math.round(579+(i-slow)*120000/173+slow*120000/140);
+      const changed=slowdown||speedup?Math.max(0,i-9):0;
+      return Math.round(579+(i-changed)*120000/173+changed*120000/(speedup?210:140));
     }).filter((_,i)=>!gap||i!==10);
     const before=pass(starts),after=pass(starts,{bias,leads});
     // Keep the first five hits in the score, including prediction warm-up.
@@ -152,7 +152,7 @@ const TimingLab=(()=>{
       const raw=before.lamps[i].seen;
       // Score recovery after the pass. The first changed kick is index 10.
       const commands=after.lamps[i].forecasts;
-      const resumed=slowdown?commands.find(t=>t>=starts[10]):undefined;
+      const resumed=slowdown||speedup?commands.find(c=>c.last>=starts[10])?.now:undefined;
       const resumeMs=resumed===undefined?null:Math.round(resumed-starts[10]);
       return {delay:delays[i],forecasts:commands.length,resumeMs,lead:leads[i],arrival:score(starts,raw).lag+cameraMs,
         before:score(starts,raw),after:score(starts,after.lamps[i].seen)};
@@ -160,7 +160,7 @@ const TimingLab=(()=>{
   }
   function packetComparison(previous,options,data){
     if(!previous||!options.packetRate||previous.options.packetFrames===options.packetFrames)return '';
-    if(['packetRate','inputMs','cameraMs','fps','gap','slowdown'].some(k=>options[k]!==previous.options[k]))return '';
+    if(['packetRate','inputMs','cameraMs','fps','gap','slowdown','speedup'].some(k=>options[k]!==previous.options[k]))return '';
     const changes=data.map(({delay,before},i)=>{
       const prior=previous.data[i];
       if(prior?.delay!==delay||!Number.isFinite(before.lag)||!Number.isFinite(prior.before.lag))return null;

@@ -40,6 +40,13 @@ for(const t of [0,700,1400,1990,2800])assert(irregular(t,t));
 assert.equal(irregular(3450,null),false);
 const stable=run(),late=run({cameraMs:100}),gap=run({gap:true});
 assert.throws(()=>run({gap:true,slowdown:true}),RangeError);
+assert.throws(()=>run({speedup:true,slowdown:true}),RangeError);
+const faster=run({speedup:true});
+for(const lamp of faster){
+  assert.equal(lamp.after.matched,18);
+  assert.equal(lamp.after.extra,0);
+  assert(Math.abs(lamp.resumeMs+lamp.lead-4*120000/210)<70);
+}
 const slower=run({slowdown:true});
 const ideal=run({packetRate:0}),cd=run({packetRate:44100});
 const fast=run({packetFrames:256}),fastCD=run({packetRate:44100,packetFrames:256});
@@ -47,7 +54,7 @@ const small=run({packetFrames:128}),smallCD=run({packetRate:44100,packetFrames:1
 const prior={options:{packetRate:48000,packetFrames:256},data:fast};
 const smaller={packetRate:48000,packetFrames:128};
 assert.match(packetComparison(prior,smaller,small),/2.3 ms earlier across all lamps/);
-for(const changed of [{packetRate:44100},{gap:true},{inputMs:30},{packetFrames:256}]){
+for(const changed of [{packetRate:44100},{speedup:true},{gap:true},{inputMs:30},{packetFrames:256}]){
   assert.equal(packetComparison(prior,{...smaller,...changed},small),'');
 }
 for(const [i,lamp] of stable.entries()){
