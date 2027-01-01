@@ -1426,6 +1426,10 @@ async function test(){
     await page.fill('#editY','5');
     assert(await page.isHidden('#draftMount'));
     assert.equal(await page.textContent('#draftShift'),'Move light 4 · 1 m down');
+    assert.match(await page.textContent('#draftOrder'),/same order/);
+    await page.fill('#editZ','12');
+    assert.equal(await page.textContent('#draftOrder'),'To rear after move · 1 → 4 + 7');
+    assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');
     await page.fill('#editX','8');
     await page.fill('#editZ','0');
     assert.match(await page.textContent('#draftOverlap'),/light 1 in this view only. Check Height/);
@@ -1440,6 +1444,7 @@ async function test(){
     assert(await page.isHidden('#draftOverlap'));
     await page.fill('#editZ','21');
     assert(await page.isHidden('#draftShift'));
+    assert(await page.isHidden('#draftOrder'));
     await page.fill('#editY','4.5');
     await click('placeMount');
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);

@@ -289,6 +289,16 @@
     }
     shift.hidden=!moves.length;
     shift.textContent=moves.length?'Move light '+selectedMount+' · '+moves.join(' · '):'';
+    const draftOrder=el('draftOrder');
+    draftOrder.hidden=!moves.length||!roomPattern()||real();
+    if(!draftOrder.hidden){
+      const style=el('effect').value;
+      const current=spatialPoints(points.length?points:demo,true);
+      const draft=current.map(p=>p.start===selectedMount?{...p,across:x,depth:d,height:h}:p);
+      const sequence=rig=>addressOrder(rig,Bench.steps(rig,style)).join(' → ');
+      const next=sequence(draft);
+      draftOrder.textContent=style+' after move · '+next+(next===sequence(current)?' (same order)':'');
+    }
     const note=el('draftOverlap');
     note.hidden=true;
     if(valid){
@@ -313,6 +323,7 @@
     el('draftMount').hidden=true;
     el('draftOverlap').hidden=true;
     el('draftShift').hidden=true;
+    el('draftOrder').hidden=true;
     el('editAddress').textContent=selectedMount;
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
@@ -557,6 +568,7 @@
     suggestion.hidden=!alternative;
     suggestion.value=alternative||'';
     suggestion.textContent=alternative?'Try '+alternative:'';
+    if(el('editMount').open)previewMount();
     el('roomOrder').textContent=style+' · '+order.join(' → ');
     peakHint=(points.length?'Mapped lights':'Example lights')+' · '+
       (style==='Wash'?'Steady wash':order.length===1?'All lights pulse together':
