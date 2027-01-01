@@ -964,7 +964,10 @@ async function test(){
     const activeLook=page.locator('#beamLooks [aria-pressed=true]');
     await page.selectOption('#beamZoom','tight');
     assert.equal(await activeLook.count(),0);
+    const pinKey='selecta.live.beamPin.v1';
     await click('pinBeam');
+    const savedBeam=await page.evaluate(key=>localStorage.getItem(key),pinKey);
+    assert.deepEqual(JSON.parse(savedBeam),{shape:'Fan',width:'tight',colours:'mirror'});
     assert(await page.isDisabled('#pinBeam'));
     await choose('Surge');
     await choose('Lattice');
@@ -975,6 +978,7 @@ async function test(){
     assert.equal(await page.getAttribute('#ribbon','style'),frozen);
     assert(await page.isHidden('#recallBeam'));
     await click('clearBeamPin');
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),pinKey),null);
     await choose('Canopy');
     await page.selectOption('#beamZoom','tight');
     await choose('Restore look · Canopy');
@@ -2399,6 +2403,13 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Blue');
     await choose('Saved');
     assert.deepEqual(await looks.allTextContents(),['Red · Purple · Blue']);
+    for(const pin of [savedBeam,'{"shape":"Fan","width":"invalid","colours":"mirror"}']){
+      await page.evaluate(([key,value])=>localStorage.setItem(key,value),[pinKey,pin]);
+      await page.reload();
+      assert.equal(await page.locator('#recallBeam').evaluate(b=>b.hidden),pin!==savedBeam);
+      assert.notEqual(await page.inputValue('#beamZoom'),'tight');
+      assert(await page.isDisabled('#play'));
+    }
     assert.deepEqual(errors,[]);
     console.log('Solid and blend locks, bank changes, chase controls, resume and blackout passed');
   }finally{await browser.close()}
