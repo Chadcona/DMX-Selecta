@@ -289,6 +289,7 @@ async function test(){
     await page.locator('#bandMap summary').click();
     await page.waitForFunction(()=>document.querySelector('#bandRows').textContent.includes('60,'));
     assert.match(await page.textContent('#bandRows'),/60, 110, 220 Hz/);
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('#bandRows progress')).some(m=>m.value>0));
     await page.locator('#bandMap summary').click();
     await click('followChase');
     assert.equal(await page.inputValue('#beamSource'),'playback');
@@ -1122,6 +1123,7 @@ async function test(){
     assert.deepEqual(await bands.allTextContents(),['Bands 1–5 → DMX 7','Bands 6–10 → DMX 4, 1']);
     await choose('Separate bands on 20 virtual heads');
     assert.equal(await bands.count(),10);
+    assert.deepEqual(await bands.locator('progress').evaluateAll(nodes=>nodes.map(m=>m.value)),Array(10).fill(0));
     assert.equal(await bands.nth(4).textContent(),'Band 5 → Virtual 6, 15');
     await page.locator('#bandMap summary').click();
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Lowest band 10, 11 · Highest band 1, 20');

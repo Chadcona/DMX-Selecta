@@ -319,14 +319,14 @@ const DeskLive=(()=>{
   function spectrumRoutes(heads,bass,centres){
     const groups=new Map();
     spectrumBands(heads.length,bass,10,(rank,first,end)=>{
-      if(!groups.has(first))groups.set(first,{end,ids:[]});
+      if(!groups.has(first))groups.set(first,{rank,end,ids:[]});
       groups.get(first).ids.push(heads[rank].start??rank+1);
     });
     const unit=heads[0]?.start?'DMX':'Virtual';
-    return [...groups].sort(([a],[b])=>a-b).map(([first,{end,ids}])=>{
+    return [...groups].sort(([a],[b])=>a-b).map(([first,{rank,end,ids}])=>{
       const range=first+1===end?'Band '+end:'Bands '+(first+1)+'–'+end;
       const frequencies=centres.slice(first,end).map(Math.round);
-      return range+' → '+unit+' '+ids.join(', ')+(frequencies.length?' · '+frequencies.join(', ')+' Hz':'');
+      return {rank,text:range+' → '+unit+' '+ids.join(', ')+(frequencies.length?' · '+frequencies.join(', ')+' Hz':'')};
     });
   }
   function spectrumRow(sample,age,count,bass='left'){
@@ -1567,11 +1567,12 @@ const DeskLive=(()=>{
       }else restorePreviewRow();
       paint();
     };
-    let lastBandMap='',bandCentres=[];
+    let lastBandMap='',bandCentres=[],bandMeters=[];
     el('bandMap').ontoggle=()=>{
       if(el('bandMap').open)paint();
       else{
         lastBandMap='';
+        bandMeters=[];
         el('bandRows').replaceChildren();
       }
     };
@@ -1594,9 +1595,14 @@ const DeskLive=(()=>{
         const key=bassPosition.value+':'+heads.map(h=>h.start??'v').join(',');
         if(key!==lastBandMap){
           lastBandMap=key;
-          el('bandRows').replaceChildren(...spectrumRoutes(heads,bassPosition.value,bandCentres).map(text=>{
+          bandMeters=[];
+          el('bandRows').replaceChildren(...spectrumRoutes(heads,bassPosition.value,bandCentres).map(({rank,text})=>{
             const row=document.createElement('div');
-            row.textContent=text;
+            const meter=document.createElement('progress');
+            meter.setAttribute('aria-label',text);
+            meter.value=0;
+            row.append(text,meter);
+            bandMeters.push({rank,meter});
             return row;
           }));
         }
@@ -1642,6 +1648,13 @@ const DeskLive=(()=>{
         amplitudes=feed==='spectrum'?spectrumRow(sample,age,heads.length,bassPosition.value):drumRow(sample,age,heads.length,feed,first,mirrorDrums.checked);
         source=!sample?(inputLoss||'Connect audio in Setup'):!freshPacket(sample,age)?'Waiting for audio':
           sample.gain>0?el('beamSource').selectedOptions[0].textContent:'Quiet input';
+      }
+      if(feed==='spectrum'&&el('bandMap').open){
+        // All heads in a band group share the same preview brightness.
+        for(const {rank,meter} of bandMeters){
+          const value=Math.round(amplitudes[rank]*100)/100;
+          if(meter.value!==value)meter.value=value;
+        }
       }
       const setup=el('beamAudioSetup');
       if(setup.hidden!==!needsInput)setup.hidden=!needsInput;
