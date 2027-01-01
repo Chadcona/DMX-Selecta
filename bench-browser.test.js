@@ -1951,9 +1951,14 @@ async function test(){
     assert(await page.isHidden('#matchSingle'));
     await page.selectOption('#savedSize','2');
     assert(await page.isHidden('#prevSaved'));
-    await choose('Next saved · Blue → Red');
+    await page.getByRole('button',{name:'Next saved · Blue → Red',exact:true}).focus();
+    await page.keyboard.down('Enter');
     assert.equal(await page.textContent('#colourName'),'Blue → Red');
-    await choose('Next saved · Red → Blue');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.textContent('#colourName'),'Red → Blue');
     assert.equal(await page.textContent('#nextName'),'Next saved · Blue → Red');
     assert.equal(await page.textContent('#nextPosition'),'1 of 2 matches');
     const chipColours=items=>items.map(i=>i.style.backgroundColor);

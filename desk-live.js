@@ -1222,6 +1222,12 @@ const DeskLive=(()=>{
       for(const item of el('beamChoices').children)item.setAttribute('aria-pressed',String(item.textContent===name));
       paint();
     }
+    // A held Enter generates native button clicks even when shortcuts ignore
+    // repeats. Step once per press, including when focus moves after a click.
+    document.addEventListener('keydown',event=>{
+      if(document.body.dataset.page==='live'&&event.key==='Enter'&&event.repeat&&
+        !event.isComposing&&event.target.closest?.('button:not(#dark)'))event.preventDefault();
+    });
     // Browsing must never apply a live look. Leave activation to native button keys.
     for(const grid of [el('looks'),el('chaseCards'),el('beamLooks'),el('beamChoices')]){
       // Native focus scrolling can leave a keyboard selection behind the sticky desk.
@@ -1234,7 +1240,6 @@ const DeskLive=(()=>{
       grid.addEventListener('keydown',event=>{
         if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.isComposing)return;
         const items=Array.from(grid.children),index=items.indexOf(event.target);
-        if(event.repeat&&collecting&&grid===el('looks')&&event.key==='Enter')event.preventDefault();
         if(index<0||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
         event.preventDefault();
         const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
