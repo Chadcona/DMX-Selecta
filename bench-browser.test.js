@@ -663,6 +663,9 @@ async function test(){
     assert.equal(await progressText(),'0 of '+await looks.count()+' visible palettes saved · 0 in Saved');
     await looks.first().press('Enter');
     assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
+    // With the first card saved, the other card in its row is still reachable.
+    await looks.nth(2).press('ArrowUp');
+    assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
     await looks.last().press('Home');
     assert(await looks.nth(1).evaluate(b=>b===document.activeElement));
     assert(await looks.first().isDisabled());

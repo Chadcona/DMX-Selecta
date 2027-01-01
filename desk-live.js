@@ -1483,11 +1483,17 @@ const DeskLive=(()=>{
         const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
         const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns,Home:1,End:-1}[event.key];
         let target=event.key==='Home'?0:event.key==='End'?items.length-1:index+step;
-        // A short final row still has a reachable card below this column.
-        if(event.key==='ArrowDown'&&target>=items.length){
-          const nextRow=index-index%columns+columns;
-          for(let i=items.length-1;i>=nextRow;i--){
-            if(!items[i].disabled){items[i].focus();break}
+        // Prefer the same column, then the nearest selectable card in
+        // that row. Skip a whole row only when every card is disabled.
+        if(event.key==='ArrowUp'||event.key==='ArrowDown'){
+          const column=index%columns;
+          for(let start=index-column+step;start>=0&&start<items.length;start+=step){
+            let nearest=-1;
+            for(let i=0;i<columns&&start+i<items.length;i++){
+              if(items[start+i].disabled)continue;
+              if(nearest<0||Math.abs(i-column)<Math.abs(nearest-column))nearest=i;
+            }
+            if(nearest>=0){items[start+nearest].focus();break}
           }
           return;
         }
