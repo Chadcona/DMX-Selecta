@@ -1810,7 +1810,13 @@ async function test(){
     const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
     const legSeconds=fadeSeconds+holdSeconds;
     assert.equal(await page.textContent('#draftClock'),'Draft · '+stamp(legSeconds)+' of '+stamp(legSeconds*3)+' loop');
+    const draftBars=page.locator('#draftTimeline i');
+    assert.equal(await draftBars.count(),holdSeconds?6:3);
+    const elapsed=()=>page.locator('#draftTimeline').evaluate(n=>parseFloat(n.style.getPropertyValue('--elapsed')));
+    assert(Math.abs(await elapsed()-100/3)<.01);
     await choose('Skip Red · Blue → Purple');
+    assert.equal(await draftBars.count(),holdSeconds?4:2);
+    assert(Math.abs(await elapsed()-50*(holdSeconds+fadeSeconds/2)/legSeconds)<.01);
     assert.equal(await page.textContent('#draftClock'),'Draft · '+stamp(holdSeconds+fadeSeconds/2)+' of '+stamp(legSeconds*2)+' loop');
     assert.equal(await slide.inputValue(),'50');
     assert.equal(await page.inputValue('#mixNext'),'Purple');

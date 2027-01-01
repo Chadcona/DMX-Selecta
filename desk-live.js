@@ -877,6 +877,25 @@ const DeskLive=(()=>{
       const text='Draft · '+stamp(seconds)+' of '+stamp(total)+(once?' to final colour':' loop');
       const clock=el('draftClock');
       if(clock.textContent!==text)clock.textContent=text;
+      const track=el('draftTimeline');
+      const tones=picks.map(p=>p.value).filter(Boolean);
+      const key=[...tones,fade,pause,once].join('/');
+      if(track.dataset.plan!==key){
+        track.dataset.plan=key;
+        track.replaceChildren();
+        for(let i=0;i<tones.length-Number(once);i++){
+          const segment=(duration,background)=>{
+            const bar=document.createElement('i');
+            bar.style.flex=String(duration);
+            bar.style.background=background;
+            track.append(bar);
+          };
+          if(pause)segment(pause,Mood.colours[tones[i]]);
+          segment(fade,fadeGradient([tones[i],tones[(i+1)%tones.length]],1));
+        }
+      }
+      const elapsed=at*fade/100+Math.ceil(at/100)*pause;
+      track.style.setProperty('--elapsed',elapsed/total*100+'%');
     }
     function previewDraft(){
       updateLayoutButton();

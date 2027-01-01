@@ -164,6 +164,10 @@ summary{cursor:pointer;color:var(--mint)}
 #draftStops{display:flex;gap:6px;margin-top:6px}
 #draftStops button{flex:1;min-width:0;font-size:12px;padding:3px;border-top:4px solid}
 #draftStops [aria-pressed=true]{color:var(--mint);background:#234038}
+#draftTimeline{display:flex;height:10px;position:relative;border-radius:4px;margin:6px 1px 12px}
+#draftTimeline i:first-child{border-radius:4px 0 0 4px}
+#draftTimeline i:last-child{border-radius:0 4px 4px 0}
+#draftTimeline::after{content:"";position:absolute;top:-2px;left:var(--elapsed);width:2px;height:14px;transform:translateX(-50%);background:white;box-shadow:0 0 0 1px #111}
 #draftFades{display:flex;gap:6px;margin-bottom:6px}
 #draftFades button{flex:1;min-width:0;padding:4px 2px;font-size:11px;flex-direction:column;gap:4px}
 #draftFades i{width:90%;height:8px;border-radius:4px}
@@ -522,6 +526,7 @@ summary{cursor:pointer;color:var(--mint)}
 <div id="draftStops" role="group" aria-label="Preview exact colours"></div>
 <input type="range" id="draftSlide" min="0" max="200" value="0" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight" data-tip="Use Shift + Left or Right to compare fades at the same percentage. Playback stays unchanged.">
 <small id="draftClock" data-tip="Estimated time from applying this draft at the current pace. Exact stops show arrival before the hold."></small>
+<div id="draftTimeline" aria-hidden="true" data-tip="Solid stretches show holds and gradients show fades. The white marker tracks elapsed time in the draft."></div>
 <div id="draftFades" role="group" aria-label="Preview fade midpoints"></div>
 <button id="compareFade" hidden data-tip="Compare the next available fade at the same percentage. After the last fade, revisit the first. Playback stays unchanged."></button>
 <button id="directFade" hidden data-tip="Skip the middle colour in this draft. Two fades become one at the same relative position. Undo edit restores the Trio."></button>
