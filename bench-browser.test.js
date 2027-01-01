@@ -1178,6 +1178,8 @@ async function test(){
     await page.selectOption('#beamCount','0');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Kick 7 · Snare 4, 1 · Hi-hat 7');
     await page.selectOption('#firstDrum','1');
+    await page.selectOption('#beamRate','4');
+    await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('4× chase'));
     await page.selectOption('#beamRate','-2');
     await page.waitForFunction(()=>document.querySelector('#beamStatus').textContent.includes('Slow · 30s'));
     await page.selectOption('#beamRate','1');
