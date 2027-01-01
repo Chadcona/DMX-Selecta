@@ -2,19 +2,26 @@
 const DeskLive=(()=>{
   // The legend follows the same cyclic index as the blend, including the
   // return leg. Remaining time counts only active, unlocked playback.
+  // Suppress floating-point noise at exact display boundaries without
+  // rounding a real partial second down to zero.
+  function countdown(seconds){
+    return seconds>0?Math.max(1,Math.ceil(seconds-1e-9)):0;
+  }
   function leg(names,phase,duration){
     const index=Math.floor(phase),progress=phase-index;
     return {from:names[index%names.length],to:names[(index+1)%names.length],
-      percent:Math.floor(progress*100),seconds:Math.ceil((1-progress)*duration)};
+      percent:Math.min(99,Math.floor(progress*100+1e-9)),seconds:countdown((1-progress)*duration)};
   }
   // Spend active seconds at the stop first. Carry excess frame time into
   // the next stop, even if a delayed frame spans several whole fades.
-  const finalPhase=(phase,count)=>Math.ceil((phase+1)/count)*count-1;
+  // Round up to a stop before adding one. Otherwise 1 + epsilon can
+  // round back to the previous final colour when changing from Loop.
+  const finalPhase=(phase,count)=>Math.ceil((Math.ceil(phase)+1)/count)*count-1;
   function secondsToFinal(phase,remaining,fade,dwell,count){
     const end=finalPhase(phase,count);
     if(phase===end)return 0;
     const futureHolds=end-Math.floor(phase)-1;
-    return Math.ceil(remaining+(end-phase)*fade+futureHolds*dwell);
+    return countdown(remaining+(end-phase)*fade+futureHolds*dwell);
   }
   function advancePalette(phase,remaining,seconds,fade,dwell,stopCount=0){
     const next=advanceLoop(phase,remaining,seconds,fade,dwell);
@@ -694,7 +701,7 @@ const DeskLive=(()=>{
           const step=leg(names,phase,Number(previousPalette.fade));
           const final=previousPalette.ending==='once'&&phase%names.length===names.length-1;
           const mode=previousPalette.ending==='once'?'Once':'Loop';
-          const detail=remaining>0?step.from+' · '+time(Math.ceil(remaining))+' hold before '+step.to:
+          const detail=remaining>0?step.from+' · '+time(countdown(remaining))+' hold before '+step.to:
             step.from+' → '+step.to+' · '+step.percent+'% · '+time(step.seconds)+' left';
           position.textContent=final?'Final colour · '+step.from:mode+' · '+detail;
         }
@@ -1654,7 +1661,7 @@ const DeskLive=(()=>{
       }
       const step=leg(names,phase,Number(el('duration').value));
       const label=remaining>0?'Holding '+step.from:step.from+' → '+step.to;
-      if(remaining>0)step.seconds=Math.ceil(remaining);
+      if(remaining>0)step.seconds=countdown(remaining);
       const key=label+':'+step.percent+':'+step.seconds+':'+locked;
       if(lastLegend===key)return;
       lastLegend=key;

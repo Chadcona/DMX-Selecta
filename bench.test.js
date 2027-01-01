@@ -405,6 +405,13 @@ assert.equal(desk.secondsToFinal(0,12,10,30,3),62);
 assert.equal(desk.secondsToFinal(.5,0,10,30,3),45);
 assert.equal(desk.secondsToFinal(2,30,10,30,3),0);
 assert.equal(desk.secondsToFinal(2.5,0,10,30,3),85);
+// Switching to Once just after Blue has started fading back to Red.
+const pastBlue=1+Number.EPSILON;
+assert.equal(desk.secondsToFinal(pastBlue,0,10,30,2),50);
+assert(desk.advancePalette(pastBlue,0,1,10,30,2).phase>pastBlue);
+assert.equal(desk.secondsToFinal(1.4,0,10,0,3),6);
+assert.deepEqual(desk.leg(trioNames,1.4,10),{from:'Purple',to:'Blue',percent:40,seconds:6});
+assert.deepEqual(desk.leg(trioNames,2-Number.EPSILON,10),{from:'Purple',to:'Blue',percent:99,seconds:1});
 // At 25 Hz the final 40 ms used to skip the entire next hold.
 for(const fade of [10,30,60,300]){
   const start=1-.04/fade;
