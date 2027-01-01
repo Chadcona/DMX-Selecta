@@ -55,7 +55,7 @@
     Inward:'Both edges move toward the centre.',
     Pulse:'All mapped lamps breathe together.',
     Alternating:'Odd and even columns take turns.',
-    saveRoom:'Remember demo heights and depths in this browser. No camera or output settings are saved.',
+    saveRoom:'Remember demo positions in all three dimensions in this browser. No camera or output settings are saved.',
     undoRoom:'Restore the last saved room, or the initial example if none was saved.',
     defaultRoom:'Try the original demo layout. Your saved room stays available until you save again.',
     'To right':'Sweep from left to right across the floor plan.',
@@ -177,6 +177,15 @@
     }
     note.hidden=!note.textContent;
   }
+  function mountMoves(id,d,h,x){
+    const moves=[];
+    for(const [delta,negative,positive] of [
+      [x-acrossByAddress.get(id),'left','right'],
+      [d-depthByAddress.get(id),'toward stage','toward rear'],
+      [h-heightByAddress.get(id),'down','up']
+    ])if(delta)moves.push(Math.abs(delta)+' m '+(delta<0?negative:positive));
+    return moves;
+  }
   function roomStatus(){
     showOverlap();
     el('undoMove').disabled=!roomHistory.length;
@@ -199,6 +208,16 @@
     el('mirrorHint').textContent=!left||!right?'Move a lamp onto the source side to mirror from it.':
       JSON.stringify(left)===data?'The mounts are symmetrical.':'';
     el('undoRoom').disabled=!changed;
+    const review=el('revertReview');
+    review.hidden=!changed;
+    if(changed){
+      const changes=(savedRoom||Bench.demoRoom()).map(([id,d,h,x])=>{
+        const moves=mountMoves(id,d,h,x);
+        return moves.length?'Light '+id+' · '+moves.join(' · '):'';
+      }).filter(Boolean);
+      el('revertMoves').textContent=changes.join('\n');
+      el('revertSummary').textContent='Preview before reverting · '+changes.length+(changes.length===1?' light':' lights');
+    }else review.open=false;
     el('defaultRoom').disabled=data===example;
     el('saveRoom').disabled=!!savedRoom&&!changed;
   }
@@ -290,14 +309,8 @@
     const axis=elevation?h:d;
     const valid=el('editMount').open&&coordinates.every(field=>field.validity.valid);
     // Include changes along the axis hidden in the current projection.
-    const shift=el('draftShift'),moves=[];
-    if(valid){
-      for(const [delta,negative,positive] of [
-        [x-acrossByAddress.get(selectedMount),'left','right'],
-        [d-depthByAddress.get(selectedMount),'toward stage','toward rear'],
-        [h-heightByAddress.get(selectedMount),'down','up']
-      ])if(delta)moves.push(Math.abs(delta)+' m '+(delta<0?negative:positive));
-    }
+    const shift=el('draftShift');
+    const moves=valid?mountMoves(selectedMount,d,h,x):[];
     shift.hidden=!moves.length;
     shift.textContent=moves.length?'Move light '+selectedMount+' · '+moves.join(' · '):'';
     const draftOrder=el('draftOrder');

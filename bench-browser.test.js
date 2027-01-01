@@ -1692,7 +1692,11 @@ async function test(){
     await click('undoMove');
     assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 4 → 1');
     await click('mirrorLeft');
+    await click('revertSummary');
+    assert.match(await page.textContent('#revertMoves'),/Light 1 · .* m/);
+    assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 1 + 4');
     await click('undoRoom');
+    assert(await page.isHidden('#revertReview'));
     assert.equal(await page.textContent('#roomOrder'),'Contract · 7 → 4 → 1');
     await click('pinChase');
     await page.locator('#chaseTune summary').click();
