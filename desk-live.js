@@ -1299,7 +1299,7 @@ const DeskLive=(()=>{
     const capturePose=el('capturePose'),restorePose=el('restorePose');
     let capturedPhase=null;
     function updatePose(){
-      restorePose.hidden=capturedPhase===null||pose.value===capturedPhase;
+      restorePose.hidden=capturedPhase===null||Number(pose.value)%100===Number(capturedPhase)%100;
       paint();
     }
     pose.oninput=updatePose;
