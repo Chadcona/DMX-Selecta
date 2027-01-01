@@ -2131,6 +2131,15 @@ async function test(){
       const all=await looks.allTextContents();
       if(bank==='Duo'){
         for(const pair of ['Blue · Amber','Red · Cyan','Green · Pink','Purple · Green'])assert(all.includes(pair));
+        assert.equal(all.length,28);
+        const tones=['Red','Blue','Green','Purple','Amber','Cyan','Pink','White'];
+        for(const tone of tones){
+          await page.selectOption('#savedTone',tone);
+          await page.check('#startTone');
+          const options=await looks.allTextContents();
+          assert.deepEqual(options.sort(),tones.filter(t=>t!==tone).map(t=>tone+' · '+t).sort());
+        }
+        await click('clearFilters');
         // Browse from either end already covers reversed pairs.
         assert.equal(new Set(all.map(pair=>pair.split(' · ').sort().join(' '))).size,all.length);
       }
