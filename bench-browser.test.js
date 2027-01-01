@@ -286,6 +286,10 @@ async function test(){
     await click('previewSpectrum');
     assert.equal(await page.inputValue('#beamSource'),'spectrum');
     assert(await page.isVisible('#bassPosition'));
+    await page.locator('#bandMap summary').click();
+    await page.waitForFunction(()=>document.querySelector('#bandRows').textContent.includes('60,'));
+    assert.match(await page.textContent('#bandRows'),/60, 110, 220 Hz/);
+    await page.locator('#bandMap summary').click();
     await click('followChase');
     assert.equal(await page.inputValue('#beamSource'),'playback');
     assert(await page.isHidden('#followChase'));

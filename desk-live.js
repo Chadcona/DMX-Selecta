@@ -316,7 +316,7 @@ const DeskLive=(()=>{
     return (heads[0]?.start?'Mapped addresses':'Virtual heads')+
       ' · Lowest band '+low.join(', ')+' · Highest band '+high.join(', ');
   }
-  function spectrumRoutes(heads,bass){
+  function spectrumRoutes(heads,bass,centres){
     const groups=new Map();
     spectrumBands(heads.length,bass,10,(rank,first,end)=>{
       if(!groups.has(first))groups.set(first,{end,ids:[]});
@@ -325,7 +325,8 @@ const DeskLive=(()=>{
     const unit=heads[0]?.start?'DMX':'Virtual';
     return [...groups].sort(([a],[b])=>a-b).map(([first,{end,ids}])=>{
       const range=first+1===end?'Band '+end:'Bands '+(first+1)+'–'+end;
-      return range+' → '+unit+' '+ids.join(', ');
+      const frequencies=centres.slice(first,end).map(Math.round);
+      return range+' → '+unit+' '+ids.join(', ')+(frequencies.length?' · '+frequencies.join(', ')+' Hz':'');
     });
   }
   function spectrumRow(sample,age,count,bass='left'){
@@ -1566,7 +1567,14 @@ const DeskLive=(()=>{
       }else restorePreviewRow();
       paint();
     };
-    let lastBandMap='';
+    let lastBandMap='',bandCentres=[];
+    el('bandMap').ontoggle=()=>{
+      if(el('bandMap').open)paint();
+      else{
+        lastBandMap='';
+        el('bandRows').replaceChildren();
+      }
+    };
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
@@ -1586,7 +1594,7 @@ const DeskLive=(()=>{
         const key=bassPosition.value+':'+heads.map(h=>h.start??'v').join(',');
         if(key!==lastBandMap){
           lastBandMap=key;
-          el('bandRows').replaceChildren(...spectrumRoutes(heads,bassPosition.value).map(text=>{
+          el('bandRows').replaceChildren(...spectrumRoutes(heads,bassPosition.value,bandCentres).map(text=>{
             const row=document.createElement('div');
             row.textContent=text;
             return row;
@@ -1966,6 +1974,8 @@ const DeskLive=(()=>{
     });
     function labelSpectrum(rate){
       const centres=rate?Reactive.bandCentres(rate):[];
+      bandCentres=centres;
+      lastBandMap='';
       spectrumBars.forEach((bar,i)=>{
         const band='Band '+(i+1)+' of '+spectrumBars.length;
         const label=rate?band+' · '+Math.round(centres[i])+' Hz centre':band;
