@@ -43,6 +43,18 @@ For a second pass, open Rig. If disarmed, choose **Arm in dark** and **Scan** ag
 
 Press **Escape** to disarm. Choose **Disconnect audio** in Setup to stop capture. This exercise checks software routing. It cannot measure physical light latency or establish drum detection accuracy.
 
+## Compare a long colour change on the mapped rig
+
+In a fresh Demo session, choose **Scan demo & open Live** and wait for **3 mapped**. Leave playback stopped. This walkthrough compares an 18-minute Trio loop with a 12-minute Duo in seconds.
+
+1. Choose **Single → Blue → Explore blends from Blue → Blue · Red**. This sets the active palette.
+2. Choose **Add a third colour to Blue + Red**. Check **Keep endpoints**, then choose **+ Purple**. The draft now travels from blue through purple to red.
+3. Set the draft layout to **Fade · left to right** and **Sample lights** to **Mapped row**. The demo addresses run **4 → 7 → 1**. Open **Preview colours by address** to see each screen colour as you move the slider.
+4. Set **Compare timing** to **Linger**. Tap the **Purple** stop. The marker lands at **6:00 of 18:00** after five minutes of blue and a one-minute fade. Solid stretches on the timeline represent holds.
+5. Choose **Skip Purple · Blue → Red**. The marker now shows **5:30 of 12:00**, halfway through the direct fade. **Undo edit** restores the Trio and its marker.
+
+The active palette stays **Blue → Red** throughout steps 2–5. **Apply palette** changes the colours. To use the previewed pace during playback, select **Linger** separately in **Fine tune**.
+
 ## Live quick reference
 
 For a silent rehearsal, open [Camera Bench](bench.html) in Chrome, keep **Demo** selected and choose **Scan demo & open Live**. Wait for **3 mapped**. These exercises use simulated fixtures. **Escape** stops output and disarms the bench.
@@ -125,7 +137,7 @@ All ten quick looks keep the brightness source, motion timing and active palette
 - To compare opposite waves, choose **7 virtual heads**, then **Tide** and **Ebb**. Use **Swap back** to alternate between them. **Capture position** freezes virtual aim and width. Step by a quarter cycle in either direction, then choose **Resume motion**. Colour and brightness continue to follow their sources.
 - Under **Shape**, try **Scissor** for alternating sweeps. Choose **7 virtual heads** or more to compare **Surge** moving outward with **Echo** moving inward. With three heads, the centre stays fixed and only the outer pair moves.
 - **Trio boost** repeats three solid colours across the heads. **Save trio colours** stores their order as a sequential palette. Tap the boost again to reveal the ongoing palette. Selecting another palette, layout or quick look clears the boost, as does Blackout.
-- **Preview row** compares 2, 3, 5, 6, 7, 10, 12, 20 or 24 virtual heads. In Audio spectrum, use **Separate bands** on small rigs to see all ten bands individually or as ten mirrored pairs. During **Separate bands** or **Separate drums**, switching mirroring on or off resizes the preview to keep each band or drum distinct. Manually chosen row sizes stay fixed. **Return to mapped row** restores the original mapped layout. With a pair, try **Wave** and **Reverse wave** to switch which head leads by a quarter cycle. With **Split drums** and **Mirror from centre**, try five for a solo centre kick with paired snares and hats, or six for three symmetrical pairs in the default drum order. **Follow playback** spreads camera patterns across the row. Vertical sweeps run horizontally in this view. Room effects repeat the nearest mapped brightness. Return to **Mapped lights** to see addresses.
+- **Preview row** compares 1, 2, 3, 5, 6, 7, 10, 12, 20 or 24 virtual heads. In Audio spectrum, use **Separate bands** on small rigs to see all ten bands individually or as ten mirrored pairs. During **Separate bands** or **Separate drums**, switching mirroring on or off resizes the preview to keep each band or drum distinct. Manually chosen row sizes stay fixed. **Return to mapped row** restores the original mapped layout. With a pair, try **Wave** and **Reverse wave** to switch which head leads by a quarter cycle. With **Split drums** and **Mirror from centre**, try five for a solo centre kick with paired snares and hats, or six for three symmetrical pairs in the default drum order. **Follow playback** spreads camera patterns across the row. Vertical sweeps run horizontally in this view. Room effects repeat the nearest mapped brightness. Return to **Mapped lights** to see addresses.
 - **Fine tune beams** keeps your settings when closed. Try **Wings**, **Fade · edges inward**, **Breathe** and **Once per chase**. Choose **Manual position** under Beam motion to inspect aim and width with the slider, even with reduced motion enabled. Colour and brightness keep updating.
 
 ## One desk, three tabs
