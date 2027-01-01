@@ -1885,10 +1885,16 @@ async function test(){
     await choose('Try 3 sample lights');
     assert.equal(await dots.count(),3);
     assert(await page.isHidden('#draftLimit'));
+    await choose('Return to 2 sample lights');
+    assert.equal(await dots.count(),2);
+    assert.equal(await slide.inputValue(),'50');
+    assert(await page.isHidden('#restoreDraftSize'));
+    await choose('Try 3 sample lights');
     assert(await page.isVisible('#flipDraftFade'));
     assert.equal(await slide.inputValue(),'50');
     assert.equal(await page.inputValue('#beamColours'),'converge');
     await page.selectOption('#draftSize','7');
+    assert(await page.isHidden('#restoreDraftSize'));
     await choose('Compare fade · edges inward');
     assert.equal(await page.inputValue('#draftLayout'),'converge');
     await choose('Compare fade · centre out');

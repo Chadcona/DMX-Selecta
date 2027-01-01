@@ -771,9 +771,15 @@ const DeskLive=(()=>{
     const mappedSize=new Option('Mapped row · scan first','mapped');
     mappedSize.disabled=true;
     draftSize.add(mappedSize,0);
-    let draftPoints=null;
+    let draftPoints=null,originalSize='';
+    const restoreSize=el('restoreDraftSize');
+    function endSizeComparison(){
+      originalSize='';
+      restoreSize.hidden=true;
+    }
     function syncDraftRow(points){
       if(points===draftPoints)return;
+      if(originalSize==='mapped')endSizeComparison();
       draftPoints=points;
       mappedSize.disabled=!points.length;
       mappedSize.textContent=points.length?'Mapped row · '+points.length:'Mapped row · scan first';
@@ -783,9 +789,19 @@ const DeskLive=(()=>{
       }
     }
     draftSize.value='7';
-    draftSize.onchange=previewDraft;
+    draftSize.onchange=()=>{endSizeComparison();previewDraft()};
+    restoreSize.onclick=()=>{
+      if(!originalSize)return;
+      draftSize.value=originalSize;
+      endSizeComparison();
+      previewDraft();
+      draftSize.focus({preventScroll:true});
+    };
     const expandDraft=el('expandDraft'),draftLimit=el('draftLimit');
     expandDraft.onclick=()=>{
+      originalSize ||= draftSize.value;
+      restoreSize.textContent=originalSize==='mapped'?'Return to mapped draft row':
+        'Return to '+originalSize+' sample light'+(originalSize==='1'?'':'s');
       draftSize.value=expandDraft.value;
       previewDraft();
       draftSize.focus({preventScroll:true});
@@ -876,6 +892,7 @@ const DeskLive=(()=>{
       el('draftSample').hidden=layout.value!=='together';
       row.hidden=!el('draftSample').hidden;
       el('draftSizeRow').hidden=row.hidden;
+      restoreSize.hidden=row.hidden||!originalSize;
       const mapped=!row.hidden&&draftSize.value==='mapped'&&draftPoints?.length;
       const nextDirection=oppositeFade[layout.value];
       const size=mapped||Number(draftSize.value);
