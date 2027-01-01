@@ -1427,6 +1427,13 @@ async function test(){
     assert(await page.isHidden('#draftMount'));
     assert.equal(await page.textContent('#draftShift'),'Move light 4 · 1 m down');
     assert.match(await page.textContent('#draftOrder'),/same order/);
+    assert(await page.isHidden('#draftPeaks'));
+    const spread={Quick:35,Classic:65,Long:85}[await page.inputValue('#travel')];
+    await page.fill('#editZ','6');
+    assert.match(await page.textContent('#draftOrder'),/same order/);
+    assert.equal(await page.textContent('#draftPeaks'),'Peak timing · Light 4 '+(spread/3).toFixed(1)+'% → '+spread/2+'%');
+    await page.fill('#editZ','16');
+    assert((await page.textContent('#draftPeaks')).includes('Light 7 '+spread+'% → '+(spread*.75).toFixed(1)+'%'));
     await page.fill('#editZ','12');
     assert.equal(await page.textContent('#draftOrder'),'To rear after move · 1 → 4 + 7');
     assert.equal(await page.textContent('#roomOrder'),'To rear · 1 → 4 → 7');

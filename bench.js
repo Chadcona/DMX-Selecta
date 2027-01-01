@@ -291,12 +291,21 @@
     shift.textContent=moves.length?'Move light '+selectedMount+' · '+moves.join(' · '):'';
     const draftOrder=el('draftOrder');
     draftOrder.hidden=!moves.length||!roomPattern()||real();
+    const draftPeaks=el('draftPeaks');
+    draftPeaks.hidden=true;
     if(!draftOrder.hidden){
       const style=el('effect').value;
       const current=spatialPoints(points.length?points:demo,true);
       const draft=current.map(p=>p.start===selectedMount?{...p,across:x,depth:d,height:h}:p);
       const sequence=rig=>addressOrder(rig,Bench.steps(rig,style)).join(' → ');
       const next=sequence(draft);
+      // Compare the entire row because moving an endpoint rescales the sweep.
+      const peaks=rig=>Bench.peakPhases(rig,style,travel.value).map(v=>Math.round(v*1000)/10);
+      const before=peaks(current),after=peaks(draft);
+      const changes=current.flatMap(({start},i)=>before[i]===after[i]?[]:
+        ['Light '+start+' '+before[i]+'% → '+after[i]+'%']);
+      draftPeaks.hidden=!changes.length;
+      draftPeaks.textContent=changes.length?'Peak timing · '+changes.join(' · '):'';
       draftOrder.textContent=style+' after move · '+next+(next===sequence(current)?' (same order)':'');
     }
     const note=el('draftOverlap');
@@ -324,6 +333,7 @@
     el('draftOverlap').hidden=true;
     el('draftShift').hidden=true;
     el('draftOrder').hidden=true;
+    el('draftPeaks').hidden=true;
     el('editAddress').textContent=selectedMount;
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
