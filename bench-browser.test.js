@@ -1898,6 +1898,21 @@ async function test(){
     assert.deepEqual(await page.locator('#savedRanges li').allTextContents(),['1–3 · RGB','4–6 · GRB','7–9 · BRG']);
     assert.equal(await page.textContent('#savedHorizontal'),'Left to right · 4 → 7 → 1');
     assert.equal(await page.textContent('#savedVertical'),'Top to bottom · 7 → 1 → 4');
+    // Simulate a competing save before its storage event reaches Setup.
+    await page.evaluate(key=>{
+      const original=localStorage.getItem(key),replacement=JSON.parse(original);
+      replacement.map.fixtures[0].start=100;
+      localStorage.setItem(key,JSON.stringify(replacement));
+      document.querySelector('#forget').click();
+    },legacyKey+'.demo');
+    assert.match(await page.textContent('#savedRanges'),/100–102/);
+    assert.equal(await page.inputValue('#patch'),beforePreviewPatch);
+    await page.evaluate(([key,map])=>{
+      const data=JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key,JSON.stringify({...data,map}));
+      window.dispatchEvent(new StorageEvent('storage',{key}));
+    },[legacyKey+'.demo',savedData]);
+    assert.doesNotMatch(await page.textContent('#savedRanges'),/100–102/);
     const copyReady=page.waitForEvent('download');
     await click('backupRig');
     const copyFile=await copyReady;

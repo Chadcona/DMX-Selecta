@@ -1139,8 +1139,21 @@
       return {...data,fixtures};
     }catch{return null}
   }
+  let displayedRig;
+  window.addEventListener('storage',event=>{
+    if(event.key===null||[legacyKey,rigKey('demo'),rigKey('real')].includes(event.key))recallInfo();
+  });
+  // A click may be queued ahead of another tab's storage event.
+  function reviewedRig(){
+    const rig=readRig();
+    if(JSON.stringify(rig)===displayedRig)return rig;
+    recallInfo();
+    message('Saved rig changed. Review the updated setup before continuing.');
+    return null;
+  }
   function recallInfo(){
     const rig=readRig(),busy=!!session||pending||loading;
+    displayedRig=JSON.stringify(rig);
     el('savedInfo').textContent=rig?(rig.map.mode==='real'?rig.host+' · Universe '+rig.universe:'Demo')+' · '+rig.fixtures.length+' lights. Restore replaces the current patch.':'Save a patch in Rig to remember this setup locally.';
     if(readRig(real()?'demo':'real'))el('savedInfo').textContent+=
       real()?' Switch to Demo for the saved simulation.':' Switch to Art-Net for the saved physical rig.';
@@ -1176,7 +1189,7 @@
     message('Review the saved map in Rig. Arm in dark and check positions before playback.');
   }
   el('recall').onclick=()=>{
-    const rig=readRig();
+    const rig=reviewedRig();
     if(!rig||session||pending||loading)return;
     el('host').value=rig.host;el('universe').value=rig.universe;
     applyReference(rig.fixtures);
@@ -1184,7 +1197,7 @@
     else message('Rig restored disarmed. Verify the controller and start the camera.');
   };
   el('forget').onclick=()=>{
-    if(session||pending||loading)return;
+    if(session||pending||loading||!reviewedRig())return;
     try{
       const mode=el('mode').value;
       let legacy;
@@ -1596,8 +1609,8 @@
   }
   el('backupRig').onclick=()=>{
     if(session||pending||loading)return;
-    const rig=readRig();
-    if(!rig){recallInfo();return}
+    const rig=reviewedRig();
+    if(!rig)return;
     // Rebuild from validated fixtures so stored transport details stay local.
     try{downloadPatch(Bench.snapshot(rig.fixtures,el('mode').value))}
     catch(error){message(error.message)}
