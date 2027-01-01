@@ -1558,6 +1558,7 @@
   function controls(){
     describeCameraPatterns();
     el('quickDemo').hidden=!canQuickDemo();
+    el('demoTools').hidden=real()||!!session||pending;
     recallInfo();
     document.body.dataset.active=String(!!session);
     document.body.dataset.output=el('mode').value;

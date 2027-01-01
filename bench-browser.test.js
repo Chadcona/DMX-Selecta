@@ -16,6 +16,12 @@ async function test(){
     const looks=page.locator('#looks button');
     await page.goto(pathToFileURL(__dirname+'/bench.html').href);
     assert.equal(await page.inputValue('#mode'),'demo');
+    await page.click('#demoTools summary');
+    const [lab]=await Promise.all([page.waitForEvent('popup'),page.click('#demoTools a')]);
+    await lab.waitForSelector('form');
+    assert.equal(await lab.evaluate(()=>window.opener===null && typeof document.querySelector('form').onsubmit==='function'),true);
+    await lab.close();
+    await page.click('#demoTools summary');
     // Exercise the list only, with simulated devices and the desk still in Demo.
     await page.evaluate(async()=>{
       const media=navigator.mediaDevices,original=media.enumerateDevices;
@@ -2630,6 +2636,7 @@ async function test(){
     await choose('Setup');
     await click('quickDemo');
     await page.waitForSelector('#progress');
+    assert.equal(await page.locator('#demoTools').evaluate(el=>el.hidden),true);
     assert.match(await page.textContent('#message'),/about [1-4]s left/);
     await page.keyboard.press('Escape');
     assert.match(await page.textContent('#state'),/disarmed/);

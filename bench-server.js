@@ -105,7 +105,8 @@ function start(){
     output.tick();
     if(!output.busy())link.close();
   },40);
-  const files=['bench.html', 'bench-core.js', 'mood.js', 'tempo-grid.js', 'reactive.js', 'stream-analysis.js', 'live-input.js', 'desk-live.js', 'bench.js', 'desk-capture.js'];
+  const files=['timing.html', 'engine.js', 'timing-lab.js', 'timing-page.js',
+    'bench.html', 'bench-core.js', 'mood.js', 'tempo-grid.js', 'reactive.js', 'stream-analysis.js', 'live-input.js', 'desk-live.js', 'bench.js', 'desk-capture.js'];
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
     res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
