@@ -336,3 +336,22 @@ assert.equal(roll.read().hits[0].prior.length,0);
 assert.equal(Reactive.layer(rig,roll.read(),'Drums',['Outward wave'],1)(fixtures[14],0),0);
 assert.equal(Reactive.layer(rig,roll.read(),'Drums',['Inward wave'],1)(fixtures[12],0),0);
 console.log('Overlapping waves reach the edges and silence clears pending pulses');
+
+// Separate channel histories must survive split callbacks, polarity inversion
+// and silent intervals without cancellation or leakage between the channels.
+for(const rate of [44100,48000]){
+  const mono=Reactive.detector(rate,1),stereo=Reactive.detector(rate,2);
+  const hop=rate/100;
+  for(let n=0;n<100;n++){
+    const samples=Int16Array.from({length:hop},(_,i)=>
+      n%20<6?18000*Math.sin(2*Math.PI*(n*hop+i)*75/rate):0);
+    const pair=Int16Array.from({length:2*hop},(_,i)=>samples[i>>1]*(i%2?-1:1));
+    mono.add(samples,0,hop);
+    stereo.add(pair,0,256);
+    stereo.add(pair,256,pair.length);
+    const time=(n+1)/100;
+    mono.tick(time,false);
+    stereo.tick(time,false);
+    assert.deepEqual(stereo.read(time),mono.read(time));
+  }
+}

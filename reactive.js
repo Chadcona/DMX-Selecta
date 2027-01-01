@@ -81,6 +81,21 @@ const Reactive=(()=>{
     function add(pcm,start,end){
       samples+=end-start;
       for(const q of filters){
+        // Advance both independent filters together, retaining each channel's
+        // summation order across callback boundaries.
+        if(channels===2){
+          const gain=q.b/32768,a=q.a,b=q.c;
+          let [l1,r1]=q.d1,[l2,r2]=q.d2,[left,right]=q.power;
+          for(let i=start;i<end;i+=2){
+            const x=pcm[i]*gain,z=pcm[i+1]*gain,l=x+l1,r=z+r1;
+            l1=l2+a*l;r1=r2+a*r;
+            l2=b*l-x;r2=b*r-z;
+            left+=l*l;right+=r*r;
+          }
+          q.d1[0]=l1;q.d1[1]=r1;q.d2[0]=l2;q.d2[1]=r2;
+          q.power[0]=left;q.power[1]=right;
+          continue;
+        }
         for(let ch=0;ch<channels;ch++){
           let a=q.d1[ch],b=q.d2[ch],sum=q.power[ch];
           for(let i=start+ch;i<end;i+=channels){
