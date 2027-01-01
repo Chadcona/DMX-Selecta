@@ -42,7 +42,13 @@ const TimingLab=(()=>{
       if(detected!==null){
         const onset=detected-bias;
         const confirmed=due===null&&forecast!==null&&Math.abs(onset-forecast)<=45;
-        if(forecast!==null&&!confirmed)history.length=0;
+        if(forecast!==null&&!confirmed){
+          // The last observed kick can anchor the new tempo. Keep only that
+          // real onset, and discard it too after a gap or a double trigger.
+          const anchor=history.at(-1),interval=onset-anchor;
+          history.length=0;
+          if(interval>=550&&interval<=900)history.push(anchor);
+        }
         history.push(onset);
         if(history.length>5)history.shift();
         forecast=due=null;

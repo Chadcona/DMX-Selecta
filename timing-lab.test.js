@@ -14,6 +14,17 @@ assert.equal(predict(3450,null),true);
 for(let time=3500;time<=7000;time+=20)assert.equal(predict(time,null),false);
 assert.equal(predict(7100,7100),true);
 assert.equal(predict(7750,null),false);
+// A slower rhythm can use the last real kick before the change. Four
+// more observed intervals must agree before the next advance command.
+const changed=predictor(0,50);
+for(let i=0;i<5;i++)assert(changed(i*700,i*700));
+assert(changed(3450,null));
+for(let i=1;i<=4;i++){
+  const hit=2800+i*850;
+  assert(changed(hit,hit));
+  assert.equal(changed(hit+800,null),i===4);
+}
+assert.equal(changed(7050,7050),false);
 // A delayed render must neither fire an old prediction nor swallow the
 // kick it would have predicted. Rebuild confidence from five fresh hits.
 const stalled=predictor(0,50);
@@ -62,12 +73,12 @@ for(const [i,lamp] of stable.entries()){
   }
   assert.notEqual(lamp.before.lag,cd[i].before.lag);
   assert.equal(lamp.forecasts,13);
-  // Five correct forecasts, one early flash, then three forecasts after
+  // Five correct forecasts, one early flash, then four forecasts after
   // the predictor has observed five hits at the new tempo.
-  assert.equal(slower[i].forecasts,9);
+  assert.equal(slower[i].forecasts,10);
   assert.equal(lamp.resumeMs,null);
-  // Five new intervals minus the calibrated lead, with one render of slack.
-  assert(Math.abs(slower[i].resumeMs+slower[i].lead-5*120000/140)<70);
+  // Four new intervals minus the calibrated lead, with one render of slack.
+  assert(Math.abs(slower[i].resumeMs+slower[i].lead-4*120000/140)<70);
   assert.equal(slower[i].before.extra,0);
   assert.equal(slower[i].after.extra,1);
   assert.equal(slower[i].after.matched,18);
