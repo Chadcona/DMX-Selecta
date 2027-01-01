@@ -226,6 +226,13 @@ const Bench=(()=>{
     if(a[axis]===b[axis]||b[axis]===c[axis]||b[axis]===centre||!Number.isInteger(centre*2))return null;
     return rows.map(row=>row===b?row.map((v,i)=>i===axis?centre:v):row);
   }
+  // Centre the mounting span only when the whole group fits the half-metre grid.
+  function centreRoom(rows){
+    const positions=rows.map(row=>row[3]);
+    const shift=5-(Math.min(...positions)+Math.max(...positions))/2;
+    if(!shift||!Number.isInteger(shift*2))return null;
+    return rows.map(([address,d,h,x])=>[address,d,h,x+shift]);
+  }
   // Preserve patch order and the middle lamp's depth and height.
   function mirrorRoom(rows,side){
     const [left,middle,right]=[...rows].sort((a,b)=>a[3]-b[3]||a[0]-b[0]);
@@ -348,6 +355,6 @@ const Bench=(()=>{
     const strip=Array.from({length:count},(_,i)=>({x:i*10,y:i*10}));
     return look(strip,ms,style,shape,floor,travel).map(v=>v*level);
   }
-  return {overlapGroups,overlapHint,universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,evenRoom,mirrorRoom,depthAt,steps,chaseHint,chaseAlternative,peakPhases,look};
+  return {overlapGroups,overlapHint,universeLabel,stripLook,width,height,cap,privateNode,setupIssue,patch,frame,locate,confirm,discover,snapshot,restore,demoRoom,evenRoom,centreRoom,mirrorRoom,depthAt,steps,chaseHint,chaseAlternative,peakPhases,look};
 })();
 if(typeof module!=='undefined')module.exports=Bench;

@@ -308,6 +308,13 @@
   };
   function updateAlignment(){
     const rows=roomData(),source=rows.find(row=>row[0]===selectedMount);
+    const centre=el('centreRoom'),centred=Bench.centreRoom(rows);
+    centre.hidden=!centred;
+    if(centred){
+      const shift=centred[0][3]-rows[0][3];
+      centre.textContent='Centre rig · '+Math.abs(shift)+' m '+(shift>0?'right':'left');
+      centre.onclick=()=>{if(!real()&&!centre.hidden)setRoom(centred)};
+    }
     const blocked=[];
     for(const [axis,name] of [[1,'Depth'],[2,'Height'],[3,'Across']]){
       const space=el('even'+name),even=Bench.evenRoom(rows,axis);

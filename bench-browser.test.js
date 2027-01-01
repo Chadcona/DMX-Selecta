@@ -1325,6 +1325,10 @@ async function test(){
     assert.deepEqual(await page.locator('#depthRows input').evaluateAll(inputs=>inputs.map(i=>i.value)),['4','4','4']);
     await choose('Line up across · 2 m');
     const acrossValues=()=>page.locator('#mountRows input').evaluateAll(inputs=>inputs.map(i=>i.value));
+    await choose('Centre rig · 3 m right');
+    assert.deepEqual(await acrossValues(),['5','5','5']);
+    assert(await page.isHidden('#centreRoom'));
+    await click('undoMove');
     assert.deepEqual(await acrossValues(),['2','2','2']);
     assert(await page.isDisabled('#alignAcross'));
     assert(await page.isDisabled('#alignHeight'));
