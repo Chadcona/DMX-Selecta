@@ -21,7 +21,23 @@ form.onsubmit=e=>{
         'Only complete packets reach the simulation. At '+options.packetRate/1000+' kHz each packet spans '+(packetFrames*1000/packetRate).toFixed(2)+' ms. Audio delay is added separately. Shorter packets can still land on the same 30 Hz lighting update.':
         'Idealised comparison at 48 kHz. Each render receives every available sample without waiting for a packet.';
       document.querySelector('#packetDelta').textContent=TimingLab.packetComparison(previous,options,data)||
-        (packetRate?'Change only the packet size and run again to compare reactive timing.':'');
+        (packetRate?'Compare reactive timing with all other settings held constant.':'');
+      const compare=document.querySelector('#compare');
+      compare.replaceChildren();
+      if(packetRate){
+        compare.append('Compare '+packetFrames+' frames with');
+        for(const size of [512,256,128]){
+          if(size===packetFrames)continue;
+          const button=document.createElement('button');
+          button.type='button';
+          button.textContent=size+' frames'+(size===128?' (experimental)':'');
+          button.onclick=()=>{
+            form.elements.packetRate.value=String(packetRate)+(size===512?'':'-'+size);
+            form.requestSubmit();
+          };
+          compare.append(button);
+        }
+      }
       previous={options,data};
       panel.hidden=false;
       const recovery=document.querySelector('#recovery');

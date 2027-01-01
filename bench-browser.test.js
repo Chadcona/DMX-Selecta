@@ -20,6 +20,19 @@ async function test(){
     const [lab]=await Promise.all([page.waitForEvent('popup'),page.click('#demoTools a')]);
     await lab.waitForSelector('form');
     assert.equal(await lab.evaluate(()=>window.opener===null && typeof document.querySelector('form').onsubmit==='function'),true);
+    await lab.selectOption('#packetRate','44100');
+    await lab.click('form button');
+    await lab.click('#compare button:has-text("128 frames")');
+    await lab.waitForSelector('section:visible');
+    assert.equal(await lab.inputValue('#packetRate'),'44100-128');
+    assert.match(await lab.textContent('#packetDelta'),/earlier|later|unchanged/);
+    await lab.click('#compare button:has-text("512 frames")');
+    await lab.waitForSelector('section:visible');
+    assert.equal(await lab.inputValue('#packetRate'),'44100');
+    await lab.selectOption('#packetRate','0');
+    await lab.click('form button');
+    await lab.waitForSelector('section:visible');
+    assert.equal(await lab.locator('#compare button').count(),0);
     await lab.close();
     await page.click('#demoTools summary');
     // Exercise the list only, with simulated devices and the desk still in Demo.

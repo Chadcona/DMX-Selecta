@@ -8,6 +8,8 @@
 b,small{color:#83ebca}h1{letter-spacing:-.04em;margin:18px 0 0}p{color:#acbbcf}form,section{background:#161f2a;border:1px solid #334052;padding:20px;border-radius:14px;margin:16px 0}
 form{display:flex;flex-wrap:wrap;align-items:center;gap:16px}select,button{padding:10px;border:0;border-radius:6px;font:inherit}button{background:#83ebca;color:#121d20;font-weight:600;cursor:pointer}button:disabled{opacity:.55}
 section{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:right;padding:10px;border-bottom:1px solid #334052}th:first-child,td:first-child{text-align:left}th{font-size:13px;color:#acbbcf}
+#compare{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+#compare button{background:#233b40;color:#83ebca;border:1px solid #436660}
 </style>
 <small>DMX SELECTA　 /　 SIMULATION ONLY</small>
 <h1>Audio-to-light timing</h1>
@@ -22,9 +24,10 @@ section{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;white-s
 </form>
 <p id="status" role="status">Run the test to compare response times.</p>
 <section hidden>
+<p id="packetDelta" role="status"></p>
+<div id="compare"></div>
 <table><thead><tr><th>Lamp delay</th><th>Frame arrival</th><th>Reactive</th><th>Predicted</th><th>Jitter</th><th>P95</th><th>Forecasts</th><th>Missed</th><th>Extra</th></tr></thead><tbody></tbody></table>
 <p id="recovery" hidden></p>
-<p id="packetDelta"></p>
 <p id="packetNote"></p>
 <p>Timing values in ms. Reactive and Predicted show median lag at the first bright exposure. Negative values mean early. Frame arrival includes camera delivery on the reactive pass.</p>
 <p>Jitter is median absolute deviation from predicted median lag. P95 covers 95% of absolute predicted errors, including the five warm-up hits. Forecasts counts advance triggers, including incorrect predictions. Missed and extra pulses count separately.</p>
