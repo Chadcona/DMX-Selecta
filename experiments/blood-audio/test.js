@@ -189,9 +189,18 @@ async function paced(rate,size){
   console.log(rate+' Hz paced simulation | '+size+' frames | missed next deadline '+late+'/'+Math.ceil(frames/size)+
     ' | worst scheduling + processing '+max.toFixed(2)+' ms | max buffering '+maxBuffer.toFixed(2)+
     ' ms | p99 hop end to read '+p99.toFixed(2)+' ms');
+  return {maxBuffer,p99,late};
 }
 async function timingRuns(){
   await paced(48000,480);
-  for(const rate of [44100,48000])await paced(rate,512);
+  for(const rate of [44100,48000]){
+    const large=await paced(rate,512);
+    const small=await paced(rate,128);
+    // Only the sample alignment is deterministic. Timer load can reverse a p99 gain.
+    assert(small.maxBuffer<large.maxBuffer);
+    console.log(rate+' Hz | 128 vs 512 frames | max buffering saved '+
+      (large.maxBuffer-small.maxBuffer).toFixed(2)+' ms | observed p99 change '+
+      (small.p99-large.p99).toFixed(2)+' ms | missed deadlines '+small.late+' vs '+large.late);
+  }
 }
 timingRuns().catch(error=>{console.error(error);process.exitCode=1});
