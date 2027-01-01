@@ -1159,6 +1159,14 @@
         return item;
       }));
     }
+    // Identical channel lists can have different spots after a rescan.
+    const order=el('savedOrder'),spots=rig?.fixtures||[];
+    order.hidden=spots.length<2;
+    for(const [axis,label] of [['Horizontal','Left to right'],['Vertical','Top to bottom']]){
+      const line=el('saved'+axis);
+      const sequence=order.hidden?'':label+' · '+addressOrder(spots,Bench.steps(spots,axis)).join(' → ');
+      if(line.textContent!==sequence)line.textContent=sequence;
+    }
     el('backupRig').disabled=el('recall').disabled=el('forget').disabled=busy||!rig;
   }
   function applyReference(saved){

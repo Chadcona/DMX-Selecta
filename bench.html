@@ -392,6 +392,12 @@ summary{cursor:pointer;color:var(--mint)}
 <details id="savedChannels" hidden><summary>Preview saved channels</summary>
 <small>DMX addresses and channel order. A dash marks a slot held at zero. Reviewing this list leaves the current patch unchanged.</small>
 <ul id="savedRanges"></ul>
+<div id="savedOrder" hidden>
+<strong>Saved camera order</strong>
+<small id="savedHorizontal"></small>
+<small id="savedVertical"></small>
+<small>+ means together. Check positions again after restoring.</small>
+</div>
 <button id="backupRig" data-tip="Download the saved addresses, channel maps and camera positions without restoring them. Controller settings stay local.">Download saved patch</button></details>
 <div class="files"><button id="recall">Restore rig</button><button id="forget">Forget</button></div>
 <button class="primary" data-go="rig">Continue to Rig →</button>

@@ -1896,6 +1896,8 @@ async function test(){
     const beforePreviewPatch=await page.inputValue('#patch');
     await page.locator('#savedChannels summary').click();
     assert.deepEqual(await page.locator('#savedRanges li').allTextContents(),['1–3 · RGB','4–6 · GRB','7–9 · BRG']);
+    assert.equal(await page.textContent('#savedHorizontal'),'Left to right · 4 → 7 → 1');
+    assert.equal(await page.textContent('#savedVertical'),'Top to bottom · 7 → 1 → 4');
     const copyReady=page.waitForEvent('download');
     await click('backupRig');
     const copyFile=await copyReady;
@@ -2018,6 +2020,8 @@ async function test(){
     await choose('Setup');await click('forget');
     assert(await page.isHidden('#savedChannels'));
     assert.equal(await page.locator('#savedRanges li').count(),0);
+    assert.equal(await page.textContent('#savedHorizontal'),'');
+    assert.equal(await page.textContent('#savedVertical'),'');
     assert(await page.isDisabled('#recall'));
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),legacyKey),physical);
     await page.reload();assert(await page.locator('#recallChase').evaluate(b=>b.hidden));await choose('Live');await choose('Saved');
