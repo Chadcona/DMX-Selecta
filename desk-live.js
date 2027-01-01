@@ -316,6 +316,18 @@ const DeskLive=(()=>{
     return (heads[0]?.start?'Mapped addresses':'Virtual heads')+
       ' · Lowest band '+low.join(', ')+' · Highest band '+high.join(', ');
   }
+  function spectrumRoutes(heads,bass){
+    const groups=new Map();
+    spectrumBands(heads.length,bass,10,(rank,first,end)=>{
+      if(!groups.has(first))groups.set(first,{end,ids:[]});
+      groups.get(first).ids.push(heads[rank].start??rank+1);
+    });
+    const unit=heads[0]?.start?'DMX':'Virtual';
+    return [...groups].sort(([a],[b])=>a-b).map(([first,{end,ids}])=>{
+      const range=first+1===end?'Band '+end:'Bands '+(first+1)+'–'+end;
+      return range+' → '+unit+' '+ids.join(', ');
+    });
+  }
   function spectrumRow(sample,age,count,bass='left'){
     const bands=sample?.spectrum;
     if(!freshPacket(sample,age)||!(sample.gain>0)||!bands?.length)return Array(count).fill(0);
@@ -1337,6 +1349,7 @@ const DeskLive=(()=>{
     function updateFeed(){
       el('backToBeams').hidden=el('followChase').hidden=['playback','steady'].includes(beamSource.value);
       el('spectrumOrder').hidden=beamSource.value!=='spectrum';
+      el('bandMap').hidden=beamSource.value!=='spectrum';
       el('splitOrder').hidden=beamSource.value!=='split';
       if(beamSource.value!=='steady')returnFeed=beamSource.value;
       const previous=Array.from(beamSource.options).find(option=>option.value===returnFeed);
@@ -1553,6 +1566,7 @@ const DeskLive=(()=>{
       }else restorePreviewRow();
       paint();
     };
+    let lastBandMap='';
     // This preview has no reference to the DMX transport or detector frames.
     function paint(){
       if(!el('beams').open||document.hidden||document.body.dataset.page!=='live')return;
@@ -1568,6 +1582,17 @@ const DeskLive=(()=>{
       const feed=el('beamSource').value;
       const {points,levels,stripLevels}=readPreview(feed==='playback'?size:0);
       const heads=previewRow(points,levels,size);
+      if(feed==='spectrum'&&el('bandMap').open){
+        const key=bassPosition.value+':'+heads.map(h=>h.start??'v').join(',');
+        if(key!==lastBandMap){
+          lastBandMap=key;
+          el('bandRows').replaceChildren(...spectrumRoutes(heads,bassPosition.value).map(text=>{
+            const row=document.createElement('div');
+            row.textContent=text;
+            return row;
+          }));
+        }
+      }
       const routes=el('drumAssignments');
       const first=Number(firstDrum.value);
       const assignments=feed==='split'?drumAssignments(heads,first,mirrorDrums.checked):

@@ -1112,7 +1112,14 @@ async function test(){
     await page.selectOption('#beamSource','spectrum');
     await page.selectOption('#bassPosition','centre');
     assert.equal(await page.textContent('#drumAssignments'),'Mapped addresses · Lowest band 7 · Highest band 4, 1');
+    await page.locator('#bandMap summary').click();
+    const bands=page.locator('#bandRows div');
+    await bands.first().waitFor();
+    assert.deepEqual(await bands.allTextContents(),['Bands 1–5 → DMX 7','Bands 6–10 → DMX 4, 1']);
     await choose('Separate bands on 20 virtual heads');
+    assert.equal(await bands.count(),10);
+    assert.equal(await bands.nth(4).textContent(),'Band 5 → Virtual 6, 15');
+    await page.locator('#bandMap summary').click();
     assert.equal(await page.textContent('#drumAssignments'),'Virtual heads · Lowest band 10, 11 · Highest band 1, 20');
     await choose('Return to mapped row');
     await page.selectOption('#bassPosition','right');
