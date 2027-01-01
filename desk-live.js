@@ -2249,6 +2249,10 @@ const DeskLive=(()=>{
     }
     cancelDivision.onclick=()=>cancelQueuedLength(beats);
     el('cancelNext').onclick=()=>cancelQueuedLength(el('cycleReadout'));
+    function monitorVisibility(id,visible){
+      const node=el(id);
+      if(node.hidden!==!visible)node.hidden=!visible;
+    }
     function updateMonitor(){
       const sample=clock?.read(),age=received?performance.now()-received:Infinity;
       const {meters,warning,hint:signalHint,fresh,tempoText}=monitor(sample,age,clock?.inputLevels());
@@ -2280,8 +2284,9 @@ const DeskLive=(()=>{
         }
         if(el('drumHint').textContent!==note)el('drumHint').textContent=note;
       }
-      el('tempoHold').hidden=!canHold();
-      if(canHold()){
+      const holdAvailable=canHold();
+      monitorVisibility('tempoHold',holdAvailable);
+      if(holdAvailable){
         if(!fresh||performance.now()-taps.at(-1)>tapTimeoutMs)taps.length=0;
         tapBeat.disabled=!fresh;
         const prompt=taps.length&&taps.length<3?'Tap '+taps.length+'/3':'Tap tempo';
@@ -2303,7 +2308,7 @@ const DeskLive=(()=>{
         if(holdBpm.textContent!==control.label)holdBpm.textContent=control.label;
       }
       if(openingAudio&&el('audioStatus').textContent!==openingHint)status(openingHint);
-      el('meters').hidden=!sample||openingAudio;
+      monitorVisibility('meters',sample&&!openingAudio);
       if(sample&&!openingAudio){
         if(el('audioStatus').textContent!==tempoText)status(tempoText);
         meters.forEach(({db,percent,full},i)=>{
@@ -2317,8 +2322,8 @@ const DeskLive=(()=>{
         });
         if(el('signalWarning').textContent!==warning)el('signalWarning').textContent=warning;
       }
-      el('cycleSetting').hidden=sync.value==='free';
-      el('freeSetting').hidden=sync.value!=='free';
+      monitorVisibility('cycleSetting',sync.value!=='free');
+      monitorVisibility('freeSetting',sync.value==='free');
       const secondsPerBeat=sync.value==='music'?previewSeconds(sample,age,1):null;
       if(previousBeat!==secondsPerBeat){
         previousBeat=secondsPerBeat;

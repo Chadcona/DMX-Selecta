@@ -150,6 +150,9 @@ async function test(){
       let writes=0;
       const observer=new MutationObserver(records=>writes+=records.length);
       observer.observe(document.querySelector('#drumMonitor'),{subtree:true,attributes:true,attributeFilter:['value','disabled','hidden']});
+      for(const id of ['tempoHold','meters','cycleSetting','freeSetting']){
+        observer.observe(document.getElementById(id),{attributes:true,attributeFilter:['hidden']});
+      }
       await new Promise(resolve=>setTimeout(resolve,300));
       observer.disconnect();
       return writes;
