@@ -384,7 +384,10 @@ const DeskLive=(()=>{
         'Red White','Purple White','Cyan White','Pink White'],
       Trio:[...Mood.decks.Trio,'Blue Purple Pink','Amber Pink Purple','Green Cyan Blue',
         'Red Pink White','Amber White Cyan','Green White Cyan','Purple Cyan Pink',
-        'Red Cyan White','Blue Amber White','Green Purple Pink','Purple White Blue']};
+        'Red Cyan White','Blue Amber White','Green Purple Pink','Purple White Blue',
+        // Give every Duo at least two distinct third-colour options.
+        'Green Blue Amber','Red Green Pink','Amber Cyan Red','Purple Green White',
+        'Purple Cyan Red','Pink Cyan White','Blue Pink White','Amber Purple Red','Amber Pink Green']};
     for(const name of [...groups.Duo,...groups.Trio])
       journey.add(new Option(name.split(' ').join(' → '),name));
     const selected=()=>journey.value||el('colour').value;

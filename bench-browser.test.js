@@ -1660,7 +1660,7 @@ async function test(){
     }
     await page.selectOption('#mixNext','Amber');
     assert.equal(await suggestions.first().getAttribute('aria-description'),'Blue → Amber → White');
-    assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ White']);
+    assert.deepEqual(await page.locator('#accentChoices button').allTextContents(),['+ White','+ Green']);
     await click('undoDraft');
     await page.selectOption('#mixThird','Blue');
     assert(await page.isDisabled('#saveDraft'));
@@ -2149,6 +2149,15 @@ async function test(){
       assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
       assert(await looks.first().isDisabled());
       if(bank==='Trio'){
+        const trios=all.map(label=>label.split(' · '));
+        const colours=[...new Set(trios.flat())];
+        assert.equal(colours.length,8);
+        for(const first of colours)for(const second of colours){
+          if(first===second)continue;
+          const accents=new Set(trios.filter(t=>t.includes(first)&&t.includes(second))
+            .map(t=>t.find(c=>c!==first&&c!==second)));
+          assert(accents.size>=2,first+' and '+second+' need an alternate accent');
+        }
         const ordered=await looks.allTextContents();
         await page.check('#swapStops');
         const flipped=ordered.map(label=>{
