@@ -1568,7 +1568,15 @@ async function test(){
     await click('removePin');
     const chasePlan='Long travel · Wide pulse · 15% background';
     assert.equal(await page.textContent('#chasePlan'),chasePlan);
-    await click('flipChase');
+    await page.locator('#sync').focus();
+    await page.keyboard.press('Shift+d');
+    assert.equal(await page.inputValue('#effect'),'Horizontal');
+    await page.locator('#flipChase').focus();
+    await page.keyboard.down('Shift');
+    await page.keyboard.down('d');
+    await page.keyboard.down('d');
+    await page.keyboard.up('d');
+    await page.keyboard.up('Shift');
     assert.equal(await page.inputValue('#effect'),'Reverse');
     assert.equal(await page.textContent('#activeChase'),'Reverse');
     assert.equal(await page.textContent('#chasePlan'),chasePlan);
@@ -1577,6 +1585,9 @@ async function test(){
     assert.equal(await page.inputValue('#effect'),'Horizontal');
     await choose('Breath');
     assert(await page.isHidden('#flipChase'));
+    const fixedPattern=await page.inputValue('#effect');
+    await page.keyboard.press('Shift+d');
+    assert.equal(await page.inputValue('#effect'),fixedPattern);
     assert.equal(await page.textContent('#chasePlan'),'Wide pulse · 25% background');
     assert(await page.isHidden('#travel'));
     assert.equal(await page.inputValue('#effect'),'Pulse');

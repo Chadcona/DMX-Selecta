@@ -108,6 +108,7 @@
       const shortcuts=Array.from(el('liveJump').querySelectorAll('[aria-keyshortcuts]:not([hidden])'),
         button=>button.getAttribute('aria-keyshortcuts').replace('Shift+','')+' '+button.textContent);
       shortcuts.push('L '+el('hold').textContent);
+      if(!flipChase.hidden)shortcuts.push('D Flip direction');
       if(!el('tapBeat').disabled)shortcuts.push('T Tap tempo');
       const guide=document.createElement('div');
       guide.className='keyGuide';
@@ -1100,6 +1101,11 @@
     if(document.body.dataset.page!=='live'||event.defaultPrevented||event.repeat||event.isComposing||
       !event.shiftKey||event.altKey||event.ctrlKey||event.metaKey||event.target.isContentEditable||
       event.target.closest?.('input,textarea,select,[role="textbox"]'))return;
+    if(event.key.toLowerCase()==='d'&&!flipChase.hidden){
+      event.preventDefault();
+      flipChase.click();
+      return;
+    }
     if(event.key.toLowerCase()==='l'){
       event.preventDefault();
       el('hold').click();
