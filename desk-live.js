@@ -991,7 +991,8 @@ const DeskLive=(()=>{
     const startTone=el('startTone'),endTone=el('endTone');
     startTone.onchange=()=>{endTone.checked=false;bank(visibleBank)};
     endTone.onchange=()=>{startTone.checked=false;bank(visibleBank)};
-    size.onchange=toneFilter.onchange=()=>bank(visibleBank);
+    const swapStops=el('swapStops');
+    swapStops.onchange=size.onchange=toneFilter.onchange=()=>bank(visibleBank);
     const sizeLabels=Array.from(size.options,option=>option.textContent);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
     el('matchSingle').onclick=()=>{
@@ -1075,6 +1076,9 @@ const DeskLive=(()=>{
       const canStart=toneFilter.value&&(savedBank||blends&&visible.length);
       el('startToneRow').hidden=!canStart;
       if(!canStart)startTone.checked=endTone.checked=false;
+      const canSwap=name==='Trio'&&(startTone.checked||endTone.checked);
+      el('swapStopsRow').hidden=!canSwap;
+      if(!canSwap)swapStops.checked=false;
       el('endToneRow').hidden=!canStart;
       el('endToneRow').dataset.tip=savedBank?'Filter by the final colour without reordering saved palettes.':
         'Rotate the choices to finish on this colour. Select Hold last colour in Fine tune to stay there.';
@@ -1107,6 +1111,10 @@ const DeskLive=(()=>{
         const first=blends&&(startTone.checked||endTone.checked)?
           tones.indexOf(toneFilter.value)+(endTone.checked?1:0):0;
         const names=tones.slice(first).concat(tones.slice(0,first));
+        if(canSwap&&swapStops.checked){
+          const i=startTone.checked?1:0;
+          [names[i],names[i+1]]=[names[i+1],names[i]];
+        }
         const value=names.join(' ');
         b.value=value;
         for(const tone of names){

@@ -2148,6 +2148,21 @@ async function test(){
       await page.check('#startTone');
       assert((await looks.allTextContents()).every(label=>label.startsWith('Blue · ')));
       assert(await looks.first().isDisabled());
+      if(bank==='Trio'){
+        const ordered=await looks.allTextContents();
+        await page.check('#swapStops');
+        const flipped=ordered.map(label=>{
+          const [blue,a,b]=label.split(' · ');
+          return [blue,b,a].join(' · ');
+        });
+        assert.deepEqual(await looks.allTextContents(),flipped);
+        await page.check('#endTone');
+        assert.deepEqual(await looks.allTextContents(),flipped.map(label=>label.slice(7)+' · Blue'));
+        await click('clearFilters');
+        assert(await page.isHidden('#swapStops'));
+        assert(!(await page.isChecked('#swapStops')));
+        assert.deepEqual(await looks.allTextContents(),all);
+      }else assert(await page.isHidden('#swapStops'));
       assert.equal(await page.textContent('#colourName'),'Amber → Green → Pink');
     }
     await choose('Single');await choose('Saved');
