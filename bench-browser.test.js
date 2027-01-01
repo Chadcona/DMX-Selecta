@@ -2138,8 +2138,15 @@ async function test(){
     assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[0],priorOrder[2]]);
     await click('undoStarMove');
     assert.deepEqual(await looks.allTextContents(),priorOrder);
+    await choose('Redo move · Blue → Red to position 2');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'redoStarMove');
+    assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[0],priorOrder[2]]);
+    await choose('Redo move · Blue → Red to position 3');
+    assert(await page.isHidden('#redoStarMove'));
+    assert.deepEqual(await looks.allTextContents(),[priorOrder[1],priorOrder[2],priorOrder[0]]);
+    await click('undoStarMove');
     await click('laterStar');
-    await click('laterStar');
+    assert(await page.isHidden('#redoStarMove'));
     await click('earlierStar');
     await click('earlierStar');
     assert.deepEqual(await looks.allTextContents(),priorOrder);

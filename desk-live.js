@@ -459,16 +459,22 @@ const DeskLive=(()=>{
       el('laterStar').disabled=!choice.value||position===stars.length;
       el('removeStar').disabled=el('copyStar').disabled=!choice.value;
     };
-    const undoStarMove=el('undoStarMove');
-    let moves=[];
-    undoStarMove.onclick=()=>{
-      if(!moves.length)return;
-      const {value,index}=moves.pop();
-      stars.splice(index,0,...stars.splice(stars.indexOf(value),1));
+    const undoStarMove=el('undoStarMove'),redoStarMove=el('redoStarMove');
+    let moves=[],redos=[];
+    function replayMove(redo){
+      const history=redo?redos:moves;
+      if(!history.length)return;
+      const {value,index}=history.pop();
+      const current=stars.indexOf(value);
+      (redo?moves:redos).push({value,index:current});
+      stars.splice(index,0,...stars.splice(current,1));
       choice.value=value;
-      persistStars(null,0,moves);
-      (moves.length?undoStarMove:choice).focus();
-    };
+      persistStars(null,0,moves,redos);
+      const button=redo?redoStarMove:undoStarMove;
+      (history.length?button:choice).focus();
+    }
+    undoStarMove.onclick=()=>replayMove(false);
+    redoStarMove.onclick=()=>replayMove(true);
     function moveStar(target){
       const index=stars.indexOf(choice.value);
       if(!Number.isInteger(target)||index<0||target<0||target>=stars.length||index===target)return;
@@ -502,12 +508,14 @@ const DeskLive=(()=>{
       else return;
       persistStars(index>=0?[...removals,{value,index}]:null);
     }
-    function persistStars(history=null,added=0,moveHistory=[]){
+    function persistStars(history=null,added=0,moveHistory=[],redoHistory=[]){
       undoCollect.hidden=true;
       moves=moveHistory;
-      const move=moves.at(-1);
-      undoStarMove.hidden=!move;
-      undoStarMove.textContent=move?'Undo move · '+move.value.split(' ').join(' → ')+' to position '+(move.index+1):'';
+      redos=redoHistory;
+      for(const [button,action,move] of [[undoStarMove,'Undo',moves.at(-1)],[redoStarMove,'Redo',redos.at(-1)]]){
+        button.hidden=!move;
+        button.textContent=move?action+' move · '+move.value.split(' ').join(' → ')+' to position '+(move.index+1):'';
+      }
       // Imports append only. Any other bank mutation invalidates this range.
       if(added||importedCount){
         const review=el('addedPalettes');
