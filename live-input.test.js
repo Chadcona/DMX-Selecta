@@ -13,6 +13,8 @@ function setup(staleAfterMs){
     setInterval(fn){log.poll=fn;return 1},
     clearInterval(){log.poll=null},
     AudioContext:class{
+      constructor(){log.context=this}
+      state='running';
       sampleRate=48000;
       audioWorklet={addModule:async()=>{}};
       async resume(){}
@@ -96,6 +98,26 @@ function setup(staleAfterMs){
     assert.deepEqual(log.loss,['Audio packets stopped.']);
     assert.equal(log.closed,1);
     assert.equal(log.stopped,1);
+    assert.equal(log.poll,null);
+  }
+  // An interrupted context can still have a live, unmuted input track.
+  for(const state of ['interrupted','suspended','closed'])for(const first of ['event','packet','timer']){
+    const {session,log,allow}=setup(350);
+    allow();
+    await session.ready;
+    const send=log.node.port.onmessage,notify=log.context.onstatechange;
+    send({data:1});
+    log.now=10;
+    log.context.state=state;
+    if(first==='timer')log.poll();
+    if(first==='event')notify();
+    send({data:2});
+    notify();
+    assert.deepEqual(log.packets,[1]);
+    assert.deepEqual(log.loss,['Audio processing interrupted. Reconnect in Setup.']);
+    assert.equal(log.context.onstatechange,null);
+    assert.equal(log.stopped,1);
+    assert.equal(log.closed,1);
     assert.equal(log.poll,null);
   }
   // The device state may already have changed when a packet, timer

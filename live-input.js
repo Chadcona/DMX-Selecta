@@ -7,6 +7,7 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512,staleAfterMs
   function close(){
     if(closed)return;
     closed=true;
+    ctx.onstatechange=null;
     host.clearInterval(timer);
     if(node)node.port.onmessage=null;
     stream?.getTracks().forEach(track=>track.stop());
@@ -23,7 +24,9 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512,staleAfterMs
   // queued attack while waiting for the browser's loss notification.
   function available(track){
     if(closed)return false;
-    if(!track||track.readyState!=='live')lose('Input disconnected.');
+    // A packet can beat the statechange event during an OS interruption.
+    if(ctx.state!=='running')lose('Audio processing interrupted. Reconnect in Setup.');
+    else if(!track||track.readyState!=='live')lose('Input disconnected.');
     else if(track.enabled===false)lose('Audio input disabled. Reconnect in Setup.');
     else if(track.muted)lose('Input muted by the device.');
     return !closed;
@@ -43,6 +46,7 @@ function openLiveInput({deviceId,moduleURL,onData,onLoss,frames=512,staleAfterMs
     if(closed)return;
     const track=stream.getAudioTracks()[0];
     if(!available(track))return;
+    ctx.onstatechange=()=>available(track);
     node=new host.AudioWorkletNode(ctx,'stream-capture',{outputChannelCount:[2],processorOptions:{silent:true,frames}});
     node.onprocessorerror=()=>lose('Audio processor stopped.');
     // A queued message can run before the watchdog after a main-thread
