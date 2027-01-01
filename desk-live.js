@@ -873,6 +873,14 @@ const DeskLive=(()=>{
       const {hold,fade}=button.dataset;
       draftPace.add(new Option(button.textContent+' · '+hold+'s hold / '+fade+'s fade',button.textContent));
     }
+    const reviewPace=el('reviewPace');
+    reviewPace.onclick=()=>{
+      const target=previewPaces[draftPace.selectedIndex-1];
+      if(!target||locked)return;
+      target.closest('details').open=true;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+    };
     draftPace.onchange=draftClock;
     function draftClock(){
       const pace=previewPaces[draftPace.selectedIndex-1]?.dataset;
@@ -880,6 +888,8 @@ const DeskLive=(()=>{
       note.hidden=!pace;
       const liveFade=Number(el('duration').value),livePause=Number(el('dwell').value);
       const at=Number(slide.value),fade=Number(pace?.fade??liveFade),pause=Number(pace?.hold??livePause);
+      reviewPace.hidden=!pace||locked||(fade===liveFade&&pause===livePause);
+      if(!reviewPace.hidden)reviewPace.textContent='Review '+draftPace.value+' in Fine tune';
       const once=el('paletteEnd').value==='once';
       // Each fade starts after a hold. At an exact stop show arrival time.
       const seconds=Math.round(at*fade/100)+Math.ceil(at/100)*pause;

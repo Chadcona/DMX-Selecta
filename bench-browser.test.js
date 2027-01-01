@@ -543,6 +543,15 @@ async function test(){
     await page.locator('#mix > summary').click();
     await choose('Duo');
     await choose('Add a third colour to Blue + Red');
+    const originalPace=await page.inputValue('#duration');
+    const originalHold=await page.inputValue('#dwell');
+    await page.selectOption('#draftPace','Linger');
+    await choose('Review Linger in Fine tune');
+    assert(await page.locator('#palettePace [data-hold="300"]').evaluate(b=>b===document.activeElement));
+    assert.equal(await page.inputValue('#duration'),originalPace);
+    assert.equal(await page.inputValue('#dwell'),originalHold);
+    await page.locator('details:has(#dwell) summary').click();
+    await page.selectOption('#draftPace','');
     await page.locator('#accentChoices button').first().click();
     assert.equal(await page.textContent('#applyMix'),'Apply Blue → Red → Purple');
     assert.equal(await page.textContent('#colourName'),'Blue → Red');
@@ -1833,6 +1842,7 @@ async function test(){
     assert.equal(await page.inputValue('#duration'),String(fadeSeconds));
     assert.equal(await page.inputValue('#dwell'),String(holdSeconds));
     assert(await page.isVisible('#draftPaceNote'));
+    assert(await page.isHidden('#reviewPace')); // Colour lock keeps live timing unavailable.
     const paceNote=await page.textContent('#draftPaceNote');
     assert(paceNote.includes(stamp(legSeconds*3)+' total'));
     const delta=1080-legSeconds*3;
