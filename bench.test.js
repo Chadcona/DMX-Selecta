@@ -211,6 +211,14 @@ assert.deepEqual(desk.blend(duo,.5),[.5,0,.5]);
 assert.deepEqual(desk.blend(duo,1),duo[1]);
 assert.deepEqual(desk.blend(duo,2),duo[0]);
 assert.equal(desk.cycleReadout(null,5),null);
+// Beat-to-phase conversion can put an exact tenth just above its boundary.
+for(const bpm of [160,175]){
+  const cycle=desk.chaseClock();
+  for(const [seconds,label] of [[.201,'0.3'],[.2,'0.2'],[.1,'0.1'],[.001,'0.1']]){
+    const beat=cycle.read(64-seconds*bpm/60,64);
+    assert.equal(desk.cycleReadout(beat.ms,5,beat,60/bpm).label,'Beat 64 / 64 · ≈ '+label+'s');
+  }
+}
 assert.deepEqual(desk.cycleReadout(6250,10),{position:.25,label:'Next cycle · 7.5s'});
 assert.equal(desk.cycleReadout(4999,3).label,'Next cycle · 0.1s');
 assert.equal(desk.cycleReadout(5000,3).label,'Next cycle · 3.0s');

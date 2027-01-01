@@ -3,9 +3,9 @@ const DeskLive=(()=>{
   // The legend follows the same cyclic index as the blend, including the
   // return leg. Remaining time counts only active, unlocked playback.
   // Suppress floating-point noise at exact display boundaries without
-  // rounding a real partial second down to zero.
-  function countdown(seconds){
-    return seconds>0?Math.max(1,Math.ceil(seconds-1e-9)):0;
+  // rounding a partial display unit (seconds or tenths) down to zero.
+  function countdown(units){
+    return units>0?Math.max(1,Math.ceil(units-1e-9)):0;
   }
   function leg(names,phase,duration){
     const index=Math.floor(phase),progress=phase-index;
@@ -134,10 +134,10 @@ const DeskLive=(()=>{
     const position=(ms%5000)/5000;
     // Keep the countdown on the current division until the next downbeat.
     const duration=beat?secondsPerBeat*beat.length:seconds;
-    const countdown=Number.isFinite(duration)&&duration>0?
-      (Math.ceil((5000-ms%5000)*duration/500)/10).toFixed(1)+'s':'';
-    const label=beat?'Beat '+beat.position+' / '+beat.length+(countdown?' · ≈ '+countdown:''):
-      'Next cycle · '+countdown;
+    const timeLeft=Number.isFinite(duration)&&duration>0?
+      (countdown((5000-ms%5000)*duration/500)/10).toFixed(1)+'s':'';
+    const label=beat?'Beat '+beat.position+' / '+beat.length+(timeLeft?' · ≈ '+timeLeft:''):
+      'Next cycle · '+timeLeft;
     return {position,label};
   }
   function freeClock(){
