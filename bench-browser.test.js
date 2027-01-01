@@ -71,7 +71,10 @@ async function test(){
     assert(await page.isVisible('#outsidePalette'));
     assert.equal(await page.textContent('#outsidePalette'),'Active · Red → Purple → Blue');
     assert.equal(await page.locator('#outsidePalette i').count(),3);
-    await choose('Trio');
+    await choose('Show active in Trio');
+    assert(await page.isHidden('#locatePalette'));
+    assert(await looks.first().evaluate(b=>b===document.activeElement));
+    assert.equal(await page.textContent('#colourName'),'Red → Purple → Blue');
     assert(await page.isHidden('#outsidePalette'));
     await choose('Single');
     const unchangedColour=await page.textContent('#colourName');

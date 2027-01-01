@@ -693,6 +693,19 @@ const DeskLive=(()=>{
       // Filtering and browsing other banks leave the current look running.
       const outside=el('outsidePalette');
       outside.hidden=!!grid.querySelector('[aria-pressed="true"]');
+      const locate=el('locatePalette');
+      const home=[visibleBank,...Object.keys(groups)].find(name=>groups[name]?.includes(selected()));
+      locate.hidden=outside.hidden||!home||collecting;
+      if(!locate.hidden){
+        locate.textContent='Show active in '+home;
+        locate.onclick=()=>{
+          size.value=toneFilter.value='';
+          bank(home);
+          const card=grid.querySelector('button[aria-pressed="true"]');
+          if(card&&!card.disabled)card.focus();
+          else el('banks').querySelector('button[aria-pressed="true"]')?.focus();
+        };
+      }
       if(!outside.hidden&&outside.dataset.value!==selected()){
         const names=selected().split(' ');
         outside.dataset.value=selected();
