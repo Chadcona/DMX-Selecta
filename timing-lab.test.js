@@ -6,7 +6,7 @@ assert.equal(score([0],[]).lag,null);
 assert.equal(score([0],[47,10]).lag,10);
 assert.throws(()=>run({fps:0}),RangeError);
 assert.throws(()=>run({packetRate:32000}),RangeError);
-for(const packetFrames of [0,128,NaN])assert.throws(()=>run({packetFrames}),RangeError);
+for(const packetFrames of [0,64,NaN])assert.throws(()=>run({packetFrames}),RangeError);
 const predict=predictor(0,50);
 for(let i=0;i<5;i++)assert.equal(predict(700*i,700*i),true);
 assert.equal(predict(3400,null),false);
@@ -32,7 +32,15 @@ assert.throws(()=>run({gap:true,slowdown:true}),RangeError);
 const slower=run({slowdown:true});
 const ideal=run({packetRate:0}),cd=run({packetRate:44100});
 const fast=run({packetFrames:256}),fastCD=run({packetRate:44100,packetFrames:256});
+const small=run({packetFrames:128}),smallCD=run({packetRate:44100,packetFrames:128});
 for(const [i,lamp] of stable.entries()){
+  for(const [test,baseline] of [[small[i],fast[i]],[smallCD[i],fastCD[i]]]){
+    assert(test.before.lag<baseline.before.lag);
+    assert.equal(test.before.matched,18);
+    assert.equal(test.after.matched,18);
+    assert.equal(test.after.extra,0);
+    assert.equal(test.lead,baseline.lead);
+  }
   // With this rhythm, smaller packets advance the median at 44.1 kHz
   // but the same 30 Hz renders still catch the attacks at 48 kHz.
   assert(fastCD[i].before.lag<cd[i].before.lag);

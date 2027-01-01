@@ -66,7 +66,7 @@ const TimingLab=(()=>{
     if(gap&&slowdown)throw RangeError('Choose one rhythm change');
     // Zero selects the idealised comparison with no packet wait.
     if(![0,44100,48000].includes(packetRate))throw RangeError('Invalid packet rate');
-    if(![256,512].includes(packetFrames))throw RangeError('Invalid packet size');
+    if(![128,256,512].includes(packetFrames))throw RangeError('Invalid packet size');
     const rate=packetRate||48000;
     if(![30,60,120].includes(fps)||![inputMs,cameraMs].every(n=>Number.isFinite(n)&&n>=0&&n<=100))
       throw RangeError('Invalid timing model');
