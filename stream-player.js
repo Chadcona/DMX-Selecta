@@ -288,7 +288,13 @@
         this.used=0;
       }
       process([input],[output]){
-        if(!input.length)return true;
+        if(!input.length){
+          // Never splice pre-disconnect samples into a fresh packet. Leave
+          // the watchdog running by posting nothing until input returns.
+          this.used=0;
+          for(let ch=0;ch<output.length;ch++)output[ch].fill(0);
+          return true;
+        }
         for(let ch=0;ch<output.length;ch++){
           if(this.silent)output[ch].fill(0);
           else output[ch].set(input[ch]||input[0]);

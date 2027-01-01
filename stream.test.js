@@ -764,6 +764,24 @@ vm.runInNewContext(source,{
   AudioWorkletProcessor:class {port={}},
   registerProcessor(name,processor){assert.equal(name,'stream-capture');Capture=processor}
 });
+assert.equal(source.trim(),fs.readFileSync(__dirname+'/desk-capture.js','utf8').trim());
+for(const frames of [256,512]){
+  const worklet=new Capture({processorOptions:{silent:true,frames}});
+  const received=[];
+  worklet.port.postMessage=(data,transfer)=>received.push(structuredClone(data,{transfer}));
+  const output=[new Float32Array(128),new Float32Array(128)];
+  const push=value=>worklet.process([[new Float32Array(128).fill(value)]],[output]);
+  for(let i=0;i<frames/128-1;i++)push(1);
+  output.forEach(channel=>channel.fill(1));
+  assert(worklet.process([[]],[output]));
+  assert(output.every(channel=>channel.every(v=>v===0)));
+  for(let i=0;i<frames/128-1;i++)push(0);
+  assert.equal(received.length,0);
+  push(0);
+  assert.equal(received.length,1);
+  assert.equal(received[0].length,frames*2);
+  assert(received[0].every(v=>v===0));
+}
 const capture=new Capture(),packets=[];
 capture.port={postMessage:(data,transfer)=>packets.push(structuredClone(data,{transfer}))};
 for(let block=0;block<8;block++){
