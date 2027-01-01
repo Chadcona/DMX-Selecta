@@ -110,6 +110,33 @@ function benchmark(engine,rate,pcm){
   return [times[2000],times[3960],times.at(-1)].map(n=>n.toFixed(2)).join(' / ');
 }
 for(const rate of [44100,48000]){
+  // Two simultaneous line inputs must keep independent filter histories.
+  // Use opposite full-scale extremes at a callback boundary and alternate
+  // which detector runs first. Each stream must match its isolated replay.
+  const hop=rate/100;
+  const streams=[0,1].map(channel=>{
+    const pcm=new Int16Array(2*rate);
+    pcm[2*(hop-1)+channel]=-32768;
+    pcm[2*hop+channel]=32767;
+    if(channel===1)pcm[2*50*hop+channel]=32767;
+    return {pcm,detector:native.detector(rate,2),history:[]};
+  });
+  for(let n=0;n<100;n++){
+    for(const index of [n%2,1-n%2]){
+      const {pcm,detector,history}=streams[index];
+      detector.add(pcm,2*n*hop,2*(n+1)*hop);
+      const time=(n+1)/100;
+      detector.tick(time,false);
+      history.push(detector.read(time));
+    }
+  }
+  for(const {pcm,history} of streams){
+    compare(replay(original,rate,pcm,128),history);
+    assert(history[1].spectrum.some(level=>level>0));
+  }
+  const [left,right]=streams.map(stream=>stream.history);
+  compare(left.slice(0,50),right.slice(0,50));
+  assert(right[50].spectrum.some((level,i)=>level>left[50].spectrum[i]));
   const pcm=signal(rate),expected=replay(original,rate,pcm,rate/100);
   assert.equal(expected.length,600);
   const counts=expected.at(-1).hits.map(h=>h.count);
