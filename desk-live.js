@@ -876,13 +876,23 @@ const DeskLive=(()=>{
     draftPace.onchange=draftClock;
     function draftClock(){
       const pace=previewPaces[draftPace.selectedIndex-1]?.dataset;
-      el('draftPaceNote').hidden=!pace;
-      const at=Number(slide.value),fade=Number(pace?.fade??el('duration').value),pause=Number(pace?.hold??el('dwell').value);
+      const note=el('draftPaceNote');
+      note.hidden=!pace;
+      const liveFade=Number(el('duration').value),livePause=Number(el('dwell').value);
+      const at=Number(slide.value),fade=Number(pace?.fade??liveFade),pause=Number(pace?.hold??livePause);
       const once=el('paletteEnd').value==='once';
       // Each fade starts after a hold. At an exact stop show arrival time.
       const seconds=Math.round(at*fade/100)+Math.ceil(at/100)*pause;
       const total=Number(slide.max)/100*(pause+fade);
       const stamp=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+      if(pace){
+        const liveTotal=Number(slide.max)/100*(livePause+liveFade);
+        const delta=total-liveTotal;
+        const difference=delta===0?(liveFade===fade?'Same timing':'Same duration, different hold and fade'):
+          stamp(Math.abs(delta))+(delta>0?' longer':' shorter');
+        const summary='At live pace · '+stamp(liveTotal)+' total. Preview · '+difference+'. Apply palette keeps the live pace.';
+        if(note.textContent!==summary)note.textContent=summary;
+      }
       const text='Draft · '+stamp(seconds)+' of '+stamp(total)+(once?' to final colour':' loop');
       const clock=el('draftClock');
       if(clock.textContent!==text)clock.textContent=text;

@@ -1820,6 +1820,10 @@ async function test(){
     assert.equal(await page.inputValue('#duration'),String(fadeSeconds));
     assert.equal(await page.inputValue('#dwell'),String(holdSeconds));
     assert(await page.isVisible('#draftPaceNote'));
+    const paceNote=await page.textContent('#draftPaceNote');
+    assert(paceNote.includes(stamp(legSeconds*3)+' total'));
+    const delta=1080-legSeconds*3;
+    assert(paceNote.includes(delta===0?'Same timing':stamp(Math.abs(delta))+(delta>0?' longer':' shorter')));
     await page.selectOption('#draftPace','');
     assert(await page.isHidden('#draftPaceNote'));
     await choose('Skip Red · Blue → Purple');
