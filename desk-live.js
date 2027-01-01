@@ -1214,6 +1214,14 @@ const DeskLive=(()=>{
         const columns=getComputedStyle(grid).gridTemplateColumns.split(' ').length;
         const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns,Home:1,End:-1}[event.key];
         let target=event.key==='Home'?0:event.key==='End'?items.length-1:index+step;
+        // A short final row still has a reachable card below this column.
+        if(event.key==='ArrowDown'&&target>=items.length){
+          const nextRow=index-index%columns+columns;
+          for(let i=items.length-1;i>=nextRow;i--){
+            if(!items[i].disabled){items[i].focus();break}
+          }
+          return;
+        }
         while(items[target]?.disabled)target+=step;
         items[target]?.focus();
       });

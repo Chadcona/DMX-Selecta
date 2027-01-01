@@ -883,7 +883,7 @@ async function test(){
       const buttons=page.locator('#'+grid+' button');
       const before=await page.textContent('#activeBeam');
       await buttons.first().focus();
-      for(const [key,index] of [['ArrowDown',3],['ArrowRight',4],['ArrowUp',1],['ArrowLeft',0],['End',9],['Home',0]]){
+      for(const [key,index] of [['ArrowDown',3],['ArrowRight',4],['ArrowUp',1],['ArrowLeft',0],['End',9],['ArrowLeft',8],['ArrowDown',9],['ArrowDown',9],['Home',0]]){
         await page.keyboard.press(key);
         assert(await buttons.nth(index).evaluate(b=>b===document.activeElement));
         assert.equal(await page.textContent('#activeBeam'),before);
@@ -1920,6 +1920,10 @@ async function test(){
     assert.notEqual(await page.inputValue('#mixNext'),'Blue');
     assert.equal(await looks.count(),3);
     assert.match(await looks.nth(1).textContent(),/Blue · Red/);
+    const beforeBrowse=await page.textContent('#colourName');
+    await looks.nth(1).press('ArrowDown');
+    assert(await looks.last().evaluate(b=>b===document.activeElement));
+    assert.equal(await page.textContent('#colourName'),beforeBrowse);
     await page.selectOption('#savedSize','3');
     assert(await page.isHidden('#matchSingle'));
     await page.selectOption('#savedSize','2');
