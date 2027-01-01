@@ -1561,6 +1561,10 @@ async function test(){
     await page.fill('#editX','6.5');
     assert(await page.isHidden('#draftOverlap'));
     await page.fill('#editZ','21');
+    assert(await page.isDisabled('#saveRoom'));
+    await page.locator('#editMount summary').click();
+    await click('reviewCoordinates');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'editZ');
     assert(await page.isHidden('#draftShift'));
     assert(await page.isHidden('#draftOrder'));
     await page.fill('#editY','4.5');
@@ -1568,6 +1572,9 @@ async function test(){
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     assert(await page.isHidden('#draftMount'));
     await page.fill('#editZ','12');
+    assert(await page.isDisabled('#saveRoom'));
+    await click('reviewCoordinates');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'placeMount');
     assert.equal(await page.textContent('#draftShift'),'Move light 4 · 4.5 m right · 8 m toward rear · 1.5 m down');
     const draftTop=()=>page.locator('#draftMount').evaluate(node=>node.style.top);
     assert(await page.isVisible('#draftMount'));
@@ -1578,6 +1585,8 @@ async function test(){
     assert.deepEqual(await coords(),['4','2 m','4 m','6 m']);
     assert.equal(await draftTop(),'60%');
     await click('placeMount');
+    assert(await page.isEnabled('#saveRoom'));
+    assert(await page.isHidden('#reviewCoordinates'));
     assert(await page.isHidden('#draftMount'));
     assert.deepEqual(await coords(),['4','6.5 m','12 m','4.5 m']);
     await click('undoMove');

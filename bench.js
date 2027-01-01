@@ -219,7 +219,7 @@
       el('revertSummary').textContent='Preview before reverting · '+changes.length+(changes.length===1?' light':' lights');
     }else review.open=false;
     el('defaultRoom').disabled=data===example;
-    el('saveRoom').disabled=!!savedRoom&&!changed;
+    updateRoomSave();
   }
   function setRoom(rows,record=true){
     if(record)rememberRoom();
@@ -303,7 +303,23 @@
     const text=changes.length?'Peak timing · '+changes.join(' · '):'';
     if(output.textContent!==text)output.textContent=text;
   }
+  function updateRoomSave(){
+    const values=[acrossByAddress,depthByAddress,heightByAddress];
+    const pending=coordinates.some((field,i)=>!field.validity.valid||field.valueAsNumber!==values[i].get(selectedMount));
+    const review=el('reviewCoordinates');
+    review.hidden=!pending;
+    if(pending)review.textContent='Review light '+selectedMount+' before saving';
+    el('saveRoom').disabled=pending||!!savedRoom&&JSON.stringify(roomData())===JSON.stringify(savedRoom);
+    return pending;
+  }
+  el('reviewCoordinates').onclick=()=>{
+    el('editMount').open=true;
+    const target=coordinates.find(field=>!field.validity.valid)||el('placeMount');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'center'});
+  };
   function previewMount(){
+    updateRoomSave();
     const ring=el('draftMount');
     const [x,d,h]=coordinates.map(field=>field.valueAsNumber);
     const axis=elevation?h:d;
@@ -359,6 +375,7 @@
     el('editAddress').textContent=selectedMount;
     const values=[acrossByAddress,depthByAddress,heightByAddress];
     coordinates.forEach((field,i)=>{field.value=values[i].get(selectedMount)});
+    updateRoomSave();
   }
   el('cancelMount').onclick=()=>{
     loadCoordinates();
