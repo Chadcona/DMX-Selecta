@@ -713,7 +713,11 @@ assert.deepEqual(Bench.peakPhases([{x:0},{x:4}],'Wash'),[null,null]);
   const state={...tracked,quietSide:'Right'};
   const fresh=desk.monitor(state,349,levels);
   assert.deepEqual(fresh.meters.map(m=>m.percent),[100,50]);
-  assert.match(fresh.warning,/gain/);
+  assert.match(fresh.warning,/Left reached full scale .*gain.*Right very quiet/);
+  assert.match(desk.monitor(tracked,0,levels.slice().reverse()).warning,/Right reached full scale/);
+  const heldPeak=desk.monitor(tracked,0,[{db:-18,full:true},levels[0]]);
+  assert.match(heldPeak.warning,/Both channels reached full scale/);
+  assert.equal(heldPeak.meters[0].db,-18);
   assert.match(desk.monitor(state,0,[]).warning,/Right/);
   assert.equal(desk.monitor(state,0,[{db:-90}]).meters[0].percent,0);
   for(const age of [350,1000,Infinity]){

@@ -174,9 +174,14 @@ const DeskLive=(()=>{
       const db=Number.isFinite(level?.db)?level.db:null;
       return {db,percent:db===null?0:Math.max(0,Math.min(100,(db+60)*100/60)),full:!!level?.full};
     });
-    const clipped=meters.some(m=>m.full);
-    const warning=clipped?'Full scale · check input gain':fresh&&sample.quietSide?
-      sample.quietSide+' very quiet · check stereo routing':'';
+    // The full-scale flag lasts a second. Keep the current peak readable
+    // while reporting which channel reached the limit.
+    const [left,right]=meters;
+    const clipped=left.full?(right.full?'Both channels':'Left'):right.full?'Right':'';
+    const warnings=[];
+    if(clipped)warnings.push(clipped+' reached full scale · check input gain');
+    if(fresh&&sample.quietSide)warnings.push(sample.quietSide+' very quiet · check stereo routing');
+    const warning=warnings.join(' / ');
     const hint=!sample?'Connect audio in Setup':!fresh?'Waiting for audio packets':
       !sample.gain?'No usable signal · check input levels':sample.aligning?'Aligning beat':
       timing(sample,age)?'Following the beat':'Finding tempo · check the range in Setup';
@@ -1854,7 +1859,10 @@ const DeskLive=(()=>{
         meters.forEach(({db,percent,full},i)=>{
           const bar=el('meter'+i),readout=el('peak'+i);
           bar.value=percent;
-          readout.textContent=full?'FULL':db===null?'−∞':String(db);
+          const value=db===null?'−∞':String(db);
+          readout.textContent=value;
+          const label=fresh?value+' dBFS':'Waiting for input';
+          if(bar.getAttribute('aria-valuetext')!==label)bar.setAttribute('aria-valuetext',label);
           readout.classList.toggle('full',full);
         });
         if(el('signalWarning').textContent!==warning)el('signalWarning').textContent=warning;
