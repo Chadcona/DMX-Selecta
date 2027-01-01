@@ -720,6 +720,9 @@ summary{cursor:pointer;color:var(--mint)}
 <button id="flipBeamFade" hidden data-tip="Reverse the colour fade across virtual heads while keeping the beam movement, timing and active palette."></button>
 <small>Try Duo or Trio to preview different colours across heads. Physical lights keep the shared colour.</small>
 <label>Beam width<select id="beamZoom"><option value="open">Open</option><option value="tight">Tight</option><option value="breathe">Breathe · tight to open</option></select></label>
+<div class="row"><button id="pinBeam" data-tip="Keep this virtual shape, width and colour layout until reload. End Trio boost before pinning.">Pin beam look</button>
+<button id="clearBeamPin" hidden>Unpin</button></div>
+<button id="recallBeam" hidden data-tip="Recall the pinned virtual look and end Trio boost. Keep the current motion timing, brightness source and live palette."></button>
 <button id="restoreBeam" hidden data-tip="Restore the last quick look’s shape, width and colours. Swap back returns to your edit. Motion timing stays unchanged."></button>
 <label>Beam motion<select id="beamRate"><option value="0">Independent</option><option value="-2">Slow · 30s independent</option><option value="1">Once per chase</option><option value="2">Twice per chase</option><option value="-1">Manual position</option></select></label>
 <small>Fan and Cross hold their aim. Breathe changes width on the same clock as motion.</small></details>

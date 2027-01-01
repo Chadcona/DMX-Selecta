@@ -1156,7 +1156,17 @@ const DeskLive=(()=>{
     beamColours.addEventListener('change',()=>setBoost(false));
     const beamLooks=[],swapBeam=el('swapBeam');
     const restoreBeam=el('restoreBeam');
-    let previousBeam,lastQuickLook;
+    let previousBeam,lastQuickLook,pinnedBeam;
+    const pinBeam=el('pinBeam'),recallBeam=el('recallBeam'),clearBeamPin=el('clearBeamPin');
+    pinBeam.onclick=()=>{
+      if(boosted)return;
+      pinnedBeam={shape:beam,width:el('beamZoom').value,colours:beamColours.value};
+      recallBeam.textContent='Recall · '+[beam,el('beamZoom').selectedOptions[0].textContent.split(' · ')[0],
+        beamColours.selectedOptions[0].textContent].join(' / ');
+      markBeamLook();
+    };
+    clearBeamPin.onclick=()=>{pinnedBeam=null;markBeamLook()};
+    recallBeam.onclick=()=>{if(pinnedBeam)auditionBeam(pinnedBeam)};
     restoreBeam.onclick=()=>{if(lastQuickLook)auditionBeam(lastQuickLook)};
     const sameBeam=look=>look.shape===beam&&look.width===el('beamZoom').value&&look.colours===beamColours.value;
     function auditionBeam(look){
@@ -1191,6 +1201,11 @@ const DeskLive=(()=>{
       const label=boosted?beam+' · Trio boost':active?active.button.textContent+' · '+beam:beam;
       el('activeBeam').textContent=label+' · '+el('beamSource').selectedOptions[0].textContent;
 
+      const pinned=pinnedBeam&&!boosted&&sameBeam(pinnedBeam);
+      pinBeam.disabled=!!(boosted||pinned);
+      pinBeam.textContent=pinned?'Beam look pinned':pinnedBeam?'Replace beam pin':'Pin beam look';
+      clearBeamPin.hidden=!pinnedBeam;
+      recallBeam.hidden=!pinnedBeam||!!pinned;
       restoreBeam.hidden=boosted||!lastQuickLook||sameBeam(lastQuickLook);
       if(!restoreBeam.hidden)restoreBeam.textContent='Restore look · '+lastQuickLook.button.textContent;
       swapBeam.hidden=!previousBeam||sameBeam(previousBeam);
