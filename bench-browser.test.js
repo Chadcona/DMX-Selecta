@@ -502,6 +502,11 @@ async function test(){
     await page.selectOption('#savedTone','');
     assert(await page.isHidden('#startTone'));
     assert.equal(await looks.first().textContent(),'Red · Blue');
+    await choose('Show active in Duo');
+    assert.equal(await page.inputValue('#savedTone'),'Blue');
+    assert.equal(await page.textContent('#looks [aria-pressed=true]'),'Blue · Red');
+    assert.equal(await page.textContent('#colourName'),'Blue → Red');
+    await click('clearFilters');
     await choose('Trio');
     const beforeBridge=await page.textContent('#applyMix');
     await choose('Find a middle colour · Blue → Red');

@@ -694,13 +694,26 @@ const DeskLive=(()=>{
       const outside=el('outsidePalette');
       outside.hidden=!!grid.querySelector('[aria-pressed="true"]');
       const locate=el('locatePalette');
-      const home=[visibleBank,...Object.keys(groups)].find(name=>groups[name]?.includes(selected()));
+      const exact=[visibleBank,...Object.keys(groups)].find(name=>groups[name]?.includes(selected()));
+      // The curated bank stores one ordering. Restore a rotated Duo or
+      // a reordered Trio by rebuilding the matching start and end filters.
+      const home=exact||['Duo','Trio'].find(name=>groups[name].some(value=>{
+        const members=value.split(' ');
+        return members.length===tones.length&&members.every(t=>tones.includes(t));
+      }));
       locate.hidden=outside.hidden||!home||collecting;
       if(!locate.hidden){
         locate.textContent='Show active in '+home;
         locate.onclick=()=>{
           size.value=toneFilter.value='';
-          bank(home);
+          if(exact)bank(home);
+          else{
+            bank(home);
+            toneFilter.value=tones[0];
+            startTone.checked=true;
+            endTone.checked=false;
+            bank(home,tones[2]);
+          }
           const card=grid.querySelector('button[aria-pressed="true"]');
           if(card&&!card.disabled)card.focus();
           else el('banks').querySelector('button[aria-pressed="true"]')?.focus();
