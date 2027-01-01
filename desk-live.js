@@ -661,9 +661,13 @@ const DeskLive=(()=>{
       extend.hidden=!isBlendBank(visibleBank)||tones.length!==2;
       if(!extend.hidden)extend.textContent=(visibleBank==='Duo'?'Add a third colour to ':'Build from ')+tones.join(' + ');
       const bridge=el('bridgeDuo');
-      bridge.hidden=visibleBank!=='Trio'||tones.length!==2||
-        (routeStops.checked&&startTone.checked&&toneFilter.value===tones[0]&&alsoTone.value===tones[1]);
-      if(!bridge.hidden)bridge.textContent='Find a middle colour · '+tones.join(' → ');
+      const destination=tones.at(-1);
+      const sameRoute=routeStops.checked&&(startTone.checked?
+        toneFilter.value===tones[0]&&alsoTone.value===destination:
+        alsoTone.value===tones[0]&&toneFilter.value===destination);
+      bridge.hidden=visibleBank!=='Trio'||tones.length<2||sameRoute;
+      if(!bridge.hidden)bridge.textContent=(tones.length===3?'Compare middle colours':'Find a middle colour')+
+        ' · '+tones[0]+' → '+destination;
       const match=el('matchSingle');
       const lastTone=tones.at(-1);
       const savedStart=visibleBank==='Saved'&&stars.some(value=>{
@@ -1148,7 +1152,7 @@ const DeskLive=(()=>{
     const sizeLabels=Array.from(size.options,option=>option.textContent);
     const isBlendBank=name=>name==='Duo'||name==='Trio';
     el('bridgeDuo').onclick=()=>{
-      const [from,to]=selected().split(' ');
+      const tones=selected().split(' '),from=tones[0],to=tones.at(-1);
       toneFilter.value=from;
       startTone.checked=true;
       endTone.checked=false;

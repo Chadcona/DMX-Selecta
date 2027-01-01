@@ -64,6 +64,11 @@ async function test(){
       return [style.backgroundImage,style.backgroundColor];
     }),['none','rgb(255, 34, 57)']);
     await click('hold');
+    await choose('Compare middle colours · Red → Blue');
+    assert.deepEqual(await looks.allTextContents(),['Red · Purple · Blue','Red · White · Blue']);
+    assert(await page.isHidden('#bridgeDuo'));
+    assert.equal(await page.textContent('#colourName'),'Red → Purple → Blue');
+    await click('clearFilters');
     await looks.last().press('a');
     assert(await looks.first().evaluate(b=>b===document.activeElement));
     assert.equal(await page.textContent('#colourName'),'Red → Purple → Blue');
