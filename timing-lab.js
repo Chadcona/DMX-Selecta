@@ -86,7 +86,7 @@ const TimingLab=(()=>{
         for(let i=0;i<rate/10;i++)
           pcm[first+i]=20000*Math.sin(2*Math.PI*70*i/rate)*Math.exp(-35*i/rate);
       }
-      const lamps=fixtures.map((f,i)=>({ch:f.channels[0],lit:false,until:0,queue:[],seen:[],sent:[],forecasts:0,
+      const lamps=fixtures.map((f,i)=>({ch:f.channels[0],lit:false,until:0,queue:[],seen:[],sent:[],forecasts:[],
         predict:calibration&&predictor(calibration.bias,calibration.leads[i])}));
       const output=engine.slots(),detected=[];
       let cursor=0,count=0;
@@ -107,7 +107,7 @@ const TimingLab=(()=>{
           if(onset!==null)detected.push(onset);
           for(const lamp of lamps){
             if(lamp.predict?lamp.predict(now,onset):onset!==null){
-              if(onset===null)lamp.forecasts++;
+              if(onset===null)lamp.forecasts.push(now);
               lamp.sent.push(now);
               lamp.until=now+100;
             }
@@ -144,7 +144,11 @@ const TimingLab=(()=>{
     // Keep the first five hits in the score, including prediction warm-up.
     return fixtures.map((_,i)=>{
       const raw=before.lamps[i].seen;
-      return {delay:delays[i],forecasts:after.lamps[i].forecasts,lead:leads[i],arrival:score(starts,raw).lag+cameraMs,
+      // Score recovery after the pass. The first changed kick is index 10.
+      const commands=after.lamps[i].forecasts;
+      const resumed=slowdown?commands.find(t=>t>=starts[10]):undefined;
+      const resumeMs=resumed===undefined?null:Math.round(resumed-starts[10]);
+      return {delay:delays[i],forecasts:commands.length,resumeMs,lead:leads[i],arrival:score(starts,raw).lag+cameraMs,
         before:score(starts,raw),after:score(starts,after.lamps[i].seen)};
     });
   }

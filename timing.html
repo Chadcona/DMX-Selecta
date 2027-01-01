@@ -23,6 +23,7 @@ section{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;white-s
 <p id="status" role="status">Run the test to compare response times.</p>
 <section hidden>
 <table><thead><tr><th>Lamp delay</th><th>Frame arrival</th><th>Reactive</th><th>Predicted</th><th>Jitter</th><th>P95</th><th>Forecasts</th><th>Missed</th><th>Extra</th></tr></thead><tbody></tbody></table>
+<p id="recovery" hidden></p>
 <p id="packetDelta"></p>
 <p id="packetNote"></p>
 <p>Timing values in ms. Reactive and Predicted show median lag at the first bright exposure. Negative values mean early. Frame arrival includes camera delivery on the reactive pass.</p>
@@ -56,6 +57,10 @@ form.onsubmit=e=>{
         (packetRate?'Change only the packet size and run again to compare reactive timing.':'');
       previous={options,data};
       panel.hidden=false;
+      const recovery=document.querySelector('#recovery');
+      recovery.hidden=!options.slowdown;
+      recovery.textContent=options.slowdown?'Time from the first slower kick to the next forecast command by lamp delay · '+
+        data.map(({delay,resumeMs})=>delay+' ms → '+(resumeMs===null?'no forecast':(resumeMs/1000).toFixed(2)+' s')).join(' · '):'';
       const extra=data.some(f=>f.after.extra);
       note.textContent=options.slowdown?
         'The rhythm slowed after kick ten. '+(extra?'An early forecast produced an extra pulse. ':'')+'Prediction needs five regular hits to resume.':

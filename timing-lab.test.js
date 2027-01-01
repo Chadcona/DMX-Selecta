@@ -65,6 +65,9 @@ for(const [i,lamp] of stable.entries()){
   // Five correct forecasts, one early flash, then three forecasts after
   // the predictor has observed five hits at the new tempo.
   assert.equal(slower[i].forecasts,9);
+  assert.equal(lamp.resumeMs,null);
+  // Five new intervals minus the calibrated lead, with one render of slack.
+  assert(Math.abs(slower[i].resumeMs+slower[i].lead-5*120000/140)<70);
   assert.equal(slower[i].before.extra,0);
   assert.equal(slower[i].after.extra,1);
   assert.equal(slower[i].after.matched,18);
