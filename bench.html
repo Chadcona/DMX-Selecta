@@ -389,6 +389,9 @@ summary{cursor:pointer;color:var(--mint)}
 <section data-panel="setup">
 <div class="title"><h2>Saved rig</h2></div>
 <small id="savedInfo"></small>
+<details id="savedChannels" hidden><summary>Preview saved channels</summary>
+<small>DMX addresses and channel order. A dash marks a slot held at zero. Reviewing this list leaves the current patch unchanged.</small>
+<ul id="savedRanges"></ul></details>
 <div class="files"><button id="recall">Restore rig</button><button id="forget">Forget</button></div>
 <button class="primary" data-go="rig">Continue to Rig →</button>
 </section>

@@ -1890,6 +1890,11 @@ async function test(){
     await (await download).delete();
     await choose('Setup');
     assert.match(await page.textContent('#savedInfo'),/Demo.*3 lights.*Art-Net/);
+    const beforePreviewPatch=await page.inputValue('#patch');
+    await page.locator('#savedChannels summary').click();
+    assert.deepEqual(await page.locator('#savedRanges li').allTextContents(),['1–3 · RGB','4–6 · GRB','7–9 · BRG']);
+    assert.equal(await page.inputValue('#patch'),beforePreviewPatch);
+    assert(await page.isDisabled('#play'));
     await click('recall');
     assert.equal(await page.inputValue('#mode'),'demo');
     assert(await page.isDisabled('#play'));
@@ -2002,6 +2007,8 @@ async function test(){
     assert.equal(await page.inputValue('#patch'),'145 RGBWA-\n151 RGB');
     assert(await page.isHidden('#editPatchLine'));
     await choose('Setup');await click('forget');
+    assert(await page.isHidden('#savedChannels'));
+    assert.equal(await page.locator('#savedRanges li').count(),0);
     assert(await page.isDisabled('#recall'));
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),legacyKey),physical);
     await page.reload();assert(await page.locator('#recallChase').evaluate(b=>b.hidden));await choose('Live');await choose('Saved');

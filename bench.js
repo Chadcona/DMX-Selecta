@@ -1144,6 +1144,21 @@
     el('savedInfo').textContent=rig?(rig.map.mode==='real'?rig.host+' · Universe '+rig.universe:'Demo')+' · '+rig.fixtures.length+' lights. Restore replaces the current patch.':'Save a patch in Rig to remember this setup locally.';
     if(readRig(real()?'demo':'real'))el('savedInfo').textContent+=
       real()?' Switch to Demo for the saved simulation.':' Switch to Art-Net for the saved physical rig.';
+    const preview=el('savedChannels'),ranges=el('savedRanges');
+    preview.hidden=!rig;
+    if(!rig)preview.open=false;
+    const labels=(rig?.fixtures||[]).slice().sort((a,b)=>a.start-b.start).map(({start,map})=>{
+      const range=map.length===1?start:start+'–'+(start+map.length-1);
+      return range+' · '+map;
+    });
+    if(ranges.dataset.labels!==labels.join(',')){
+      ranges.dataset.labels=labels.join(',');
+      ranges.replaceChildren(...labels.map(label=>{
+        const item=document.createElement('li');
+        item.textContent=label;
+        return item;
+      }));
+    }
     el('recall').disabled=el('forget').disabled=busy||!rig;
   }
   function applyReference(saved){
