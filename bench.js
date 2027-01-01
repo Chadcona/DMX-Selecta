@@ -103,7 +103,18 @@
     dismiss();activeTip=target;
     const description=target.getAttribute('aria-describedby');
     target.setAttribute('aria-describedby',description?description+' tip':'tip');
-    tip.textContent=detail;tip.hidden=false;
+    tip.textContent=detail;
+    if(target===help&&document.body.dataset.page==='live'){
+      const shortcuts=Array.from(el('liveJump').querySelectorAll('[aria-keyshortcuts]:not([hidden])'),
+        button=>button.getAttribute('aria-keyshortcuts').replace('Shift+','')+' '+button.textContent);
+      shortcuts.push('L '+el('hold').textContent);
+      if(!el('tapBeat').disabled)shortcuts.push('T Tap tempo');
+      const guide=document.createElement('div');
+      guide.className='keyGuide';
+      guide.textContent='Hold Shift outside input fields and press '+shortcuts.join(' · ')+'.';
+      tip.append(guide);
+    }
+    tip.hidden=false;
     const rect=target.getBoundingClientRect();
     tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,rect.left))+'px';
     // On phones the Live shortcuts wrap onto a second sticky row.

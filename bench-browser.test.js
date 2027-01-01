@@ -91,6 +91,9 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),unchangedColour);
     await choose('Blue');
     await click('help');
+    const shortcuts=page.locator('#tip .keyGuide');
+    assert.match(await shortcuts.textContent(),/Shift.*P Palette.*C Chases.*R Room.*B Beams.*M Timing.*L Lock colour/);
+    assert.doesNotMatch(await shortcuts.textContent(),/Tap tempo/);
     await page.locator('#play').hover();
     assert.equal(await page.textContent('#tip'),await page.textContent('#playHint'));
     assert.equal(await page.getAttribute('#play','aria-describedby'),'playHint tip');
