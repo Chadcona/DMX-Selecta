@@ -30,11 +30,17 @@ const DeskLive=(()=>{
     const index=Math.floor(phase);
     const elapsed=seconds-remaining;
     const untilNext=(1-(phase-index))*fade;
-    if(elapsed<untilNext)return {phase:phase+elapsed/fade,remaining:0};
+    if(elapsed<untilNext){
+      // A sum can round to the next stop even when subtraction says the
+      // fade is still in progress. Enter its hold exactly once.
+      const next=phase+elapsed/fade;
+      return {phase:next,remaining:next===index+1?dwell:0};
+    }
     const extra=elapsed-untilNext,period=dwell+fade;
     const offset=extra%period;
-    return {phase:index+1+Math.floor(extra/period)+Math.max(0,offset-dwell)/fade,
-      remaining:Math.max(0,dwell-offset)};
+    const stop=index+1+Math.floor(extra/period);
+    const next=stop+Math.max(0,offset-dwell)/fade;
+    return {phase:next,remaining:next===stop+1?dwell:Math.max(0,dwell-offset)};
   }
   function blend(stops,phase){
     const i=Math.floor(phase),t=phase-i,w=t*t*(3-2*t);

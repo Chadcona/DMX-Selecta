@@ -405,6 +405,17 @@ assert.equal(desk.secondsToFinal(0,12,10,30,3),62);
 assert.equal(desk.secondsToFinal(.5,0,10,30,3),45);
 assert.equal(desk.secondsToFinal(2,30,10,30,3),0);
 assert.equal(desk.secondsToFinal(2.5,0,10,30,3),85);
+// At 25 Hz the final 40 ms used to skip the entire next hold.
+for(const fade of [10,30,60,300]){
+  const start=1-.04/fade;
+  const stop=desk.advancePalette(start,0,.04,fade,30);
+  assert.equal(stop.phase,1);
+  assert(Math.abs(stop.remaining-30)<1e-10);
+  const held=desk.advancePalette(stop.phase,stop.remaining,15,fade,30);
+  assert.equal(held.phase,1);
+  assert(Math.abs(held.remaining-15)<1e-10);
+  assert.deepEqual(desk.advancePalette(start,0,.04,fade,30,2),{phase:1,remaining:0});
+}
 assert.deepEqual(desk.advancePalette(0,30,121,10,30,3),{phase:2,remaining:0});
 assert.deepEqual(desk.advancePalette(2,0,40,10,30,3),{phase:2,remaining:0});
 assert.deepEqual(desk.advancePalette(2.5,0,6,10,0,3),{phase:3.1,remaining:0});
