@@ -1176,7 +1176,12 @@ const DeskLive=(()=>{
       if(!boosted)rememberBeam({shape:beam,width:el('beamZoom').value,colours:beamColours.value});
     };
     clearBeamPin.onclick=()=>rememberBeam(null);
-    recallBeam.onclick=()=>{if(pinnedBeam)auditionBeam(pinnedBeam)};
+    recallBeam.onclick=event=>{
+      if(!pinnedBeam)return;
+      auditionBeam(pinnedBeam);
+      // Recall hides itself. Keep keyboard users next to the comparison.
+      if(event.detail===0)(swapBeam.hidden?el('beamBoost'):swapBeam).focus({preventScroll:true});
+    };
     restoreBeam.onclick=()=>{if(lastQuickLook)auditionBeam(lastQuickLook)};
     const sameBeam=look=>look.shape===beam&&look.width===el('beamZoom').value&&look.colours===beamColours.value;
     function auditionBeam(look){

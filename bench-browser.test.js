@@ -2408,6 +2408,17 @@ async function test(){
       await page.reload();
       assert.equal(await page.locator('#recallBeam').evaluate(b=>b.hidden),pin!==savedBeam);
       assert.notEqual(await page.inputValue('#beamZoom'),'tight');
+      if(pin===savedBeam){
+        await choose('Live');
+        await page.locator('#beams > summary').click();
+        assert(await page.isHidden('#beamZoom'));
+        assert(await page.isVisible('#recallBeam'));
+        await page.locator('#recallBeam').press('Enter');
+        assert.equal(await page.inputValue('#beamZoom'),'tight');
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'swapBeam');
+        await page.keyboard.press('Enter');
+        assert.notEqual(await page.inputValue('#beamZoom'),'tight');
+      }
       assert(await page.isDisabled('#play'));
     }
     assert.deepEqual(errors,[]);
