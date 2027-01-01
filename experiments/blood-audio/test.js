@@ -155,20 +155,43 @@ for(const rate of [44100,48000]){
 }
 
 // Simulate audio callback arrival on the Node event loop without any device.
-async function paced(){
-  const rate=48000,pcm=signal(rate),d=native.detector(rate,2);
+async function paced(rate,size){
+  const pcm=signal(rate),d=native.detector(rate,2),hop=rate/100;
+  const history=[],delays=[],frames=pcm.length/2;
   const start=performance.now();
-  let late=0,max=0;
-  for(let i=0;i<600;i++){
-    const due=start+(i+1)*10;
+  let late=0,max=0,maxBuffer=0;
+  for(let offset=0;offset<frames;offset+=size){
+    // The final partial block still arrives on the full callback boundary.
+    const due=start+(offset+size)*1000/rate;
     while(performance.now()<due)await new Promise(resolve=>setTimeout(resolve,Math.ceil(due-performance.now())));
-    d.add(pcm,i*960,(i+1)*960);
-    d.tick((i+1)/100,false);
-    d.read((i+1)/100);
+    const end=Math.min(offset+size,frames);
+    for(let i=offset;i<end;){
+      const next=Math.min(end,i+hop-i%hop);
+      d.add(pcm,i*2,next*2);
+      i=next;
+      if(i%hop!==0)continue;
+      d.tick(i/rate,false);
+      history.push(d.read(i/rate));
+      const buffer=(offset+size-i)*1000/rate;
+      maxBuffer=Math.max(maxBuffer,buffer);
+      delays.push(buffer+(performance.now()-due));
+    }
     const elapsed=performance.now()-due;
-    if(elapsed>=10)late++;
+    if(elapsed>=size*1000/rate)late++;
     max=Math.max(max,elapsed);
   }
-  console.log('48 kHz paced simulation | missed next deadline '+late+'/600 | worst scheduling + processing '+max.toFixed(2)+' ms');
+  compare(replay(original,rate,pcm,hop),history);
+  assert.equal(delays.length,600);
+  assert(maxBuffer<size*1000/rate);
+  if(size===hop)assert.equal(maxBuffer,0);
+  delays.sort((a,b)=>a-b);
+  const p99=delays[Math.ceil(.99*delays.length)-1];
+  console.log(rate+' Hz paced simulation | '+size+' frames | missed next deadline '+late+'/'+Math.ceil(frames/size)+
+    ' | worst scheduling + processing '+max.toFixed(2)+' ms | max buffering '+maxBuffer.toFixed(2)+
+    ' ms | p99 hop end to read '+p99.toFixed(2)+' ms');
 }
-paced().catch(error=>{console.error(error);process.exitCode=1});
+async function timingRuns(){
+  await paced(48000,480);
+  for(const rate of [44100,48000])await paced(rate,512);
+}
+timingRuns().catch(error=>{console.error(error);process.exitCode=1});
