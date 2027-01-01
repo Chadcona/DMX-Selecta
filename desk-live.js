@@ -2261,16 +2261,17 @@ const DeskLive=(()=>{
           bar.style.setProperty('--level',percent+'%');
         });
         const hits=drumLevels(sample,age);
-        countFromHere.disabled=!countBase&&hits.some(hit=>hit.count===null);
+        const unavailable=!countBase&&hits.some(hit=>hit.count===null);
+        if(countFromHere.disabled!==unavailable)countFromHere.disabled=unavailable;
         const action=countBase?'Show connection totals':'Count from now';
         if(countFromHere.textContent!==action)countFromHere.textContent=action;
         hits.forEach(({count,level},i)=>{
           if(countBase&&count!==null)count=Math.max(0,count-countBase.counts[i]);
-          drumBars[i].bar.value=level;
+          if(drumBars[i].bar.value!==level)drumBars[i].bar.value=level;
           const text=count===null?'—':count+(count===1?' hit':' hits');
           if(drumBars[i].count.textContent!==text)drumBars[i].count.textContent=text;
         });
-        el('drumSetup').hidden=fresh;
+        if(el('drumSetup').hidden!==fresh)el('drumSetup').hidden=fresh;
         let note=openingAudio?openingHint:inputLoss||(sample?'Waiting for audio packets.':'Connect audio in Setup. These estimates do not control lights.');
         if(fresh){
           const seconds=Math.max(0,Math.floor(sample.time-(countBase?.time??0)));

@@ -144,6 +144,16 @@ async function test(){
     assert.equal(await page.locator('#drumReadout progress').count(),3);
     assert(await page.isDisabled('#countFromHere'));
     assert.match(await page.textContent('#drumHint'),/Connect audio/);
+    await page.waitForTimeout(250); // Let the initial open and monitor refresh settle.
+    // Two idle monitor ticks should leave the meter and button attributes alone.
+    assert.equal(await page.evaluate(async()=>{
+      let writes=0;
+      const observer=new MutationObserver(records=>writes+=records.length);
+      observer.observe(document.querySelector('#drumMonitor'),{subtree:true,attributes:true,attributeFilter:['value','disabled','hidden']});
+      await new Promise(resolve=>setTimeout(resolve,300));
+      observer.disconnect();
+      return writes;
+    }),0);
     assert.deepEqual(await page.locator('#drumReadout span').allTextContents(),['—','—','—']);
     await click('rigShortcut');
     assert(await page.isEnabled('#arm'));
