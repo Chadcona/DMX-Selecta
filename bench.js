@@ -315,6 +315,12 @@
       centre.textContent='Centre rig · '+Math.abs(shift)+' m '+(shift>0?'right':'left');
       centre.onclick=()=>{if(!real()&&!centre.hidden)setRoom(centred)};
     }
+    const flipDepth=el('flipDepth');
+    flipDepth.disabled=rows.every(row=>row[1]===10);
+    flipDepth.onclick=()=>{
+      if(real()||flipDepth.disabled)return;
+      setRoom(rows.map(([id,d,h,x])=>[id,20-d,h,x]));
+    };
     const blocked=[];
     for(const [axis,name] of [[1,'Depth'],[2,'Height'],[3,'Across']]){
       const space=el('even'+name),even=Bench.evenRoom(rows,axis);

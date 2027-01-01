@@ -1316,6 +1316,14 @@ async function test(){
     await choose('Light 4');
     assert.equal(await page.isEnabled('#undoMove'),undoState);
     assert.equal(await page.textContent('#roomLayoutName'),'Example');
+    await choose('Stage ↔ rear');
+    assert.deepEqual(await coords(),['4','2 m','16 m','6 m']);
+    assert.deepEqual(await page.locator('#depthRows input').evaluateAll(inputs=>inputs.map(i=>i.value)),['20','16','8']);
+    await choose('Stage ↔ rear');
+    assert.equal(await page.textContent('#roomLayoutName'),'Example');
+    await click('undoMove');
+    assert.deepEqual(await coords(),['4','2 m','16 m','6 m']);
+    await click('undoMove');
     await choose('Even depth spacing · 4 → 6 m');
     assert.deepEqual(await coords(),['4','2 m','6 m','6 m']);
     assert(await page.isHidden('#evenDepth'));
