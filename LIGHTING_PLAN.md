@@ -164,6 +164,8 @@ In weeks 7–8, if a camera and isolated test rig are available, validate one kn
 
 #### Native engine evaluation — JavaScript, Rust and Blood
 
+- [x] [Benchmark the Blood stereo filter prototype](experiments/blood-audio/README.md#decision-from-the-first-stereo-prototype) against JavaScript on synthetic audio. Retain the current live engine pending broader measurements.
+
 - [ ] After usability testing, benchmark the current JavaScript engine and 25 Hz Node.js sender. Start with a repeatable horizontal chase on 25, 100, 500 and 1,000 simulated fixtures.
 - [ ] Prototype the same chase in Rust and experimentally in [Blood](https://github.com/anomalyco/blood). Replay identical timestamps, fixture positions and palettes. Verify matching frames, timing and blackout behaviour before comparing speed.
 - [ ] Add real-time stereo replay and UI activity. Record CPU, memory, frame jitter, missed deadlines and recovery after stalls during an extended run. Compare at equal rates, then test 44 Hz where supported. Measure physical beat-to-light delay separately in a supervised rig test.
