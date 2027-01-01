@@ -1616,6 +1616,9 @@ const DeskLive=(()=>{
         routes.hidden=!assignments;
       }
       // Offer a wider comparison row for small rigs, especially mirrored waves.
+      // Mirrored pairs share a palette stop, including the innermost pair.
+      const mirrorShort=!boosted&&beamColours.value==='mirror'&&Math.ceil(heads.length/2)<stops.length;
+      const alternateShort=!boosted&&beamColours.value==='alternate'&&heads.length<stops.length;
       const missingAccent=boosted&&heads.length<3;
       const needsPair=heads.length===1&&['Fan','Cross','Wings','Scissor'].includes(beam);
       const smallWave=heads.length<=3&&(beam==='Surge'||beam==='Echo'||beam==='Wave'||beam==='Reverse wave');
@@ -1628,15 +1631,18 @@ const DeskLive=(()=>{
         grouped?'Separate bands on '+spectrumSize+' virtual heads':
         shared?'Separate drums on '+drumSize+' virtual heads':
         missingAccent?'See all boost colours on 6 virtual heads':
-        needsPair?'Compare '+beam+' on 2 virtual heads':smallWave?'See wave on 7 virtual heads':'';
+        needsPair?'Compare '+beam+' on 2 virtual heads':smallWave?'See wave on 7 virtual heads':
+        mirrorShort?'Compare mirrored colours on 6 virtual heads':
+        alternateShort?'Compare alternating colours on 6 virtual heads':'';
       if(compareWave.textContent!==action){
-        compareWave.value=grouped?String(spectrumSize):shared?String(drumSize):missingAccent?'6':needsPair?'2':'7';
+        compareWave.value=grouped?String(spectrumSize):shared?String(drumSize):missingAccent?'6':needsPair?'2':smallWave?'7':'6';
         compareWave.dataset.tip=previousRow!==null?'Restore the original preview row. Playback stays unchanged.':
           grouped?'Preview each of the ten spectrum bands on its own head or mirrored pair. The patch stays unchanged.':
           shared?'Some heads share hits. Preview kick, snare and hi-hat separately without changing the patch.':
           missingAccent?'Your row has fewer than three heads. Preview the full trio twice without changing playback.':
           needsPair?'Show how two heads aim relative to each other. The patch stays unchanged.':
-          'Compare wave direction on seven virtual heads without changing the patch or playback.';
+          smallWave?'Compare wave direction on seven virtual heads without changing the patch or playback.':
+          'This row cannot show every palette stop at once. Preview the full layout without changing the patch.';
         compareWave.textContent=action;
         compareWave.hidden=!action;
       }

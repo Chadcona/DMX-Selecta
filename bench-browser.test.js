@@ -1077,8 +1077,20 @@ async function test(){
     }
     assert.equal(await page.inputValue('#cycleSeconds'),'10');
     assert.equal(await page.inputValue('#beamZoom'),'open');
+    await choose('Sweep');
+    await page.selectOption('#beamCount','1');
     await page.selectOption('#beamColours','alternate');
+    await choose('Compare alternating colours on 6 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'6');
+    await choose('Return to 1 virtual head');
+    await page.selectOption('#beamCount','2');
     await page.selectOption('#beamColours','mirror');
+    await choose('Compare mirrored colours on 6 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'6');
+    await choose('Return to 2 virtual heads');
+    assert.equal(await page.inputValue('#beamCount'),'2');
+    await page.selectOption('#beamCount','0');
+    await choose('Wave');
     assert(await page.isHidden('#flipBeamFade'));
     await page.selectOption('#beamColours','travel');
     await choose('Flip fade · right to left');
