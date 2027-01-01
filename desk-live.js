@@ -1159,7 +1159,12 @@ const DeskLive=(()=>{
     let previousBeam,lastQuickLook,pinnedBeam;
     const pinBeam=el('pinBeam'),recallBeam=el('recallBeam'),clearBeamPin=el('clearBeamPin');
     const beamPinKey='selecta.live.beamPin.v1';
-    function rememberBeam(look){
+    const undoBeamPin=el('undoBeamPin');
+    let priorPin;
+    function rememberBeam(look,undo=false){
+      priorPin=undo?null:pinnedBeam;
+      undoBeamPin.hidden=!priorPin;
+      if(priorPin)undoBeamPin.textContent=(look?'Undo replacement':'Undo unpin')+' · '+priorPin.shape;
       pinnedBeam=look;
       const warning=el('beamPinWarning');
       try{
@@ -1175,7 +1180,15 @@ const DeskLive=(()=>{
     pinBeam.onclick=()=>{
       if(!boosted)rememberBeam({shape:beam,width:el('beamZoom').value,colours:beamColours.value});
     };
-    clearBeamPin.onclick=()=>rememberBeam(null);
+    clearBeamPin.onclick=()=>{
+      rememberBeam(null);
+      undoBeamPin.focus({preventScroll:true});
+    };
+    undoBeamPin.onclick=()=>{
+      if(!priorPin)return;
+      rememberBeam(priorPin,true);
+      clearBeamPin.focus({preventScroll:true});
+    };
     recallBeam.onclick=event=>{
       if(!pinnedBeam)return;
       auditionBeam(pinnedBeam);

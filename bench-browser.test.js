@@ -970,6 +970,11 @@ async function test(){
     assert.deepEqual(JSON.parse(savedBeam),{shape:'Fan',width:'tight',colours:'mirror'});
     assert(await page.isDisabled('#pinBeam'));
     await choose('Surge');
+    await click('pinBeam');
+    assert.notEqual(await page.evaluate(key=>localStorage.getItem(key),pinKey),savedBeam);
+    await choose('Undo replacement · Fan');
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),pinKey),savedBeam);
+    assert.equal(await page.textContent('#beamChoices [aria-pressed=true]'),'Surge');
     await choose('Lattice');
     await choose('Recall · Fan / Tight / Mirror · edges inward');
     assert.equal(await page.inputValue('#beamZoom'),'tight');
@@ -979,6 +984,11 @@ async function test(){
     assert(await page.isHidden('#recallBeam'));
     await click('clearBeamPin');
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),pinKey),null);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'undoBeamPin');
+    await choose('Undo unpin · Fan');
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),pinKey),savedBeam);
+    assert(await page.isHidden('#undoBeamPin'));
+    await click('clearBeamPin');
     await choose('Canopy');
     await page.selectOption('#beamZoom','tight');
     await choose('Restore look · Canopy');
