@@ -273,6 +273,16 @@
   const coordinates=['editX','editZ','editY'].map(el);
   const mountLeft=x=>'calc('+x*10+'% + '+(20-4*x)+'px)';
   const mountTop=v=>(elevation?100-v*10:v*5)+'%';
+  let draftTiming=[];
+  function renderDraftTiming(seconds){
+    const label=v=>seconds?(v*seconds).toFixed(2)+'s':Math.round(v*1000)/10+'%';
+    const changes=draftTiming.flatMap(({start,from,to})=>label(from)===label(to)?[]:
+      ['Light '+start+' '+label(from)+' → '+label(to)]);
+    const output=el('draftPeaks');
+    output.hidden=!changes.length;
+    const text=changes.length?'Peak timing · '+changes.join(' · '):'';
+    if(output.textContent!==text)output.textContent=text;
+  }
   function previewMount(){
     const ring=el('draftMount');
     const [x,d,h]=coordinates.map(field=>field.valueAsNumber);
@@ -300,12 +310,10 @@
       const sequence=rig=>addressOrder(rig,Bench.steps(rig,style)).join(' → ');
       const next=sequence(draft);
       // Compare the entire row because moving an endpoint rescales the sweep.
-      const peaks=rig=>Bench.peakPhases(rig,style,travel.value).map(v=>Math.round(v*1000)/10);
+      const peaks=rig=>Bench.peakPhases(rig,style,travel.value);
       const before=peaks(current),after=peaks(draft);
-      const changes=current.flatMap(({start},i)=>before[i]===after[i]?[]:
-        ['Light '+start+' '+before[i]+'% → '+after[i]+'%']);
-      draftPeaks.hidden=!changes.length;
-      draftPeaks.textContent=changes.length?'Peak timing · '+changes.join(' · '):'';
+      draftTiming=current.map(({start},i)=>({start,from:before[i],to:after[i]}));
+      renderDraftTiming(timedPeaks&&peakDuration());
       draftOrder.textContent=style+' after move · '+next+(next===sequence(current)?' (same order)':'');
     }
     const note=el('draftOverlap');
@@ -518,11 +526,15 @@
   let timedPeaks=false,peakHint='';
   const peakLabels=[];
   // Tempo updates only affect timing labels. Keep the spatial order and playhead intact.
+  function peakDuration(){
+    return el('sync').value==='free'?Number(el('cycleSeconds').value):musicSeconds;
+  }
   function refreshPeakTimes(){
     if(real())return;
     const free=el('sync').value==='free';
-    const duration=free?Number(el('cycleSeconds').value):musicSeconds;
+    const duration=peakDuration();
     const seconds=timedPeaks&&duration;
+    if(!el('draftOrder').hidden)renderDraftTiming(seconds);
     peakUnits.hidden=!peakLabels.length||!duration;
     const action=seconds?'Show cycle percentages':'Show peak times';
     if(peakUnits.textContent!==action)peakUnits.textContent=action;

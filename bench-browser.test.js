@@ -1432,6 +1432,12 @@ async function test(){
     await page.fill('#editZ','6');
     assert.match(await page.textContent('#draftOrder'),/same order/);
     assert.equal(await page.textContent('#draftPeaks'),'Peak timing · Light 4 '+(spread/3).toFixed(1)+'% → '+spread/2+'%');
+    const percentDraft=await page.textContent('#draftPeaks');
+    await choose('Show peak times');
+    const cycle=Number(await page.inputValue('#cycleSeconds'));
+    assert.equal(await page.textContent('#draftPeaks'),'Peak timing · Light 4 '+(spread/100/3*cycle).toFixed(2)+'s → '+(spread/100/2*cycle).toFixed(2)+'s');
+    await choose('Show cycle percentages');
+    assert.equal(await page.textContent('#draftPeaks'),percentDraft);
     await page.fill('#editZ','16');
     assert((await page.textContent('#draftPeaks')).includes('Light 7 '+spread+'% → '+(spread*.75).toFixed(1)+'%'));
     await page.fill('#editZ','12');
