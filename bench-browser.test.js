@@ -1810,6 +1810,18 @@ async function test(){
     assert(await page.isDisabled('#saveDraft'));
     assert.equal(await page.textContent('#mixConflict'),'Change Third. Blue already appears in First.');
     assert.equal(await page.getAttribute('#mixThird','aria-invalid'),'true');
+    assert(await page.isHidden('#middleAccent'));
+    await suggestions.first().click();
+    assert.deepEqual(await page.locator('#mixStops select').evaluateAll(items=>items.map(s=>s.value)),['Blue','Red','Purple']);
+    assert(await page.isHidden('#mixConflict'));
+    await click('undoDraft');
+    await page.selectOption('#mixThird','Red');
+    await page.selectOption('#mixNext','Blue');
+    await suggestions.first().click();
+    assert.deepEqual(await page.locator('#mixStops select').evaluateAll(items=>items.map(s=>s.value)),['Blue','Purple','Red']);
+    await click('undoDraft');
+    await click('undoDraft');
+    await click('undoDraft');
     await page.selectOption('#mixNext','Blue');
     assert.equal(await page.textContent('#mixConflict'),'Change Next and Third. Blue already appears in First.');
     assert.equal(await page.locator('#mixStops [aria-invalid=true]').count(),2);

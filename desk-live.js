@@ -1071,14 +1071,18 @@ const DeskLive=(()=>{
     function suggestAccents(tones){
       const choices=el('accentChoices');
       choices.replaceChildren();
-      const middle=middleAccent.checked;
+      // A repeated Trio has one replaceable stop. Keep both distinct
+      // colours in place even if the previous draft used another layout.
+      const repair=tones.length===3&&new Set(tones).size===2;
+      const middle=repair?tones[0]===tones[1]:middleAccent.checked;
+      middleAccent.closest('label').hidden=repair;
       const pair=middle?[tones[0],tones.at(-1)]:tones.slice(0,2);
       const current=tones.length===3?tones[middle?1:2]:null;
-      const heading=middle?(current?'Swap the middle colour':'Insert a middle colour'):
+      const heading=repair?'Replace the repeat and keep the Trio':middle?(current?'Swap the middle colour':'Insert a middle colour'):
         current?'Swap the third colour':'Complete a Trio palette';
       el('accentHeading').textContent=heading;
       choices.setAttribute('aria-label',heading);
-      if(pair.length===2&&new Set(tones).size===tones.length){
+      if(new Set(pair).size===2){
         const accents=new Set();
         for(const trio of groups.Trio){
           const names=trio.split(' ');
