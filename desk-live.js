@@ -784,6 +784,12 @@ const DeskLive=(()=>{
     }
     draftSize.value='7';
     draftSize.onchange=previewDraft;
+    const expandDraft=el('expandDraft'),draftLimit=el('draftLimit');
+    expandDraft.onclick=()=>{
+      draftSize.value=expandDraft.value;
+      previewDraft();
+      draftSize.focus({preventScroll:true});
+    };
     const draftValues=el('draftValues');
     draftValues.ontoggle=previewDraft;
     layout.onchange=previewDraft;
@@ -874,7 +880,19 @@ const DeskLive=(()=>{
       const nextDirection=oppositeFade[layout.value];
       const size=mapped||Number(draftSize.value);
       // The centre and edges coincide on a pair, so radial reversal has no effect.
-      flipDraft.hidden=!nextDirection||size<(['outward','converge'].includes(nextDirection)?3:2);
+      const radial=['outward','converge'].includes(layout.value);
+      const minimum=radial?3:nextDirection?2:layout.value==='mirror'?2*tones.length-1:
+        layout.value==='alternate'?tones.length:1;
+      flipDraft.hidden=!nextDirection||size<minimum;
+      expandDraft.hidden=draftLimit.hidden=row.hidden||size>=minimum;
+      if(!draftLimit.hidden){
+        const hint=radial?'A centre and two edges need three lights.':
+          nextDirection?'A travelling fade needs two lights.':
+          'Showing every palette stop at once needs '+minimum+' lights in this layout.';
+        if(draftLimit.textContent!==hint)draftLimit.textContent=hint;
+        expandDraft.value=String(minimum);
+        expandDraft.textContent='Try '+minimum+' sample lights';
+      }
       if(!flipDraft.hidden)flipDraft.textContent='Compare fade · '+layout.querySelector('[value="'+nextDirection+'"]').textContent.replace(/^Fade · /,'');
       const order=el('draftAddresses');
       order.hidden=!mapped;

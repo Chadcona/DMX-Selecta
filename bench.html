@@ -510,6 +510,8 @@ summary{cursor:pointer;color:var(--mint)}
 <details id="draftValues" hidden><summary>Preview colours by address</summary>
 <small>Screen colours before brightness or fixture calibration.</small>
 <div id="draftSwatches"></div></details>
+<small id="draftLimit" role="status" hidden></small>
+<button id="expandDraft" hidden data-tip="Switch only the builder to the smallest sample row that shows the full layout. Your patch and playback stay unchanged."></button>
 <button id="flipDraftFade" hidden data-tip="Compare the opposite direction at the same fade position. Only the draft changes."></button>
 <div id="draftStops" role="group" aria-label="Preview exact colours"></div>
 <input type="range" id="draftSlide" min="0" max="200" value="0" aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight" data-tip="Use Shift + Left or Right to compare fades at the same percentage. Playback stays unchanged.">
