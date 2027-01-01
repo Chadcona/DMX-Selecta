@@ -64,10 +64,13 @@ function signal(rate){
   }
   return pcm;
 }
-function replay(engine,rate,pcm,size){
+function replay(engine,rate,pcm,sizes,quiet=()=>false){
   const detector=engine.detector(rate,2),history=[];
   const hop=rate/100;
-  for(let start=0;start<pcm.length/2;start+=size){
+  const blocks=Array.isArray(sizes)?sizes:[sizes];
+  let size;
+  for(let start=0,n=0;start<pcm.length/2;start+=size,n++){
+    size=blocks[n%blocks.length];
     const block=pcm.subarray(start*2,(start+size)*2);
     for(let i=0;i<block.length/2;){
       const end=Math.min(block.length/2,i+hop-(start+i)%hop);
@@ -75,7 +78,7 @@ function replay(engine,rate,pcm,size){
       i=end;
       if((start+i)%hop===0){
         const time=(start+i)/rate;
-        detector.tick(time,false);
+        detector.tick(time,quiet(time));
         history.push(detector.read(time));
       }
     }
@@ -113,6 +116,27 @@ for(const rate of [44100,48000]){
   assert(counts.every(n=>n>0));
   assert(expected[99].hits.every(h=>h.count===0));
   assert.deepEqual(expected[549].hits.map(h=>h.count),counts);
+  // Simulate a one-second input mute while callback sizes keep changing.
+  // Gate decisions here are supplied explicitly, independent of the filters.
+  const muted=pcm.slice();
+  muted.fill(0,rate*2*2,rate*2*3);
+  const gate=t=>t>2&&t<=3;
+  const reference=replay(original,rate,muted,rate/100,gate);
+  const variable=[128,511,64,1024,257,480];
+  const recovered=reference.findIndex((frame,i)=>i>=300&&frame.hits.some(h=>Number.isFinite(h.age)));
+  assert(recovered>=300&&recovered<310);
+  for(const engine of [native,stereo]){
+    const frames=replay(engine,rate,muted,variable,gate);
+    compare(reference,frames);
+    for(const frame of frames.slice(200,300)){
+      assert(frame.spectrum.every(level=>level===0));
+      assert(frame.hits.every(h=>h.age===Infinity&&h.pulse===0));
+    }
+    const cut=muted.slice();
+    cut.fill(0,rate*2*3);
+    assert.deepEqual(replay(engine,rate,cut,variable,gate).slice(0,300),frames.slice(0,300));
+  }
+  console.log(rate+' Hz | first hit after simulated mute '+(recovered-299)*10+' ms');
   let maxError=0;
   for(const engine of [native,stereo])for(const size of [128,512,rate/100]){
     const result=replay(engine,rate,pcm,size);
