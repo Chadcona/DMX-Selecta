@@ -776,6 +776,8 @@ const DeskLive=(()=>{
     }
     draftSize.value='7';
     draftSize.onchange=previewDraft;
+    const draftValues=el('draftValues');
+    draftValues.ontoggle=previewDraft;
     layout.onchange=previewDraft;
     const stopButtons=picks.map((_,i)=>{
       const button=document.createElement('button');
@@ -863,15 +865,32 @@ const DeskLive=(()=>{
       const mapped=!row.hidden&&draftSize.value==='mapped'&&draftPoints?.length;
       const order=el('draftAddresses');
       order.hidden=!mapped;
-      order.textContent=mapped?'Left to right · '+beamRow(draftPoints).map(h=>h.start).join(' → '):'';
+      const addresses=mapped?beamRow(draftPoints).map(h=>h.start):[];
+      order.textContent=mapped?'Left to right · '+addresses.join(' → '):'';
+      draftValues.hidden=!mapped;
+      const swatches=el('draftSwatches');
+      if(!mapped||!draftValues.open)swatches.replaceChildren();
       if(!row.hidden){
         const size=mapped||Number(draftSize.value);
         if(row.childElementCount!==size)row.replaceChildren(...Array.from({length:size},()=>document.createElement('i')));
         const colours=tones.map(name=>Mood.rgb(name).map(v=>v/255));
         Array.from(row.children).forEach((dot,i)=>{
-          dot.style.backgroundColor=beamColour(layout.value,i,row.children.length,colours,position,base);
+          const colour=beamColour(layout.value,i,row.children.length,colours,position,base);
+          dot.style.backgroundColor=colour;
+          if(mapped&&draftValues.open){
+            let line=swatches.children[i];
+            if(!line){
+              line=document.createElement('div');
+              line.append(document.createElement('i'),document.createElement('span'));
+              swatches.append(line);
+            }
+            line.firstChild.style.backgroundColor=colour;
+            const hex=colour.match(/\d+/g).map(v=>Number(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+            line.lastChild.textContent='DMX '+addresses[i]+' · #'+hex;
+          }
         });
       }
+      while(swatches.childElementCount>addresses.length)swatches.lastChild.remove();
       el('draftLeg').textContent=label;
       slide.setAttribute('aria-valuetext',label);
     }

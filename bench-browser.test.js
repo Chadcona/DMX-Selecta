@@ -505,7 +505,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),'Blue → Red');
     await click('undoDraft');
     assert.equal(await page.textContent('#applyMix'),'Apply Red → Blue');
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     await choose('Duo');
     await choose('Add a third colour to Blue + Red');
     await page.locator('#accentChoices button').first().click();
@@ -514,7 +514,7 @@ async function test(){
     await click('undoDraft');
     await click('undoDraft');
     assert.equal(await page.textContent('#applyMix'),'Apply Red → Blue');
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     await choose('Single');
     assert(await page.isHidden('#extendDuo'));
     await choose('Duo');
@@ -625,7 +625,7 @@ async function test(){
     assert.match(await page.textContent('#returnPosition'),/^Loop · Red · (2m|1m 5[0-9]s) hold before Blue$/);
     await click('hold');
     const heldName=await page.textContent('#colourName');
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     await click('copyPalette');
     assert.equal(await page.getAttribute('#copyPrevious','aria-description'),'Red → Blue');
     assert.equal(await page.locator('#copyPrevious i').count(),2);
@@ -635,7 +635,7 @@ async function test(){
     assert.equal(await page.textContent('#colourName'),heldName);
     await click('undoDraft');
     assert.equal(await page.textContent('#applyMix'),'Apply '+heldName);
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     await click('hold');
     await click('returnPalette');
     await click('fadeNow');
@@ -1735,7 +1735,7 @@ async function test(){
     await page.waitForFunction(old=>document.querySelector('#ribbon').getAttribute('style')!==old,frozen);
     assert(await looks.first().isEnabled());
     await click('hold');
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     await click('copyPalette');
     assert(await page.isHidden('#reversePalette'));
     await click('rotatePalette');
@@ -1842,7 +1842,13 @@ async function test(){
     await page.selectOption('#draftSize','mapped');
     assert.equal(await page.textContent('#draftAddresses'),'Left to right · 4 → 7 → 1');
     assert.deepEqual(await previewRow(),[forward[0],forward[3],forward[6]]);
+    await page.locator('#draftValues summary').click();
+    await page.waitForSelector('#draftSwatches span');
+    assert.deepEqual(await page.locator('#draftSwatches span').allTextContents(),
+      forward.filter((_,i)=>i%3===0).map((rgb,i)=>'DMX '+[4,7,1][i]+' · #'+rgb.match(/\d+/g).map(v=>Number(v).toString(16).padStart(2,'0')).join('').toUpperCase()));
     await page.selectOption('#draftSize','3');
+    assert(await page.isHidden('#draftValues'));
+    assert.equal(await page.locator('#draftSwatches span').count(),0);
     assert(await page.isHidden('#draftAddresses'));
     assert.deepEqual(await previewRow(),[forward[0],forward[3],forward[6]]);
     await page.selectOption('#draftSize','25');
@@ -2138,7 +2144,7 @@ async function test(){
     assert(await page.isDisabled('#recall'));
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),legacyKey),physical);
     await page.reload();assert(await page.locator('#recallChase').evaluate(b=>b.hidden));await choose('Live');await choose('Saved');
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     await click('copyPalette');
     assert.equal(await page.inputValue('#mixFirst'),'Blue');
     assert.notEqual(await page.inputValue('#mixNext'),'Blue');
@@ -2618,7 +2624,7 @@ async function test(){
     await choose('Single');
     await choose('Blue');
     await click('hold');
-    await page.locator('#mix summary').click();
+    await page.locator('#mix > summary').click();
     const originalDraft=await page.textContent('#applyMix');
     await click('savePrevious');
     assert(await page.isDisabled('#savePrevious'));
